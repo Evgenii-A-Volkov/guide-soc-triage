@@ -17,3 +17,8 @@ venv/
 ~$*
 Thumbs.db
 desktop.ini
+
+# trained models: small ones may be committed explicitly, large binaries stay local
+models/*
+!models/.gitkeep
+!models/README.md

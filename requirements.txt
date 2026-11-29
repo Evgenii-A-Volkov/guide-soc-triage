@@ -1,0 +1,20 @@
+# Python 3.12
+# Data storage and wrangling
+duckdb==2.0.0
+polars==2.1.0
+pyarrow==26.0.1
+pandas==3.0.5
+numpy==2.5.2
+# Modeling and statistics
+scikit-learn==1.9.0
+scipy==1.18.1
+lightgbm==4.7.0
+catboost==1.2.10
+xgboost==3.4.1
+optuna==5.0.0
+# Plots, notebooks, utilities
+matplotlib==3.11.1
+jupyterlab==4.6.3
+notebook==7.6.2
+ipykernel==7.3.0
+tqdm==4.70.1
