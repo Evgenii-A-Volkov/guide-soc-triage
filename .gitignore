@@ -1,0 +1,19 @@
+# data: raw Kaggle CSVs (3.5 GB) and rebuilt artifacts stay out of git
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+*.duckdb
+*.duckdb.wal
+
+# python / jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+venv/
+.venv/
+
+# office lock files, OS junk
+~$*
+Thumbs.db
+desktop.ini
