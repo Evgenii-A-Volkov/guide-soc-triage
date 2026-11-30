@@ -15,8 +15,13 @@ Arms (LightGBM, untuned settings of src.models, base + memory, scored rows with 
     full        train on all train-proper (= src.final lgbm) and with two more seeds (seed spread)
     no_mates    train-proper minus every incident whose component_all also holds a calibration incident
     control     train-proper minus random components that hold no calibration incident, as many incidents as no_mates
-no_mates vs control: the effect of removing the neighbours at an equal loss of training rows. Memory features are the
-same in every arm (references unchanged), so (b) is held fixed and the difference measures (a).
+    drop_half_a / drop_half_b   calib's neighbour components split into two random halves; each arm drops one half
+no_mates vs control: removing the neighbours at an equal loss of training rows - an upper bound on memorization,
+because the control draws mostly single-incident components while the neighbours are shared-alert incidents (it also
+removes most training examples of that population). The half split separates the two on calib rows with neighbours:
+own half dropped minus other half dropped = memorization of the row's own neighbours; other half dropped minus full =
+the loss of shared-alert training examples in general. Memory features are the same in every arm (references
+unchanged), so (b) is held fixed.
 """
 import json
 import time
@@ -59,8 +64,12 @@ def main():
     sizes = free.reindex(order).to_numpy()
     chosen = order[:int(np.searchsorted(np.cumsum(sizes), n_drop)) + 1]
     is_ctrl = proper & np.isin(comp, chosen)
+    half_a = rng.permutation(mate_comps)[:len(mate_comps) // 2]     # calib's components split into random halves
+    in_a = np.isin(comp, half_a)
     arms = {"full": tr_all, "no_mates": np.flatnonzero(proper & ~is_mate),
-            "control": np.flatnonzero(proper & ~is_ctrl)}
+            "control": np.flatnonzero(proper & ~is_ctrl),
+            "drop_half_a": np.flatnonzero(proper & ~(is_mate & in_a)),
+            "drop_half_b": np.flatnonzero(proper & ~(is_mate & ~in_a))}
     print(f"train-proper {len(tr_all)}, mates dropped {n_drop}, control dropped {int(is_ctrl.sum())}", flush=True)
 
     preds, out = {}, {"n_calib": len(ev), "n_train_full": len(tr_all), "n_mates_dropped": n_drop,
@@ -95,6 +104,19 @@ def main():
         do = paired_bootstrap(y[ev], preds[a][ev], preds[b][ev], clusters=org[ev], n_boot=1000)
         out[f"{a}_minus_{b}"] = {"estimate": round(d["estimate"], 4), "ci_comp": [round(d["ci_low"], 4),
                                  round(d["ci_high"], 4)], "ci_org": [round(do["ci_low"], 4), round(do["ci_high"], 4)]}
+    # half split, scored on calib rows with neighbours in training: "own" = the model that lost this row's own
+    # neighbours, "other" = the model that lost the other half's neighbours (same number of shared-alert examples)
+    wm = ev[has_mate]
+    own = np.where(in_a[wm], preds["drop_half_a"][wm], preds["drop_half_b"][wm])
+    other = np.where(in_a[wm], preds["drop_half_b"][wm], preds["drop_half_a"][wm])
+    full_wm = preds["full"][wm]
+    out["half_split_with_mates"] = {"n": len(wm), "full": round(macro_f1(y[wm], full_wm), 4),
+                                    "own_half_dropped": round(macro_f1(y[wm], own), 4),
+                                    "other_half_dropped": round(macro_f1(y[wm], other), 4)}
+    for name, a, b in [("memorization_own_minus_other", own, other), ("population_other_minus_full", other, full_wm)]:
+        d = paired_bootstrap(y[wm], a, b, clusters=comp[wm], n_boot=1000)
+        out["half_split_with_mates"][name] = {"estimate": round(d["estimate"], 4),
+                                              "ci_comp": [round(d["ci_low"], 4), round(d["ci_high"], 4)]}
     seeds = [out["results"][k]["macro_f1"] for k in out["results"] if k.startswith("full")]
     out["full_seed_spread"] = {"values": seeds, "std": round(float(np.std(seeds, ddof=1)), 4)}
     out["seconds"] = round(time.time() - start, 1)

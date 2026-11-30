@@ -18,6 +18,7 @@ Feature sets (the ladder that explains a margin over the lookup)
     base+memory   everything
     keys+fam:<f>  keys + entity family f (memory.FAMILIES; comma-separated for several): which family adds what
     memory-fam:<f> every memory block except family f (drop-one): what is lost without it
+    base+memory-fam:<f>  the same with the incident content (base) kept
 Nested CV: fold k is scored by a model trained on folds != k whose memory features come from
 data/processed/memory_nested<k>.parquet (fold k labels never used, not even inside training features).
 Folds = fold_official (alert components over train + test).
@@ -72,10 +73,13 @@ def make_model(name):
 
 def feature_columns(fset, base_cols, mem_cols):
     keys = [c for c in mem_cols if c.startswith(("m_orgsig_", "m_detset_"))]
-    if fset.startswith(("keys+fam:", "memory-fam:")):   # add / drop entity families (within and across orgs)
+    if fset.startswith(("keys+fam:", "memory-fam:", "base+memory-fam:")):   # add / drop entity families
         fams = fset.split(":", 1)[1].split(",")
         fam_cols = [c for c in mem_cols if any(c.startswith((f"m_ent_{f}_", f"m_xorg_{f}_")) for f in fams)]
-        return keys + fam_cols if fset.startswith("keys+") else [c for c in mem_cols if c not in fam_cols]
+        if fset.startswith("keys+"):
+            return keys + fam_cols
+        rest = [c for c in mem_cols if c not in fam_cols]
+        return base_cols + rest if fset.startswith("base+") else rest
     return {"keys": keys, "memory": mem_cols, "base": base_cols, "base+keys": base_cols + keys,
             "base+memory": base_cols + mem_cols}[fset]
 
