@@ -1,0 +1,394 @@
+{
+ "data": "calibration slice, blind memory",
+ "n": 70711,
+ "repeats": 5,
+ "n_boot": 1000,
+ "variants": {
+  "free": "rows of the block permuted over all incidents",
+  "within_presence": "permuted only among incidents with the same pattern of families that have any reference (keys_hit > 0): no impossible combinations"
+ },
+ "reference": {
+  "lgbm_tuned": {
+   "macro_f1": 0.9441,
+   "f1_BP": 0.9635,
+   "f1_FP": 0.9422,
+   "f1_TP": 0.9265
+  },
+  "lgbm": {
+   "macro_f1": 0.9468,
+   "f1_BP": 0.9651,
+   "f1_FP": 0.9443,
+   "f1_TP": 0.9311
+  }
+ },
+ "block_sizes": {
+  "content": 220,
+  "lookup_keys": 22,
+  "account": 22,
+  "ip": 22,
+  "other_entity": 126
+ },
+ "summary": [
+  {
+   "model": "lgbm_tuned",
+   "variant": "free",
+   "block": "content",
+   "n_features": 220,
+   "n_strata": 1,
+   "drop_macro_f1": 0.0129,
+   "drop_macro_f1_sd": 0.0004,
+   "drop_f1_BP": 0.0057,
+   "drop_f1_BP_sd": 0.0003,
+   "drop_f1_FP": 0.0143,
+   "drop_f1_FP_sd": 0.0003,
+   "drop_f1_TP": 0.0185,
+   "drop_f1_TP_sd": 0.0009,
+   "drop_macro_f1_first_repeat": 0.0126,
+   "drop_macro_f1_first_repeat_ci_comp": [
+    0.0099,
+    0.0165
+   ]
+  },
+  {
+   "model": "lgbm_tuned",
+   "variant": "free",
+   "block": "lookup_keys",
+   "n_features": 22,
+   "n_strata": 1,
+   "drop_macro_f1": 0.4124,
+   "drop_macro_f1_sd": 0.0006,
+   "drop_f1_BP": 0.3285,
+   "drop_f1_BP_sd": 0.0008,
+   "drop_f1_FP": 0.4451,
+   "drop_f1_FP_sd": 0.0016,
+   "drop_f1_TP": 0.4635,
+   "drop_f1_TP_sd": 0.0011,
+   "drop_macro_f1_first_repeat": 0.4131,
+   "drop_macro_f1_first_repeat_ci_comp": [
+    0.4083,
+    0.418
+   ]
+  },
+  {
+   "model": "lgbm_tuned",
+   "variant": "free",
+   "block": "account",
+   "n_features": 22,
+   "n_strata": 1,
+   "drop_macro_f1": 0.0389,
+   "drop_macro_f1_sd": 0.0005,
+   "drop_f1_BP": 0.0202,
+   "drop_f1_BP_sd": 0.0004,
+   "drop_f1_FP": 0.0446,
+   "drop_f1_FP_sd": 0.0003,
+   "drop_f1_TP": 0.052,
+   "drop_f1_TP_sd": 0.0011,
+   "drop_macro_f1_first_repeat": 0.0386,
+   "drop_macro_f1_first_repeat_ci_comp": [
+    0.0365,
+    0.041
+   ]
+  },
+  {
+   "model": "lgbm_tuned",
+   "variant": "free",
+   "block": "ip",
+   "n_features": 22,
+   "n_strata": 1,
+   "drop_macro_f1": 0.0203,
+   "drop_macro_f1_sd": 0.0009,
+   "drop_f1_BP": 0.0074,
+   "drop_f1_BP_sd": 0.0003,
+   "drop_f1_FP": 0.0224,
+   "drop_f1_FP_sd": 0.0015,
+   "drop_f1_TP": 0.0311,
+   "drop_f1_TP_sd": 0.0012,
+   "drop_macro_f1_first_repeat": 0.0214,
+   "drop_macro_f1_first_repeat_ci_comp": [
+    0.0196,
+    0.0235
+   ]
+  },
+  {
+   "model": "lgbm_tuned",
+   "variant": "free",
+   "block": "other_entity",
+   "n_features": 126,
+   "n_strata": 1,
+   "drop_macro_f1": 0.0433,
+   "drop_macro_f1_sd": 0.0006,
+   "drop_f1_BP": 0.0312,
+   "drop_f1_BP_sd": 0.0002,
+   "drop_f1_FP": 0.0475,
+   "drop_f1_FP_sd": 0.0012,
+   "drop_f1_TP": 0.0512,
+   "drop_f1_TP_sd": 0.001,
+   "drop_macro_f1_first_repeat": 0.0435,
+   "drop_macro_f1_first_repeat_ci_comp": [
+    0.041,
+    0.0459
+   ]
+  },
+  {
+   "model": "lgbm_tuned",
+   "variant": "within_presence",
+   "block": "lookup_keys",
+   "n_features": 22,
+   "n_strata": 3,
+   "drop_macro_f1": 0.4118,
+   "drop_macro_f1_sd": 0.0018,
+   "drop_f1_BP": 0.33,
+   "drop_f1_BP_sd": 0.0013,
+   "drop_f1_FP": 0.4499,
+   "drop_f1_FP_sd": 0.0025,
+   "drop_f1_TP": 0.4556,
+   "drop_f1_TP_sd": 0.0034,
+   "drop_macro_f1_first_repeat": 0.4122,
+   "drop_macro_f1_first_repeat_ci_comp": [
+    0.4067,
+    0.4176
+   ]
+  },
+  {
+   "model": "lgbm_tuned",
+   "variant": "within_presence",
+   "block": "account",
+   "n_features": 22,
+   "n_strata": 4,
+   "drop_macro_f1": 0.0316,
+   "drop_macro_f1_sd": 0.0002,
+   "drop_f1_BP": 0.016,
+   "drop_f1_BP_sd": 0.0003,
+   "drop_f1_FP": 0.0367,
+   "drop_f1_FP_sd": 0.0006,
+   "drop_f1_TP": 0.0421,
+   "drop_f1_TP_sd": 0.001,
+   "drop_macro_f1_first_repeat": 0.0319,
+   "drop_macro_f1_first_repeat_ci_comp": [
+    0.0297,
+    0.034
+   ]
+  },
+  {
+   "model": "lgbm_tuned",
+   "variant": "within_presence",
+   "block": "ip",
+   "n_features": 22,
+   "n_strata": 4,
+   "drop_macro_f1": 0.0173,
+   "drop_macro_f1_sd": 0.0006,
+   "drop_f1_BP": 0.0062,
+   "drop_f1_BP_sd": 0.0003,
+   "drop_f1_FP": 0.0199,
+   "drop_f1_FP_sd": 0.0005,
+   "drop_f1_TP": 0.0259,
+   "drop_f1_TP_sd": 0.001,
+   "drop_macro_f1_first_repeat": 0.0182,
+   "drop_macro_f1_first_repeat_ci_comp": [
+    0.0167,
+    0.0199
+   ]
+  },
+  {
+   "model": "lgbm_tuned",
+   "variant": "within_presence",
+   "block": "other_entity",
+   "n_features": 126,
+   "n_strata": 104,
+   "drop_macro_f1": 0.0333,
+   "drop_macro_f1_sd": 0.0007,
+   "drop_f1_BP": 0.0238,
+   "drop_f1_BP_sd": 0.0005,
+   "drop_f1_FP": 0.0344,
+   "drop_f1_FP_sd": 0.001,
+   "drop_f1_TP": 0.0418,
+   "drop_f1_TP_sd": 0.0011,
+   "drop_macro_f1_first_repeat": 0.033,
+   "drop_macro_f1_first_repeat_ci_comp": [
+    0.0307,
+    0.0351
+   ]
+  },
+  {
+   "model": "lgbm",
+   "variant": "free",
+   "block": "content",
+   "n_features": 220,
+   "n_strata": 1,
+   "drop_macro_f1": 0.0156,
+   "drop_macro_f1_sd": 0.0001,
+   "drop_f1_BP": 0.0073,
+   "drop_f1_BP_sd": 0.0002,
+   "drop_f1_FP": 0.0171,
+   "drop_f1_FP_sd": 0.0002,
+   "drop_f1_TP": 0.0224,
+   "drop_f1_TP_sd": 0.0003,
+   "drop_macro_f1_first_repeat": 0.0156,
+   "drop_macro_f1_first_repeat_ci_comp": [
+    0.0128,
+    0.0193
+   ]
+  },
+  {
+   "model": "lgbm",
+   "variant": "free",
+   "block": "lookup_keys",
+   "n_features": 22,
+   "n_strata": 1,
+   "drop_macro_f1": 0.4362,
+   "drop_macro_f1_sd": 0.0007,
+   "drop_f1_BP": 0.3475,
+   "drop_f1_BP_sd": 0.001,
+   "drop_f1_FP": 0.47,
+   "drop_f1_FP_sd": 0.0016,
+   "drop_f1_TP": 0.4909,
+   "drop_f1_TP_sd": 0.0011,
+   "drop_macro_f1_first_repeat": 0.4362,
+   "drop_macro_f1_first_repeat_ci_comp": [
+    0.4317,
+    0.4409
+   ]
+  },
+  {
+   "model": "lgbm",
+   "variant": "free",
+   "block": "account",
+   "n_features": 22,
+   "n_strata": 1,
+   "drop_macro_f1": 0.0406,
+   "drop_macro_f1_sd": 0.0004,
+   "drop_f1_BP": 0.0196,
+   "drop_f1_BP_sd": 0.0004,
+   "drop_f1_FP": 0.0441,
+   "drop_f1_FP_sd": 0.0005,
+   "drop_f1_TP": 0.058,
+   "drop_f1_TP_sd": 0.0009,
+   "drop_macro_f1_first_repeat": 0.041,
+   "drop_macro_f1_first_repeat_ci_comp": [
+    0.0385,
+    0.0438
+   ]
+  },
+  {
+   "model": "lgbm",
+   "variant": "free",
+   "block": "ip",
+   "n_features": 22,
+   "n_strata": 1,
+   "drop_macro_f1": 0.021,
+   "drop_macro_f1_sd": 0.001,
+   "drop_f1_BP": 0.0085,
+   "drop_f1_BP_sd": 0.0005,
+   "drop_f1_FP": 0.0236,
+   "drop_f1_FP_sd": 0.0012,
+   "drop_f1_TP": 0.0307,
+   "drop_f1_TP_sd": 0.0015,
+   "drop_macro_f1_first_repeat": 0.0221,
+   "drop_macro_f1_first_repeat_ci_comp": [
+    0.0201,
+    0.0245
+   ]
+  },
+  {
+   "model": "lgbm",
+   "variant": "free",
+   "block": "other_entity",
+   "n_features": 126,
+   "n_strata": 1,
+   "drop_macro_f1": 0.0399,
+   "drop_macro_f1_sd": 0.001,
+   "drop_f1_BP": 0.0292,
+   "drop_f1_BP_sd": 0.0004,
+   "drop_f1_FP": 0.045,
+   "drop_f1_FP_sd": 0.0015,
+   "drop_f1_TP": 0.0455,
+   "drop_f1_TP_sd": 0.0016,
+   "drop_macro_f1_first_repeat": 0.0402,
+   "drop_macro_f1_first_repeat_ci_comp": [
+    0.0379,
+    0.0428
+   ]
+  },
+  {
+   "model": "lgbm",
+   "variant": "within_presence",
+   "block": "lookup_keys",
+   "n_features": 22,
+   "n_strata": 3,
+   "drop_macro_f1": 0.4359,
+   "drop_macro_f1_sd": 0.0018,
+   "drop_f1_BP": 0.3493,
+   "drop_f1_BP_sd": 0.0012,
+   "drop_f1_FP": 0.4758,
+   "drop_f1_FP_sd": 0.0029,
+   "drop_f1_TP": 0.4827,
+   "drop_f1_TP_sd": 0.003,
+   "drop_macro_f1_first_repeat": 0.4363,
+   "drop_macro_f1_first_repeat_ci_comp": [
+    0.4308,
+    0.4414
+   ]
+  },
+  {
+   "model": "lgbm",
+   "variant": "within_presence",
+   "block": "account",
+   "n_features": 22,
+   "n_strata": 4,
+   "drop_macro_f1": 0.0336,
+   "drop_macro_f1_sd": 0.0005,
+   "drop_f1_BP": 0.0153,
+   "drop_f1_BP_sd": 0.0004,
+   "drop_f1_FP": 0.0376,
+   "drop_f1_FP_sd": 0.0007,
+   "drop_f1_TP": 0.0478,
+   "drop_f1_TP_sd": 0.0014,
+   "drop_macro_f1_first_repeat": 0.0343,
+   "drop_macro_f1_first_repeat_ci_comp": [
+    0.0321,
+    0.0365
+   ]
+  },
+  {
+   "model": "lgbm",
+   "variant": "within_presence",
+   "block": "ip",
+   "n_features": 22,
+   "n_strata": 4,
+   "drop_macro_f1": 0.0164,
+   "drop_macro_f1_sd": 0.0007,
+   "drop_f1_BP": 0.0067,
+   "drop_f1_BP_sd": 0.0003,
+   "drop_f1_FP": 0.0189,
+   "drop_f1_FP_sd": 0.0007,
+   "drop_f1_TP": 0.0235,
+   "drop_f1_TP_sd": 0.0012,
+   "drop_macro_f1_first_repeat": 0.017,
+   "drop_macro_f1_first_repeat_ci_comp": [
+    0.0155,
+    0.0187
+   ]
+  },
+  {
+   "model": "lgbm",
+   "variant": "within_presence",
+   "block": "other_entity",
+   "n_features": 126,
+   "n_strata": 104,
+   "drop_macro_f1": 0.0302,
+   "drop_macro_f1_sd": 0.0004,
+   "drop_f1_BP": 0.0217,
+   "drop_f1_BP_sd": 0.0004,
+   "drop_f1_FP": 0.0324,
+   "drop_f1_FP_sd": 0.0005,
+   "drop_f1_TP": 0.0366,
+   "drop_f1_TP_sd": 0.0008,
+   "drop_macro_f1_first_repeat": 0.0298,
+   "drop_macro_f1_first_repeat_ci_comp": [
+    0.0277,
+    0.0318
+   ]
+  }
+ ],
+ "seconds": 347.9
+}

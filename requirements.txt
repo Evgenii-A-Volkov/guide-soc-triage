@@ -12,6 +12,7 @@ lightgbm==4.7.0
 catboost==1.2.10
 xgboost==3.4.1
 optuna==5.0.0
+shap==0.54.1
 # Plots, notebooks, utilities
 matplotlib==3.11.1
 jupyterlab==4.6.3
