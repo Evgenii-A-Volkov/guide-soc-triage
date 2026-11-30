@@ -15,8 +15,9 @@ README.md          this file: setup and exact commands to reproduce the results
 requirements.txt   pinned library versions (Python 3.12)
 data/raw/          original Kaggle CSVs (not in git, see "Data" below)
 data/processed/    DuckDB database and Parquet files built by src/build_data.py (not in git)
-notebooks/         exploration and EDA notebooks
-src/               data build, verification, features, training and evaluation code
+notebooks/         EDA notebook (01_eda.ipynb)
+src/               data build, verification, cleaning, features, splits, baselines, metrics
+tests/             checks of the metric and memory-feature code
 models/            trained models (large binaries are not committed)
 results/           figures, metric tables, logs
 docs/              proposal and project documents
@@ -46,14 +47,35 @@ Download the archive from that page and unzip the three CSVs into `data/raw/`:
 
 All commands run from the repository root. Paths are relative to the repository, the random seed is fixed in `src/config.py`.
 
+One command runs everything and writes the time of every step to `results/pipeline_times.json`:
+
 ```
-python -m src.build_data     # CSV -> data/processed/guide.duckdb + Parquet (about 1-3 min)
-python -m src.verify_data    # checks the data facts below, writes results/data_checks.txt
+python -m src.run_all                  # whole pipeline from the raw CSVs
+python -m src.run_all --from features  # or start at a later step
 ```
 
-`build_data` reads the CSVs with an explicit schema and does not drop or change any rows. It creates the evidence-level
-tables `train`, `test`, `queue` and a base table `incidents` (one row per incident: label, number of evidence rows,
-alerts and detectors, first/last timestamp, Kaggle `Usage`, expert `QueueRank`).
+The steps, in order (each can also be run alone):
+
+| step | command | output | what it does |
+|---|---|---|---|
+| 1 | `python -m src.build_data` | `data/processed/guide.duckdb`, Parquet | CSV -> DuckDB with an explicit schema; no row is dropped or changed |
+| 2 | `python -m src.verify_data` | `results/data_checks.txt` | asserts the data facts below |
+| 3 | `python -m src.clean` | tables `train_clean`, `test_clean`; `results/cleaning.json` | drops unlabeled train incidents (remediation slice) and duplicate rows inside incidents; placeholder ids -> NULL; every step counted |
+| 4 | `python -m src.features` | `data/processed/features.parquet`; `results/features_schema.json` | label-free incident features; the model inputs are listed in `features_schema.json["model_features"]` |
+| 5 | `python -m src.splits` | `data/processed/splits.parquet`; `results/splits.json` | calibration slice, alert-component / incident / organization folds, temporal periods, test slices |
+| 6 | `python -m src.facts` | `results/facts.json` | descriptive facts on labeled train and label-free test quantities, with permutation chance levels |
+| 7 | `python -m src.baselines` | `results/baselines.json`, `.csv` | lookup baselines with bootstrap CIs: train out-of-fold, calibration and test, by test slice |
+| 8 | `python -m pytest` | - | `tests/`: metric code vs scikit-learn; memory features vs brute force |
+| 9 | `jupyter nbconvert --to notebook --execute --inplace notebooks/01_eda.ipynb` | `results/figures/eda_*.png`, `results/drift_*.csv` | exploratory data analysis (report sections 3-4) |
+
+Shared modules: `src/metrics.py` (macro-F1, per-class scores, clustered bootstrap CIs, paired bootstrap, slice
+decomposition), `src/memory.py` (cross-fitted "memory" features from earlier grades, component-blind for apply-only
+rows), `src/drift.py` (PSI / KS).
+
+Evaluation rules used everywhere: the official test split is scored once per final model; models are selected by
+cross-validation on train-proper (labeled train minus the calibration slice) with folds over alert components, so
+incidents that share an alert never sit on both sides of a fold; label-based features use only labels the incident
+may see (other folds, or train-proper for calibration and test rows).
 
 ## Data facts (verified on the data; size, overlap, label, duplicate, time and queue facts are asserted by `src/verify_data.py`)
 
@@ -72,7 +94,8 @@ alerts and detectors, first/last timestamp, Kaggle `Usage`, expert `QueueRank`).
 - Text fields: Category (20 values), EntityType (33), EvidenceRole (2), MitreTechniques, ThreatFamily, LastVerdict,
   SuspicionLevel. AlertTitle, DetectorId and all entity fields are anonymized integers.
 - Time: 2023-11-20 to 2024-06-17, but 91% of train rows fall in June 2024; a time-based split by June days is possible.
-- Duplicates (all columns except Id): 22,559 rows in train, 104 in test.
+- Duplicates (all columns except Id): 22,559 rows in train, 104 in test; inside labeled train incidents 22,541 rows in
+  47 incidents, exact whole multiples (x2, x3) of the incident - removed in `src/clean.py`.
 - Organizations are very unequal: median 7 incidents, 99th percentile 2,314, maximum 28,522; the top 10 organizations hold 20% of incidents.
 - Queue rankings: 499 organizations with exactly 20 incidents each (ranks 1-20), all 9,980 incidents are in test and none
   in train; BP 5,486, FP 2,279, TP 2,215. The mean rank is almost the same for all classes (10.4-10.5).

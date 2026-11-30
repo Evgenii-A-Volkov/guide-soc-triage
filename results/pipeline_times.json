@@ -1,0 +1,39 @@
+{
+ "machine": {
+  "platform": "Windows-11-10.0.26200-SP0",
+  "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+  "cpus": 24,
+  "python": "3.12.10"
+ },
+ "steps": [
+  {
+   "step": "features",
+   "seconds": 131.2
+  },
+  {
+   "step": "splits",
+   "seconds": 98.2
+  },
+  {
+   "step": "facts",
+   "seconds": 489.6
+  },
+  {
+   "step": "baselines",
+   "seconds": 319.8
+  },
+  {
+   "step": "tests",
+   "seconds": 2.6
+  },
+  {
+   "step": "tests_memory",
+   "seconds": 1.1
+  },
+  {
+   "step": "eda_notebook",
+   "seconds": 69.4
+  }
+ ],
+ "total_seconds": 1112.0
+}

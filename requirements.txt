@@ -18,3 +18,5 @@ jupyterlab==4.6.3
 notebook==7.6.2
 ipykernel==7.3.0
 tqdm==4.70.1
+# Tests
+pytest==9.2.0

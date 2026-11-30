@@ -1,6 +1,4 @@
 {
-  "train_incidents_all": 730778,
-  "train_incidents_unlabeled": 23670,
   "train_incidents_labeled": 707108,
   "test_incidents": 303220,
   "train_class_shares": {
@@ -8,70 +6,12 @@
     "FalsePositive": 0.3039,
     "TruePositive": 0.2059
   },
-  "test_class_shares": {
-    "BenignPositive": 0.4888,
-    "FalsePositive": 0.3049,
-    "TruePositive": 0.2063
+  "orgs": {
+    "train": 5340,
+    "test": 4400,
+    "test_orgs_not_in_train": 379
   },
-  "lookup_global": {
-    "macro_f1": 0.2189,
-    "accuracy": 0.4888
-  },
-  "lookup_org": {
-    "macro_f1": 0.8398,
-    "accuracy": 0.8595
-  },
-  "lookup_signature": {
-    "macro_f1": 0.6834,
-    "accuracy": 0.7286
-  },
-  "lookup_org_signature": {
-    "value": {
-      "macro_f1": 0.9269,
-      "accuracy": 0.9349
-    },
-    "note": "(OrgId, sig) -> sig -> global"
-  },
-  "test_org_signature_seen_share": 0.9761,
-  "closing_rule_official_k10": {
-    "value": {
-      "closed_share": 0.4998,
-      "tp_share_among_closed": 0.00054,
-      "tp_lost": 82,
-      "tp_total": 62540
-    },
-    "note": "threshold k=10 was chosen on test in exploration; re-pick on validation"
-  },
-  "xent_bits_prior": {
-    "bits": 1.497,
-    "unseen_key_share": 0.0
-  },
-  "xent_bits_org": {
-    "bits": 0.484,
-    "unseen_key_share": 0.0015
-  },
-  "xent_bits_signature": {
-    "bits": 0.912,
-    "unseen_key_share": 0.0074
-  },
-  "xent_bits_org_signature": {
-    "bits": 0.269,
-    "unseen_key_share": 0.0239
-  },
-  "test_share_sharing_alert_with_train": 0.2858,
-  "alert_vote_accuracy_on_shared": 0.9926,
-  "lookup_on_alert_disjoint": {
-    "macro_f1": 0.9374,
-    "accuracy": 0.9461
-  },
-  "alert_vote_else_lookup": {
-    "value": {
-      "macro_f1": 0.9545,
-      "accuracy": 0.9594
-    },
-    "note": "optimistic bound of the random-incident split"
-  },
-  "train_late_sharing_alert_with_earlier": {
+  "train_late_sharing_alert": {
     "value": {
       "late_incidents": 159674,
       "any_other": {
@@ -81,10 +21,6 @@
       "same_t0": {
         "n": 9550,
         "share": 0.0598
-      },
-      "before_cut": {
-        "n": 6156,
-        "share": 0.0386
       },
       "any_earlier": {
         "n": 21807,
@@ -97,99 +33,57 @@
       "earlier_by_1d": {
         "n": 4325,
         "share": 0.0271
+      },
+      "before_cut": {
+        "n": 6156,
+        "share": 0.0386
       }
     },
-    "note": "labeled train incidents with t0 >= 2024-06-13; compare with the test share above"
+    "note": "compare: test incidents sharing an alert with train-proper, splits.json"
+  },
+  "timestamp_noise": {
+    "alerts_in_both_splits": 257017,
+    "sd_seconds": 15276,
+    "median_abs_seconds": 10295
   },
   "disagreement_org_signature": {
     "share_in_groups_ge2": 0.9756,
     "disagree_in_groups_ge2": 0.0526,
-    "disagree_all": 0.0513,
     "groups": 37058
   },
   "disagreement_exact_duplicates": {
     "value": {
       "share_in_groups_ge2": 0.2842,
       "disagree_in_groups_ge2": 0.0154,
-      "disagree_all": 0.0044,
       "groups": 552760
     },
-    "note": "set of distinct evidence rows; an exploratory note had 14.4% with a definition not kept"
+    "note": "floor of label consistency for identical evidence, not a label-noise estimate"
   },
-  "test_share_exact_duplicate_of_train": 0.2843,
-  "duplicate_vote_accuracy_on_dups": 0.9764,
-  "detector_majority_flip_TP_FP_train": {
+  "detector_majority_flip_TP_FP": {
     "value": {
       "flip": 38,
-      "of": 40
+      "of": 40,
+      "null_mean": 23.2,
+      "null_max": 28,
+      "permutations": 20
     },
-    "note": "majority TP in one org and majority FP in another; detectors in >= 20 orgs"
+    "note": "majority TP in one org and majority FP in another; null = grades shuffled across orgs within detector"
   },
   "detector_within_org_order_agreement": {
     "value": {
       "pairs": 188,
       "mean_agreement": 0.6848,
-      "share_pairs_ge_0.8": 0.234
+      "share_pairs_ge_0.8": 0.234,
+      "null_mean": 0.5896,
+      "null_max": 0.596
     },
-    "note": "pairs seen in >= 10 common orgs; 0.5 = no global order"
+    "note": "0.5 = no global order; null = grades shuffled across detectors within org"
   },
-  "detector_majority_flip_TP_FP_train_and_test": {
-    "value": {
-      "flip": 47,
-      "of": 49
-    },
-    "note": "majority TP in one org and majority FP in another; detectors in >= 20 orgs"
-  },
-  "temporal_jun13_pooled_lookup": {
-    "macro_f1": 0.923,
-    "accuracy": 0.9321,
-    "n_target": 228081,
-    "closing_rule": {
-      "closed_share": 0.4874,
-      "tp_share_among_closed": 0.00265,
-      "tp_lost": 295,
-      "tp_total": 41035
-    }
-  },
-  "org_holdout_mod5_signature_lookup": {
-    "value": {
-      "0": {
-        "macro_f1": 0.4375,
-        "accuracy": 0.5115,
-        "n_target": 154431,
-        "orgs": 1149,
-        "largest_org_share": 0.056
-      },
-      "1": {
-        "macro_f1": 0.6456,
-        "accuracy": 0.7234,
-        "n_target": 240659,
-        "orgs": 1140,
-        "largest_org_share": 0.169
-      },
-      "2": {
-        "macro_f1": 0.4341,
-        "accuracy": 0.5607,
-        "n_target": 171182,
-        "orgs": 1154,
-        "largest_org_share": 0.077
-      },
-      "3": {
-        "macro_f1": 0.4518,
-        "accuracy": 0.5644,
-        "n_target": 246213,
-        "orgs": 1136,
-        "largest_org_share": 0.107
-      },
-      "4": {
-        "macro_f1": 0.5607,
-        "accuracy": 0.6355,
-        "n_target": 197843,
-        "orgs": 1140,
-        "largest_org_share": 0.098
-      }
-    },
-    "note": "held-out orgs scored by the org-free signature lookup; folds = OrgId mod 5 (the observer's hash fold gave 0.617)"
+  "org_purity": {
+    "orgs_ge20": 1867,
+    "share_orgs_ge95": 0.3674,
+    "incident_weighted": 0.5072,
+    "top10_share_of_incidents": 0.1988
   },
   "queue_rank_spearman": {
     "value": {
@@ -197,15 +91,11 @@
         "mean_rho": -0.385,
         "queues": 326
       },
-      "is_tp": {
-        "mean_rho": -0.027,
-        "queues": 300
-      },
       "n_det": {
         "mean_rho": -0.384,
         "queues": 422
       }
     },
-    "note": "negative = higher rank (earlier in queue) for larger values"
+    "note": "negative = earlier in the queue for larger values"
   }
 }

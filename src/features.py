@@ -24,6 +24,8 @@ Feature groups
                of another type, which only means "not this entity"
     verdict    rows per LastVerdict / SuspicionLevel / AntispamDirection value; ThreatFamily, Roles, ResourceType rows
     unresolved_share  the same as a share of the type's rows (NaN if the incident has no rows of that type)
+    size_24h   sizes counted only over the first 24 h after the first evidence: what an analyst sees at triage, and
+               free of the right-censoring at the end of data collection (June 17)
     time       weekend flag and span in calendar days. Timestamps carry ~3 h noise, so nothing finer than a day
                is used. The day itself (first_day, first_weekday) is kept as METADATA for splits, not as a feature.
 Near-duplicate columns (|corr| >= 0.999 on a train sample) and constant columns are dropped by rule; the list of
@@ -96,7 +98,8 @@ def main():
     # A NULL there means the entity was not resolved (Machine without DeviceId / OS, Ip without geo, ...).
     types = ", ".join(lit(v) for v in vocab["entity_type"])
     fill = ", ".join(f"avg(({c} IS NOT NULL)::DOUBLE) AS {c}" for c in ENTITY_ID_COLS)
-    shares = con.execute(f"SELECT EntityType, {fill} FROM train_clean WHERE EntityType IN ({types}) GROUP BY 1").df()
+    shares = con.execute(f"SELECT EntityType, {fill} FROM train_clean WHERE EntityType IN ({types}) "
+                         "GROUP BY 1 ORDER BY 1").df()
     vocab["unresolved"] = [[r.EntityType, c] for r in shares.itertuples() for c in ENTITY_ID_COLS
                            if 0.10 <= getattr(r, c) <= 0.99]
     print({k: len(v) for k, v in vocab.items()}, flush=True)
@@ -139,9 +142,16 @@ def main():
         tk AS (
             SELECT split, OrgId, IncidentId, count(DISTINCT t) AS n_techniques,
                {tech_parts}
-            FROM tech GROUP BY split, OrgId, IncidentId)
-        SELECT inc.*, tk.* EXCLUDE (split, OrgId, IncidentId)
-        FROM inc LEFT JOIN tk USING (split, OrgId, IncidentId)
+            FROM tech GROUP BY split, OrgId, IncidentId),
+        t0 AS (SELECT split, OrgId, IncidentId, min(Timestamp) AS t0 FROM ev GROUP BY ALL),
+        d1 AS (  -- what an analyst sees in the first 24 hours (data collection ends June 17: later evidence is censored)
+            SELECT ev.split, ev.OrgId, ev.IncidentId,
+               count(*) AS n_evidence_24h, count(DISTINCT ev.AlertId) AS n_alerts_24h,
+               count(DISTINCT ev.DetectorId) AS n_detectors_24h, count(DISTINCT ev.EntityType) AS n_entity_types_24h
+            FROM ev JOIN t0 USING (split, OrgId, IncidentId)
+            WHERE ev.Timestamp <= t0.t0 + INTERVAL 24 HOUR GROUP BY ALL)
+        SELECT inc.*, tk.* EXCLUDE (split, OrgId, IncidentId), d1.* EXCLUDE (split, OrgId, IncidentId)
+        FROM inc LEFT JOIN tk USING (split, OrgId, IncidentId) LEFT JOIN d1 USING (split, OrgId, IncidentId)
         ORDER BY split DESC, OrgId, IncidentId""")
     # incidents without techniques: counts are 0, not missing
     cols = [r[0] for r in q(con, "DESCRIBE feat")]
@@ -184,6 +194,8 @@ def main():
         "verdict": [c for c in ["n_threat_family", "nuniq_threat_family", "n_roles", "n_resource_type"] if c in cols]
                    + [c for c in cols if c.startswith(("verdict_", "susp_", "antispam_"))],
         "time": ["is_weekend", "span_days"],
+        # alternative size block at triage time (first 24 h); compared with the full-incident sizes by ablation
+        "size_24h": [c for c in ["n_evidence_24h", "n_alerts_24h", "n_detectors_24h", "n_entity_types_24h"] if c in cols],
     }
     for prefix, name in [("cat_", "category"), ("tech_", "technique"), ("det_", "detector"),
                          ("ent_", "entity"), ("nuniq_", "distinct"), ("unres_share_", "unresolved_share")]:
