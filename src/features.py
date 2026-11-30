@@ -23,18 +23,26 @@ Feature groups
                geo, File without Sha256 ...): "the entity was seen but not resolved", unlike a NULL on a row
                of another type, which only means "not this entity"
     verdict    rows per LastVerdict / SuspicionLevel / AntispamDirection value; ThreatFamily, Roles, ResourceType rows
-    time       day of first evidence (days since 2024-06-01, can be negative), weekday, span in calendar days.
-               Timestamps carry ~3 h noise, so nothing finer than a day is used.
+    unresolved_share  the same as a share of the type's rows (NaN if the incident has no rows of that type)
+    time       weekend flag and span in calendar days. Timestamps carry ~3 h noise, so nothing finer than a day
+               is used. The day itself (first_day, first_weekday) is kept as METADATA for splits, not as a feature.
+Near-duplicate columns (|corr| >= 0.999 on a train sample) and constant columns are dropped by rule; the list of
+model inputs is results/features_schema.json["model_features"].
 """
 import json
 import time
 
 import duckdb
+import numpy as np
 
 from src.build_data import sql_path
 from src.clean import ENTITY_ID_COLS
 from src.config import DB_PATH, PROCESSED_DIR, RESULTS_DIR
 
+KEY_COLS = ["split", "OrgId", "IncidentId", "IncidentGrade", "Usage"]
+# Day identity is metadata, not a model input: some days are storms (June 13: 46.5% FP), so a model would learn
+# "this day means FP", which a SOC cannot use on a new day, and post-cut days never occur before the temporal cut.
+META_COLS = ["first_day", "first_weekday"]
 MIN_INCIDENT_SHARE = 0.001     # a vocabulary item needs >= 0.1% of train incidents
 MIN_DETECTOR_SHARE = 0.002     # detectors: >= 0.2% of train incidents
 DAY0 = "2024-06-01"
@@ -124,6 +132,7 @@ def main():
                count(*) FILTER (WHERE ResourceType IS NOT NULL) AS n_resource_type,
                date_diff('day', DATE '{DAY0}', min(Timestamp)::DATE) AS first_day,
                dayofweek(min(Timestamp)) AS first_weekday,
+               (dayofweek(min(Timestamp)) IN (0, 6))::INT AS is_weekend,
                date_diff('day', min(Timestamp)::DATE, max(Timestamp)::DATE) AS span_days,
                {base}
             FROM ev GROUP BY split, OrgId, IncidentId),
@@ -139,24 +148,50 @@ def main():
     for c in cols:
         if c.startswith("tech_") or c == "n_techniques":
             con.execute(f"UPDATE feat SET {c} = 0 WHERE {c} IS NULL")
-    target = PROCESSED_DIR / "features.parquet"
-    con.execute(f"COPY feat TO {sql_path(target)} (FORMAT parquet, COMPRESSION zstd)")
-    n = q(con, "SELECT split, count(*) FROM feat GROUP BY 1 ORDER BY 1")
+    df = con.execute("SELECT * FROM feat").df()
     con.close()
 
-    keys = ["split", "OrgId", "IncidentId", "IncidentGrade", "Usage"]
+    # share of a type's rows left unresolved (a ratio, which trees approximate badly from two counts);
+    # NaN when the incident has no rows of that type
+    for t, c in vocab["unresolved"]:
+        ent = df[f"ent_{safe(t)}"]
+        df[f"unres_share_{safe(t)}_{c}"] = (df[f"unres_{safe(t)}_{c}"] / ent).where(ent > 0)
+    # near-duplicate columns split importance between twins: drop the later one of any pair with |corr| >= 0.999
+    # on a train sample (label-free; the rule, not a hand list, decides)
+    num = [c for c in df.columns if c not in KEY_COLS + META_COLS + ["signature"]]
+    sample = df.loc[df["split"] == "train", num].sample(200_000, random_state=0).astype("float32").fillna(-1)
+    std = sample.std()
+    corr = np.corrcoef(sample.loc[:, std > 0].to_numpy(), rowvar=False)
+    names = list(std[std > 0].index)
+    dropped = {}
+    for i in range(len(names)):
+        if names[i] in dropped:
+            continue
+        for j in range(i + 1, len(names)):
+            if names[j] not in dropped and abs(corr[i, j]) >= 0.999:
+                dropped[names[j]] = names[i]
+    constant = [c for c in num if std[c] == 0]
+    df = df.drop(columns=list(dropped) + constant)
+    target = PROCESSED_DIR / "features.parquet"
+    df.to_parquet(target, index=False)
+    cols = list(df.columns)
+    n = df["split"].value_counts().sort_index().to_dict()
+
     groups = {
-        "keys": keys, "signature": ["signature"],
+        "keys": KEY_COLS, "metadata": META_COLS, "signature": ["signature"],
         "size": ["n_evidence", "n_alerts", "n_detectors", "n_titles", "n_entity_types", "n_categories",
                  "n_impacted", "n_related", "n_rows_with_mitre", "n_techniques"],
-        "verdict": ["n_threat_family", "nuniq_threat_family", "n_roles", "n_resource_type"]
+        "verdict": [c for c in ["n_threat_family", "nuniq_threat_family", "n_roles", "n_resource_type"] if c in cols]
                    + [c for c in cols if c.startswith(("verdict_", "susp_", "antispam_"))],
-        "time": ["first_day", "first_weekday", "span_days"],
+        "time": ["is_weekend", "span_days"],
     }
     for prefix, name in [("cat_", "category"), ("tech_", "technique"), ("det_", "detector"),
-                         ("ent_", "entity"), ("nuniq_", "distinct"), ("unres_", "unresolved")]:
+                         ("ent_", "entity"), ("nuniq_", "distinct"), ("unres_share_", "unresolved_share")]:
         groups[name] = [c for c in cols if c.startswith(prefix) and c not in groups["verdict"]]
-    schema = {"incidents": dict(n), "n_columns": len(cols), "groups": groups, "vocabularies": vocab}
+    groups["unresolved"] = [c for c in cols if c.startswith("unres_") and not c.startswith("unres_share_")]
+    schema = {"incidents": n, "n_columns": len(cols),
+              "model_features": [c for g, v in groups.items() if g not in ("keys", "metadata", "signature") for c in v],
+              "groups": groups, "dropped_near_duplicates": dropped, "dropped_constant": constant, "vocabularies": vocab}
     RESULTS_DIR.mkdir(exist_ok=True)
     (RESULTS_DIR / "features_schema.json").write_text(json.dumps(schema, indent=1, default=str), encoding="utf-8")
     print(f"features: {dict(n)}, {len(cols)} columns -> {target.name} in {time.time() - start:.0f} s")

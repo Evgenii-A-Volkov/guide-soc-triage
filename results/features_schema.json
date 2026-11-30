@@ -3,7 +3,225 @@
   "test": 303220,
   "train": 707108
  },
- "n_columns": 208,
+ "n_columns": 224,
+ "model_features": [
+  "n_evidence",
+  "n_alerts",
+  "n_detectors",
+  "n_titles",
+  "n_entity_types",
+  "n_categories",
+  "n_impacted",
+  "n_related",
+  "n_rows_with_mitre",
+  "n_techniques",
+  "n_threat_family",
+  "nuniq_threat_family",
+  "n_roles",
+  "n_resource_type",
+  "verdict_Malicious",
+  "verdict_Suspicious",
+  "verdict_NoThreatsFound",
+  "susp_Suspicious",
+  "susp_Incriminated",
+  "antispam_Inbound",
+  "antispam_Intraorg",
+  "antispam_Outbound",
+  "is_weekend",
+  "span_days",
+  "cat_InitialAccess",
+  "cat_SuspiciousActivity",
+  "cat_Exfiltration",
+  "cat_CommandAndControl",
+  "cat_Execution",
+  "cat_CredentialAccess",
+  "cat_Malware",
+  "cat_Impact",
+  "cat_Discovery",
+  "cat_Persistence",
+  "cat_DefenseEvasion",
+  "cat_LateralMovement",
+  "cat_UnwantedSoftware",
+  "cat_Collection",
+  "cat_Ransomware",
+  "cat_PrivilegeEscalation",
+  "cat_Exploit",
+  "cat_CredentialStealing",
+  "cat_WebExploit",
+  "cat_Weaponization",
+  "tech_T1078",
+  "tech_T1566",
+  "tech_T1110",
+  "tech_T1059",
+  "tech_T1003",
+  "tech_T1087",
+  "tech_T1106",
+  "tech_T1559",
+  "tech_T1485",
+  "tech_T1071",
+  "tech_T1552",
+  "tech_T1568",
+  "tech_T1008",
+  "tech_T1098",
+  "tech_T1046",
+  "tech_T1204",
+  "tech_T1210",
+  "tech_T1048",
+  "tech_T1069",
+  "tech_T1021",
+  "tech_T1018",
+  "tech_T1550",
+  "tech_T1595",
+  "tech_T1047",
+  "tech_T1569",
+  "tech_T1528",
+  "tech_T1190",
+  "tech_T1007",
+  "tech_T1135",
+  "tech_T1016",
+  "tech_T1057",
+  "tech_T1105",
+  "tech_T1049",
+  "tech_T1055",
+  "tech_T1573",
+  "tech_T1053",
+  "tech_T1562",
+  "tech_T1189",
+  "tech_T1203",
+  "tech_T1497",
+  "tech_T1546",
+  "det_0",
+  "det_5",
+  "det_2",
+  "det_3",
+  "det_1",
+  "det_9",
+  "det_6",
+  "det_25",
+  "det_4",
+  "det_33",
+  "det_19",
+  "det_24",
+  "det_11",
+  "det_10",
+  "det_13",
+  "det_7",
+  "det_55",
+  "det_31",
+  "det_36",
+  "det_14",
+  "det_82",
+  "det_76",
+  "det_35",
+  "det_118",
+  "det_20",
+  "det_100",
+  "det_39",
+  "det_44",
+  "det_60",
+  "det_81",
+  "det_32",
+  "det_37",
+  "det_137",
+  "det_46",
+  "det_56",
+  "det_73",
+  "det_80",
+  "det_75",
+  "det_152",
+  "det_102",
+  "det_96",
+  "det_28",
+  "det_47",
+  "det_58",
+  "det_86",
+  "det_74",
+  "det_110",
+  "det_65",
+  "det_99",
+  "det_311",
+  "ent_User",
+  "ent_Ip",
+  "ent_MailMessage",
+  "ent_Machine",
+  "ent_Mailbox",
+  "ent_Url",
+  "ent_File",
+  "ent_CloudApplication",
+  "ent_Process",
+  "ent_CloudLogonRequest",
+  "ent_CloudLogonSession",
+  "ent_MailCluster",
+  "ent_AzureResource",
+  "ent_GenericEntity",
+  "ent_RegistryValue",
+  "ent_RegistryKey",
+  "ent_OAuthApplication",
+  "ent_Malware",
+  "nuniq_DeviceId",
+  "nuniq_Sha256",
+  "nuniq_IpAddress",
+  "nuniq_Url",
+  "nuniq_AccountSid",
+  "nuniq_AccountUpn",
+  "nuniq_AccountObjectId",
+  "nuniq_AccountName",
+  "nuniq_DeviceName",
+  "nuniq_NetworkMessageId",
+  "nuniq_RegistryKey",
+  "nuniq_RegistryValueName",
+  "nuniq_RegistryValueData",
+  "nuniq_ApplicationId",
+  "nuniq_ApplicationName",
+  "nuniq_OAuthApplicationId",
+  "nuniq_FileName",
+  "nuniq_FolderPath",
+  "nuniq_ResourceIdName",
+  "nuniq_OSFamily",
+  "nuniq_OSVersion",
+  "nuniq_CountryCode",
+  "nuniq_State",
+  "nuniq_City",
+  "unres_share_Ip_CountryCode",
+  "unres_share_Ip_State",
+  "unres_share_Mailbox_AccountSid",
+  "unres_share_Mailbox_AccountUpn",
+  "unres_share_Mailbox_AccountObjectId",
+  "unres_share_RegistryValue_RegistryKey",
+  "unres_share_RegistryValue_RegistryValueName",
+  "unres_share_RegistryValue_RegistryValueData",
+  "unres_share_CloudApplication_ApplicationId",
+  "unres_share_File_Sha256",
+  "unres_share_File_FolderPath",
+  "unres_share_MailMessage_NetworkMessageId",
+  "unres_share_Machine_DeviceId",
+  "unres_share_Machine_OSFamily",
+  "unres_share_User_AccountSid",
+  "unres_share_User_AccountUpn",
+  "unres_share_User_AccountObjectId",
+  "unres_share_Process_Sha256",
+  "unres_share_Process_FileName",
+  "unres_Ip_CountryCode",
+  "unres_Ip_State",
+  "unres_Mailbox_AccountSid",
+  "unres_Mailbox_AccountUpn",
+  "unres_Mailbox_AccountObjectId",
+  "unres_RegistryValue_RegistryKey",
+  "unres_RegistryValue_RegistryValueName",
+  "unres_RegistryValue_RegistryValueData",
+  "unres_CloudApplication_ApplicationId",
+  "unres_File_Sha256",
+  "unres_File_FolderPath",
+  "unres_MailMessage_NetworkMessageId",
+  "unres_Machine_DeviceId",
+  "unres_Machine_OSFamily",
+  "unres_User_AccountSid",
+  "unres_User_AccountUpn",
+  "unres_User_AccountObjectId",
+  "unres_Process_Sha256",
+  "unres_Process_FileName",
+  "unres_Process_FolderPath"
+ ],
  "groups": {
   "keys": [
    "split",
@@ -11,6 +229,10 @@
    "IncidentId",
    "IncidentGrade",
    "Usage"
+  ],
+  "metadata": [
+   "first_day",
+   "first_weekday"
   ],
   "signature": [
    "signature"
@@ -42,8 +264,7 @@
    "antispam_Outbound"
   ],
   "time": [
-   "first_day",
-   "first_weekday",
+   "is_weekend",
    "span_days"
   ],
   "category": [
@@ -83,7 +304,6 @@
    "tech_T1568",
    "tech_T1008",
    "tech_T1098",
-   "tech_T1012",
    "tech_T1046",
    "tech_T1204",
    "tech_T1210",
@@ -210,32 +430,61 @@
    "nuniq_State",
    "nuniq_City"
   ],
+  "unresolved_share": [
+   "unres_share_Ip_CountryCode",
+   "unres_share_Ip_State",
+   "unres_share_Mailbox_AccountSid",
+   "unres_share_Mailbox_AccountUpn",
+   "unres_share_Mailbox_AccountObjectId",
+   "unres_share_RegistryValue_RegistryKey",
+   "unres_share_RegistryValue_RegistryValueName",
+   "unres_share_RegistryValue_RegistryValueData",
+   "unres_share_CloudApplication_ApplicationId",
+   "unres_share_File_Sha256",
+   "unres_share_File_FolderPath",
+   "unres_share_MailMessage_NetworkMessageId",
+   "unres_share_Machine_DeviceId",
+   "unres_share_Machine_OSFamily",
+   "unres_share_User_AccountSid",
+   "unres_share_User_AccountUpn",
+   "unres_share_User_AccountObjectId",
+   "unres_share_Process_Sha256",
+   "unres_share_Process_FileName"
+  ],
   "unresolved": [
    "unres_Ip_CountryCode",
    "unres_Ip_State",
-   "unres_Ip_City",
+   "unres_Mailbox_AccountSid",
+   "unres_Mailbox_AccountUpn",
+   "unres_Mailbox_AccountObjectId",
+   "unres_RegistryValue_RegistryKey",
+   "unres_RegistryValue_RegistryValueName",
+   "unres_RegistryValue_RegistryValueData",
+   "unres_CloudApplication_ApplicationId",
+   "unres_File_Sha256",
+   "unres_File_FolderPath",
+   "unres_MailMessage_NetworkMessageId",
+   "unres_Machine_DeviceId",
+   "unres_Machine_OSFamily",
    "unres_User_AccountSid",
    "unres_User_AccountUpn",
    "unres_User_AccountObjectId",
    "unres_Process_Sha256",
    "unres_Process_FileName",
-   "unres_Process_FolderPath",
-   "unres_MailMessage_NetworkMessageId",
-   "unres_Machine_DeviceId",
-   "unres_Machine_OSFamily",
-   "unres_Machine_OSVersion",
-   "unres_RegistryValue_RegistryKey",
-   "unres_RegistryValue_RegistryValueName",
-   "unres_RegistryValue_RegistryValueData",
-   "unres_Mailbox_AccountSid",
-   "unres_Mailbox_AccountUpn",
-   "unres_Mailbox_AccountObjectId",
-   "unres_Mailbox_AccountName",
-   "unres_CloudApplication_ApplicationId",
-   "unres_File_Sha256",
-   "unres_File_FolderPath"
+   "unres_Process_FolderPath"
   ]
  },
+ "dropped_near_duplicates": {
+  "unres_Ip_City": "unres_Ip_State",
+  "unres_Mailbox_AccountName": "unres_Mailbox_AccountSid",
+  "tech_T1012": "unres_RegistryValue_RegistryValueData",
+  "unres_Machine_OSVersion": "unres_Machine_OSFamily",
+  "unres_share_Ip_City": "unres_share_Ip_State",
+  "unres_share_Mailbox_AccountName": "unres_share_Mailbox_AccountSid",
+  "unres_share_Machine_OSVersion": "unres_share_Machine_OSFamily",
+  "unres_share_Process_FolderPath": "unres_share_Process_Sha256"
+ },
+ "dropped_constant": [],
  "vocabularies": {
   "category": [
    "InitialAccess",
@@ -403,6 +652,62 @@
     "City"
    ],
    [
+    "Mailbox",
+    "AccountSid"
+   ],
+   [
+    "Mailbox",
+    "AccountUpn"
+   ],
+   [
+    "Mailbox",
+    "AccountObjectId"
+   ],
+   [
+    "Mailbox",
+    "AccountName"
+   ],
+   [
+    "RegistryValue",
+    "RegistryKey"
+   ],
+   [
+    "RegistryValue",
+    "RegistryValueName"
+   ],
+   [
+    "RegistryValue",
+    "RegistryValueData"
+   ],
+   [
+    "CloudApplication",
+    "ApplicationId"
+   ],
+   [
+    "File",
+    "Sha256"
+   ],
+   [
+    "File",
+    "FolderPath"
+   ],
+   [
+    "MailMessage",
+    "NetworkMessageId"
+   ],
+   [
+    "Machine",
+    "DeviceId"
+   ],
+   [
+    "Machine",
+    "OSFamily"
+   ],
+   [
+    "Machine",
+    "OSVersion"
+   ],
+   [
     "User",
     "AccountSid"
    ],
@@ -424,62 +729,6 @@
    ],
    [
     "Process",
-    "FolderPath"
-   ],
-   [
-    "MailMessage",
-    "NetworkMessageId"
-   ],
-   [
-    "Machine",
-    "DeviceId"
-   ],
-   [
-    "Machine",
-    "OSFamily"
-   ],
-   [
-    "Machine",
-    "OSVersion"
-   ],
-   [
-    "RegistryValue",
-    "RegistryKey"
-   ],
-   [
-    "RegistryValue",
-    "RegistryValueName"
-   ],
-   [
-    "RegistryValue",
-    "RegistryValueData"
-   ],
-   [
-    "Mailbox",
-    "AccountSid"
-   ],
-   [
-    "Mailbox",
-    "AccountUpn"
-   ],
-   [
-    "Mailbox",
-    "AccountObjectId"
-   ],
-   [
-    "Mailbox",
-    "AccountName"
-   ],
-   [
-    "CloudApplication",
-    "ApplicationId"
-   ],
-   [
-    "File",
-    "Sha256"
-   ],
-   [
-    "File",
     "FolderPath"
    ]
   ]

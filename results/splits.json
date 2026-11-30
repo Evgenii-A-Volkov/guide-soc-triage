@@ -4,6 +4,11 @@
   "largest": 1729,
   "share_incidents_in_components_ge2": 0.2846
  },
+ "components_all": {
+  "n": 709461,
+  "largest": 2878,
+  "test_incidents_sharing_alert_with_another_test_incident": 84019
+ },
  "calibration": {
   "n": 70711,
   "class_shares": {
@@ -11,19 +16,20 @@
    "FalsePositive": 0.3033,
    "TruePositive": 0.2058
   },
+  "train_proper_n": 636397,
   "train_proper_class_shares": {
    "BenignPositive": 0.4901,
    "FalsePositive": 0.304,
    "TruePositive": 0.2059
   }
  },
- "fold_comp": {
+ "fold_official": {
   "sizes": [
-   141421,
-   141426,
-   141420,
-   141420,
-   141421
+   127281,
+   127278,
+   127279,
+   127278,
+   127281
   ],
   "TP_share": [
    0.2059,
@@ -35,11 +41,11 @@
  },
  "fold_incident": {
   "sizes": [
-   141422,
-   141422,
-   141422,
-   141421,
-   141421
+   127280,
+   127280,
+   127279,
+   127279,
+   127279
   ],
   "TP_share": [
    0.2059,
@@ -51,32 +57,92 @@
  },
  "fold_org": {
   "sizes": [
-   141421,
-   141418,
-   141420,
-   141426,
-   141423
+   162925,
+   119130,
+   85261,
+   167323,
+   101758
   ],
   "TP_share": [
-   0.2059,
-   0.2059,
-   0.2059,
-   0.2059,
-   0.2059
+   0.2569,
+   0.1962,
+   0.1552,
+   0.1757,
+   0.2277
   ],
   "orgs": [
-   1048,
-   1083,
-   1079,
-   1051,
-   1079
+   1047,
+   1047,
+   1046,
+   1046,
+   1046
   ],
   "largest_org_share": [
-   0.202,
-   0.13,
-   0.127,
-   0.114,
-   0.096
+   0.099,
+   0.059,
+   0.044,
+   0.153,
+   0.163
+  ]
+ },
+ "fold_org_s1": {
+  "sizes": [
+   126134,
+   117606,
+   178051,
+   99377,
+   115229
+  ],
+  "TP_share": [
+   0.2248,
+   0.2458,
+   0.2365,
+   0.1515,
+   0.1442
+  ],
+  "orgs": [
+   1047,
+   1047,
+   1046,
+   1046,
+   1046
+  ],
+  "largest_org_share": [
+   0.129,
+   0.072,
+   0.144,
+   0.049,
+   0.075
+  ]
+ },
+ "fold_org_s2": {
+  "sizes": [
+   88523,
+   103562,
+   97453,
+   165991,
+   180868
+  ],
+  "TP_share": [
+   0.2302,
+   0.2567,
+   0.2451,
+   0.1926,
+   0.156
+  ],
+  "orgs": [
+   1047,
+   1047,
+   1046,
+   1046,
+   1046
+  ],
+  "largest_org_share": [
+   0.094,
+   0.085,
+   0.048,
+   0.1,
+   0.142
   ]
  },
  "temporal": {
@@ -97,22 +163,24 @@
   }
  },
  "test_slices": {
-  "shares_alert": 0.2858,
-  "duplicate": 0.2843,
-  "memory_free": 0.5339,
-  "seen_org_sig": 0.9761,
-  "seen_org": 0.9985,
+  "shares_alert": 0.2601,
+  "duplicate": 0.2756,
+  "memory_free": 0.5553,
+  "seen_org_sig": 0.9746,
+  "seen_org": 0.9983,
   "n": 303220,
   "alert_x_duplicate": {
    "false": {
-    "false": 161902,
-    "true": 55122
+    "false": 168387,
+    "true": 51273
    },
    "true": {
-    "false": 54661,
-    "true": 31535
+    "false": 55961,
+    "true": 27599
    }
   }
  },
- "check_components_within_one_fold": true
+ "check_components_within_one_fold": true,
+ "check_apply_rows_have_no_fold": true,
+ "check_every_incident_has_component_all": true
 }
