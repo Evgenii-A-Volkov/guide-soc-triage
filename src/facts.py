@@ -78,6 +78,16 @@ def group_disagreement(df, keys):
             "groups": int(len(gg))}
 
 
+def shuffle_within(y, groups, rng):
+    """y permuted inside each group (class counts per group are kept): rows sorted by (group, random key) give their
+    grades to the rows sorted by group."""
+    by_group = np.argsort(groups, kind="stable")
+    shuffled = np.lexsort((rng.random(len(groups)), groups))
+    out = np.empty_like(y)
+    out[by_group] = y[shuffled]
+    return out
+
+
 def detector_habits(det, org, y, cell_code, cell_det, cell_org):
     """Habit statistics of single-detector labeled incidents (arrays det, org, y in 0=BP 1=FP 2=TP; cell_code = the
     incident's (det, org) cell, cell_det / cell_org = each cell's detector and org). Returns (flip count,
@@ -153,22 +163,13 @@ def main():
     cell_code, cells = pd.factorize(pd.MultiIndex.from_arrays([det, org]))
     cell_det, cell_org = cells.get_level_values(0).to_numpy(), cells.get_level_values(1).to_numpy()
     obs = detector_habits(det, org, y, cell_code, cell_det, cell_org)
-
-    def shuffle_within(groups, rng):
-        """y permuted inside each group: rows sorted by (group, random key) receive the grades of rows sorted by group."""
-        by_group = np.argsort(groups, kind="stable")
-        shuffled = np.lexsort((rng.random(len(groups)), groups))
-        out = np.empty_like(y)
-        out[by_group] = y[shuffled]
-        return out
-
     rng = np.random.default_rng(SEED)
     null_flip, null_agree = [], []
     for _ in range(N_PERM):
         # null for flips: grades shuffled across orgs WITHIN each detector (keeps each detector's overall rate)
-        null_flip.append(detector_habits(det, org, shuffle_within(det, rng), cell_code, cell_det, cell_org)[0])
+        null_flip.append(detector_habits(det, org, shuffle_within(y, det, rng), cell_code, cell_det, cell_org)[0])
         # null for order agreement: grades shuffled across detectors WITHIN each org (keeps each org's habit)
-        null_agree.append(detector_habits(det, org, shuffle_within(org, rng), cell_code, cell_det, cell_org)[2])
+        null_agree.append(detector_habits(det, org, shuffle_within(y, org, rng), cell_code, cell_det, cell_org)[2])
     # permutation p-value: (1 + #null >= observed) / (1 + permutations)
     p_flip = (1 + sum(v >= obs[0] for v in null_flip)) / (1 + N_PERM)
     p_agree = (1 + sum(v >= obs[2] for v in null_agree)) / (1 + N_PERM)
@@ -180,7 +181,8 @@ def main():
         {"pairs": obs[4], "mean_agreement": round(obs[2], 4), "share_pairs_ge_0.8": round(obs[3], 4),
          "null_mean": round(float(np.mean(null_agree)), 4), "null_sd": round(float(np.std(null_agree)), 4),
          "null_max": round(float(np.max(null_agree)), 4), "p_value": round(p_agree, 4), "permutations": N_PERM},
-        "0.5 = no global order; null = grades shuffled across detectors within org")
+        "mean over detector pairs of the share of orgs (running both, TP rates differing) that order the pair like the "
+        "majority of those orgs; >= 0.5 by construction; null = grades shuffled across detectors within org")
 
     print("\n[5] organization purity (train, orgs with >= 20 incidents)")
     org_n = tr.groupby("OrgId").size()

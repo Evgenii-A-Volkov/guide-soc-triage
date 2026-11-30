@@ -34,8 +34,11 @@ def main():
     names = [s[0] for s in STEPS]
     first = names.index(sys.argv[sys.argv.index("--from") + 1]) if "--from" in sys.argv else 0
     env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
-    log = {"machine": {"platform": platform.platform(), "processor": platform.processor(),
-                       "cpus": os.cpu_count(), "python": platform.python_version()}, "steps": []}
+    import psutil
+    log = {"machine": {"platform": platform.platform(), "processor": platform.processor(), "cpus": os.cpu_count(),
+                       "ram_gb": round(psutil.virtual_memory().total / 2 ** 30, 1), "python": platform.python_version(),
+                       "note": "the machine is shared with other long jobs; times are wall-clock under that load"},
+           "first_step": STEPS[first][0], "steps": []}
     total = time.time()
     for name, cmd in STEPS[first:]:
         start = time.time()

@@ -24,8 +24,9 @@ Feature groups
                of another type, which only means "not this entity"
     verdict    rows per LastVerdict / SuspicionLevel / AntispamDirection value; ThreatFamily, Roles, ResourceType rows
     unresolved_share  the same as a share of the type's rows (NaN if the incident has no rows of that type)
-    size_24h   sizes counted only over the first 24 h after the first evidence: what an analyst sees at triage, and
-               free of the right-censoring at the end of data collection (June 17)
+    size_24h   sizes counted only over the first 24 h after the first evidence: a control for the right-censoring at
+               the end of data collection (June 17); still censored for incidents that start within 24 h of the end.
+               The task itself is grading the incident at close, so whole-incident sizes stay the main block.
     time       weekend flag and span in calendar days. Timestamps carry ~3 h noise, so nothing finer than a day
                is used. The day itself (first_day, first_weekday) is kept as METADATA for splits, not as a feature.
 Near-duplicate columns (|corr| >= 0.999 on a train sample) and constant columns are dropped by rule; the list of

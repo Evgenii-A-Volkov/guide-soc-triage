@@ -82,7 +82,7 @@
       "p_value": 0.005,
       "permutations": 200
     },
-    "note": "0.5 = no global order; null = grades shuffled across detectors within org"
+    "note": "mean over detector pairs of the share of orgs (running both, TP rates differing) that order the pair like the majority of those orgs; >= 0.5 by construction; null = grades shuffled across detectors within org"
   },
   "org_purity": {
     "orgs_ge20": 1867,

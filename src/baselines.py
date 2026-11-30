@@ -25,6 +25,12 @@ Evaluation sets
                                     information a train OOF row has; memory features use this variant
 Test slices: all, shares_alert, duplicate, memory_free, unseen (OrgId, signature). Information view: train OOF
 cross-entropy (bits) of the smoothed estimates at each level of the hierarchy.
+Log-loss: "lookup" is a hard rule and has none; "org" / "signature" log-loss is that of their smoothed estimates.
+
+Comparing a learned model with the lookup (rule for stage 2): a model fit on train-proper has seen the test incident's
+alert-component neighbours and exact duplicates through identical feature vectors, so its official test score is
+compared with the lookup's PLAIN test score (0.927), its CV out-of-fold score with the lookup's OOF score, and both
+on the memory-free slice; never a model's official test score with the component-blind lookup.
 """
 import json
 import time
@@ -159,10 +165,10 @@ def main():
             "global": (np.full(len(sp), int(np.argmax(prior))), np.tile(prior, (len(sp), 1))),
             "org": (np.where(lv["org"].sum(1) > 0, lv["org"].argmax(1), int(np.argmax(prior))), probs["org"]),
             "signature": (np.where(lv["sig"].sum(1) > 0, lv["sig"].argmax(1), int(np.argmax(prior))), probs["sig"]),
-            "lookup": (majority_backoff(lv, prior), probs["org_sig"]),
+            "lookup": (majority_backoff(lv, prior), None),        # a hard rule: no probabilities, no log-loss
             "smoothed": (probs["org_sig"].argmax(1), probs["org_sig"]),
         }
-        if evalset.startswith("test"):
+        if evalset == "test plain":                               # the vote uses plain alert sharing by definition
             p = models["smoothed"][0].copy()
             p[vote >= 0] = vote[vote >= 0]
             models["smoothed + alert vote (optimistic)"] = (p, None)

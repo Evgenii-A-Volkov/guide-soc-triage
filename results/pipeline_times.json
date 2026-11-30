@@ -3,37 +3,48 @@
   "platform": "Windows-11-10.0.26200-SP0",
   "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
   "cpus": 24,
-  "python": "3.12.10"
+  "ram_gb": 63.9,
+  "python": "3.12.10",
+  "note": "the machine is shared with other long jobs; times are wall-clock under that load"
  },
+ "first_step": "build_data",
  "steps": [
   {
+   "step": "build_data",
+   "seconds": 46.6
+  },
+  {
+   "step": "verify_data",
+   "seconds": 5.9
+  },
+  {
+   "step": "clean",
+   "seconds": 58.3
+  },
+  {
    "step": "features",
-   "seconds": 131.2
+   "seconds": 134.3
   },
   {
    "step": "splits",
-   "seconds": 98.2
+   "seconds": 121.2
   },
   {
    "step": "facts",
-   "seconds": 489.6
+   "seconds": 91.3
   },
   {
    "step": "baselines",
-   "seconds": 319.8
+   "seconds": 346.5
   },
   {
    "step": "tests",
-   "seconds": 2.6
-  },
-  {
-   "step": "tests_memory",
-   "seconds": 1.1
+   "seconds": 36.0
   },
   {
    "step": "eda_notebook",
-   "seconds": 69.4
+   "seconds": 60.0
   }
  ],
- "total_seconds": 1112.0
+ "total_seconds": 900.2
 }
