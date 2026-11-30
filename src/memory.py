@@ -13,8 +13,15 @@ Which labels an incident may see is set by its fold:
 Component-blind (official protocol): blind_links = (iid, component_all), the label-free alert components over
 train AND test. A test incident then never sees a train incident of its own component, which mirrors what
 train rows get from component folds. Blinding only direct alert twins is not enough: two-hop component-mates
-agree with the incident's grade 99% of the time (observer review 2026-11-29). Under temporal / label-delay
-protocols earlier alerts are legitimate memory and the past-only rule (stage 2) replaces folds.
+agree with the incident's grade 99% of the time (observer review 2026-11-29).
+
+Past-only mode (delay = d, temporal and label-delay protocols): folds are ignored; a labeled reference incident
+(fold >= 0) is visible to a target incident iff reference.last_day + d < target.first_day. d = 0 means the label
+is known the day after the reference incident's last evidence; incidents of the same day never see each other
+(timestamps are noised by hours, so order within a day is unknown). The rule holds for every row, training rows
+included, and an incident never sees its own label. Earlier alerts of the same component are legitimate memory
+here (a SOC has them), so blind_links is not used. The smoothing prior is past-only too: the class shares of the
+references visible on the target's first day, add-one smoothed.
 
 The links table maps incidents to keys (many-to-many). Counts are aggregated per key, so popular keys do not
 create pairwise joins; only the blind correction joins incident pairs (bounded by component size).
@@ -55,11 +62,66 @@ def _con():
     return con
 
 
-def memory_features(inc, links, name, blind_links=None, exclude_same_org=False, alpha=ALPHA):
-    """inc: DataFrame with iid (unique int), OrgId, y (class label or None), fold (int, -1 = apply-only).
-    links: DataFrame (iid, key) with int64 keys. blind_links: DataFrame (iid, key) whose shared keys mark
-    references an apply-only row must not see (component-blind). exclude_same_org: only other organizations'
-    labels count (cross-org memory). Returns a DataFrame indexed by iid in the order of inc."""
+def past_counts(ref_key, ref_y, ref_avail, tgt_key, tgt_day, k=len(CLASSES)):
+    """(len(tgt_key), k) counts of references with the same key and ref_avail <= tgt_day, per class.
+    Keys: any hashable ints; days: ints. Exact counts by binary search on sorted (key, day) codes."""
+    codes_all, _ = pd.factorize(np.concatenate([np.asarray(ref_key), np.asarray(tgt_key)]))
+    rk, tk = codes_all[:len(ref_key)].astype(np.int64), codes_all[len(ref_key):].astype(np.int64)
+    ref_avail, tgt_day, ref_y = np.asarray(ref_avail), np.asarray(tgt_day), np.asarray(ref_y)
+    out = np.zeros((len(tk), k))
+    if len(rk) == 0 or len(tk) == 0:
+        return out
+    lo = min(ref_avail.min(), tgt_day.min())
+    span = int(max(ref_avail.max(), tgt_day.max()) - lo + 2)
+    hi = tk * span + (tgt_day - lo)
+    base = tk * span
+    for c in range(k):
+        m = ref_y == c
+        codes = np.sort(rk[m] * span + (ref_avail[m] - lo))
+        out[:, c] = np.searchsorted(codes, hi, side="right") - np.searchsorted(codes, base, side="left")
+    return out
+
+
+def past_prior(ref_y, ref_avail, tgt_day, k=len(CLASSES)):
+    """Per-target class shares of the references visible on the target's day, add-one smoothed."""
+    n = past_counts(np.zeros(len(ref_y), np.int64), ref_y, ref_avail, np.zeros(len(tgt_day), np.int64), tgt_day, k)
+    return (n + 1) / (n.sum(axis=1, keepdims=True) + k)
+
+
+def _past_per_key(inc, links, delay, exclude_same_org):
+    """Past-only reference counts per (iid, key) link and the per-incident past prior."""
+    i = inc[["iid", "OrgId", "fold", "first_day", "last_day"]].copy()
+    i["y"] = inc["y"].map(Y_CODE)
+    ref = i["y"].notna() & (i["fold"] >= 0)
+    lk = links[["iid", "key"]].drop_duplicates().merge(i, on="iid", how="inner")
+    r = lk[lk["iid"].isin(i.loc[ref, "iid"])]
+    r_avail = r["last_day"].to_numpy() + delay + 1
+    r_y = r["y"].astype(int).to_numpy()
+    n = past_counts(r["key"].to_numpy(), r_y, r_avail, lk["key"].to_numpy(), lk["first_day"].to_numpy())
+    if exclude_same_org:
+        rko = pd.MultiIndex.from_arrays([r["key"].to_numpy(), r["OrgId"].to_numpy()])
+        tko = pd.MultiIndex.from_arrays([lk["key"].to_numpy(), lk["OrgId"].to_numpy()])
+        codes, _ = pd.factorize(rko.append(tko))
+        n -= past_counts(codes[:len(r)], r_y, r_avail, codes[len(r):], lk["first_day"].to_numpy())
+    per_key = pd.DataFrame({"iid": lk["iid"].to_numpy(), "key": lk["key"].to_numpy(),
+                            "n0": n[:, 0], "n1": n[:, 1], "n2": n[:, 2]})
+    rr = i[ref]
+    prior = past_prior(rr["y"].astype(int).to_numpy(), rr["last_day"].to_numpy() + delay + 1, i["first_day"].to_numpy())
+    return per_key, pd.DataFrame(prior, index=i["iid"].to_numpy())
+
+
+def memory_features(inc, links, name, blind_links=None, exclude_same_org=False, alpha=ALPHA, delay=None):
+    """inc: DataFrame with iid (unique int), OrgId, y (class label or None), fold (int, -1 = apply-only);
+    with delay also first_day and last_day (int days). links: DataFrame (iid, key) with int64 keys.
+    blind_links: DataFrame (iid, key) whose shared keys mark references an apply-only row must not see
+    (component-blind, fold mode only). exclude_same_org: only other organizations' labels count (cross-org
+    memory). delay: None = fold mode; d >= 0 = past-only mode (module docstring). Returns a DataFrame indexed
+    by iid in the order of inc."""
+    if delay is not None:
+        if blind_links is not None:
+            raise ValueError("past-only mode has no component blinding: earlier alerts are legitimate memory")
+        per_key, prior = _past_per_key(inc, links, delay, exclude_same_org)
+        return _aggregate(inc, per_key, prior, name, alpha)
     if blind_links is not None and exclude_same_org:
         raise ValueError("cross-org memory already excludes every same-org reference; blind_links is not supported")
     if inc.loc[inc["fold"] < 0, "iid"].isin(inc.loc[inc["fold"] >= 0, "iid"]).any():
@@ -116,11 +178,17 @@ def memory_features(inc, links, name, blind_links=None, exclude_same_org=False, 
     con.close()
     prior = i.loc[(i["fold"] >= 0) & i["y"].notna(), "y"].astype(int).value_counts(normalize=True)
     prior = prior.reindex(range(len(CLASSES)), fill_value=0).to_numpy()
+    prior = pd.DataFrame(np.tile(prior, (len(i), 1)), index=i["iid"].to_numpy())
+    return _aggregate(inc, per_key, prior, name, alpha)
 
+
+def _aggregate(inc, per_key, prior, name, alpha):
+    """per_key: (iid, key, n0, n1, n2) reference counts; prior: DataFrame (iid -> K class shares)."""
     per_key["n"] = per_key[["n0", "n1", "n2"]].sum(axis=1)
     hit = per_key[per_key["n"] > 0].copy()
-    hit["tp"] = (hit["n2"] + alpha * prior[2]) / (hit["n"] + alpha)
-    hit["fp"] = (hit["n1"] + alpha * prior[1]) / (hit["n"] + alpha)
+    pk = prior.reindex(hit["iid"].to_numpy()).to_numpy()
+    hit["tp"] = (hit["n2"].to_numpy() + alpha * pk[:, 2]) / (hit["n"].to_numpy() + alpha)
+    hit["fp"] = (hit["n1"].to_numpy() + alpha * pk[:, 1]) / (hit["n"].to_numpy() + alpha)
     agg = per_key.groupby("iid")[["n0", "n1", "n2", "n"]].sum()
     hg = hit.groupby("iid")
     agg["keys_hit"] = hg.size()
@@ -128,8 +196,9 @@ def memory_features(inc, links, name, blind_links=None, exclude_same_org=False, 
         agg[f"{c}_mean"], agg[f"{c}_max"], agg[f"{c}_min"] = hg[c].mean(), hg[c].max(), hg[c].min()
     out = pd.DataFrame(index=pd.Index(inc["iid"].to_numpy(), name="iid")).join(agg)
     out[["n0", "n1", "n2", "n", "keys_hit"]] = out[["n0", "n1", "n2", "n", "keys_hit"]].fillna(0)
+    pr = prior.reindex(out.index).to_numpy()
     for k, short in enumerate(["BP", "FP", "TP"]):
-        out[f"rate_{short}"] = (out[f"n{k}"] + alpha * prior[k]) / (out["n"] + alpha)
+        out[f"rate_{short}"] = (out[f"n{k}"].to_numpy() + alpha * pr[:, k]) / (out["n"].to_numpy() + alpha)
     out["n_log"] = np.log1p(out["n"])
     out = out[["n", "n_log", "keys_hit", "rate_BP", "rate_FP", "rate_TP",
                "tp_mean", "tp_max", "tp_min", "fp_mean", "fp_max", "fp_min"]]

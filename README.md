@@ -16,7 +16,7 @@ requirements.txt   pinned library versions (Python 3.12)
 data/raw/          original Kaggle CSVs (not in git, see "Data" below)
 data/processed/    DuckDB database and Parquet files built by src/build_data.py (not in git)
 notebooks/         EDA notebook (01_eda.ipynb)
-src/               data build, verification, cleaning, features, splits, baselines, metrics
+src/               data build, verification, cleaning, features, splits, baselines, label delay, memory features, metrics
 tests/             checks of the metric and memory-feature code
 models/            trained models (large binaries are not committed)
 results/           figures, metric tables, logs
@@ -65,8 +65,11 @@ The steps, in order (each can also be run alone):
 | 5 | `python -m src.splits` | `data/processed/splits.parquet`; `results/splits.json` | calibration slice, alert-component / incident / organization folds, temporal periods, test slices |
 | 6 | `python -m src.facts` | `results/facts.json` | descriptive facts on labeled train and label-free test quantities, with permutation chance levels |
 | 7 | `python -m src.baselines` | `results/baselines.json`, `.csv` | lookup baselines with bootstrap CIs: train out-of-fold, calibration and test, by test slice |
-| 8 | `python -m pytest` | - | `tests/`: metric code vs scikit-learn; memory features vs brute force |
-| 9 | `jupyter nbconvert --to notebook --execute --inplace notebooks/01_eda.ipynb` | `results/figures/eda_*.png`, `results/drift_*.csv` | exploratory data analysis (report sections 3-4) |
+| 8 | `python -m src.label_delay` | `results/label_delay.json`, `.csv`, `label_delay_days.csv`, `figures/label_delay_curve.png` | the lookup when labels come only from the past: label delay d = 0, 1, 3, 7 days, rolling and frozen-at-cut memory, per-day curve |
+| 9 | `python -m src.memory_sets official` (also `delay <d>`, `org`) | `data/processed/memory_<protocol>.parquet`; `results/memory_sets.json` | memory features per protocol: (org, detector set), detector set, alert, entity memory per family inside the org and across orgs |
+| 10 | `python -m src.check_nested` | `results/check_nested.json` | does out-of-fold memory leak the evaluation fold's labels into CV scores (nested cross-fitting on one fold) |
+| 11 | `python -m pytest` | - | `tests/`: metric code vs scikit-learn; memory features vs brute force (fold, component-blind, cross-org and past-only modes) |
+| 12 | `jupyter nbconvert --to notebook --execute --inplace notebooks/01_eda.ipynb` | `results/figures/eda_*.png`, `results/drift_*.csv` | exploratory data analysis (report sections 3-4) |
 
 Shared modules: `src/metrics.py` (macro-F1, per-class scores, clustered bootstrap CIs, paired bootstrap, slice
 decomposition), `src/memory.py` (cross-fitted "memory" features from earlier grades, component-blind for apply-only

@@ -92,7 +92,8 @@ def hierarchy(levels, prior, alpha):
 
 
 def majority_backoff(levels, prior):
-    pred = np.full(len(levels["org_sig"]), int(np.argmax(prior)))
+    """prior: (K,) or per-row (n, K) class shares; its argmax is the fallback when no level has a reference."""
+    pred = np.broadcast_to(prior, levels["org_sig"].shape).argmax(axis=1)
     decided = np.zeros(len(pred), dtype=bool)
     for name in ["org_sig", "sig", "org"]:
         n = levels[name]
