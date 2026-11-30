@@ -1,0 +1,167 @@
+"""Label-free incident features from the clean evidence tables.
+
+Usage (from the repository root, after python -m src.clean):
+    python -m src.features
+
+Output: data/processed/features.parquet, one row per incident of both splits, plus
+results/features_schema.json (feature groups and vocabularies).
+
+Nothing here looks at labels, so the same code serves every protocol. Vocabularies (which detectors,
+techniques and entity types get their own column) are fixed on train incidents by frequency only.
+Label-based "memory" features live in src/memory.py, because they depend on the protocol's reference set.
+
+Feature groups
+    keys       split, OrgId, IncidentId, IncidentGrade (target, not a feature), Usage
+    signature  sorted set of DetectorIds (string) - a categorical / lookup key
+    size       evidence rows, alerts, detectors, alert titles, entity types, categories, techniques
+    category   distinct alerts per MITRE category (20)
+    technique  distinct alerts per base MITRE technique (T1078.004 -> T1078), frequent ones
+    detector   indicator per frequent DetectorId
+    entity     evidence rows per frequent EntityType; Impacted / Related rows
+    distinct   distinct real entities per id column (placeholders are NULL after cleaning)
+    unresolved rows of an entity type whose own id column is NULL (Machine without DeviceId / OS, Ip without
+               geo, File without Sha256 ...): "the entity was seen but not resolved", unlike a NULL on a row
+               of another type, which only means "not this entity"
+    verdict    rows per LastVerdict / SuspicionLevel / AntispamDirection value; ThreatFamily, Roles, ResourceType rows
+    time       day of first evidence (days since 2024-06-01, can be negative), weekday, span in calendar days.
+               Timestamps carry ~3 h noise, so nothing finer than a day is used.
+"""
+import json
+import time
+
+import duckdb
+
+from src.build_data import sql_path
+from src.clean import ENTITY_ID_COLS
+from src.config import DB_PATH, PROCESSED_DIR, RESULTS_DIR
+
+MIN_INCIDENT_SHARE = 0.001     # a vocabulary item needs >= 0.1% of train incidents
+MIN_DETECTOR_SHARE = 0.002     # detectors: >= 0.2% of train incidents
+DAY0 = "2024-06-01"
+
+
+def q(con, sql):
+    return con.execute(sql).fetchall()
+
+
+def safe(name):
+    return "".join(ch if ch.isalnum() else "_" for ch in str(name))
+
+
+def lit(v):
+    """SQL literal for a vocabulary value."""
+    return str(v) if isinstance(v, int) else "'" + str(v).replace("'", "''") + "'"
+
+
+def vocabulary(con, expr, min_share, from_sql="train_clean"):
+    """Values of expr present in >= min_share of train incidents, most frequent first."""
+    n = q(con, "SELECT count(DISTINCT (OrgId, IncidentId)) FROM train_clean")[0][0]
+    rows = q(con, f"""SELECT v, count(*) k FROM (SELECT DISTINCT OrgId, IncidentId, {expr} AS v FROM {from_sql})
+                      WHERE v IS NOT NULL GROUP BY v HAVING count(*) >= {min_share * n} ORDER BY k DESC, v""")
+    return [r[0] for r in rows]
+
+
+def main():
+    start = time.time()
+    con = duckdb.connect(str(DB_PATH))
+    con.execute("SET threads = 16")
+    con.execute("""CREATE OR REPLACE TEMP VIEW ev AS
+        SELECT 'train' AS split, * , NULL::VARCHAR AS Usage FROM train_clean
+        UNION ALL BY NAME SELECT 'test' AS split, * FROM test_clean""")
+    # technique tokens, one row per (incident, alert, base technique)
+    con.execute("""CREATE OR REPLACE TEMP TABLE tech AS
+        SELECT DISTINCT split, OrgId, IncidentId, AlertId,
+               split_part(trim(unnest(string_split(MitreTechniques, ';'))), '.', 1) AS t
+        FROM ev WHERE MitreTechniques IS NOT NULL""")
+
+    vocab = {
+        "category": vocabulary(con, "Category", 0.0),
+        "technique": vocabulary(con, "t", MIN_INCIDENT_SHARE, "(SELECT * FROM tech WHERE split = 'train')"),
+        "detector": vocabulary(con, "DetectorId", MIN_DETECTOR_SHARE),
+        "entity_type": vocabulary(con, "EntityType", MIN_INCIDENT_SHARE),
+        "last_verdict": ["Malicious", "Suspicious", "NoThreatsFound"],
+        "suspicion_level": ["Suspicious", "Incriminated"],
+        "antispam": ["Inbound", "Intraorg", "Outbound"],
+    }
+    vocab["detector"] = [int(d) for d in vocab["detector"]]
+    # "own-type" pairs: an id column is filled on >= 10% (but not all) rows of a frequent entity type in train.
+    # A NULL there means the entity was not resolved (Machine without DeviceId / OS, Ip without geo, ...).
+    types = ", ".join(lit(v) for v in vocab["entity_type"])
+    fill = ", ".join(f"avg(({c} IS NOT NULL)::DOUBLE) AS {c}" for c in ENTITY_ID_COLS)
+    shares = con.execute(f"SELECT EntityType, {fill} FROM train_clean WHERE EntityType IN ({types}) GROUP BY 1").df()
+    vocab["unresolved"] = [[r.EntityType, c] for r in shares.itertuples() for c in ENTITY_ID_COLS
+                           if 0.10 <= getattr(r, c) <= 0.99]
+    print({k: len(v) for k, v in vocab.items()}, flush=True)
+
+    parts = []
+    parts += [f"count(*) FILTER (WHERE EntityType = {lit(t)} AND {c} IS NULL) AS unres_{safe(t)}_{c}"
+              for t, c in vocab["unresolved"]]
+    parts += [f"count(DISTINCT AlertId) FILTER (WHERE Category = {lit(v)}) AS cat_{safe(v)}" for v in vocab["category"]]
+    parts += [f"max((DetectorId = {v})::INT) AS det_{v}" for v in vocab["detector"]]
+    parts += [f"count(*) FILTER (WHERE EntityType = {lit(v)}) AS ent_{safe(v)}" for v in vocab["entity_type"]]
+    parts += [f"count(DISTINCT {c}) AS nuniq_{c}" for c in ENTITY_ID_COLS]
+    parts += [f"count(*) FILTER (WHERE LastVerdict = {lit(v)}) AS verdict_{v}" for v in vocab["last_verdict"]]
+    parts += [f"count(*) FILTER (WHERE SuspicionLevel = {lit(v)}) AS susp_{v}" for v in vocab["suspicion_level"]]
+    parts += [f"count(*) FILTER (WHERE AntispamDirection = {lit(v)}) AS antispam_{v}" for v in vocab["antispam"]]
+    base = ",\n               ".join(parts)
+    tech_parts = ",\n               ".join(
+        f"count(DISTINCT AlertId) FILTER (WHERE t = {lit(v)}) AS tech_{safe(v)}" for v in vocab["technique"])
+
+    con.execute(f"""CREATE OR REPLACE TEMP TABLE feat AS
+        WITH inc AS (
+            SELECT split, OrgId, IncidentId,
+               any_value(IncidentGrade) AS IncidentGrade, any_value(Usage) AS Usage,
+               string_agg(DISTINCT DetectorId::VARCHAR, ';' ORDER BY DetectorId::VARCHAR) AS signature,
+               count(*) AS n_evidence, count(DISTINCT AlertId) AS n_alerts, count(DISTINCT DetectorId) AS n_detectors,
+               count(DISTINCT AlertTitle) AS n_titles, count(DISTINCT EntityType) AS n_entity_types,
+               count(DISTINCT Category) AS n_categories,
+               count(*) FILTER (WHERE EvidenceRole = 'Impacted') AS n_impacted,
+               count(*) FILTER (WHERE EvidenceRole = 'Related') AS n_related,
+               count(*) FILTER (WHERE MitreTechniques IS NOT NULL) AS n_rows_with_mitre,
+               count(*) FILTER (WHERE ThreatFamily IS NOT NULL) AS n_threat_family,
+               count(DISTINCT ThreatFamily) AS nuniq_threat_family,
+               count(*) FILTER (WHERE Roles IS NOT NULL) AS n_roles,
+               count(*) FILTER (WHERE ResourceType IS NOT NULL) AS n_resource_type,
+               date_diff('day', DATE '{DAY0}', min(Timestamp)::DATE) AS first_day,
+               dayofweek(min(Timestamp)) AS first_weekday,
+               date_diff('day', min(Timestamp)::DATE, max(Timestamp)::DATE) AS span_days,
+               {base}
+            FROM ev GROUP BY split, OrgId, IncidentId),
+        tk AS (
+            SELECT split, OrgId, IncidentId, count(DISTINCT t) AS n_techniques,
+               {tech_parts}
+            FROM tech GROUP BY split, OrgId, IncidentId)
+        SELECT inc.*, tk.* EXCLUDE (split, OrgId, IncidentId)
+        FROM inc LEFT JOIN tk USING (split, OrgId, IncidentId)
+        ORDER BY split DESC, OrgId, IncidentId""")
+    # incidents without techniques: counts are 0, not missing
+    cols = [r[0] for r in q(con, "DESCRIBE feat")]
+    for c in cols:
+        if c.startswith("tech_") or c == "n_techniques":
+            con.execute(f"UPDATE feat SET {c} = 0 WHERE {c} IS NULL")
+    target = PROCESSED_DIR / "features.parquet"
+    con.execute(f"COPY feat TO {sql_path(target)} (FORMAT parquet, COMPRESSION zstd)")
+    n = q(con, "SELECT split, count(*) FROM feat GROUP BY 1 ORDER BY 1")
+    con.close()
+
+    keys = ["split", "OrgId", "IncidentId", "IncidentGrade", "Usage"]
+    groups = {
+        "keys": keys, "signature": ["signature"],
+        "size": ["n_evidence", "n_alerts", "n_detectors", "n_titles", "n_entity_types", "n_categories",
+                 "n_impacted", "n_related", "n_rows_with_mitre", "n_techniques"],
+        "verdict": ["n_threat_family", "nuniq_threat_family", "n_roles", "n_resource_type"]
+                   + [c for c in cols if c.startswith(("verdict_", "susp_", "antispam_"))],
+        "time": ["first_day", "first_weekday", "span_days"],
+    }
+    for prefix, name in [("cat_", "category"), ("tech_", "technique"), ("det_", "detector"),
+                         ("ent_", "entity"), ("nuniq_", "distinct"), ("unres_", "unresolved")]:
+        groups[name] = [c for c in cols if c.startswith(prefix) and c not in groups["verdict"]]
+    schema = {"incidents": dict(n), "n_columns": len(cols), "groups": groups, "vocabularies": vocab}
+    RESULTS_DIR.mkdir(exist_ok=True)
+    (RESULTS_DIR / "features_schema.json").write_text(json.dumps(schema, indent=1, default=str), encoding="utf-8")
+    print(f"features: {dict(n)}, {len(cols)} columns -> {target.name} in {time.time() - start:.0f} s")
+    print({k: len(v) for k, v in groups.items()})
+
+
+if __name__ == "__main__":
+    main()

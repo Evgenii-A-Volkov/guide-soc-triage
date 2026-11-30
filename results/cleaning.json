@@ -1,0 +1,204 @@
+{
+  "raw": {
+    "train": {
+      "rows": 9516837,
+      "incidents": 730778
+    },
+    "test": {
+      "rows": 4147992,
+      "incidents": 303220
+    }
+  },
+  "step1_drop_unlabeled": {
+    "train_after": {
+      "rows": 9465497,
+      "incidents": 707108
+    },
+    "share_rows_with_ActionGrouped": {
+      "labeled": 0.0005,
+      "unlabeled": 1.0
+    }
+  },
+  "step2_drop_duplicate_rows": {
+    "train": {
+      "rows_removed": 22541,
+      "incidents_affected": 47,
+      "max_removed_in_one_incident": 19998,
+      "rows_removed_in_incidents_losing_100plus": 22345,
+      "rows_per_incident": {
+        "before": {
+          "mean": 13.386,
+          "median": 4.0,
+          "p99": 111.0,
+          "max": 29997
+        },
+        "after": {
+          "mean": 13.354,
+          "median": 4.0,
+          "p99": 111.0,
+          "max": 20512
+        }
+      },
+      "after": {
+        "rows": 9442956,
+        "incidents": 707108
+      }
+    },
+    "test": {
+      "rows_removed": 104,
+      "incidents_affected": 16,
+      "max_removed_in_one_incident": 41,
+      "rows_removed_in_incidents_losing_100plus": null,
+      "rows_per_incident": {
+        "before": {
+          "mean": 13.68,
+          "median": 4.0,
+          "p99": 109.0,
+          "max": 20346
+        },
+        "after": {
+          "mean": 13.679,
+          "median": 4.0,
+          "p99": 109.0,
+          "max": 20346
+        }
+      },
+      "after": {
+        "rows": 4147888,
+        "incidents": 303220
+      }
+    }
+  },
+  "step3_placeholders": {
+    "DeviceId": {
+      "value": 98799,
+      "train_share": 0.9618,
+      "test_share": 0.9631
+    },
+    "Sha256": {
+      "value": 138268,
+      "train_share": 0.9226,
+      "test_share": 0.9208
+    },
+    "IpAddress": {
+      "value": 360606,
+      "train_share": 0.7699,
+      "test_share": 0.7762
+    },
+    "Url": {
+      "value": 160396,
+      "train_share": 0.9279,
+      "test_share": 0.9289
+    },
+    "AccountSid": {
+      "value": 441377,
+      "train_share": 0.7671,
+      "test_share": 0.7658
+    },
+    "AccountUpn": {
+      "value": 673934,
+      "train_share": 0.6393,
+      "test_share": 0.6479
+    },
+    "AccountObjectId": {
+      "value": 425863,
+      "train_share": 0.7696,
+      "test_share": 0.7692
+    },
+    "AccountName": {
+      "value": 453297,
+      "train_share": 0.7552,
+      "test_share": 0.7554
+    },
+    "DeviceName": {
+      "value": 153085,
+      "train_share": 0.9265,
+      "test_share": 0.9163
+    },
+    "NetworkMessageId": {
+      "value": 529644,
+      "train_share": 0.8776,
+      "test_share": 0.8852
+    },
+    "RegistryKey": {
+      "value": 1631,
+      "train_share": 0.9981,
+      "test_share": 0.9977
+    },
+    "RegistryValueName": {
+      "value": 635,
+      "train_share": 0.9995,
+      "test_share": 0.9992
+    },
+    "RegistryValueData": {
+      "value": 860,
+      "train_share": 0.9994,
+      "test_share": 0.999
+    },
+    "ApplicationId": {
+      "value": 2251,
+      "train_share": 0.9775,
+      "test_share": 0.9777
+    },
+    "ApplicationName": {
+      "value": 3421,
+      "train_share": 0.9768,
+      "test_share": 0.977
+    },
+    "OAuthApplicationId": {
+      "value": 881,
+      "train_share": 0.9997,
+      "test_share": 0.9997
+    },
+    "FileName": {
+      "value": 289573,
+      "train_share": 0.8913,
+      "test_share": 0.8906
+    },
+    "FolderPath": {
+      "value": 117668,
+      "train_share": 0.9075,
+      "test_share": 0.9069
+    },
+    "ResourceIdName": {
+      "value": 3586,
+      "train_share": 0.9991,
+      "test_share": 0.9992
+    },
+    "OSFamily": {
+      "value": 5,
+      "train_share": 0.9796,
+      "test_share": 0.9798
+    },
+    "OSVersion": {
+      "value": 66,
+      "train_share": 0.9796,
+      "test_share": 0.9798
+    },
+    "CountryCode": {
+      "value": 242,
+      "train_share": 0.9208,
+      "test_share": 0.9149
+    },
+    "State": {
+      "value": 1445,
+      "train_share": 0.9331,
+      "test_share": 0.9285
+    },
+    "City": {
+      "value": 10630,
+      "train_share": 0.9331,
+      "test_share": 0.9284
+    }
+  },
+  "clean": {
+    "train": {
+      "rows": 9442956,
+      "incidents": 707108
+    },
+    "test": {
+      "rows": 4147888,
+      "incidents": 303220
+    }
+  }
+}
