@@ -4,9 +4,14 @@
  "n_features": 412,
  "n_train": 636397,
  "fit_seconds": {
-  "lgbm": 72.6,
-  "lgbm_tuned": 98.3,
-  "rf": 65.9
+  "lgbm": 74.7,
+  "lgbm_tuned": 99.5,
+  "rf": 66.6
+ },
+ "model_file_mb": {
+  "lgbm": 7.5,
+  "lgbm_tuned": 5.6,
+  "rf": 90.2
  },
  "comparison_rule": "model vs lookup PLAIN on the same rows; blind lookup for reference",
  "table": [
@@ -215,5 +220,5 @@
    ]
   }
  ],
- "seconds": 346.6
+ "seconds": 312.9
 }

@@ -74,8 +74,10 @@ The steps, in order (each can also be run alone):
 | 13 | `python -m src.check_mismatch` | `results/check_mismatch.json` | scored rows see more memory references than training rows: does that shift help or hurt |
 | 14 | `python -m src.tune 25` | `results/tune_lgbm.json` | Optuna search for LightGBM on folds 0-1 only; folds 2-4 measure what tuning buys |
 | 15 | `python -m src.final calib`, then `python -m src.final test` | `results/final_<stage>.csv/.json` | models fit on all of train-proper, scored on the calibration slice, then once on the official test set, against the lookup |
-| 16 | `python -m pytest` | - | `tests/`: metric code vs scikit-learn; memory features vs brute force (fold, component-blind, cross-org and past-only modes) |
-| 17 | `jupyter nbconvert --to notebook --execute --inplace notebooks/01_eda.ipynb` | `results/figures/eda_*.png`, `results/drift_*.csv` | exploratory data analysis (report sections 3-4) |
+| 16 | `python -m src.check_memorization` | `results/check_memorization.json` | calibration only: how much of the model's score comes from training on the scored incidents' alert-component neighbours (drop them vs drop as many random incidents), and the spread over three seeds |
+| 17 | `python -m src.memory_sets delay 7`, then `python -m src.temporal` | `results/temporal_models.csv/.json`, `data/processed/memory_cut<d>.parquet` | temporal protocol: a model fit once at the cut, applied June 13-17 with memory of past labels only (label delay 0 and 7 days), against the rolling lookup with the same visibility |
+| 18 | `python -m pytest` | - | `tests/`: metric code vs scikit-learn; memory features vs brute force (fold, component-blind, cross-org and past-only modes) |
+| 19 | `jupyter nbconvert --to notebook --execute --inplace notebooks/01_eda.ipynb` | `results/figures/eda_*.png`, `results/drift_*.csv` | exploratory data analysis (report sections 3-4) |
 
 Shared modules: `src/metrics.py` (macro-F1, per-class scores, clustered bootstrap CIs, paired bootstrap, slice
 decomposition), `src/memory.py` (cross-fitted "memory" features from earlier grades, component-blind for apply-only

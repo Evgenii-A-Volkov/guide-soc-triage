@@ -4,7 +4,8 @@ Usage (from the repository root, after python -m src.memory_sets official and py
     python -m src.final calib      # the check before test: calibration slice only
     python -m src.final test       # the official test set (pre-registered in the project log before the first run)
 
-Output: results/final_<stage>.csv / .json, data/processed/final/<stage>__<model>__<arm>.npy (probabilities).
+Output: results/final_<stage>.csv / .json, data/processed/final/<stage>__<model>__<arm>.npy (probabilities),
+models/final_<model>.joblib (written by the calib stage; sizes in final_calib.json).
 
 Models (feature set base + all memory, src.models settings): lgbm (untuned), lgbm_tuned (src.tune), rf.
 Training rows: train-proper with the official out-of-fold memory table (each row sees the other four folds).
@@ -20,11 +21,13 @@ import json
 import sys
 import time
 
+import joblib
+
 import numpy as np
 import pandas as pd
 
 from src.baselines import codes, level_counts, majority_backoff
-from src.config import PROCESSED_DIR, RESULTS_DIR
+from src.config import MODELS_DIR, PROCESSED_DIR, RESULTS_DIR
 from src.memory import incident_index
 from src.memory_sets import all_links, build, load_inc, official_folds
 from src.metrics import CLASSES, bootstrap_ci, macro_f1, paired_bootstrap
@@ -80,12 +83,16 @@ def main():
         slices.update({s: sp[s].to_numpy() for s in ["shares_alert", "duplicate", "memory_free"]})
         slices["unseen_org_sig"] = ~sp["seen_org_sig"].to_numpy()
     preds = {("lookup", "plain"): look_plain, ("lookup", "blind"): look_blind}
-    fit_info = {}
+    fit_info, model_mb = {}, {}
     OUT_DIR.mkdir(exist_ok=True)
     for name in MODELS:
         t = time.time()
         model = make_model(name).fit(X["blind"][tr], y[tr])     # training rows identical in both tables
         fit_info[name] = round(time.time() - t, 1)
+        if stage == "calib":                    # the same fit as in the test stage (same rows, settings, seed)
+            path = MODELS_DIR / f"final_{name}.joblib"
+            joblib.dump(model, path, compress=3)
+            model_mb[name] = round(path.stat().st_size / 2**20, 1)
         for arm in ["blind", "plain"]:
             proba = np.full((len(sp), len(CLASSES)), np.nan, dtype=np.float32)
             proba[ev] = model.predict_proba(X[arm][ev])
@@ -117,6 +124,7 @@ def main():
     res = pd.DataFrame(rows)
     res.to_csv(RESULTS_DIR / f"final_{stage}.csv", index=False)
     out = {"stage": stage, "feature_set": FSET, "n_features": len(cols), "n_train": len(tr), "fit_seconds": fit_info,
+           "model_file_mb": model_mb,
            "comparison_rule": "model vs lookup PLAIN on the same rows; blind lookup for reference",
            "table": rows, "seconds": round(time.time() - start, 1)}
     (RESULTS_DIR / f"final_{stage}.json").write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
