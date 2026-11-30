@@ -6,7 +6,7 @@ train_late_sharing_alert: {"value": {"late_incidents": 159674, "any_other": {"n"
 timestamp_noise: {"alerts_in_both_splits": 257017, "sd_seconds": 15276, "median_abs_seconds": 10295}
 disagreement_org_signature: {"share_in_groups_ge2": 0.9756, "disagree_in_groups_ge2": 0.0526, "groups": 37058}
 disagreement_exact_duplicates: {"value": {"share_in_groups_ge2": 0.2842, "disagree_in_groups_ge2": 0.0154, "groups": 552760}, "note": "floor of label consistency for identical evidence, not a label-noise estimate"}
-detector_majority_flip_TP_FP: {"value": {"flip": 38, "of": 40, "null_mean": 23.2, "null_max": 28, "permutations": 20}, "note": "majority TP in one org and majority FP in another; null = grades shuffled across orgs within detector"}
-detector_within_org_order_agreement: {"value": {"pairs": 188, "mean_agreement": 0.6848, "share_pairs_ge_0.8": 0.234, "null_mean": 0.5896, "null_max": 0.596}, "note": "0.5 = no global order; null = grades shuffled across detectors within org"}
+detector_majority_flip_TP_FP: {"value": {"flip": 38, "of": 40, "null_mean": 21.9, "null_sd": 1.65, "null_max": 26, "p_value": 0.005, "permutations": 200}, "note": "majority TP in one org and majority FP in another; null = grades shuffled across orgs within detector"}
+detector_within_org_order_agreement: {"value": {"pairs": 188, "mean_agreement": 0.6848, "share_pairs_ge_0.8": 0.234, "null_mean": 0.5888, "null_sd": 0.0062, "null_max": 0.6053, "p_value": 0.005, "permutations": 200}, "note": "0.5 = no global order; null = grades shuffled across detectors within org"}
 org_purity: {"orgs_ge20": 1867, "share_orgs_ge95": 0.3674, "incident_weighted": 0.5072, "top10_share_of_incidents": 0.1988}
 queue_rank_spearman: {"value": {"n_cat": {"mean_rho": -0.385, "queues": 326}, "n_det": {"mean_rho": -0.384, "queues": 422}}, "note": "negative = earlier in the queue for larger values"}

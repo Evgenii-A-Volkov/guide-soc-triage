@@ -63,9 +63,11 @@
     "value": {
       "flip": 38,
       "of": 40,
-      "null_mean": 23.2,
-      "null_max": 28,
-      "permutations": 20
+      "null_mean": 21.9,
+      "null_sd": 1.65,
+      "null_max": 26,
+      "p_value": 0.005,
+      "permutations": 200
     },
     "note": "majority TP in one org and majority FP in another; null = grades shuffled across orgs within detector"
   },
@@ -74,8 +76,11 @@
       "pairs": 188,
       "mean_agreement": 0.6848,
       "share_pairs_ge_0.8": 0.234,
-      "null_mean": 0.5896,
-      "null_max": 0.596
+      "null_mean": 0.5888,
+      "null_sd": 0.0062,
+      "null_max": 0.6053,
+      "p_value": 0.005,
+      "permutations": 200
     },
     "note": "0.5 = no global order; null = grades shuffled across detectors within org"
   },

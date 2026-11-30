@@ -29,7 +29,7 @@ from src.metrics import CLASSES
 LABEL_COLS = ("IncidentGrade", "ActionGrouped", "ActionGranular", "Usage")
 ID_TIME_COLS = ("Id", "IncidentId", "AlertId", "Timestamp")
 TEMPORAL_CUT = "2024-06-13"
-N_PERM = 20
+N_PERM = 200
 
 facts = {}
 
@@ -78,18 +78,23 @@ def group_disagreement(df, keys):
             "groups": int(len(gg))}
 
 
-def detector_habits(single):
-    """single: single-detector labeled incidents (det, OrgId, y). Returns (flip count, n detectors, mean order
-    agreement, share of pairs >= 0.8, n pairs) for (org, detector) cells with >= 5 incidents, detectors in >= 20
-    orgs, pairs seen in >= 10 common orgs."""
-    cell = single.groupby(["det", "OrgId"]).agg(n=("y", "size"), tp=("y", lambda s: (s == "TruePositive").mean()),
-                                                fp=("y", lambda s: (s == "FalsePositive").mean()))
-    cell = cell[cell["n"] >= 5].reset_index()
-    wide = cell.groupby("det").size()
+def detector_habits(det, org, y, cell_code, cell_det, cell_org):
+    """Habit statistics of single-detector labeled incidents (arrays det, org, y in 0=BP 1=FP 2=TP; cell_code = the
+    incident's (det, org) cell, cell_det / cell_org = each cell's detector and org). Returns (flip count,
+    n detectors, mean order agreement, share of pairs >= 0.8, n pairs) for cells with >= 5 incidents, detectors in
+    >= 20 orgs, pairs seen in >= 10 common orgs. Vectorized: counts by np.bincount, no per-group Python calls."""
+    n_cells = len(cell_det)
+    cnt = np.bincount(cell_code * 3 + y, minlength=n_cells * 3).reshape(n_cells, 3).astype(float)
+    n = cnt.sum(axis=1)
+    cell = pd.DataFrame({"det": cell_det, "OrgId": cell_org, "n": n,
+                         "bp": cnt[:, 0] / n, "fp": cnt[:, 1] / n, "tp": cnt[:, 2] / n})
+    cell = cell[cell["n"] >= 5]
+    wide = cell["det"].value_counts()
     cw = cell[cell["det"].isin(wide[wide >= 20].index)].copy()
-    cw["maj_tp"] = (cw["tp"] > cw["fp"]) & (cw["tp"] > 1 - cw["tp"] - cw["fp"])
-    cw["maj_fp"] = (cw["fp"] > cw["tp"]) & (cw["fp"] > 1 - cw["tp"] - cw["fp"])
-    flip = cw.groupby("det").apply(lambda g: g["maj_tp"].any() and g["maj_fp"].any(), include_groups=False)
+    cw["maj_tp"] = (cw["tp"] > cw["fp"]) & (cw["tp"] > cw["bp"])
+    cw["maj_fp"] = (cw["fp"] > cw["tp"]) & (cw["fp"] > cw["bp"])
+    g = cw.groupby("det")[["maj_tp", "maj_fp"]].any()
+    flip = g["maj_tp"] & g["maj_fp"]
     a = cw[["OrgId", "det", "tp"]]
     pairs = a.merge(a, on="OrgId", suffixes=("_a", "_b"))
     pairs = pairs[(pairs["det_a"] < pairs["det_b"]) & (pairs["tp_a"] != pairs["tp_b"])]
@@ -141,25 +146,40 @@ def main():
         "floor of label consistency for identical evidence, not a label-noise estimate")
 
     print("\n[4] detectors across organizations (single-detector train incidents) vs permutation null")
-    single = tr[tr["n_det"] == 1].assign(det=lambda d: d["sig"].astype(int))[["det", "OrgId", "y"]].reset_index(drop=True)
-    obs = detector_habits(single)
+    single = tr[tr["n_det"] == 1]
+    det = single["sig"].astype(int).to_numpy()
+    org = single["OrgId"].to_numpy()
+    y = single["y"].map({c: i for i, c in enumerate(CLASSES)}).to_numpy()
+    cell_code, cells = pd.factorize(pd.MultiIndex.from_arrays([det, org]))
+    cell_det, cell_org = cells.get_level_values(0).to_numpy(), cells.get_level_values(1).to_numpy()
+    obs = detector_habits(det, org, y, cell_code, cell_det, cell_org)
+
+    def shuffle_within(groups, rng):
+        """y permuted inside each group: rows sorted by (group, random key) receive the grades of rows sorted by group."""
+        by_group = np.argsort(groups, kind="stable")
+        shuffled = np.lexsort((rng.random(len(groups)), groups))
+        out = np.empty_like(y)
+        out[by_group] = y[shuffled]
+        return out
+
     rng = np.random.default_rng(SEED)
     null_flip, null_agree = [], []
     for _ in range(N_PERM):
         # null for flips: grades shuffled across orgs WITHIN each detector (keeps each detector's overall rate)
-        s1 = single.copy()
-        s1["y"] = s1.groupby("det")["y"].transform(lambda s: s.sample(frac=1, random_state=int(rng.integers(1e9))).to_numpy())
-        null_flip.append(detector_habits(s1)[0])
+        null_flip.append(detector_habits(det, org, shuffle_within(det, rng), cell_code, cell_det, cell_org)[0])
         # null for order agreement: grades shuffled across detectors WITHIN each org (keeps each org's habit)
-        s2 = single.copy()
-        s2["y"] = s2.groupby("OrgId")["y"].transform(lambda s: s.sample(frac=1, random_state=int(rng.integers(1e9))).to_numpy())
-        null_agree.append(detector_habits(s2)[2])
+        null_agree.append(detector_habits(det, org, shuffle_within(org, rng), cell_code, cell_det, cell_org)[2])
+    # permutation p-value: (1 + #null >= observed) / (1 + permutations)
+    p_flip = (1 + sum(v >= obs[0] for v in null_flip)) / (1 + N_PERM)
+    p_agree = (1 + sum(v >= obs[2] for v in null_agree)) / (1 + N_PERM)
     put("detector_majority_flip_TP_FP", {"flip": obs[0], "of": obs[1], "null_mean": round(float(np.mean(null_flip)), 1),
-                                          "null_max": int(np.max(null_flip)), "permutations": N_PERM},
+                                          "null_sd": round(float(np.std(null_flip)), 2), "null_max": int(np.max(null_flip)),
+                                          "p_value": round(p_flip, 4), "permutations": N_PERM},
         "majority TP in one org and majority FP in another; null = grades shuffled across orgs within detector")
     put("detector_within_org_order_agreement",
         {"pairs": obs[4], "mean_agreement": round(obs[2], 4), "share_pairs_ge_0.8": round(obs[3], 4),
-         "null_mean": round(float(np.mean(null_agree)), 4), "null_max": round(float(np.max(null_agree)), 4)},
+         "null_mean": round(float(np.mean(null_agree)), 4), "null_sd": round(float(np.std(null_agree)), 4),
+         "null_max": round(float(np.max(null_agree)), 4), "p_value": round(p_agree, 4), "permutations": N_PERM},
         "0.5 = no global order; null = grades shuffled across detectors within org")
 
     print("\n[5] organization purity (train, orgs with >= 20 incidents)")
