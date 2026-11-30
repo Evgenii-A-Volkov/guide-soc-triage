@@ -16,7 +16,7 @@ Feature blocks
     account       account memory, within the org and across orgs (m_ent_account, m_xorg_account)
     ip            IP memory, within and across orgs (m_ent_ip, m_xorg_ip)
     other_entity  the other entity families (device, file, URL, mail, cloud app, registry), within and across orgs
-Permutation importance (Breiman 2001; course week 9): the rows of a whole block are shuffled together (the block's
+Permutation importance (Breiman 2001): the rows of a whole block are shuffled together (the block's
 internal structure is kept, its link to the incident is broken) and the drop in macro-F1 and per-class F1 is
 measured. Two variants: free (over all incidents) and within_presence (only among incidents with the same pattern
 of families that have any reference, keys_hit > 0): a free shuffle hands an incident with no file entity another
