@@ -16,7 +16,8 @@ requirements.txt   pinned library versions (Python 3.12)
 data/raw/          original Kaggle CSVs (not in git, see "Data" below)
 data/processed/    DuckDB database and Parquet files built by src/build_data.py (not in git)
 notebooks/         EDA notebook (01_eda.ipynb)
-src/               data build, verification, cleaning, features, splits, baselines, label delay, memory features, metrics
+src/               data build, verification, cleaning, features, splits, baselines, label delay, memory features,
+                   learned models (CV, tuning, final test), metrics
 tests/             checks of the metric and memory-feature code
 models/            trained models (large binaries are not committed)
 results/           figures, metric tables, logs
@@ -66,10 +67,15 @@ The steps, in order (each can also be run alone):
 | 6 | `python -m src.facts` | `results/facts.json` | descriptive facts on labeled train and label-free test quantities, with permutation chance levels |
 | 7 | `python -m src.baselines` | `results/baselines.json`, `.csv` | lookup baselines with bootstrap CIs: train out-of-fold, calibration and test, by test slice |
 | 8 | `python -m src.label_delay` | `results/label_delay.json`, `.csv`, `label_delay_days.csv`, `figures/label_delay_curve.png` | the lookup when labels come only from the past: label delay d = 0, 1, 3, 7 days, rolling and frozen-at-cut memory, per-day curve |
-| 9 | `python -m src.memory_sets official` (also `delay <d>`, `org`) | `data/processed/memory_<protocol>.parquet`; `results/memory_sets.json` | memory features per protocol: (org, detector set), detector set, alert, entity memory per family inside the org and across orgs |
+| 9 | `python -m src.memory_sets official` (also `delay <d>`, `org`) | `data/processed/memory_<protocol>.parquet`; `results/memory_sets.json` | memory features per protocol: (org, detector set), detector set, entity memory per family inside the org and across orgs; `nested` = one table per outer CV fold (that fold apply-only) for model CV |
 | 10 | `python -m src.check_nested` | `results/check_nested.json` | does out-of-fold memory leak the evaluation fold's labels into CV scores (nested cross-fitting on one fold) |
-| 11 | `python -m pytest` | - | `tests/`: metric code vs scikit-learn; memory features vs brute force (fold, component-blind, cross-org and past-only modes) |
-| 12 | `jupyter nbconvert --to notebook --execute --inplace notebooks/01_eda.ipynb` | `results/figures/eda_*.png`, `results/drift_*.csv` | exploratory data analysis (report sections 3-4) |
+| 11 | `python -m src.memory_sets nested` | `data/processed/memory_nested<k>.parquet` | memory recomputed for each outer fold k, so fold k's labels never enter training features |
+| 12 | `python -m src.models cv <model> <feature set>`; `python -m src.models summary` | `results/models_cv.csv`, `models_summary.csv/.json`, `data/processed/oof/` | 5-fold nested CV of LightGBM / random forest / logistic regression on a ladder of feature sets (content only, lookup keys, entity families added and dropped one at a time) and the paired difference from the lookup |
+| 13 | `python -m src.check_mismatch` | `results/check_mismatch.json` | scored rows see more memory references than training rows: does that shift help or hurt |
+| 14 | `python -m src.tune 25` | `results/tune_lgbm.json` | Optuna search for LightGBM on folds 0-1 only; folds 2-4 measure what tuning buys |
+| 15 | `python -m src.final calib`, then `python -m src.final test` | `results/final_<stage>.csv/.json` | models fit on all of train-proper, scored on the calibration slice, then once on the official test set, against the lookup |
+| 16 | `python -m pytest` | - | `tests/`: metric code vs scikit-learn; memory features vs brute force (fold, component-blind, cross-org and past-only modes) |
+| 17 | `jupyter nbconvert --to notebook --execute --inplace notebooks/01_eda.ipynb` | `results/figures/eda_*.png`, `results/drift_*.csv` | exploratory data analysis (report sections 3-4) |
 
 Shared modules: `src/metrics.py` (macro-F1, per-class scores, clustered bootstrap CIs, paired bootstrap, slice
 decomposition), `src/memory.py` (cross-fitted "memory" features from earlier grades, component-blind for apply-only

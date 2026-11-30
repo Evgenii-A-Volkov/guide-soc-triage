@@ -1,0 +1,28 @@
+{
+ "mean_m_orgsig_n_log": {
+  "train": 5.084,
+  "mismatched": 5.369,
+  "matched": 5.084
+ },
+ "results": {
+  "keys": {
+   "mismatched": 0.901,
+   "matched": 0.8984,
+   "matched_minus_mismatched": -0.0026,
+   "ci": [
+    -0.0052,
+    0.0001
+   ]
+  },
+  "base+memory": {
+   "mismatched": 0.9275,
+   "matched": 0.9238,
+   "matched_minus_mismatched": -0.0038,
+   "ci": [
+    -0.0046,
+    -0.0029
+   ]
+  }
+ },
+ "seconds": 1684.4
+}

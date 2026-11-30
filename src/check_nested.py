@@ -5,6 +5,14 @@ Usage (from the repository root, after python -m src.memory_sets official):
 
 Output: results/check_nested.json.
 
+What it can and cannot say. The scored fold-k rows get the same features in both
+arms (they see folds != k either way), so the whole difference comes from the training rows, and it mixes two
+effects: (a) the leak - fold k's labels inside the training rows' features - and (b) a reference-count mismatch that
+exists only in the nested arm (training rows see 3/5 of the references, scored rows 4/5; in the standard arm both
+4/5). The difference is therefore an upper bound on (a) + (b), from one fold and one model seed. Nested memory is
+used in CV because it reproduces the final pipeline's own mismatch (train rows see 4/5 of the references, test rows
+5/5), not because the leak was shown to matter.
+
 Why. The official memory table is out of fold: a train-proper row in fold j sees the labels of the other four
 folds. In 5-fold CV of a model, the rows trained on (folds != k) therefore carry features computed from fold k's
 labels, and the model is then scored on fold k. Whether that inflates the CV score is an empirical question.
@@ -63,7 +71,7 @@ def main():
                     ("base + nested", pd.concat([base, nested], axis=1))]:
         pred, proba, secs = fit_score(X.to_numpy(), y, tr, ev)
         preds[name] = pred
-        ci = bootstrap_ci(y[ev], pred, clusters=sp["component"].to_numpy()[ev], n_boot=1000)
+        ci = bootstrap_ci(y[ev], pred, clusters=sp["component_all"].to_numpy()[ev], n_boot=1000)
         out["results"][name] = {"macro_f1": round(macro_f1(y[ev], pred), 4), "ci": [round(ci["ci_low"], 4),
                                 round(ci["ci_high"], 4)], "fit_seconds": secs}
         print(name, out["results"][name], flush=True)
@@ -72,12 +80,12 @@ def main():
     look = majority_backoff(lv, np.bincount(y[fold >= 0], minlength=len(CLASSES)) / (fold >= 0).sum())
     out["results"]["lookup OOF"] = {"macro_f1": round(macro_f1(y[ev], look[ev]), 4)}
     d = paired_bootstrap(y[ev], preds["base + memory"], preds["base + nested"],
-                         clusters=sp["component"].to_numpy()[ev], n_boot=1000)
+                         clusters=sp["component_all"].to_numpy()[ev], n_boot=1000)
     out["standard_minus_nested"] = {kk: round(float(v), 4) if isinstance(v, (float, np.floating)) else v
                                     for kk, v in d.items()}
     # memory feature shift: how much more reference mass the standard table gives the training rows
-    out["mean_m_orgsig_n_train_rows"] = {"standard": round(float(mem.loc[tr, "m_orgsig_n"].mean()), 2),
-                                         "nested": round(float(nested.loc[tr, "m_orgsig_n"].mean()), 2)}
+    out["mean_m_orgsig_n_train_rows"] = {"standard": round(float(np.expm1(mem.loc[tr, "m_orgsig_n_log"]).mean()), 2),
+                                         "nested": round(float(np.expm1(nested.loc[tr, "m_orgsig_n_log"]).mean()), 2)}
     out["seconds"] = round(time.time() - start, 1)
     (RESULTS_DIR / "check_nested.json").write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
     print(json.dumps(out, indent=1, default=float))

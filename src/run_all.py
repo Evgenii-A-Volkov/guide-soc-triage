@@ -1,7 +1,7 @@
 """Run the whole pipeline from the raw CSVs and log the time of every step.
 
 Usage (from the repository root):
-    python -m src.run_all            # everything, including the data build (about half an hour)
+    python -m src.run_all            # everything, including the data build (about 4 hours, mostly model CV and tuning)
     python -m src.run_all --from clean
 
 Output: results/pipeline_times.json (step, seconds, machine). Each step is the module's own command, so a step can
@@ -28,6 +28,21 @@ STEPS = [
     ("memory_official", [sys.executable, "-m", "src.memory_sets", "official"]),
     ("memory_delay0", [sys.executable, "-m", "src.memory_sets", "delay", "0"]),
     ("check_nested", [sys.executable, "-m", "src.check_nested"]),
+    ("memory_nested", [sys.executable, "-m", "src.memory_sets", "nested"]),
+    *[(f"cv_lgbm_{f}", [sys.executable, "-m", "src.models", "cv", "lgbm", f]) for f in
+      ["base", "keys", "base+keys", "memory", "base+memory",
+       *[f"keys+fam:{fam}" for fam in ["account", "ip", "cloud_app", "device", "file", "url", "mail", "registry",
+                                       "account,ip"]],
+       "memory-fam:account", "memory-fam:ip", "memory-fam:account,ip"]],
+    ("cv_rf", [sys.executable, "-m", "src.models", "cv", "rf", "base+memory"]),
+    # logistic regression: about 7 hours on this machine (lbfgs, ~800 inputs); run alone:
+    #   python -m src.models cv lr base+memory
+    ("check_mismatch", [sys.executable, "-m", "src.check_mismatch"]),
+    ("tune", [sys.executable, "-m", "src.tune", "25"]),
+    ("cv_lgbm_tuned", [sys.executable, "-m", "src.models", "cv", "lgbm_tuned", "base+memory"]),
+    ("models_summary", [sys.executable, "-m", "src.models", "summary"]),
+    ("final_calib", [sys.executable, "-m", "src.final", "calib"]),
+    ("final_test", [sys.executable, "-m", "src.final", "test"]),
     ("tests", [sys.executable, "-m", "pytest", "-q"]),
     ("eda_notebook", [sys.executable, "-m", "jupyter", "nbconvert", "--to", "notebook", "--execute", "--inplace",
                       "--ExecutePreprocessor.timeout=3600", "notebooks/01_eda.ipynb"]),

@@ -24,7 +24,7 @@ def test_split_invariants(sp):
     assert not (sp["calib"] & proper).any(), "calibration rows must not be train-proper"
     assert (sp.loc[~proper, FOLDS] == -1).all().all(), "calibration and test rows are apply-only"
     assert (sp.loc[proper, FOLDS] >= 0).all().all()
-    assert sp[proper].groupby("component")["fold_official"].nunique().max() == 1, "a component spans folds"
+    assert sp[proper].groupby("component_all")["fold_official"].nunique().max() == 1, "a train+test component spans folds"
     assert (sp["component_all"] >= 0).all()
     assert sp.loc[sp["split"] == "test", "y"].notna().all() and sp.loc[proper, "y"].notna().all()
 

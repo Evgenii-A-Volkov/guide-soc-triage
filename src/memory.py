@@ -13,7 +13,7 @@ Which labels an incident may see is set by its fold:
 Component-blind (official protocol): blind_links = (iid, component_all), the label-free alert components over
 train AND test. A test incident then never sees a train incident of its own component, which mirrors what
 train rows get from component folds. Blinding only direct alert twins is not enough: two-hop component-mates
-agree with the incident's grade 99% of the time (observer review 2026-11-29).
+agree with the incident's grade 99% of the time.
 
 Past-only mode (delay = d, temporal and label-delay protocols): folds are ignored; a labeled reference incident
 (fold >= 0) is visible to a target incident iff reference.last_day + d < target.first_day. d = 0 means the label

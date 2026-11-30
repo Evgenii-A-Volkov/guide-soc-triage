@@ -3,158 +3,206 @@
   "blocks": {
    "m_orgsig": {
     "seconds": 2.1,
-    "share_with_memory": 0.9574
+    "share_with_memory": 0.9565,
+    "mean_n": 2041.7
    },
    "m_detset": {
-    "seconds": 2.0,
-    "share_with_memory": 0.984
+    "seconds": 1.9,
+    "share_with_memory": 0.9847,
+    "mean_n": 24938.72
    },
    "m_ent_account": {
-    "seconds": 11.2,
-    "share_with_memory": 0.6433
+    "seconds": 10.9,
+    "share_with_memory": 0.6367,
+    "mean_n": 1195.74
    },
    "m_xorg_account": {
     "seconds": 5.0,
-    "share_with_memory": 0.0924
+    "share_with_memory": 0.0928,
+    "mean_n": 10.39
    },
    "m_ent_device": {
-    "seconds": 4.0,
-    "share_with_memory": 0.2065
+    "seconds": 3.6,
+    "share_with_memory": 0.2048,
+    "mean_n": 33.12
    },
    "m_xorg_device": {
-    "seconds": 1.2,
-    "share_with_memory": 0.0008
+    "seconds": 1.1,
+    "share_with_memory": 0.0008,
+    "mean_n": 0.04
    },
    "m_ent_file": {
-    "seconds": 6.3,
-    "share_with_memory": 0.2809
+    "seconds": 5.6,
+    "share_with_memory": 0.278,
+    "mean_n": 835.1
    },
    "m_xorg_file": {
-    "seconds": 2.0,
-    "share_with_memory": 0.2239
+    "seconds": 1.8,
+    "share_with_memory": 0.2238,
+    "mean_n": 8541.6
    },
    "m_ent_ip": {
     "seconds": 2.9,
-    "share_with_memory": 0.3164
+    "share_with_memory": 0.3113,
+    "mean_n": 66.77
    },
    "m_xorg_ip": {
-    "seconds": 2.0,
-    "share_with_memory": 0.1606
+    "seconds": 1.8,
+    "share_with_memory": 0.1603,
+    "mean_n": 103.33
    },
    "m_ent_url": {
-    "seconds": 8.1,
-    "share_with_memory": 0.1652
+    "seconds": 6.8,
+    "share_with_memory": 0.1653,
+    "mean_n": 81.82
    },
    "m_xorg_url": {
     "seconds": 1.0,
-    "share_with_memory": 0.1393
+    "share_with_memory": 0.1393,
+    "mean_n": 104.19
    },
    "m_ent_mail": {
     "seconds": 1.3,
-    "share_with_memory": 0.0225
+    "share_with_memory": 0.0216,
+    "mean_n": 0.05
    },
    "m_xorg_mail": {
-    "seconds": 0.9,
-    "share_with_memory": 0.0
+    "seconds": 1.0,
+    "share_with_memory": 0.0,
+    "mean_n": 0.0
    },
    "m_ent_cloud_app": {
-    "seconds": 1.4,
-    "share_with_memory": 0.1842
+    "seconds": 1.2,
+    "share_with_memory": 0.1841,
+    "mean_n": 1136.84
    },
    "m_xorg_cloud_app": {
-    "seconds": 0.9,
-    "share_with_memory": 0.1855
+    "seconds": 0.8,
+    "share_with_memory": 0.1854,
+    "mean_n": 6256.78
    },
    "m_ent_registry": {
     "seconds": 1.1,
-    "share_with_memory": 0.0048
+    "share_with_memory": 0.0047,
+    "mean_n": 6.01
    },
    "m_xorg_registry": {
-    "seconds": 0.5,
-    "share_with_memory": 0.005
+    "seconds": 0.4,
+    "share_with_memory": 0.005,
+    "mean_n": 0.35
    }
   },
-  "n_columns": 216,
+  "n_columns": 198,
   "alpha": 10.0,
-  "seconds": 65.8
+  "seconds": 61.3
  },
  "delay0": {
   "blocks": {
    "m_orgsig": {
-    "seconds": 2.0,
-    "share_with_memory": 0.8731
+    "seconds": 1.9,
+    "share_with_memory": 0.8731,
+    "mean_n": 1055.16
    },
    "m_detset": {
     "seconds": 1.3,
-    "share_with_memory": 0.9533
+    "share_with_memory": 0.9533,
+    "mean_n": 12924.51
    },
    "m_ent_account": {
-    "seconds": 7.2,
-    "share_with_memory": 0.4619
+    "seconds": 6.9,
+    "share_with_memory": 0.4619,
+    "mean_n": 622.14
    },
    "m_xorg_account": {
-    "seconds": 20.2,
-    "share_with_memory": 0.0695
+    "seconds": 19.3,
+    "share_with_memory": 0.0695,
+    "mean_n": 5.3
    },
    "m_ent_device": {
     "seconds": 1.4,
-    "share_with_memory": 0.1568
+    "share_with_memory": 0.1568,
+    "mean_n": 17.31
    },
    "m_xorg_device": {
-    "seconds": 2.5,
-    "share_with_memory": 0.0007
+    "seconds": 2.4,
+    "share_with_memory": 0.0007,
+    "mean_n": 0.02
    },
    "m_ent_file": {
-    "seconds": 2.2,
-    "share_with_memory": 0.2427
+    "seconds": 2.1,
+    "share_with_memory": 0.2427,
+    "mean_n": 431.9
    },
    "m_xorg_file": {
-    "seconds": 4.7,
-    "share_with_memory": 0.2158
+    "seconds": 4.6,
+    "share_with_memory": 0.2158,
+    "mean_n": 4370.8
    },
    "m_ent_ip": {
-    "seconds": 2.3,
-    "share_with_memory": 0.2106
+    "seconds": 2.2,
+    "share_with_memory": 0.2106,
+    "mean_n": 37.74
    },
    "m_xorg_ip": {
-    "seconds": 4.9,
-    "share_with_memory": 0.1225
+    "seconds": 4.8,
+    "share_with_memory": 0.1225,
+    "mean_n": 48.22
    },
    "m_ent_url": {
-    "seconds": 1.2,
-    "share_with_memory": 0.1399
+    "seconds": 1.1,
+    "share_with_memory": 0.1399,
+    "mean_n": 43.14
    },
    "m_xorg_url": {
-    "seconds": 1.9,
-    "share_with_memory": 0.1087
+    "seconds": 1.8,
+    "share_with_memory": 0.1087,
+    "mean_n": 52.65
    },
    "m_ent_mail": {
     "seconds": 1.1,
-    "share_with_memory": 0.0039
+    "share_with_memory": 0.0039,
+    "mean_n": 0.01
    },
    "m_xorg_mail": {
-    "seconds": 2.4,
-    "share_with_memory": 0.0
+    "seconds": 2.3,
+    "share_with_memory": 0.0,
+    "mean_n": 0.0
    },
    "m_ent_cloud_app": {
-    "seconds": 1.0,
-    "share_with_memory": 0.1685
+    "seconds": 0.9,
+    "share_with_memory": 0.1685,
+    "mean_n": 595.77
    },
    "m_xorg_cloud_app": {
-    "seconds": 1.3,
-    "share_with_memory": 0.1835
+    "seconds": 1.2,
+    "share_with_memory": 0.1835,
+    "mean_n": 3261.57
    },
    "m_ent_registry": {
     "seconds": 0.6,
-    "share_with_memory": 0.0045
+    "share_with_memory": 0.0045,
+    "mean_n": 3.32
    },
    "m_xorg_registry": {
     "seconds": 0.6,
-    "share_with_memory": 0.0041
+    "share_with_memory": 0.0041,
+    "mean_n": 0.17
    }
   },
-  "n_columns": 217,
+  "n_columns": 199,
   "alpha": 10.0,
-  "seconds": 70.9
+  "seconds": 68.0
+ },
+ "nested": {
+  "blocks": {
+   "fold0_seconds": 33.2,
+   "fold1_seconds": 34.8,
+   "fold2_seconds": 41.5,
+   "fold3_seconds": 51.1,
+   "fold4_seconds": 53.5
+  },
+  "n_columns": 198,
+  "alpha": 10.0,
+  "seconds": 221.9
  }
 }

@@ -7,44 +7,44 @@
   "python": "3.12.10",
   "note": "the machine is shared with other long jobs; times are wall-clock under that load"
  },
- "first_step": "build_data",
+ "first_step": "splits",
  "steps": [
   {
-   "step": "build_data",
-   "seconds": 46.6
-  },
-  {
-   "step": "verify_data",
-   "seconds": 5.9
-  },
-  {
-   "step": "clean",
-   "seconds": 58.3
-  },
-  {
-   "step": "features",
-   "seconds": 134.3
-  },
-  {
    "step": "splits",
-   "seconds": 121.2
+   "seconds": 90.5
   },
   {
    "step": "facts",
-   "seconds": 91.3
+   "seconds": 77.5
   },
   {
    "step": "baselines",
-   "seconds": 346.5
+   "seconds": 275.5
+  },
+  {
+   "step": "label_delay",
+   "seconds": 597.5
+  },
+  {
+   "step": "memory_official",
+   "seconds": 62.3
+  },
+  {
+   "step": "memory_delay0",
+   "seconds": 68.9
+  },
+  {
+   "step": "check_nested",
+   "seconds": 196.1
   },
   {
    "step": "tests",
-   "seconds": 36.0
+   "seconds": 35.9
   },
   {
    "step": "eda_notebook",
-   "seconds": 60.0
+   "seconds": 56.7
   }
  ],
- "total_seconds": 900.2
+ "total_seconds": 1461.0
 }

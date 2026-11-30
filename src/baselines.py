@@ -153,7 +153,7 @@ def main():
     vote[vote_counts.index[has_vote]] = vote_counts[has_vote].to_numpy().argmax(axis=1)
 
     rows = []
-    sets = [("train OOF", proper, sp["component"].to_numpy(), plain),
+    sets = [("train OOF", proper, comp_all, plain),
             ("calibration plain", calib, comp_all, plain), ("calibration component-blind", calib, comp_all, blind),
             ("test plain", test, comp_all, plain), ("test component-blind", test, comp_all, blind)]
     slices = {"all": np.ones(len(sp), bool), "shares_alert": sp["shares_alert"].to_numpy(),

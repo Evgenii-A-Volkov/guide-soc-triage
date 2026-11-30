@@ -118,7 +118,7 @@ def main():
     keys = {"org": codes(sp["OrgId"].to_numpy()), "sig": codes(sig),
             "org_sig": codes(sp["OrgId"].to_numpy(), sig)}
     comp_all = sp["component_all"].to_numpy()
-    clusters = np.where(test, comp_all, sp["component"].to_numpy())
+    clusters = comp_all
     org_code = codes(sp["OrgId"].to_numpy())
     sets = {"train post": proper & post, "train post w/o Jun 13": proper & post & (first_day != STORM_DAY),
             "test post": test & post}

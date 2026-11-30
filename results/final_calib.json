@@ -1,0 +1,219 @@
+{
+ "stage": "calib",
+ "feature_set": "base+memory",
+ "n_features": 412,
+ "n_train": 636397,
+ "fit_seconds": {
+  "lgbm": 72.6,
+  "lgbm_tuned": 98.3,
+  "rf": 65.9
+ },
+ "comparison_rule": "model vs lookup PLAIN on the same rows; blind lookup for reference",
+ "table": [
+  {
+   "stage": "calib",
+   "slice": "all",
+   "model": "lookup",
+   "memory": "plain",
+   "n": 70711,
+   "macro_f1": 0.9282,
+   "ci": [
+    0.925,
+    0.9313
+   ],
+   "f1_BenignPositive": 0.9545,
+   "f1_FalsePositive": 0.9281,
+   "f1_TruePositive": 0.9019
+  },
+  {
+   "stage": "calib",
+   "slice": "all",
+   "model": "lookup",
+   "memory": "blind",
+   "n": 70711,
+   "macro_f1": 0.91,
+   "ci": [
+    0.9041,
+    0.9152
+   ],
+   "f1_BenignPositive": 0.945,
+   "f1_FalsePositive": 0.9098,
+   "f1_TruePositive": 0.8753
+  },
+  {
+   "stage": "calib",
+   "slice": "all",
+   "model": "lgbm",
+   "memory": "blind",
+   "n": 70711,
+   "macro_f1": 0.9468,
+   "ci": [
+    0.9443,
+    0.9492
+   ],
+   "f1_BenignPositive": 0.9651,
+   "f1_FalsePositive": 0.9443,
+   "f1_TruePositive": 0.9311,
+   "minus_lookup_plain": 0.0186,
+   "minus_lookup_plain_ci_comp": [
+    0.0162,
+    0.0213
+   ],
+   "minus_lookup_plain_ci_org": [
+    0.0096,
+    0.0344
+   ],
+   "minus_lookup_blind": 0.0368,
+   "minus_lookup_blind_ci_comp": [
+    0.032,
+    0.0427
+   ]
+  },
+  {
+   "stage": "calib",
+   "slice": "all",
+   "model": "lgbm",
+   "memory": "plain",
+   "n": 70711,
+   "macro_f1": 0.9585,
+   "ci": [
+    0.9563,
+    0.9607
+   ],
+   "f1_BenignPositive": 0.9715,
+   "f1_FalsePositive": 0.9546,
+   "f1_TruePositive": 0.9494,
+   "minus_lookup_plain": 0.0303,
+   "minus_lookup_plain_ci_comp": [
+    0.0278,
+    0.033
+   ],
+   "minus_lookup_plain_ci_org": [
+    0.0191,
+    0.0503
+   ],
+   "minus_lookup_blind": 0.0485,
+   "minus_lookup_blind_ci_comp": [
+    0.0434,
+    0.0542
+   ]
+  },
+  {
+   "stage": "calib",
+   "slice": "all",
+   "model": "lgbm_tuned",
+   "memory": "blind",
+   "n": 70711,
+   "macro_f1": 0.9441,
+   "ci": [
+    0.9412,
+    0.9466
+   ],
+   "f1_BenignPositive": 0.9635,
+   "f1_FalsePositive": 0.9422,
+   "f1_TruePositive": 0.9265,
+   "minus_lookup_plain": 0.0159,
+   "minus_lookup_plain_ci_comp": [
+    0.0133,
+    0.0185
+   ],
+   "minus_lookup_plain_ci_org": [
+    0.007,
+    0.0314
+   ],
+   "minus_lookup_blind": 0.0341,
+   "minus_lookup_blind_ci_comp": [
+    0.0293,
+    0.04
+   ]
+  },
+  {
+   "stage": "calib",
+   "slice": "all",
+   "model": "lgbm_tuned",
+   "memory": "plain",
+   "n": 70711,
+   "macro_f1": 0.9579,
+   "ci": [
+    0.9557,
+    0.9602
+   ],
+   "f1_BenignPositive": 0.9717,
+   "f1_FalsePositive": 0.9541,
+   "f1_TruePositive": 0.9479,
+   "minus_lookup_plain": 0.0297,
+   "minus_lookup_plain_ci_comp": [
+    0.0272,
+    0.0325
+   ],
+   "minus_lookup_plain_ci_org": [
+    0.0187,
+    0.0496
+   ],
+   "minus_lookup_blind": 0.0479,
+   "minus_lookup_blind_ci_comp": [
+    0.043,
+    0.0537
+   ]
+  },
+  {
+   "stage": "calib",
+   "slice": "all",
+   "model": "rf",
+   "memory": "blind",
+   "n": 70711,
+   "macro_f1": 0.9439,
+   "ci": [
+    0.941,
+    0.9466
+   ],
+   "f1_BenignPositive": 0.9641,
+   "f1_FalsePositive": 0.9409,
+   "f1_TruePositive": 0.9267,
+   "minus_lookup_plain": 0.0157,
+   "minus_lookup_plain_ci_comp": [
+    0.0132,
+    0.0181
+   ],
+   "minus_lookup_plain_ci_org": [
+    0.0072,
+    0.0307
+   ],
+   "minus_lookup_blind": 0.0339,
+   "minus_lookup_blind_ci_comp": [
+    0.0291,
+    0.0399
+   ]
+  },
+  {
+   "stage": "calib",
+   "slice": "all",
+   "model": "rf",
+   "memory": "plain",
+   "n": 70711,
+   "macro_f1": 0.9553,
+   "ci": [
+    0.9528,
+    0.9577
+   ],
+   "f1_BenignPositive": 0.9711,
+   "f1_FalsePositive": 0.9506,
+   "f1_TruePositive": 0.9441,
+   "minus_lookup_plain": 0.0271,
+   "minus_lookup_plain_ci_comp": [
+    0.0247,
+    0.0296
+   ],
+   "minus_lookup_plain_ci_org": [
+    0.0159,
+    0.047
+   ],
+   "minus_lookup_blind": 0.0453,
+   "minus_lookup_blind_ci_comp": [
+    0.0401,
+    0.0513
+   ]
+  }
+ ],
+ "seconds": 346.6
+}

@@ -12,8 +12,11 @@ memory references. Calibration and test rows are apply-only: every fold column i
 Protocols (PLAN.md section 2: develop inside official train, score once on the matching test slice)
     official   train-proper -> test. The calibration slice (10% of labeled train incidents, stratified by
                OrgId x grade, like Microsoft's random split) is never used for fitting or selection.
-               fold_official: 5 folds over ALERT COMPONENTS of train-proper (incidents linked by a shared
-               (OrgId, AlertId) end up in one fold), stratified by grade. fold_incident: plain incident folds,
+               fold_official: 5 folds over ALERT COMPONENTS (incidents linked by a shared (OrgId, AlertId) end
+               up in one fold), stratified by grade. The components are those of train AND test alerts
+               (component_all, label-free): with train-only components, 7.0% of train-proper incidents had
+               two-hop alert twins (linked through a test incident) in other folds, which inflated the lookup's
+               OOF macro-F1 by 0.006 while test rows are blinded on component_all. fold_incident: plain incident folds,
                kept only to show how much component grouping matters.
                component_all: label-free components over train AND test alerts, used for the clustered test
                bootstrap and for the component-blind memory of apply-only rows.
@@ -118,7 +121,7 @@ def main():
     # ---- official folds (train-proper only)
     inc["fold_official"] = -1
     sgk = StratifiedGroupKFold(n_splits=N_FOLDS, shuffle=True, random_state=SEED)
-    for f, (_, va) in enumerate(sgk.split(t_idx, inc.loc[t_idx, "y"], groups=inc.loc[t_idx, "component"])):
+    for f, (_, va) in enumerate(sgk.split(t_idx, inc.loc[t_idx, "y"], groups=inc.loc[t_idx, "component_all"])):
         inc.loc[t_idx[va], "fold_official"] = f
     inc["fold_incident"] = -1
     skf = StratifiedKFold(n_splits=N_FOLDS, shuffle=True, random_state=SEED)
@@ -188,7 +191,7 @@ def main():
                           for c in ["shares_alert", "duplicate", "memory_free", "seen_org_sig", "seen_org"]}
     log["test_slices"]["n"] = int(te.sum())
     log["test_slices"]["alert_x_duplicate"] = pd.crosstab(inc.loc[te, "shares_alert"], inc.loc[te, "duplicate"]).to_dict()
-    log["check_components_within_one_fold"] = bool(inc[proper].groupby("component")["fold_official"].nunique().max() == 1)
+    log["check_components_within_one_fold"] = bool(inc[proper].groupby("component_all")["fold_official"].nunique().max() == 1)
     fold_cols = ["fold_official", "fold_incident", "fold_org", "fold_org_s1", "fold_org_s2"]
     log["check_apply_rows_have_no_fold"] = bool((inc.loc[~proper, fold_cols] == -1).all().all())
     log["check_every_incident_has_component_all"] = bool((inc["component_all"] >= 0).all())
