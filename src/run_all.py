@@ -33,10 +33,12 @@ STEPS = [
       ["base", "keys", "base+keys", "memory", "base+memory",
        *[f"keys+fam:{fam}" for fam in ["account", "ip", "cloud_app", "device", "file", "url", "mail", "registry",
                                        "account,ip"]],
-       "memory-fam:account", "memory-fam:ip", "memory-fam:account,ip"]],
+       "memory-fam:account", "memory-fam:ip", "memory-fam:account,ip",
+       "memory-agg:max,min", "memory-xorg:device,file,url,mail,cloud_app,registry"]],
     ("cv_rf", [sys.executable, "-m", "src.models", "cv", "rf", "base+memory"]),
     # logistic regression: about 7 hours on this machine (lbfgs, ~800 inputs); run alone:
     #   python -m src.models cv lr base+memory
+    ("cv_lr_memory_sample", [sys.executable, "-m", "src.models", "cv", "lr", "memory", "--sample", "150000"]),  # ~40 min
     ("check_mismatch", [sys.executable, "-m", "src.check_mismatch"]),
     ("tune", [sys.executable, "-m", "src.tune", "25"]),
     ("cv_lgbm_tuned", [sys.executable, "-m", "src.models", "cv", "lgbm_tuned", "base+memory"]),

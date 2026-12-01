@@ -18,6 +18,8 @@ Feature sets (the ladder that explains a margin over the lookup)
     base+memory   everything
     keys+fam:<f>  keys + entity family f (memory.FAMILIES; comma-separated for several): which family adds what
     memory-fam:<f> every memory block except family f (drop-one): what is lost without it
+    memory-agg:<a> memory without the per-key aggregates a (max, min, mean) of the TP / FP rates
+    memory-xorg:<f> memory without cross-org memory of families f (what a counting rule over the same families has)
     base+memory-fam:<f>  the same with the incident content (base) kept
 Nested CV: fold k is scored by a model trained on folds != k whose memory features come from
 data/processed/memory_nested<k>.parquet (fold k labels never used, not even inside training features).
@@ -73,6 +75,12 @@ def make_model(name):
 
 def feature_columns(fset, base_cols, mem_cols):
     keys = [c for c in mem_cols if c.startswith(("m_orgsig_", "m_detset_"))]
+    if fset.startswith("memory-agg:"):            # drop per-key aggregates, e.g. memory-agg:max,min
+        aggs = tuple(f"_{r}_{a}" for a in fset.split(":", 1)[1].split(",") for r in ("tp", "fp"))
+        return [c for c in mem_cols if not c.endswith(aggs)]
+    if fset.startswith("memory-xorg:"):           # drop cross-org memory of the listed families
+        fams = tuple(f"m_xorg_{f}_" for f in fset.split(":", 1)[1].split(","))
+        return [c for c in mem_cols if not c.startswith(fams)]
     if fset.startswith(("keys+fam:", "memory-fam:", "base+memory-fam:")):   # add / drop entity families
         fams = fset.split(":", 1)[1].split(",")
         fam_cols = [c for c in mem_cols if any(c.startswith((f"m_ent_{f}_", f"m_xorg_{f}_")) for f in fams)]
@@ -90,7 +98,7 @@ def file_tag(fset):
 
 
 def fset_from_tag(tag):
-    return tag.replace("fam-", "fam:").replace("~", ",")
+    return tag.replace("fam-", "fam:").replace("agg-", "agg:").replace("xorg-", "xorg:").replace("~", ",")
 
 
 def load_common():

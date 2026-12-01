@@ -33,15 +33,16 @@ Rungs (hard rules: the first level with a visible reference gives its majority g
     smoothed            src.baselines smoothed lookup (reproduced, checked)
     smoothed c+e        a chain of add-alpha (Dirichlet) estimates from coarse to fine, each shrunk toward the
                         previous one: org x sig combination -> org_ip -> org_account -> org_sig -> orgsig_ip ->
-                        orgsig_account -> content; alpha by train out-of-fold log-loss. Predicted class = argmax.
+                        orgsig_account -> content; alpha by train out-of-fold macro-F1 (the rule decides by
+                        argmax; the log-loss choice is recorded, it prefers larger alpha). Predicted class = argmax.
                         The order is a choice (org entities and org_sig are crossed, not nested); it was fixed before
                         any result and only this order was run.
     smoothed all        the c+e chain started from the memory families it does not count (the learned model's
                         other memory inputs): cross-org IP, cross-org account, then the other in-org entity families
-                        (device, file, url, mail, cloud_app, registry), then the c+e levels; own alpha by OOF
-                        log-loss. A check of how much of the model's residual is memory the c+e rule lacks.
-The chains count one reference incident at several levels as if the levels were independent: argmax decisions are
-fine, the probabilities are not checked for calibration here.
+                        (device, file, url, mail, cloud_app, registry), then the c+e levels; own alpha (same rule as
+                        c+e). A check of how much of the model's residual is memory the c+e rule lacks.
+One reference incident can count at several levels of a chain (each step caps the parent's weight at alpha, so later
+levels are not made overconfident by the length of the chain); the probabilities are not checked for calibration here.
 Model comparison: the learned model of each protocol (src.by_slice rows) against every rung, by the slices of
 src.by_slice (against the model's training rows), with margins and CIs clustered by alert component and by org.
 "taken" = (rung - lookup) / (model - lookup), a ratio of two noisy differences: descriptive only.
@@ -191,17 +192,21 @@ def main():
         contexts[variant] = (lv, np.tile(prior_off, (n, 1)))
         print(f"official {variant} {time.time() - start:.0f} s", flush=True)
 
-    # alpha of each chain by train OOF log-loss
+    # alpha of each chain by train OOF macro-F1 (the rules decide by argmax); log-loss recorded alongside
     lv_oof = contexts["plain"][0]
     choices, alphas = {}, {}
     for cname, order in [("c+e", CHAIN), ("all", CHAIN_ALL)]:
         ch = {}
         for a in ALPHAS:
             p = chain(lv_oof, prior_off, a, order)[proper]
-            ch[a] = round(float(-np.mean(np.log(np.clip(p[np.arange(proper.sum()), y[proper]], 1e-15, 1)))), 4)
-        choices[cname], alphas[cname] = ch, min(ch, key=ch.get)
+            ch[a] = {"macro_f1": round(macro_f1(y[proper], p.argmax(1)), 4),
+                     "log_loss": round(float(-np.mean(np.log(np.clip(p[np.arange(proper.sum()), y[proper]],
+                                                                     1e-15, 1)))), 4)}
+        choices[cname] = ch
+        alphas[cname] = max(ch, key=lambda a: ch[a]["macro_f1"])
+        alphas[f"{cname} by log-loss"] = min(ch, key=lambda a: ch[a]["log_loss"])
     alpha_chain, alpha_all = alphas["c+e"], alphas["all"]
-    print("chain alpha by OOF log-loss:", choices, "->", alphas, flush=True)
+    print("chain alpha by OOF macro-F1 (log-loss alongside):", choices, "->", alphas, flush=True)
 
     evalsets = {}                     # name -> (rows, predictions, probabilities)
     for variant in ["plain", "blind"]:
@@ -345,7 +350,7 @@ def main():
     cmp = pd.DataFrame(cmp_rows)
     pd.concat([rung_tab.assign(table="rungs"), cmp.assign(table="model_vs_rung")]).to_csv(
         RESULTS_DIR / "entity_lookup.csv", index=False)
-    out = {"alpha_lookup": alpha, "alpha_chains": alphas, "alpha_chain_oof_logloss": choices,
+    out = {"alpha_lookup": alpha, "alpha_chains": alphas, "alpha_chain_oof": choices,
            "rungs": {**RUNGS, "smoothed": "src.baselines", "smoothed c+e": CHAIN, "smoothed all": CHAIN_ALL},
            "n_boot": N_BOOT, "rung_table": rows, "model_vs_rung": cmp_rows, "oof_pairs": oof_pairs,
            "seconds": round(time.time() - start, 1)}
