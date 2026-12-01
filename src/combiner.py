@@ -2,7 +2,7 @@
 
 Usage (from the repository root, after python -m src.entity_lookup and python -m src.org_protocol):
     python -m src.combiner official [--drop content]
-    python -m src.combiner org
+    python -m src.combiner org [--shares]
 
 Output: results/combiner_<protocol>[-<dropped levels>].json, data/processed/combiner/<protocol>[-<dropped>].npy (OOF probabilities, train-proper rows
 in iid order).
@@ -19,6 +19,9 @@ per-level grade counts of the chain, three numbers per level:
                like-for-like comparison with the "smoothed all" chain, which counts content
     org        the org-free chain's levels: detector set and the eight entity families across organizations (9 levels)
 Entity levels are averaged over the incident's keys with a reference, as in the chains.
+--shares: the same information in a scale-free encoding - per level the class shares n_c / n (missing when n = 0)
+and log1p(n). Raw counts change scale between training rows (references from 3 other folds) and scored rows (4), while
+the memory features are smoothed rates; this run separates encoding from detail the counts lack.
 Reading: combiner ~ LightGBM memory -> the model's margin over the chain is a better weighting of the same counts;
 combiner ~ chain -> the model uses detail the counts lack.
 
@@ -63,7 +66,8 @@ def nested_levels(sp, keys, links, fold, k, y0):
 def main():
     protocol = sys.argv[1]
     drop = sys.argv[sys.argv.index("--drop") + 1].split(",") if "--drop" in sys.argv else []
-    tag = protocol + "".join(f"-{d}" for d in drop)
+    shares = "--shares" in sys.argv
+    tag = protocol + "".join(f"-{d}" for d in drop) + ("-shares" if shares else "")
     start = time.time()
     OUT_DIR.mkdir(exist_ok=True)
     sp, y, _ = load_common()
@@ -99,7 +103,15 @@ def main():
         t = time.time()
         lv = nested_levels(sp, keys, links, fold, k, y0)
         names = sorted(lv)
-        X = np.hstack([lv[n] for n in names]).astype(np.float32)
+        if shares:
+            parts = []
+            for n in names:
+                tot = lv[n].sum(axis=1, keepdims=True)
+                with np.errstate(invalid="ignore", divide="ignore"):
+                    parts += [np.where(tot > 0, lv[n] / tot, np.nan), np.log1p(tot)]
+            X = np.hstack(parts).astype(np.float32)
+        else:
+            X = np.hstack([lv[n] for n in names]).astype(np.float32)
         tr, ev = proper & (fold != k), fold == k
         t_fit = time.time()
         model = make_model("lgbm").fit(X[tr], y[tr])
@@ -123,7 +135,7 @@ def main():
     clusters = {"org": org_all[proper]}
     if protocol == "official":
         clusters["comp"] = sp["component_all"].to_numpy()[proper]
-    res = {"protocol": protocol, "dropped_levels": drop, "levels": names, "n_inputs": len(names) * K, "folds": folds,
+    res = {"protocol": protocol, "dropped_levels": drop, "encoding": "shares + log1p(n)" if shares else "counts", "levels": names, "n_inputs": len(names) * K, "folds": folds,
            "combiner_macro_f1": round(macro_f1(yp, a), 4), "combiner_log_loss": round(log_loss(yp, p), 4),
            "others_macro_f1": {n: round(macro_f1(yp, v), 4) for n, v in others.items()}, "pairs": []}
     for name, b in others.items():

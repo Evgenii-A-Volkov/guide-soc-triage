@@ -9,6 +9,8 @@ Usage (from the repository root, after python -m src.memory_sets nested):
 Models (fixed settings here; tuning is a separate step that reports its own search)
     lgbm   LightGBM multiclass, 400 trees, learning rate 0.05, 127 leaves (src.check_nested settings)
     rf     random forest, 300 trees, min 5 rows per leaf, sqrt features, half-size bootstrap samples
+    xgb    XGBoost multiclass (hist), 400 trees, learning rate 0.05, depth 8, row / column subsampling 0.8 / 0.5,
+           L2 1; untuned, one row on the official protocol (comparable with lgbm at similar capacity)
     lr     multinomial logistic regression (L2, C = 1) on log1p counts, median imputation + missing flags, scaling
 Class weighting: none; decision: argmax of the probabilities (the lookup is a hard rule).
 Feature sets (the ladder that explains a margin over the lookup)
@@ -31,7 +33,8 @@ organizations, for training and held-out rows alike. Output goes to models_cv_<p
 src.org_protocol compares these runs with the org-free rules.
 
 Output: results/models_cv.csv (model x feature set x fold: macro-F1, log-loss, fit time), data/processed/oof/
-<model>__<feature_set>.npy (OOF probabilities for train-proper rows in iid order), results/models_summary.csv/.json:
+<model>__<feature_set>.npy (OOF probabilities for train-proper rows in iid order; the CV table also records the
+size of each fitted model, pickled, in MB), results/models_summary.csv/.json:
 pooled OOF macro-F1 with CI and fold mean +- std, and the paired difference vs the lookup's OOF on the same
 incidents, clustered by alert component and by organization (comparison rule, PLAN v3: CV OOF vs lookup OOF).
 """
@@ -50,7 +53,7 @@ from sklearn.preprocessing import FunctionTransformer, StandardScaler
 
 from src.baselines import codes, level_counts, majority_backoff
 from src.config import PROCESSED_DIR, RESULTS_DIR, SEED
-from src.metrics import CLASSES, bootstrap_ci, log_loss, macro_f1, paired_bootstrap
+from src.metrics import CLASSES, bootstrap_ci, log_loss, macro_f1, model_size_mb, paired_bootstrap
 
 K = len(CLASSES)
 OOF_DIR = PROCESSED_DIR / "oof"
@@ -69,6 +72,11 @@ def make_model(name):
     if name == "lgbm_tuned":                 # settings chosen by src.tune (results/tune_lgbm.json)
         tuned = json.loads((RESULTS_DIR / "tune_lgbm.json").read_text(encoding="utf-8"))
         return lgb.LGBMClassifier(**tuned["fixed"], **tuned["best_params"])
+    if name == "xgb":
+        import xgboost as xgb
+        return xgb.XGBClassifier(objective="multi:softprob", n_estimators=400, learning_rate=0.05, max_depth=8,
+                                 min_child_weight=5, subsample=0.8, colsample_bytree=0.5, reg_lambda=1.0,
+                                 tree_method="hist", random_state=SEED, n_jobs=16)
     if name == "rf":
         return RandomForestClassifier(n_estimators=300, min_samples_leaf=5, max_features="sqrt", max_samples=0.5,
                                       n_jobs=16, random_state=SEED)
@@ -152,6 +160,7 @@ def run_cv(model_name, fset, sample=None, protocol="official"):
         rows.append({"protocol": protocol, "model": model_name, "features": fset, "fold": k, "n_train": len(tr), "n_features": len(cols),
                      "macro_f1": round(macro_f1(y[ev], oof[ev].argmax(1)), 4),
                      "log_loss": round(log_loss(y[ev], oof[ev]), 4), "fit_seconds": round(fit_s, 1),
+                     "size_mb": round(model_size_mb(model), 1),
                      "sample": sample})
         print(rows[-1], flush=True)
         del X, mem

@@ -616,5 +616,31 @@
    0.0346
   ],
   "fit_seconds_total":253.8
+ },
+ {
+  "model":"xgb",
+  "features":"base+memory",
+  "oof_macro_f1":0.9278,
+  "fold0":0.9308,
+  "fold1":0.9302,
+  "fold2":0.9265,
+  "fold3":0.9305,
+  "fold4":0.9207,
+  "sample":"",
+  "ci_low":0.9227,
+  "ci_high":0.9319,
+  "oof_log_loss":0.1736,
+  "fold_mean":0.9278,
+  "fold_std":0.0043,
+  "minus_lookup":0.0204,
+  "minus_lookup_ci_comp":[
+   0.0174,
+   0.0235
+  ],
+  "minus_lookup_ci_org":[
+   0.011,
+   0.0347
+  ],
+  "fit_seconds_total":567.7
  }
 ]

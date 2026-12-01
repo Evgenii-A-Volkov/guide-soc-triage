@@ -63,6 +63,8 @@ STEPS = [
     ("combiner_official", [sys.executable, "-m", "src.combiner", "official"]),
     ("combiner_official_nocontent", [sys.executable, "-m", "src.combiner", "official", "--drop", "content"]),
     ("combiner_org", [sys.executable, "-m", "src.combiner", "org"]),
+    ("combiner_org_shares", [sys.executable, "-m", "src.combiner", "org", "--shares"]),
+    ("cv_xgb", [sys.executable, "-m", "src.models", "cv", "xgb", "base+memory"]),
     ("tests", [sys.executable, "-m", "pytest", "-q"]),
     ("eda_notebook", [sys.executable, "-m", "jupyter", "nbconvert", "--to", "notebook", "--execute", "--inplace",
                       "--ExecutePreprocessor.timeout=3600", "notebooks/01_eda.ipynb"]),
