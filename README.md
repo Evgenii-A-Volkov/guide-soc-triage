@@ -17,7 +17,7 @@ data/raw/          original Kaggle CSVs (not in git, see "Data" below)
 data/processed/    DuckDB database and Parquet files built by src/build_data.py (not in git)
 notebooks/         EDA notebook (01_eda.ipynb)
 src/               data build, verification, cleaning, features, splits, baselines, label delay, memory features,
-                   learned models (CV, tuning, final test), metrics
+                   learned models (CV, tuning, final test), temporal and organization protocols, metrics
 tests/             checks of the metric and memory-feature code
 models/            trained models (large binaries are not committed)
 results/           figures, metric tables, logs
@@ -79,8 +79,9 @@ The steps, in order (each can also be run alone):
 | 18 | `python -m src.by_slice` | `results/by_slice.csv/.json`, `figures/by_slice_margins.png`, `data/processed/anchors.parquet` | model vs lookup by protocol (CV, calibration, test, temporal d = 0/1/3/7) and by slice: exact duplicate of / shared alert with a training incident, new incident with a known or unseen (org, detector set) key; TP recall at the lookup's TP precision (threshold set on a validation set), concentration over organizations; saved predictions only, no fitting |
 | 19 | `python -m src.explain perm`, `python -m src.explain shap` | `results/explain_perm.csv/.json`, `explain_shap.json`, `figures/explain_*.png` | calibration slice: permutation importance by feature block (content, lookup keys, account / IP / other entity memory) and SHAP values of the final model; needs `models/final_*.joblib` (not in git), written by `python -m src.final calib` |
 | 20 | `python -m src.entity_lookup` | `results/entity_lookup.csv/.json`, `data/processed/lookups/*.npz` | the lookup extended with an exact-content level and account / IP levels (hard back-off rules and smoothed Dirichlet chains), on the official and temporal protocols; the learned model against every rule by slice, with the same memory visibility (CV, temporal, plain/plain, blind/blind) and the registered pairing; how much of the model's margin a counting rule reproduces |
-| 21 | `python -m pytest` | - | `tests/`: metric code vs scikit-learn; memory features and the entity-lookup counts vs brute force (fold, component-blind, cross-org and past-only modes) |
-| 22 | `jupyter nbconvert --to notebook --execute --inplace notebooks/01_eda.ipynb` | `results/figures/eda_*.png`, `results/drift_*.csv` | exploratory data analysis (report sections 3-4) |
+| 21 | `python -m src.memory_sets org_nested <seed>`, `python -m src.models cv lgbm <feature set> --protocol org[_s<seed>]`, `python -m src.org_protocol <seed>`, then `python -m src.org_protocol summary` | `results/org_protocol[_s<seed>].json/.csv`, `org_protocol_seeds.json`, `models_cv_org*.csv`, `data/processed/oof_org*/` | organization protocol (new organizations): GroupKFold over OrgId with three seeds; each org scored with memory from other organizations only (nested), org-free counting rules (detector set, cross-org entity history) vs LightGBM; org-cluster CIs, fold variance, class weights chosen leave-one-fold-out, concentration over organizations, TP-vs-rest AUC; the same incidents under the official protocol |
+| 22 | `python -m pytest` | - | `tests/`: metric code vs scikit-learn; memory features and the entity-lookup counts vs brute force (fold, component-blind, cross-org and past-only modes) |
+| 23 | `jupyter nbconvert --to notebook --execute --inplace notebooks/01_eda.ipynb` | `results/figures/eda_*.png`, `results/drift_*.csv` | exploratory data analysis (report sections 3-4) |
 
 Shared modules: `src/metrics.py` (macro-F1, per-class scores, clustered bootstrap CIs, paired bootstrap, slice
 decomposition), `src/memory.py` (cross-fitted "memory" features from earlier grades, component-blind for apply-only

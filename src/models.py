@@ -2,7 +2,8 @@
 with the lookup.
 
 Usage (from the repository root, after python -m src.memory_sets nested):
-    python -m src.models cv <model> <feature_set> [--sample N]   # 5-fold nested CV -> OOF probabilities
+    python -m src.models cv <model> <feature_set> [--sample N] [--protocol org[_s<seed>]]
+                                                                  # 5-fold nested CV -> OOF probabilities
     python -m src.models summary                                  # table of every CV run vs the lookup
 
 Models (fixed settings here; tuning is a separate step that reports its own search)
@@ -24,6 +25,10 @@ Feature sets (the ladder that explains a margin over the lookup)
 Nested CV: fold k is scored by a model trained on folds != k whose memory features come from
 data/processed/memory_nested<k>.parquet (fold k labels never used, not even inside training features).
 Folds = fold_official (alert components over train + test).
+Organization protocol (--protocol org, org_s1, org_s2): folds = fold_org[_s<seed>] (shuffled GroupKFold over OrgId),
+memory from memory_orgnested<k>[_s<seed>].parquet (src.memory_sets org_nested): every memory input comes from other
+organizations, for training and held-out rows alike. Output goes to models_cv_<protocol>.csv and oof_<protocol>/;
+src.org_protocol compares these runs with the org-free rules.
 
 Output: results/models_cv.csv (model x feature set x fold: macro-F1, log-loss, fit time), data/processed/oof/
 <model>__<feature_set>.npy (OOF probabilities for train-proper rows in iid order), results/models_summary.csv/.json:
@@ -108,17 +113,29 @@ def load_common():
     return sp, y, base_cols
 
 
-def run_cv(model_name, fset, sample=None):
+def protocol_paths(protocol):
+    """(fold column, memory table of outer fold k, OOF directory, CV table) of a protocol."""
+    if protocol == "official":
+        return ("fold_official", lambda k: PROCESSED_DIR / f"memory_nested{k}.parquet", OOF_DIR,
+                RESULTS_DIR / "models_cv.csv")
+    seed = 0 if protocol == "org" else int(protocol.removeprefix("org_s"))
+    suffix = "" if seed == 0 else f"_s{seed}"
+    return (f"fold_org{suffix}", lambda k: PROCESSED_DIR / f"memory_orgnested{k}{suffix}.parquet",
+            PROCESSED_DIR / f"oof_{protocol}", RESULTS_DIR / f"models_cv_{protocol}.csv")
+
+
+def run_cv(model_name, fset, sample=None, protocol="official"):
     start = time.time()
     sp, y, base_cols = load_common()
-    fold = sp["fold_official"].to_numpy()
+    fold_col, mem_path, oof_dir, cv_path = protocol_paths(protocol)
+    fold = sp[fold_col].to_numpy()
     proper = np.flatnonzero(fold >= 0)
     base = pd.read_parquet(PROCESSED_DIR / "features.parquet", columns=base_cols).astype("float32")
     oof = np.full((len(sp), K), np.nan)
     rows = []
     rng = np.random.default_rng(SEED)
     for k in range(5):
-        mem = pd.read_parquet(PROCESSED_DIR / f"memory_nested{k}.parquet")
+        mem = pd.read_parquet(mem_path(k))
         # cross-org mail memory never hits (addresses do not recur across orgs): its tp/fp columns are all
         # missing; drop such columns so every model sees the same inputs
         cols = [c for c in feature_columns(fset, base_cols, list(mem.columns))
@@ -132,16 +149,16 @@ def run_cv(model_name, fset, sample=None):
         model = make_model(model_name).fit(X[tr], y[tr])
         fit_s = time.time() - t
         oof[ev] = model.predict_proba(X[ev])
-        rows.append({"model": model_name, "features": fset, "fold": k, "n_train": len(tr), "n_features": len(cols),
+        rows.append({"protocol": protocol, "model": model_name, "features": fset, "fold": k, "n_train": len(tr), "n_features": len(cols),
                      "macro_f1": round(macro_f1(y[ev], oof[ev].argmax(1)), 4),
                      "log_loss": round(log_loss(y[ev], oof[ev]), 4), "fit_seconds": round(fit_s, 1),
                      "sample": sample})
         print(rows[-1], flush=True)
         del X, mem
-    OOF_DIR.mkdir(exist_ok=True)
+    oof_dir.mkdir(exist_ok=True)
     tag = f"{model_name}__{file_tag(fset)}" + (f"__s{sample}" if sample else "")
-    np.save(OOF_DIR / f"{tag}.npy", oof[proper].astype(np.float32))
-    path = RESULTS_DIR / "models_cv.csv"
+    np.save(oof_dir / f"{tag}.npy", oof[proper].astype(np.float32))
+    path = cv_path
     old = pd.read_csv(path) if path.exists() else pd.DataFrame()
     if len(old):
         old = old[~((old["model"] == model_name) & (old["features"] == fset) &
@@ -198,7 +215,8 @@ def summary():
 if __name__ == "__main__":
     if sys.argv[1] == "cv":
         s = int(sys.argv[sys.argv.index("--sample") + 1]) if "--sample" in sys.argv else None
-        run_cv(sys.argv[2], sys.argv[3], s)
+        prot = sys.argv[sys.argv.index("--protocol") + 1] if "--protocol" in sys.argv else "official"
+        run_cv(sys.argv[2], sys.argv[3], s, prot)
     elif sys.argv[1] == "summary":
         summary()
     else:

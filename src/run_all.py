@@ -52,6 +52,14 @@ STEPS = [
     ("explain_perm", [sys.executable, "-m", "src.explain", "perm"]),
     ("explain_shap", [sys.executable, "-m", "src.explain", "shap"]),
     ("entity_lookup", [sys.executable, "-m", "src.entity_lookup"]),
+    # organization protocol: three draws of the org folds (seed 0 = fold_org, 1 / 2 = fold_org_s1 / _s2)
+    *[step for seed in [0, 1, 2] for step in [
+        (f"memory_org_nested_s{seed}", [sys.executable, "-m", "src.memory_sets", "org_nested", str(seed)]),
+        *[(f"cv_org_s{seed}_lgbm_{f}", [sys.executable, "-m", "src.models", "cv", "lgbm", f, "--protocol",
+                                        "org" if seed == 0 else f"org_s{seed}"])
+          for f in ["base", "keys", "memory", "base+memory"]],
+        (f"org_protocol_s{seed}", [sys.executable, "-m", "src.org_protocol", str(seed)])]],
+    ("org_protocol_summary", [sys.executable, "-m", "src.org_protocol", "summary"]),
     ("tests", [sys.executable, "-m", "pytest", "-q"]),
     ("eda_notebook", [sys.executable, "-m", "jupyter", "nbconvert", "--to", "notebook", "--execute", "--inplace",
                       "--ExecutePreprocessor.timeout=3600", "notebooks/01_eda.ipynb"]),

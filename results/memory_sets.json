@@ -301,5 +301,41 @@
   "n_columns": 199,
   "alpha": 10.0,
   "seconds": 72.5
+ },
+ "org_nested": {
+  "blocks": {
+   "fold0_seconds": 28.1,
+   "fold1_seconds": 32.8,
+   "fold2_seconds": 33.1,
+   "fold3_seconds": 32.9,
+   "fold4_seconds": 31.5
+  },
+  "n_columns": 198,
+  "alpha": 10.0,
+  "seconds": 165.6
+ },
+ "org_nested_s1": {
+  "blocks": {
+   "fold0_seconds": 28.9,
+   "fold1_seconds": 30.8,
+   "fold2_seconds": 31.2,
+   "fold3_seconds": 33.1,
+   "fold4_seconds": 35.2
+  },
+  "n_columns": 198,
+  "alpha": 10.0,
+  "seconds": 166.5
+ },
+ "org_nested_s2": {
+  "blocks": {
+   "fold0_seconds": 33.9,
+   "fold1_seconds": 35.1,
+   "fold2_seconds": 47.9,
+   "fold3_seconds": 49.1,
+   "fold4_seconds": 49.8
+  },
+  "n_columns": 198,
+  "alpha": 10.0,
+  "seconds": 224.2
  }
 }

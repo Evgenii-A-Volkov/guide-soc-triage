@@ -1,0 +1,1213 @@
+{
+ "protocol": "org_s2",
+ "fold_column": "fold_org_s2",
+ "n": 636397,
+ "orgs": 5232,
+ "orgs_effective": 149.7,
+ "coverage_other_orgs": {
+  "sig": 0.734,
+  "xorg_account": 0.0877,
+  "xorg_device": 0.0008,
+  "xorg_file": 0.2227,
+  "xorg_ip": 0.1534,
+  "xorg_url": 0.1347,
+  "xorg_mail": 0.0,
+  "xorg_cloud_app": 0.1855,
+  "xorg_registry": 0.0049
+ },
+ "alpha": {
+  "smoothed detset": 1,
+  "smoothed detset by log-loss": 100,
+  "org-free chain": 3,
+  "org-free chain by log-loss": 100
+ },
+ "alpha_oof": {
+  "smoothed detset": {
+   "1": {
+    "macro_f1": 0.4931,
+    "log_loss": 0.9278
+   },
+   "3": {
+    "macro_f1": 0.4931,
+    "log_loss": 0.9246
+   },
+   "10": {
+    "macro_f1": 0.4918,
+    "log_loss": 0.9224
+   },
+   "30": {
+    "macro_f1": 0.4905,
+    "log_loss": 0.9213
+   },
+   "100": {
+    "macro_f1": 0.4873,
+    "log_loss": 0.9206
+   }
+  },
+  "org-free chain": {
+   "1": {
+    "macro_f1": 0.5123,
+    "log_loss": 1.0567
+   },
+   "3": {
+    "macro_f1": 0.5173,
+    "log_loss": 1.0134
+   },
+   "10": {
+    "macro_f1": 0.516,
+    "log_loss": 0.9755
+   },
+   "30": {
+    "macro_f1": 0.5128,
+    "log_loss": 0.9496
+   },
+   "100": {
+    "macro_f1": 0.5066,
+    "log_loss": 0.9318
+   }
+  }
+ },
+ "best_rule": "org-free chain",
+ "scores": [
+  {
+   "name": "global",
+   "kind": "rule",
+   "macro_f1": 0.2193,
+   "ci_org": [
+    0.1976,
+    0.24
+   ],
+   "F1_BP": 0.6578,
+   "F1_FP": 0.0,
+   "F1_TP": 0.0,
+   "tp_precision": 0.0,
+   "tp_recall": 0.0,
+   "fold0": 0.205,
+   "fold1": 0.2125,
+   "fold2": 0.2148,
+   "fold3": 0.2563,
+   "fold4": 0.1937,
+   "fold_mean": 0.2165,
+   "fold_std": 0.0238,
+   "log_loss": null,
+   "tp_auc": null,
+   "org_mean_accuracy": 0.2177,
+   "org_mean_macro_f1": 0.2143,
+   "n_orgs": 5232,
+   "n_orgs_f1": 1162
+  },
+  {
+   "name": "detset lookup",
+   "kind": "rule",
+   "macro_f1": 0.4931,
+   "ci_org": [
+    0.4304,
+    0.552
+   ],
+   "F1_BP": 0.7057,
+   "F1_FP": 0.567,
+   "F1_TP": 0.2068,
+   "tp_precision": 0.3556,
+   "tp_recall": 0.1458,
+   "fold0": 0.431,
+   "fold1": 0.3762,
+   "fold2": 0.4817,
+   "fold3": 0.4983,
+   "fold4": 0.5605,
+   "fold_mean": 0.4695,
+   "fold_std": 0.0697,
+   "log_loss": null,
+   "tp_auc": null,
+   "org_mean_accuracy": 0.6503,
+   "org_mean_macro_f1": 0.36,
+   "n_orgs": 5232,
+   "n_orgs_f1": 1162
+  },
+  {
+   "name": "xorg entity",
+   "kind": "rule",
+   "macro_f1": 0.5052,
+   "ci_org": [
+    0.4422,
+    0.5635
+   ],
+   "F1_BP": 0.6816,
+   "F1_FP": 0.5479,
+   "F1_TP": 0.2861,
+   "tp_precision": 0.3794,
+   "tp_recall": 0.2297,
+   "fold0": 0.5147,
+   "fold1": 0.3865,
+   "fold2": 0.457,
+   "fold3": 0.5323,
+   "fold4": 0.5462,
+   "fold_mean": 0.4874,
+   "fold_std": 0.0658,
+   "log_loss": null,
+   "tp_auc": null,
+   "org_mean_accuracy": 0.6057,
+   "org_mean_macro_f1": 0.3178,
+   "n_orgs": 5232,
+   "n_orgs_f1": 1162
+  },
+  {
+   "name": "smoothed detset",
+   "kind": "rule",
+   "macro_f1": 0.4931,
+   "ci_org": [
+    0.4304,
+    0.552
+   ],
+   "F1_BP": 0.7057,
+   "F1_FP": 0.567,
+   "F1_TP": 0.2068,
+   "tp_precision": 0.3556,
+   "tp_recall": 0.1458,
+   "fold0": 0.431,
+   "fold1": 0.3762,
+   "fold2": 0.4817,
+   "fold3": 0.4983,
+   "fold4": 0.5605,
+   "fold_mean": 0.4695,
+   "fold_std": 0.0697,
+   "log_loss": 0.9278,
+   "tp_auc": 0.619,
+   "org_mean_accuracy": 0.6503,
+   "org_mean_macro_f1": 0.36,
+   "n_orgs": 5232,
+   "n_orgs_f1": 1162
+  },
+  {
+   "name": "org-free chain",
+   "kind": "rule",
+   "macro_f1": 0.5173,
+   "ci_org": [
+    0.4494,
+    0.581
+   ],
+   "F1_BP": 0.6844,
+   "F1_FP": 0.5616,
+   "F1_TP": 0.3058,
+   "tp_precision": 0.3887,
+   "tp_recall": 0.2521,
+   "fold0": 0.4215,
+   "fold1": 0.4328,
+   "fold2": 0.4661,
+   "fold3": 0.5844,
+   "fold4": 0.56,
+   "fold_mean": 0.493,
+   "fold_std": 0.0747,
+   "log_loss": 1.0134,
+   "tp_auc": 0.6475,
+   "org_mean_accuracy": 0.6318,
+   "org_mean_macro_f1": 0.3394,
+   "n_orgs": 5232,
+   "n_orgs_f1": 1162
+  },
+  {
+   "name": "lgbm base+memory",
+   "kind": "model",
+   "macro_f1": 0.5607,
+   "ci_org": [
+    0.4991,
+    0.6129
+   ],
+   "F1_BP": 0.7069,
+   "F1_FP": 0.6055,
+   "F1_TP": 0.3697,
+   "tp_precision": 0.4764,
+   "tp_recall": 0.302,
+   "fold0": 0.5849,
+   "fold1": 0.4279,
+   "fold2": 0.4948,
+   "fold3": 0.5587,
+   "fold4": 0.6213,
+   "fold_mean": 0.5375,
+   "fold_std": 0.0767,
+   "log_loss": 0.8976,
+   "tp_auc": 0.7179,
+   "org_mean_accuracy": 0.6711,
+   "org_mean_macro_f1": 0.3647,
+   "n_orgs": 5232,
+   "n_orgs_f1": 1162
+  },
+  {
+   "name": "lgbm base",
+   "kind": "model",
+   "macro_f1": 0.5516,
+   "ci_org": [
+    0.4998,
+    0.5964
+   ],
+   "F1_BP": 0.6932,
+   "F1_FP": 0.5951,
+   "F1_TP": 0.3664,
+   "tp_precision": 0.4114,
+   "tp_recall": 0.3302,
+   "fold0": 0.4913,
+   "fold1": 0.4171,
+   "fold2": 0.4936,
+   "fold3": 0.5933,
+   "fold4": 0.6189,
+   "fold_mean": 0.5229,
+   "fold_std": 0.0825,
+   "log_loss": 0.9033,
+   "tp_auc": 0.7102,
+   "org_mean_accuracy": 0.6615,
+   "org_mean_macro_f1": 0.3566,
+   "n_orgs": 5232,
+   "n_orgs_f1": 1162
+  },
+  {
+   "name": "lgbm keys",
+   "kind": "model",
+   "macro_f1": 0.4709,
+   "ci_org": [
+    0.4103,
+    0.5271
+   ],
+   "F1_BP": 0.6999,
+   "F1_FP": 0.5683,
+   "F1_TP": 0.1446,
+   "tp_precision": 0.2916,
+   "tp_recall": 0.0961,
+   "fold0": 0.4333,
+   "fold1": 0.3737,
+   "fold2": 0.4492,
+   "fold3": 0.4912,
+   "fold4": 0.5161,
+   "fold_mean": 0.4527,
+   "fold_std": 0.0551,
+   "log_loss": 0.9352,
+   "tp_auc": 0.5976,
+   "org_mean_accuracy": 0.6439,
+   "org_mean_macro_f1": 0.3564,
+   "n_orgs": 5232,
+   "n_orgs_f1": 1162
+  },
+  {
+   "name": "lgbm memory",
+   "kind": "model",
+   "macro_f1": 0.5363,
+   "ci_org": [
+    0.4653,
+    0.5991
+   ],
+   "F1_BP": 0.7282,
+   "F1_FP": 0.5634,
+   "F1_TP": 0.3172,
+   "tp_precision": 0.4422,
+   "tp_recall": 0.2473,
+   "fold0": 0.5821,
+   "fold1": 0.4158,
+   "fold2": 0.487,
+   "fold3": 0.5419,
+   "fold4": 0.5742,
+   "fold_mean": 0.5202,
+   "fold_std": 0.0693,
+   "log_loss": 0.9237,
+   "tp_auc": 0.6489,
+   "org_mean_accuracy": 0.6603,
+   "org_mean_macro_f1": 0.359,
+   "n_orgs": 5232,
+   "n_orgs_f1": 1162
+  },
+  {
+   "name": "lookup (official OOF)",
+   "kind": "official reference",
+   "macro_f1": 0.9074,
+   "ci_org": [
+    0.881,
+    0.9257
+   ],
+   "F1_BP": 0.943,
+   "F1_FP": 0.9072,
+   "F1_TP": 0.872,
+   "tp_precision": 0.913,
+   "tp_recall": 0.8345,
+   "fold0": 0.9051,
+   "fold1": 0.9144,
+   "fold2": 0.8923,
+   "fold3": 0.8841,
+   "fold4": 0.9204,
+   "fold_mean": 0.9033,
+   "fold_std": 0.0151,
+   "log_loss": null,
+   "tp_auc": null,
+   "org_mean_accuracy": 0.8081,
+   "org_mean_macro_f1": 0.6206,
+   "n_orgs": 5232,
+   "n_orgs_f1": 1162
+  },
+  {
+   "name": "smoothed c+e (official OOF)",
+   "kind": "official reference",
+   "macro_f1": 0.9222,
+   "ci_org": [
+    0.9049,
+    0.9349
+   ],
+   "F1_BP": 0.9529,
+   "F1_FP": 0.917,
+   "F1_TP": 0.8967,
+   "tp_precision": 0.9129,
+   "tp_recall": 0.8811,
+   "fold0": 0.9104,
+   "fold1": 0.9213,
+   "fold2": 0.9003,
+   "fold3": 0.9192,
+   "fold4": 0.9319,
+   "fold_mean": 0.9166,
+   "fold_std": 0.0119,
+   "log_loss": null,
+   "tp_auc": null,
+   "org_mean_accuracy": 0.8301,
+   "org_mean_macro_f1": 0.6865,
+   "n_orgs": 5232,
+   "n_orgs_f1": 1162
+  },
+  {
+   "name": "lgbm base+memory (official OOF)",
+   "kind": "official reference",
+   "macro_f1": 0.9275,
+   "ci_org": [
+    0.9123,
+    0.9387
+   ],
+   "F1_BP": 0.9539,
+   "F1_FP": 0.9236,
+   "F1_TP": 0.905,
+   "tp_precision": 0.9149,
+   "tp_recall": 0.8953,
+   "fold0": 0.9148,
+   "fold1": 0.9273,
+   "fold2": 0.9071,
+   "fold3": 0.9253,
+   "fold4": 0.937,
+   "fold_mean": 0.9223,
+   "fold_std": 0.0116,
+   "log_loss": 0.1771,
+   "tp_auc": 0.9893,
+   "org_mean_accuracy": 0.8399,
+   "org_mean_macro_f1": 0.6703,
+   "n_orgs": 5232,
+   "n_orgs_f1": 1162
+  },
+  {
+   "name": "smoothed detset (LOFO class weights)",
+   "kind": "rule",
+   "macro_f1": 0.535,
+   "ci_org": [
+    0.4694,
+    0.5943
+   ],
+   "F1_BP": 0.6996,
+   "F1_FP": 0.5476,
+   "F1_TP": 0.3578,
+   "tp_precision": 0.3972,
+   "tp_recall": 0.3255,
+   "fold0": 0.5944,
+   "fold1": 0.3807,
+   "fold2": 0.4865,
+   "fold3": 0.5935,
+   "fold4": 0.5523,
+   "fold_mean": 0.5215,
+   "fold_std": 0.0901,
+   "log_loss": null,
+   "tp_auc": null,
+   "org_mean_accuracy": 0.6512,
+   "org_mean_macro_f1": 0.3655,
+   "n_orgs": 5232,
+   "n_orgs_f1": 1162,
+   "weights_fp_tp_per_fold": [
+    [
+     1.0,
+     1.4
+    ],
+    [
+     1.0,
+     1.4
+    ],
+    [
+     1.0,
+     1.4
+    ],
+    [
+     1.0,
+     1.4
+    ],
+    [
+     0.7,
+     1.4
+    ]
+   ]
+  },
+  {
+   "name": "org-free chain (LOFO class weights)",
+   "kind": "rule",
+   "macro_f1": 0.5328,
+   "ci_org": [
+    0.4685,
+    0.5904
+   ],
+   "F1_BP": 0.6619,
+   "F1_FP": 0.5442,
+   "F1_TP": 0.3924,
+   "tp_precision": 0.3681,
+   "tp_recall": 0.42,
+   "fold0": 0.5541,
+   "fold1": 0.4265,
+   "fold2": 0.4727,
+   "fold3": 0.5749,
+   "fold4": 0.5523,
+   "fold_mean": 0.5161,
+   "fold_std": 0.0635,
+   "log_loss": null,
+   "tp_auc": null,
+   "org_mean_accuracy": 0.6224,
+   "org_mean_macro_f1": 0.3447,
+   "n_orgs": 5232,
+   "n_orgs_f1": 1162,
+   "weights_fp_tp_per_fold": [
+    [
+     1.0,
+     2.0
+    ],
+    [
+     1.0,
+     2.0
+    ],
+    [
+     1.0,
+     1.4
+    ],
+    [
+     1.0,
+     1.4
+    ],
+    [
+     1.0,
+     2.0
+    ]
+   ]
+  },
+  {
+   "name": "lgbm base+memory (LOFO class weights)",
+   "kind": "model",
+   "macro_f1": 0.5601,
+   "ci_org": [
+    0.4921,
+    0.6208
+   ],
+   "F1_BP": 0.6945,
+   "F1_FP": 0.5632,
+   "F1_TP": 0.4227,
+   "tp_precision": 0.3861,
+   "tp_recall": 0.4669,
+   "fold0": 0.5932,
+   "fold1": 0.4597,
+   "fold2": 0.52,
+   "fold3": 0.5817,
+   "fold4": 0.587,
+   "fold_mean": 0.5483,
+   "fold_std": 0.0576,
+   "log_loss": null,
+   "tp_auc": null,
+   "org_mean_accuracy": 0.6619,
+   "org_mean_macro_f1": 0.3821,
+   "n_orgs": 5232,
+   "n_orgs_f1": 1162,
+   "weights_fp_tp_per_fold": [
+    [
+     0.7,
+     1.4
+    ],
+    [
+     0.7,
+     1.4
+    ],
+    [
+     0.7,
+     1.4
+    ],
+    [
+     0.7,
+     1.4
+    ],
+    [
+     0.5,
+     1.4
+    ]
+   ]
+  },
+  {
+   "name": "lgbm base (LOFO class weights)",
+   "kind": "model",
+   "macro_f1": 0.5613,
+   "ci_org": [
+    0.4952,
+    0.6235
+   ],
+   "F1_BP": 0.7016,
+   "F1_FP": 0.5578,
+   "F1_TP": 0.4245,
+   "tp_precision": 0.3769,
+   "tp_recall": 0.4859,
+   "fold0": 0.5843,
+   "fold1": 0.4569,
+   "fold2": 0.5108,
+   "fold3": 0.6009,
+   "fold4": 0.5795,
+   "fold_mean": 0.5465,
+   "fold_std": 0.0608,
+   "log_loss": null,
+   "tp_auc": null,
+   "org_mean_accuracy": 0.6585,
+   "org_mean_macro_f1": 0.3736,
+   "n_orgs": 5232,
+   "n_orgs_f1": 1162,
+   "weights_fp_tp_per_fold": [
+    [
+     0.7,
+     1.4
+    ],
+    [
+     0.7,
+     1.4
+    ],
+    [
+     0.7,
+     1.4
+    ],
+    [
+     0.7,
+     1.4
+    ],
+    [
+     0.5,
+     1.4
+    ]
+   ]
+  },
+  {
+   "name": "lgbm keys (LOFO class weights)",
+   "kind": "model",
+   "macro_f1": 0.476,
+   "ci_org": [
+    0.4104,
+    0.54
+   ],
+   "F1_BP": 0.6595,
+   "F1_FP": 0.4844,
+   "F1_TP": 0.284,
+   "tp_precision": 0.2868,
+   "tp_recall": 0.2814,
+   "fold0": 0.603,
+   "fold1": 0.3773,
+   "fold2": 0.3555,
+   "fold3": 0.3933,
+   "fold4": 0.5596,
+   "fold_mean": 0.4577,
+   "fold_std": 0.1146,
+   "log_loss": null,
+   "tp_auc": null,
+   "org_mean_accuracy": 0.585,
+   "org_mean_macro_f1": 0.3359,
+   "n_orgs": 5232,
+   "n_orgs_f1": 1162,
+   "weights_fp_tp_per_fold": [
+    [
+     1.4,
+     1.4
+    ],
+    [
+     1.4,
+     1.4
+    ],
+    [
+     1.4,
+     2.0
+    ],
+    [
+     2.0,
+     1.4
+    ],
+    [
+     1.4,
+     1.4
+    ]
+   ]
+  },
+  {
+   "name": "lgbm memory (LOFO class weights)",
+   "kind": "model",
+   "macro_f1": 0.5172,
+   "ci_org": [
+    0.4469,
+    0.5818
+   ],
+   "F1_BP": 0.6923,
+   "F1_FP": 0.521,
+   "F1_TP": 0.3383,
+   "tp_precision": 0.4182,
+   "tp_recall": 0.284,
+   "fold0": 0.5799,
+   "fold1": 0.3753,
+   "fold2": 0.4841,
+   "fold3": 0.4847,
+   "fold4": 0.5826,
+   "fold_mean": 0.5013,
+   "fold_std": 0.0855,
+   "log_loss": null,
+   "tp_auc": null,
+   "org_mean_accuracy": 0.6604,
+   "org_mean_macro_f1": 0.3608,
+   "n_orgs": 5232,
+   "n_orgs_f1": 1162,
+   "weights_fp_tp_per_fold": [
+    [
+     0.5,
+     1.4
+    ],
+    [
+     1.4,
+     1.0
+    ],
+    [
+     1.4,
+     1.0
+    ],
+    [
+     2.0,
+     1.4
+    ],
+    [
+     0.5,
+     1.4
+    ]
+   ]
+  }
+ ],
+ "pairs": [
+  {
+   "a": "lgbm base+memory",
+   "b": "detset lookup",
+   "diff": 0.0676,
+   "ci_org": [
+    0.0165,
+    0.1232
+   ]
+  },
+  {
+   "a": "lgbm base",
+   "b": "detset lookup",
+   "diff": 0.0584,
+   "ci_org": [
+    0.0184,
+    0.104
+   ]
+  },
+  {
+   "a": "lgbm keys",
+   "b": "detset lookup",
+   "diff": -0.0222,
+   "ci_org": [
+    -0.0455,
+    -0.0035
+   ]
+  },
+  {
+   "a": "lgbm memory",
+   "b": "detset lookup",
+   "diff": 0.0431,
+   "ci_org": [
+    0.0056,
+    0.0898
+   ]
+  },
+  {
+   "a": "lgbm base+memory",
+   "b": "org-free chain",
+   "diff": 0.0434,
+   "ci_org": [
+    -0.0021,
+    0.0999
+   ]
+  },
+  {
+   "a": "lgbm base",
+   "b": "org-free chain",
+   "diff": 0.0343,
+   "ci_org": [
+    -0.0047,
+    0.0857
+   ]
+  },
+  {
+   "a": "lgbm keys",
+   "b": "org-free chain",
+   "diff": -0.0463,
+   "ci_org": [
+    -0.0705,
+    -0.0219
+   ]
+  },
+  {
+   "a": "lgbm memory",
+   "b": "org-free chain",
+   "diff": 0.019,
+   "ci_org": [
+    -0.0182,
+    0.0682
+   ]
+  },
+  {
+   "a": "lgbm base+memory",
+   "b": "xorg entity",
+   "diff": 0.0555,
+   "ci_org": [
+    0.0184,
+    0.0983
+   ]
+  },
+  {
+   "a": "lgbm base",
+   "b": "xorg entity",
+   "diff": 0.0463,
+   "ci_org": [
+    0.0099,
+    0.0918
+   ]
+  },
+  {
+   "a": "lgbm keys",
+   "b": "xorg entity",
+   "diff": -0.0343,
+   "ci_org": [
+    -0.059,
+    -0.0134
+   ]
+  },
+  {
+   "a": "lgbm memory",
+   "b": "xorg entity",
+   "diff": 0.0311,
+   "ci_org": [
+    0.0068,
+    0.0585
+   ]
+  },
+  {
+   "a": "lgbm base+memory",
+   "b": "lgbm base",
+   "diff": 0.0091,
+   "ci_org": [
+    -0.0209,
+    0.0418
+   ]
+  },
+  {
+   "a": "lgbm base+memory",
+   "b": "lgbm memory",
+   "diff": 0.0244,
+   "ci_org": [
+    -0.0015,
+    0.0668
+   ]
+  },
+  {
+   "a": "lgbm memory",
+   "b": "lgbm keys",
+   "diff": 0.0653,
+   "ci_org": [
+    0.0265,
+    0.1102
+   ]
+  },
+  {
+   "a": "lookup (official OOF)",
+   "b": "detset lookup",
+   "diff": 0.4142,
+   "ci_org": [
+    0.3524,
+    0.4786
+   ]
+  },
+  {
+   "a": "smoothed c+e (official OOF)",
+   "b": "org-free chain",
+   "diff": 0.4049,
+   "ci_org": [
+    0.3406,
+    0.4746
+   ]
+  },
+  {
+   "a": "lgbm base+memory (official OOF)",
+   "b": "lgbm base+memory",
+   "diff": 0.3668,
+   "ci_org": [
+    0.3195,
+    0.4247
+   ]
+  },
+  {
+   "a": "lgbm base+memory (LOFO class weights)",
+   "b": "org-free chain (LOFO class weights)",
+   "diff": 0.0273,
+   "ci_org": [
+    0.0109,
+    0.0447
+   ]
+  },
+  {
+   "a": "lgbm base (LOFO class weights)",
+   "b": "org-free chain (LOFO class weights)",
+   "diff": 0.0285,
+   "ci_org": [
+    0.011,
+    0.0478
+   ]
+  },
+  {
+   "a": "lgbm keys (LOFO class weights)",
+   "b": "org-free chain (LOFO class weights)",
+   "diff": -0.0569,
+   "ci_org": [
+    -0.0966,
+    -0.0199
+   ]
+  },
+  {
+   "a": "lgbm memory (LOFO class weights)",
+   "b": "org-free chain (LOFO class weights)",
+   "diff": -0.0156,
+   "ci_org": [
+    -0.0494,
+    0.0117
+   ]
+  }
+ ],
+ "concentration": [
+  {
+   "a": "lgbm memory",
+   "b": "org-free chain",
+   "gap": 0.019,
+   "per_fold": [
+    0.1606,
+    -0.0171,
+    0.0209,
+    -0.0425,
+    0.0142
+   ],
+   "top_orgs": [
+    {
+     "OrgId": 62,
+     "n": 8339,
+     "fold": 0,
+     "share_TP": 0.975,
+     "share_FP": 0.009,
+     "contribution": 0.0214
+    },
+    {
+     "OrgId": 243,
+     "n": 1933,
+     "fold": 2,
+     "share_TP": 0.956,
+     "share_FP": 0.042,
+     "contribution": 0.004
+    },
+    {
+     "OrgId": 48,
+     "n": 8775,
+     "fold": 1,
+     "share_TP": 0.004,
+     "share_FP": 0.001,
+     "contribution": 0.0012
+    },
+    {
+     "OrgId": 38,
+     "n": 8600,
+     "fold": 4,
+     "share_TP": 0.452,
+     "share_FP": 0.011,
+     "contribution": 0.0011
+    },
+    {
+     "OrgId": 148,
+     "n": 458,
+     "fold": 4,
+     "share_TP": 0.996,
+     "share_FP": 0.004,
+     "contribution": 0.001
+    }
+   ],
+   "without top-1 orgs": [
+    -0.0024,
+    -0.0228,
+    0.0199
+   ],
+   "without top-3 orgs": [
+    -0.0084,
+    -0.0269,
+    0.0114
+   ],
+   "without top-5 orgs": [
+    -0.012,
+    -0.0334,
+    0.0067
+   ],
+   "without the top org's fold": [
+    -0.006,
+    -0.029,
+    0.0173
+   ]
+  },
+  {
+   "a": "lgbm base+memory",
+   "b": "org-free chain",
+   "gap": 0.0434,
+   "per_fold": [
+    0.1634,
+    -0.005,
+    0.0287,
+    -0.0258,
+    0.0613
+   ],
+   "top_orgs": [
+    {
+     "OrgId": 62,
+     "n": 8339,
+     "fold": 0,
+     "share_TP": 0.975,
+     "share_FP": 0.009,
+     "contribution": 0.0209
+    },
+    {
+     "OrgId": 18,
+     "n": 16211,
+     "fold": 4,
+     "share_TP": 0.003,
+     "share_FP": 0.997,
+     "contribution": 0.0162
+    },
+    {
+     "OrgId": 243,
+     "n": 1933,
+     "fold": 2,
+     "share_TP": 0.956,
+     "share_FP": 0.042,
+     "contribution": 0.0035
+    },
+    {
+     "OrgId": 38,
+     "n": 8600,
+     "fold": 4,
+     "share_TP": 0.452,
+     "share_FP": 0.011,
+     "contribution": 0.0017
+    },
+    {
+     "OrgId": 6,
+     "n": 7059,
+     "fold": 4,
+     "share_TP": 0.002,
+     "share_FP": 0.002,
+     "contribution": 0.0011
+    }
+   ],
+   "without top-1 orgs": [
+    0.0225,
+    -0.0089,
+    0.0627
+   ],
+   "without top-3 orgs": [
+    0.0022,
+    -0.0159,
+    0.0186
+   ],
+   "without top-5 orgs": [
+    -0.0019,
+    -0.0186,
+    0.0139
+   ],
+   "without the top org's fold": [
+    0.0221,
+    -0.0107,
+    0.0642
+   ]
+  }
+ ],
+ "tp_auc_pairs": [
+  {
+   "a": "lgbm base+memory",
+   "b": "lgbm base",
+   "tp_auc_diff": 0.0077,
+   "ci_org": [
+    -0.0204,
+    0.0357
+   ]
+  },
+  {
+   "a": "lgbm base+memory",
+   "b": "lgbm memory",
+   "tp_auc_diff": 0.069,
+   "ci_org": [
+    0.0433,
+    0.095
+   ]
+  },
+  {
+   "a": "lgbm memory",
+   "b": "org-free chain",
+   "tp_auc_diff": 0.0014,
+   "ci_org": [
+    -0.0415,
+    0.0283
+   ]
+  },
+  {
+   "a": "lgbm base+memory",
+   "b": "org-free chain",
+   "tp_auc_diff": 0.0704,
+   "ci_org": [
+    0.0289,
+    0.0987
+   ]
+  },
+  {
+   "a": "lgbm base",
+   "b": "org-free chain",
+   "tp_auc_diff": 0.0627,
+   "ci_org": [
+    0.0268,
+    0.1007
+   ]
+  }
+ ],
+ "folds": [
+  {
+   "fold": 0,
+   "n": 88523,
+   "orgs": 1047,
+   "orgs_effective": 44.6,
+   "tp_share": 0.2302,
+   "largest_org_share": 0.0942,
+   "global": 0.205,
+   "detset lookup": 0.431,
+   "xorg entity": 0.5147,
+   "smoothed detset": 0.431,
+   "org-free chain": 0.4215,
+   "lgbm base+memory": 0.5849,
+   "lgbm base": 0.4913,
+   "lgbm keys": 0.4333,
+   "lgbm memory": 0.5821,
+   "smoothed detset (LOFO class weights)": 0.5944,
+   "org-free chain (LOFO class weights)": 0.5541,
+   "lgbm base+memory (LOFO class weights)": 0.5932,
+   "lgbm base (LOFO class weights)": 0.5843,
+   "lgbm keys (LOFO class weights)": 0.603,
+   "lgbm memory (LOFO class weights)": 0.5799
+  },
+  {
+   "fold": 1,
+   "n": 103562,
+   "orgs": 1047,
+   "orgs_effective": 55.5,
+   "tp_share": 0.2567,
+   "largest_org_share": 0.0847,
+   "global": 0.2125,
+   "detset lookup": 0.3762,
+   "xorg entity": 0.3865,
+   "smoothed detset": 0.3762,
+   "org-free chain": 0.4328,
+   "lgbm base+memory": 0.4279,
+   "lgbm base": 0.4171,
+   "lgbm keys": 0.3737,
+   "lgbm memory": 0.4158,
+   "smoothed detset (LOFO class weights)": 0.3807,
+   "org-free chain (LOFO class weights)": 0.4265,
+   "lgbm base+memory (LOFO class weights)": 0.4597,
+   "lgbm base (LOFO class weights)": 0.4569,
+   "lgbm keys (LOFO class weights)": 0.3773,
+   "lgbm memory (LOFO class weights)": 0.3753
+  },
+  {
+   "fold": 2,
+   "n": 97453,
+   "orgs": 1046,
+   "orgs_effective": 70.8,
+   "tp_share": 0.2451,
+   "largest_org_share": 0.0482,
+   "global": 0.2148,
+   "detset lookup": 0.4817,
+   "xorg entity": 0.457,
+   "smoothed detset": 0.4817,
+   "org-free chain": 0.4661,
+   "lgbm base+memory": 0.4948,
+   "lgbm base": 0.4936,
+   "lgbm keys": 0.4492,
+   "lgbm memory": 0.487,
+   "smoothed detset (LOFO class weights)": 0.4865,
+   "org-free chain (LOFO class weights)": 0.4727,
+   "lgbm base+memory (LOFO class weights)": 0.52,
+   "lgbm base (LOFO class weights)": 0.5108,
+   "lgbm keys (LOFO class weights)": 0.3555,
+   "lgbm memory (LOFO class weights)": 0.4841
+  },
+  {
+   "fold": 3,
+   "n": 165991,
+   "orgs": 1046,
+   "orgs_effective": 28.7,
+   "tp_share": 0.1926,
+   "largest_org_share": 0.0997,
+   "global": 0.2563,
+   "detset lookup": 0.4983,
+   "xorg entity": 0.5323,
+   "smoothed detset": 0.4983,
+   "org-free chain": 0.5844,
+   "lgbm base+memory": 0.5587,
+   "lgbm base": 0.5933,
+   "lgbm keys": 0.4912,
+   "lgbm memory": 0.5419,
+   "smoothed detset (LOFO class weights)": 0.5935,
+   "org-free chain (LOFO class weights)": 0.5749,
+   "lgbm base+memory (LOFO class weights)": 0.5817,
+   "lgbm base (LOFO class weights)": 0.6009,
+   "lgbm keys (LOFO class weights)": 0.3933,
+   "lgbm memory (LOFO class weights)": 0.4847
+  },
+  {
+   "fold": 4,
+   "n": 180868,
+   "orgs": 1046,
+   "orgs_effective": 26.3,
+   "tp_share": 0.156,
+   "largest_org_share": 0.1419,
+   "global": 0.1937,
+   "detset lookup": 0.5605,
+   "xorg entity": 0.5462,
+   "smoothed detset": 0.5605,
+   "org-free chain": 0.56,
+   "lgbm base+memory": 0.6213,
+   "lgbm base": 0.6189,
+   "lgbm keys": 0.5161,
+   "lgbm memory": 0.5742,
+   "smoothed detset (LOFO class weights)": 0.5523,
+   "org-free chain (LOFO class weights)": 0.5523,
+   "lgbm base+memory (LOFO class weights)": 0.587,
+   "lgbm base (LOFO class weights)": 0.5795,
+   "lgbm keys (LOFO class weights)": 0.5596,
+   "lgbm memory (LOFO class weights)": 0.5826
+  }
+ ],
+ "fit_seconds": {
+  "lgbm base": 788.2,
+  "lgbm base+memory": 206.0,
+  "lgbm keys": 282.2,
+  "lgbm memory": 296.6
+ },
+ "n_boot": 1000,
+ "seconds": 375.4
+}

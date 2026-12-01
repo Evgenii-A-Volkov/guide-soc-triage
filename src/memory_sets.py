@@ -5,6 +5,7 @@ Usage (from the repository root, after python -m src.splits):
     python -m src.memory_sets delay 0             # past-only, labels d days old (temporal / label-delay)
     python -m src.memory_sets org                 # org folds (fold_org): a held-out org sees only other orgs
     python -m src.memory_sets nested              # memory_nested<k>.parquet, k = 0..4 (src.models CV)
+    python -m src.memory_sets org_nested [seed]   # memory_orgnested<k>[_s<seed>].parquet: nested CV over org folds
 
 Output: data/processed/memory_<protocol>.parquet (one row per incident, iid order = features.parquet), and
 results/memory_sets.json (columns, coverage per block, time).
@@ -33,6 +34,9 @@ are never memory.
 nested_official(k): the official table recomputed for an outer CV fold k - fold k becomes apply-only and the other
 four folds cross-fit among themselves. A model evaluated on fold k is then trained on memory that never saw fold k's
 labels (the nested cross-fitting check, src.check_nested).
+nested_org(k): the same over org folds (fold_org, or fold_org_s1 / _s2 with a seed): held-out orgs of fold k are
+apply-only and see every other org; training rows cross-fit among the other four folds, so their memory comes from
+other organizations only, like the held-out rows' memory. Within-org blocks are zero for every row.
 """
 import json
 import sys
@@ -104,6 +108,25 @@ def nested_official(sp, links, k):
     return build(sp, links, f, blind=False)
 
 
+def org_fold_column(seed=0):
+    return "fold_org" if seed == 0 else f"fold_org_s{seed}"
+
+
+def nested_org(sp, links, k, seed=0):
+    """Org-protocol memory for outer org fold k: fold k rows (and calibration / test) are apply-only."""
+    f = sp[org_fold_column(seed)].to_numpy().copy()
+    f[f == k] = -1
+    tab = build(sp, links, f)
+    # an org lies in one fold, so within-org memory must be empty for every train-proper row
+    own = [c for c in tab.columns if c.startswith(("m_orgsig_", "m_ent_")) and c.endswith("_n_log")]
+    assert not tab.loc[sp[org_fold_column(seed)].to_numpy() >= 0, own].to_numpy().any(), "within-org memory leak"
+    return tab
+
+
+def org_nested_path(k, seed=0):
+    return PROCESSED_DIR / f"memory_orgnested{k}{'' if seed == 0 else f'_s{seed}'}.parquet"
+
+
 def main():
     protocol = sys.argv[1]
     start = time.time()
@@ -128,12 +151,20 @@ def main():
             log[f"fold{k}_seconds"] = round(time.time() - t, 1)
         tab = pd.read_parquet(PROCESSED_DIR / f"memory_nested{k}.parquet")
         out_name = "nested"
+    elif protocol == "org_nested":
+        seed = int(sys.argv[2]) if len(sys.argv) > 2 else 0
+        for k in sorted(set(sp[org_fold_column(seed)]) - {-1}):
+            t = time.time()
+            nested_org(sp, links, k, seed).reset_index(drop=True).to_parquet(org_nested_path(k, seed), index=False)
+            log[f"fold{k}_seconds"] = round(time.time() - t, 1)
+        tab = pd.read_parquet(org_nested_path(k, seed))
+        out_name = f"org_nested{'' if seed == 0 else f'_s{seed}'}"
     elif protocol == "org":
         tab = build(sp, links, sp["fold_org"].to_numpy(), log=log)
         out_name = "org"
     else:
         raise ValueError(protocol)
-    if out_name != "nested":
+    if not out_name.startswith(("nested", "org_nested")):
         tab.reset_index(drop=True).to_parquet(PROCESSED_DIR / f"memory_{out_name}.parquet", index=False)
     path = RESULTS_DIR / "memory_sets.json"
     allres = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
