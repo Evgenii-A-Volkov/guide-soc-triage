@@ -49,6 +49,7 @@ STEPS = [
     ("by_slice", [sys.executable, "-m", "src.by_slice"]),
     ("explain_perm", [sys.executable, "-m", "src.explain", "perm"]),
     ("explain_shap", [sys.executable, "-m", "src.explain", "shap"]),
+    ("entity_lookup", [sys.executable, "-m", "src.entity_lookup"]),
     ("tests", [sys.executable, "-m", "pytest", "-q"]),
     ("eda_notebook", [sys.executable, "-m", "jupyter", "nbconvert", "--to", "notebook", "--execute", "--inplace",
                       "--ExecutePreprocessor.timeout=3600", "notebooks/01_eda.ipynb"]),

@@ -110,18 +110,19 @@ def _past_per_key(inc, links, delay, exclude_same_org):
     return per_key, pd.DataFrame(prior, index=i["iid"].to_numpy())
 
 
-def memory_features(inc, links, name, blind_links=None, exclude_same_org=False, alpha=ALPHA, delay=None):
+def memory_features(inc, links, name, blind_links=None, exclude_same_org=False, alpha=ALPHA, delay=None, raw=False):
     """inc: DataFrame with iid (unique int), OrgId, y (class label or None), fold (int, -1 = apply-only);
     with delay also first_day and last_day (int days). links: DataFrame (iid, key) with int64 keys.
     blind_links: DataFrame (iid, key) whose shared keys mark references an apply-only row must not see
     (component-blind, fold mode only). exclude_same_org: only other organizations' labels count (cross-org
-    memory). delay: None = fold mode; d >= 0 = past-only mode (module docstring). Returns a DataFrame indexed
-    by iid in the order of inc."""
+    memory). delay: None = fold mode; d >= 0 = past-only mode (module docstring). raw: return the reference
+    counts per class summed over keys (n0, n1, n2) and keys_hit instead of the features. Returns a DataFrame
+    indexed by iid in the order of inc."""
     if delay is not None:
         if blind_links is not None:
             raise ValueError("past-only mode has no component blinding: earlier alerts are legitimate memory")
         per_key, prior = _past_per_key(inc, links, delay, exclude_same_org)
-        return _aggregate(inc, per_key, prior, name, alpha)
+        return _aggregate(inc, per_key, prior, name, alpha, raw)
     if blind_links is not None and exclude_same_org:
         raise ValueError("cross-org memory already excludes every same-org reference; blind_links is not supported")
     if inc.loc[inc["fold"] < 0, "iid"].isin(inc.loc[inc["fold"] >= 0, "iid"]).any():
@@ -179,10 +180,10 @@ def memory_features(inc, links, name, blind_links=None, exclude_same_org=False, 
     prior = i.loc[(i["fold"] >= 0) & i["y"].notna(), "y"].astype(int).value_counts(normalize=True)
     prior = prior.reindex(range(len(CLASSES)), fill_value=0).to_numpy()
     prior = pd.DataFrame(np.tile(prior, (len(i), 1)), index=i["iid"].to_numpy())
-    return _aggregate(inc, per_key, prior, name, alpha)
+    return _aggregate(inc, per_key, prior, name, alpha, raw)
 
 
-def _aggregate(inc, per_key, prior, name, alpha):
+def _aggregate(inc, per_key, prior, name, alpha, raw=False):
     """per_key: (iid, key, n0, n1, n2) reference counts; prior: DataFrame (iid -> K class shares)."""
     per_key["n"] = per_key[["n0", "n1", "n2"]].sum(axis=1)
     hit = per_key[per_key["n"] > 0].copy()
@@ -196,6 +197,8 @@ def _aggregate(inc, per_key, prior, name, alpha):
         agg[f"{c}_mean"], agg[f"{c}_max"], agg[f"{c}_min"] = hg[c].mean(), hg[c].max(), hg[c].min()
     out = pd.DataFrame(index=pd.Index(inc["iid"].to_numpy(), name="iid")).join(agg)
     out[["n0", "n1", "n2", "n", "keys_hit"]] = out[["n0", "n1", "n2", "n", "keys_hit"]].fillna(0)
+    if raw:
+        return out[["n0", "n1", "n2", "keys_hit"]].add_prefix(f"{name}_")
     pr = prior.reindex(out.index).to_numpy()
     for k, short in enumerate(["BP", "FP", "TP"]):
         out[f"rate_{short}"] = (out[f"n{k}"].to_numpy() + alpha * pr[:, k]) / (out["n"].to_numpy() + alpha)

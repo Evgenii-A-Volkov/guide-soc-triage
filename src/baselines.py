@@ -31,6 +31,11 @@ Comparing a learned model with the lookup (rule for stage 2): a model fit on tra
 alert-component neighbours and exact duplicates through identical feature vectors, so its official test score is
 compared with the lookup's PLAIN test score (0.927), its CV out-of-fold score with the lookup's OOF score, and both
 on the memory-free slice; never a model's official test score with the component-blind lookup.
+Amendment for rules that read entity or content keys (src.entity_lookup): their plain apply-row counts reach the
+labels of the incident's alert-component neighbours far more than the (OrgId, signature) key does (plain minus blind
++0.027 for the smoothed content + entity chain vs +0.018 here, close to the alert vote), so for them the pairing above
+is an upper bound for the rule. They are reported with the same-visibility pairings next to it: plain model vs plain
+rule (like-for-like on the official split), blind vs blind (a lower bound for the rule); CV OOF is the clean comparison.
 """
 import json
 import time
