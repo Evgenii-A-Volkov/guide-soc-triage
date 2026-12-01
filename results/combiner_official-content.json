@@ -1,0 +1,129 @@
+{
+ "protocol": "official",
+ "dropped_levels": [
+  "content"
+ ],
+ "levels": [
+  "org",
+  "org_account",
+  "org_cloud_app",
+  "org_device",
+  "org_file",
+  "org_ip",
+  "org_mail",
+  "org_registry",
+  "org_sig",
+  "org_url",
+  "orgsig_account",
+  "orgsig_ip",
+  "sig",
+  "xorg_account",
+  "xorg_ip"
+ ],
+ "n_inputs": 45,
+ "folds": [
+  {
+   "fold": 0,
+   "n_inputs": 45,
+   "macro_f1": 0.9318,
+   "log_loss": 0.1672,
+   "count_seconds": 33.4,
+   "fit_seconds": 40.5
+  },
+  {
+   "fold": 1,
+   "n_inputs": 45,
+   "macro_f1": 0.9306,
+   "log_loss": 0.1689,
+   "count_seconds": 34.4,
+   "fit_seconds": 40.2
+  },
+  {
+   "fold": 2,
+   "n_inputs": 45,
+   "macro_f1": 0.9256,
+   "log_loss": 0.1834,
+   "count_seconds": 39.6,
+   "fit_seconds": 24.5
+  },
+  {
+   "fold": 3,
+   "n_inputs": 45,
+   "macro_f1": 0.9271,
+   "log_loss": 0.1789,
+   "count_seconds": 37.5,
+   "fit_seconds": 20.4
+  },
+  {
+   "fold": 4,
+   "n_inputs": 45,
+   "macro_f1": 0.9243,
+   "log_loss": 0.1683,
+   "count_seconds": 38.8,
+   "fit_seconds": 18.2
+  }
+ ],
+ "combiner_macro_f1": 0.9279,
+ "combiner_log_loss": 0.1733,
+ "others_macro_f1": {
+  "smoothed c+e": 0.9222,
+  "smoothed all": 0.9226,
+  "lgbm memory": 0.9261,
+  "lgbm base+memory": 0.9275
+ },
+ "pairs": [
+  {
+   "a": "combiner",
+   "b": "smoothed c+e",
+   "diff": 0.0057,
+   "ci_org": [
+    0.0028,
+    0.0089
+   ],
+   "ci_comp": [
+    0.0035,
+    0.0078
+   ]
+  },
+  {
+   "a": "combiner",
+   "b": "smoothed all",
+   "diff": 0.0053,
+   "ci_org": [
+    0.0022,
+    0.0085
+   ],
+   "ci_comp": [
+    0.0031,
+    0.0076
+   ]
+  },
+  {
+   "a": "combiner",
+   "b": "lgbm memory",
+   "diff": 0.0018,
+   "ci_org": [
+    -0.0008,
+    0.0044
+   ],
+   "ci_comp": [
+    -0.0004,
+    0.0038
+   ]
+  },
+  {
+   "a": "combiner",
+   "b": "lgbm base+memory",
+   "diff": 0.0004,
+   "ci_org": [
+    -0.0027,
+    0.0035
+   ],
+   "ci_comp": [
+    -0.0016,
+    0.0023
+   ]
+  }
+ ],
+ "seconds": 407.8
+}
