@@ -13,7 +13,7 @@ Models (fixed settings here; tuning is a separate step that reports its own sear
     xgb    XGBoost multiclass (hist), 400 trees, learning rate 0.05, depth 8, row / column subsampling 0.8 / 0.5,
            L2 1; untuned, one row on the official protocol (comparable with lgbm at similar capacity)
     et     extremely randomized trees, the random-forest settings (300 trees, min 5 rows per leaf, half samples)
-    dt     one decision tree, min 50 rows per leaf (an interpretable single-tree row)
+    dt     one decision tree, min 50 rows per leaf, no depth cap (a single-tree row)
     lr     multinomial logistic regression (L2, C = 1) on log1p counts, median imputation + missing flags, scaling
     lr_l1  the same with an L1 penalty (saga solver; run on a training sample per fold, --sample)
     et, dt, lr_l1 and the Isolation Forest are one untuned row each (proposal models; official CV F1 is saturated)
@@ -102,7 +102,8 @@ def make_model(name):
 
 
 def run_iforest(fset="base+memory"):
-    """Isolation Forest fit on the NON-TP training incidents of folds != k (nested memory), scored on fold k: the
+    """Semi-supervised anomaly row (training rows chosen by label; memory inputs are label-derived):
+    Isolation Forest fit on the NON-TP training incidents of folds != k (nested memory), scored on fold k: the
     anomaly score as a TP score, against LightGBM's P(TP) on the same rows (TP-vs-rest ROC-AUC)."""
     from sklearn.ensemble import IsolationForest
     from sklearn.metrics import roc_auc_score

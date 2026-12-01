@@ -20,6 +20,58 @@
   "fit_seconds_total":null
  },
  {
+  "model":"dt",
+  "features":"base+memory",
+  "oof_macro_f1":0.9168,
+  "fold0":0.9203,
+  "fold1":0.9167,
+  "fold2":0.9157,
+  "fold3":0.9197,
+  "fold4":0.9114,
+  "sample":"",
+  "ci_low":0.9119,
+  "ci_high":0.921,
+  "oof_log_loss":0.4425,
+  "fold_mean":0.9168,
+  "fold_std":0.0036,
+  "minus_lookup":0.0094,
+  "minus_lookup_ci_comp":[
+   0.006,
+   0.0125
+  ],
+  "minus_lookup_ci_org":[
+   0.0005,
+   0.0225
+  ],
+  "fit_seconds_total":337.0
+ },
+ {
+  "model":"et",
+  "features":"base+memory",
+  "oof_macro_f1":0.9259,
+  "fold0":0.929,
+  "fold1":0.9308,
+  "fold2":0.9236,
+  "fold3":0.9291,
+  "fold4":0.9171,
+  "sample":"",
+  "ci_low":0.9209,
+  "ci_high":0.9302,
+  "oof_log_loss":0.1823,
+  "fold_mean":0.9259,
+  "fold_std":0.0056,
+  "minus_lookup":0.0186,
+  "minus_lookup_ci_comp":[
+   0.0154,
+   0.0216
+  ],
+  "minus_lookup_ci_org":[
+   0.0093,
+   0.0328
+  ],
+  "fit_seconds_total":194.0
+ },
+ {
   "model":"lgbm",
   "features":"base+keys",
   "oof_macro_f1":0.9094,
@@ -590,6 +642,32 @@
    0.0252
   ],
   "fit_seconds_total":2397.6
+ },
+ {
+  "model":"lr_l1",
+  "features":"base+memory",
+  "oof_macro_f1":0.9186,
+  "fold0":0.9203,
+  "fold1":0.9247,
+  "fold2":0.914,
+  "fold3":0.9235,
+  "fold4":0.9105,
+  "sample":"s150000",
+  "ci_low":0.9141,
+  "ci_high":0.9223,
+  "oof_log_loss":0.2087,
+  "fold_mean":0.9186,
+  "fold_std":0.0061,
+  "minus_lookup":0.0112,
+  "minus_lookup_ci_comp":[
+   0.0079,
+   0.0148
+  ],
+  "minus_lookup_ci_org":[
+   0.0027,
+   0.0241
+  ],
+  "fit_seconds_total":1626.8
  },
  {
   "model":"rf",

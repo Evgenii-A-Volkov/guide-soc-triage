@@ -263,6 +263,12 @@ def fit_calibration():
     scores (a) the calibration slice: train-proper incidents starting in the CAL_DAYS days before the cut, and (b)
     unchanged, the post-cut incidents of train and test - a SOC that calibrates on its last two days and then deploys.
     Scored rows get rolling past-only memory (memory_delay<d>), as in the main protocol. Test labels are never used.
+    Label availability: a SOC deploying on the first post day knows a calibration incident's grade only if
+    last_day + d < CUT. The deployable calibration slice is filtered by that rule (cal_rows_d<d>.npy). At d = 0 it
+    keeps almost all of June 11-12; at d >= 3 it is EMPTY (no June 11-12 grade is known by June 13), so for d = 7 the
+    unfiltered slice is scored only as a RETROSPECTIVE reference (labels a SOC would not yet have), never as a
+    calibration set for a guarantee. The guarantee is stated for this calibration model with its own thresholds; the
+    main cut model with these thresholds would be descriptive only.
     Output: data/processed/temporal/cal_targets.npy (scored rows), cal_d<d>__cut_oof__base+memory.npy,
     results/temporal_calibration.json (sizes, class shares, macro-F1 of the slices)."""
     start = time.time()
@@ -296,9 +302,16 @@ def fit_calibration():
         np.save(PRED_DIR / f"cal_d{d}__{MAIN[0]}__{file_tag(MAIN[1])}.npy", proba)
         pred = np.full(len(sp), -1)
         pred[targets] = proba.argmax(1)
-        res = {"n_train": len(tr), "fit_seconds": round(time.time() - t, 1)}
-        for name, m in [("calibration (train, 2 days before the cut)", cal), ("train post", sets["train post"]),
-                        ("test post", sets["test post"])]:
+        known = cal & (ld + d < CUT)                      # grades a SOC has when it deploys on the first post day
+        np.save(PRED_DIR / f"cal_rows_d{d}.npy", np.flatnonzero(known))
+        res = {"n_train": len(tr), "fit_seconds": round(time.time() - t, 1),
+               "calibration_deployable": bool(known.any()),
+               "note": "deployable calibration slice" if known.any() else
+                       "no calibration grade is known by the first post day: retrospective reference only"}
+        slices = [("calibration, all June 11-12 (retrospective)", cal)]
+        if known.any():
+            slices.insert(0, ("calibration, grades known at deployment", known))
+        for name, m in slices + [("train post", sets["train post"]), ("test post", sets["test post"])]:
             res[name] = {"n": int(m.sum()), "class_shares": np.round(np.bincount(y[m], minlength=K) / m.sum(), 4).tolist(),
                          "macro_f1": round(macro_f1(y[m], pred[m]), 4)}
         out["delays"][f"d{d}"] = res

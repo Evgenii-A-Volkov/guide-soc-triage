@@ -4,8 +4,19 @@
  "delays": {
   "d0": {
    "n_train": 378031,
-   "fit_seconds": 54.8,
-   "calibration (train, 2 days before the cut)": {
+   "fit_seconds": 52.9,
+   "calibration_deployable": true,
+   "note": "deployable calibration slice",
+   "calibration, grades known at deployment": {
+    "n": 110743,
+    "class_shares": [
+     0.4868,
+     0.3186,
+     0.1945
+    ],
+    "macro_f1": 0.9157
+   },
+   "calibration, all June 11-12 (retrospective)": {
     "n": 112384,
     "class_shares": [
      0.4869,
@@ -35,8 +46,10 @@
   },
   "d7": {
    "n_train": 64962,
-   "fit_seconds": 30.5,
-   "calibration (train, 2 days before the cut)": {
+   "fit_seconds": 29.1,
+   "calibration_deployable": false,
+   "note": "no calibration grade is known by the first post day: retrospective reference only",
+   "calibration, all June 11-12 (retrospective)": {
     "n": 112384,
     "class_shares": [
      0.4869,
@@ -65,5 +78,5 @@
    }
   }
  },
- "seconds": 163.2
+ "seconds": 88.8
 }

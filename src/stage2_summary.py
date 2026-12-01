@@ -20,23 +20,26 @@ Output: results/stage2_table.csv (the one table), results/stage2_summary.json (t
    LightGBM on all memory; and the same-sources pairs against the "smoothed all" chain.
 4. TP recall at equal precision, symmetric: both the model and the rule (smoothed c+e probabilities) get a TP
    threshold set on the validation set at the rule's own argmax TP precision; recall and precision differences with
-   org-cluster CIs (official plain/plain, temporal d = 0, 1, 3, 7).
+   org-cluster CIs (official plain/plain, temporal d = 0, 1, 3, 7). Operating-point check (descriptive, thresholds
+   set on the evaluated rows): the rule's best recall at the model's realized precision, and average precision of
+   both scores - is the recall gain more than a slightly different precision?
 5. Learned combiner (src.combiner) next to the chain and the memory models: log-loss, TP-vs-rest AUC, macro-F1 at
    argmax and with class weights chosen leave-one-fold-out, paired differences, disagreement rates.
 6. Content vs all features for TP ranking (context for Baklizi et al., github.com/moh1984/soc-triage-audit: incident
    TP-vs-rest ROC-AUC official 0.9695, temporal 0.957, org hold-out 0.719 "all" vs 0.603 content-only; binary row
    model, other splits): our LightGBM base (content) vs base+memory, TP-AUC with org-cluster CIs.
-7. Noise ceiling: incidents of one organization with exactly the same evidence rows (src.by_slice anchors) but
-   different grades. Any predictor that gives identical evidence the same grade errs on the minority grades of such
-   groups; the ceiling is the macro-F1 of the best such predictor on train-proper (each group gets its majority grade,
-   every other incident is right).
+7. Duplicate-disagreement bound: incidents of one organization with exactly the same evidence rows (src.by_slice
+   anchors) but different grades. Any predictor that gives identical evidence the same grade errs on the minority
+   grades of such groups; the bound is the macro-F1 of the best such predictor on train-proper (each group gets its
+   majority grade, in sample; every other incident counted as right). A loose bound, not a noise ceiling: singletons
+   are treated as error-free, and minority grades may be driven by time rather than noise.
 """
 import json
 import time
 
 import numpy as np
 import pandas as pd
-from sklearn.metrics import f1_score, roc_auc_score
+from sklearn.metrics import average_precision_score, f1_score, roc_auc_score
 
 from src.baselines import codes
 from src.by_slice import TP, load_anchors, threshold_at_precision, tp_precision
@@ -224,6 +227,15 @@ def ablations(c):
     return out
 
 
+def recall_at_precision(yt, score, precision):
+    """Largest TP recall over thresholds on score whose precision is >= precision (0 if none)."""
+    o = np.argsort(-score, kind="stable")
+    t = yt[o] == TP
+    cum = np.cumsum(t)
+    ok = cum / np.arange(1, len(t) + 1) >= precision
+    return float(cum[ok].max() / t.sum()) if ok.any() else 0.0
+
+
 def tp_symmetric(c):
     y, out = c.y, []
 
@@ -252,6 +264,12 @@ def tp_symmetric(c):
         res["recall_diff_ci_org"] = [round(float(v), 4) for v in np.percentile(dr, [2.5, 97.5])]
         res["precision_diff"] = round(res["model precision"] - res["rule thresholded precision"], 4)
         res["precision_diff_ci_org"] = [round(float(v), 4) for v in np.percentile(dp, [2.5, 97.5])]
+        # operating-point check on the evaluated rows (descriptive): rule recall at the model's realized precision
+        sr = r_t[trows, TP]
+        res["rule recall at model's realized precision (best threshold)"] = round(
+            recall_at_precision(yt, sr, res["model precision"]), 4)
+        res["model average precision"] = round(float(average_precision_score(yt == TP, m_t[trows, TP])), 4)
+        res["rule average precision"] = round(float(average_precision_score(yt == TP, sr)), 4)
         out.append(res)
         print(res, flush=True)
 
@@ -361,7 +379,7 @@ def main():
     pd.DataFrame(out["table"]).to_csv(RESULTS_DIR / "stage2_table.csv", index=False)
     for name, fn in [("disagreements_temporal", step2b), ("memory_ablations", ablations), ("tp_recall_symmetric",
                      tp_symmetric), ("combiner", combiner_posthoc), ("content_vs_all_tp_auc", content_vs_all),
-                     ("noise_ceiling", noise_ceiling)]:
+                     ("duplicate_disagreement_bound", noise_ceiling)]:
         out[name] = fn(c)
         print(f"{name} done {time.time() - start:.0f} s", flush=True)
     out["seconds"] = round(time.time() - start, 1)

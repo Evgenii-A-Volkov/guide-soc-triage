@@ -905,7 +905,10 @@
    "precision_diff_ci_org": [
     -0.0161,
     0.0071
-   ]
+   ],
+   "rule recall at model's realized precision (best threshold)": 0.9389,
+   "model average precision": 0.9885,
+   "rule average precision": 0.9855
   },
   {
    "evaluation": "official plain/plain lgbm",
@@ -925,7 +928,10 @@
    "precision_diff_ci_org": [
     -0.0129,
     0.0099
-   ]
+   ],
+   "rule recall at model's realized precision (best threshold)": 0.9367,
+   "model average precision": 0.9887,
+   "rule average precision": 0.9855
   },
   {
    "evaluation": "temporal d0",
@@ -945,7 +951,10 @@
    "precision_diff_ci_org": [
     -0.0216,
     0.0168
-   ]
+   ],
+   "rule recall at model's realized precision (best threshold)": 0.9115,
+   "model average precision": 0.9703,
+   "rule average precision": 0.9664
   },
   {
    "evaluation": "temporal d1",
@@ -965,7 +974,10 @@
    "precision_diff_ci_org": [
     -0.0222,
     0.0281
-   ]
+   ],
+   "rule recall at model's realized precision (best threshold)": 0.8789,
+   "model average precision": 0.961,
+   "rule average precision": 0.9535
   },
   {
    "evaluation": "temporal d3",
@@ -985,7 +997,10 @@
    "precision_diff_ci_org": [
     -0.0289,
     0.0193
-   ]
+   ],
+   "rule recall at model's realized precision (best threshold)": 0.8637,
+   "model average precision": 0.9527,
+   "rule average precision": 0.9451
   },
   {
    "evaluation": "temporal d7",
@@ -1005,7 +1020,10 @@
    "precision_diff_ci_org": [
     -0.027,
     0.0226
-   ]
+   ],
+   "rule recall at model's realized precision (best threshold)": 0.8428,
+   "model average precision": 0.9343,
+   "rule average precision": 0.9318
   }
  ],
  "combiner": {
@@ -1235,12 +1253,12 @@
    ]
   }
  ],
- "noise_ceiling": {
+ "duplicate_disagreement_bound": {
   "share_in_groups_ge2": 0.2749,
   "disagree_with_group_majority_in_groups_ge2": 0.0153,
   "ceiling_macro_f1_all": 0.9955,
   "ceiling_macro_f1_groups_ge2": 0.9834,
   "ceiling_accuracy_all": 0.9958
  },
- "seconds": 366.5
+ "seconds": 309.8
 }
