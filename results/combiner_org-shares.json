@@ -20,40 +20,40 @@
    "n_inputs": 36,
    "macro_f1": 0.5101,
    "log_loss": 0.9434,
-   "count_seconds": 10.4,
-   "fit_seconds": 17.0
+   "count_seconds": 12.4,
+   "fit_seconds": 27.4
   },
   {
    "fold": 1,
    "n_inputs": 36,
    "macro_f1": 0.4602,
    "log_loss": 0.9747,
-   "count_seconds": 10.4,
-   "fit_seconds": 18.5
+   "count_seconds": 12.5,
+   "fit_seconds": 29.6
   },
   {
    "fold": 2,
    "n_inputs": 36,
    "macro_f1": 0.5639,
    "log_loss": 0.9004,
-   "count_seconds": 11.8,
-   "fit_seconds": 23.1
+   "count_seconds": 14.4,
+   "fit_seconds": 28.6
   },
   {
    "fold": 3,
    "n_inputs": 36,
    "macro_f1": 0.5845,
    "log_loss": 0.8128,
-   "count_seconds": 14.3,
-   "fit_seconds": 28.8
+   "count_seconds": 15.2,
+   "fit_seconds": 29.3
   },
   {
    "fold": 4,
    "n_inputs": 36,
    "macro_f1": 0.5121,
    "log_loss": 0.9106,
-   "count_seconds": 14.8,
-   "fit_seconds": 29.2
+   "count_seconds": 20.3,
+   "fit_seconds": 30.1
   }
  ],
  "combiner_macro_f1": 0.5329,
@@ -108,6 +108,24 @@
     -0.0037,
     0.0657
    ]
+  },
+  {
+   "a": "combiner shares (argmax)",
+   "b": "combiner counts (argmax)",
+   "diff": 0.0229,
+   "ci_org": [
+    0.0017,
+    0.0478
+   ]
+  },
+  {
+   "a": "combiner shares (LOFO class weights)",
+   "b": "combiner counts (LOFO class weights)",
+   "diff": 0.0253,
+   "ci_org": [
+    0.007,
+    0.0441
+   ]
   }
  ],
  "vs_lgbm_memory_trim5": {
@@ -149,5 +167,6 @@
   "lgbm memory": 0.5819,
   "org-free chain": 0.5094
  },
- "seconds": 205.0
+ "counts_log_loss": 0.9481,
+ "seconds": 265.5
 }

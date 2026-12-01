@@ -172,6 +172,19 @@ def main():
                                  "diff": round(d["estimate"], 4), "ci_org": [round(d["ci_low"], 4),
                                                                              round(d["ci_high"], 4)]})
             print(res["pairs"][-1], flush=True)
+    counts_path = OUT_DIR / f"{tag.removesuffix('-shares')}.npy"
+    if shares and counts_path.exists():              # the encoding effect itself: shares minus counts, same rows
+        pc = np.load(counts_path).astype(float)
+        enc = {"argmax": (a, pc.argmax(1))}
+        if protocol == "org":
+            enc["LOFO class weights"] = (wa, lofo_weights(yp, pc, fp)[0])
+        for rule_name, (sa, ca) in enc.items():
+            d = paired_bootstrap(yp, sa, ca, clusters=clusters["org"], n_boot=N_BOOT)
+            res["pairs"].append({"a": f"combiner shares ({rule_name})", "b": f"combiner counts ({rule_name})",
+                                 "diff": round(d["estimate"], 4), "ci_org": [round(d["ci_low"], 4),
+                                                                             round(d["ci_high"], 4)]})
+            print(res["pairs"][-1], flush=True)
+        res["counts_log_loss"] = round(log_loss(yp, pc), 4)
     res["seconds"] = round(time.time() - start, 1)
     (RESULTS_DIR / f"combiner_{tag}.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
     print(json.dumps({k: v for k, v in res.items() if k != "folds"}, indent=1))
