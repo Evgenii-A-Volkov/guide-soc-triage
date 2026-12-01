@@ -30,8 +30,12 @@ Org-free rules (no learning; grade counts of references in other folds, as in sr
 Decision rule: argmax, plus one row per probability method with class weights w = (1, w_FP, w_TP) (prediction =
 argmax of p * w) chosen on the other four folds for each held-out fold (leave-one-fold-out, honest): a new org brings
 its own class mix (fold TP share 0.155-0.257), and argmax macro-F1 is sensitive to it.
-Concentration: model - rule per fold, without the 1 / 3 / 5 organizations that contribute most to the gap (pooled
-gap minus the gap without the org, from confusion matrices) and without the fold of the top contributor.
+Concentration: model - rule per fold; leave-one-org-out contribution of every org (pooled gap minus the gap without
+the org, from confusion matrices; macro-F1 is not additive, so contributions do not sum to the gap); the gap without
+the k = 3 / 5 / 10 largest gainers AND losers (two-sided trim, the reading; one-sided trims for contrast) and without
+the top gainer's fold. Trims are chosen on the same data: robustness readings, not tests.
+Ranking: TP-AUC pooled and within organizations (mean AUC over orgs with >= 50 incidents and >= 5 TP and non-TP), and
+the chain at its log-loss alpha (alpha by macro-F1 serves the argmax decision, not ranking).
 Learned models: the src.models runs of this protocol (oof_<protocol>/), trained on four folds with memory from other
 organizations (nested), scored on the held-out organizations.
 
@@ -130,6 +134,18 @@ def org_scores(y, pred, org):
             "n_orgs": int(len(acc)), "n_orgs_f1": int(len(big))}
 
 
+def within_org_auc(y, p_tp, org, min_class=5):
+    """Mean TP-vs-rest ROC-AUC inside organizations with >= MIN_ORG incidents and >= min_class TP and non-TP
+    incidents: ranking that does not come from differences in base rates between organizations."""
+    t = y == TP
+    st = pd.DataFrame({"o": org, "t": t}).groupby("o")["t"].agg(["size", "sum"])
+    ok = st.index[(st["size"] >= MIN_ORG) & (st["sum"] >= min_class) & (st["size"] - st["sum"] >= min_class)]
+    order = np.argsort(org, kind="stable")
+    bounds = np.searchsorted(org[order], np.arange(org.max() + 2))
+    aucs = [roc_auc_score(t[order[bounds[o]:bounds[o + 1]]], p_tp[order[bounds[o]:bounds[o + 1]]]) for o in ok]
+    return {"mean": round(float(np.mean(aucs)), 4), "n_orgs": int(len(ok))}
+
+
 def score(name, kind, y, pred, proba, fold, org):
     lab = np.array(CLASSES)
     r = report(lab[y], lab[pred], proba)
@@ -143,6 +159,7 @@ def score(name, kind, y, pred, proba, fold, org):
            "fold_mean": round(float(np.mean(per)), 4), "fold_std": round(float(np.std(per, ddof=1)), 4),
            "log_loss": None if proba is None else round(log_loss(y, proba), 4),
            "tp_auc": None if proba is None else round(float(roc_auc_score(y == TP, proba[:, TP])), 4),
+           "tp_auc_within_org": None if proba is None else within_org_auc(y, proba[:, TP], org),
            **org_scores(y, pred, org)}
     print(out, flush=True)
     return out
@@ -195,6 +212,10 @@ def main():
         alphas[f"{name} by log-loss"] = min(ch, key=lambda a: ch[a]["log_loss"])
         proba[name] = fn(alphas[name])
         pred[name] = proba[name].argmax(1)
+    # alpha was chosen for the argmax decision; for ranking (TP-AUC) the log-loss choice is the fairer chain
+    ll_name = "org-free chain (alpha by log-loss)"
+    proba[ll_name] = chain(lv, prior, alphas["org-free chain by log-loss"])
+    pred[ll_name] = proba[ll_name].argmax(1)
     print("alpha:", choices, alphas, flush=True)
     np.savez_compressed(PROCESSED_DIR / "lookups" / f"{protocol}_oof.npz", rows=np.flatnonzero(proper),
                         **{f"pred__{k.replace(' ', '_')}": v[proper].astype(np.int8) for k, v in pred.items()},
@@ -254,22 +275,34 @@ def main():
     org_id = sp["OrgId"].to_numpy()[proper]
     concentration = []
     rule_p = pred["org-free chain"][proper]
-    for name in ["lgbm memory", "lgbm base+memory"]:
+    def org_info(o, contrib):
+        return {"OrgId": int(org_id[org == o][0]), "n": int((org == o).sum()), "fold": int(fp[org == o][0]),
+                "share_TP": round(float((yp[org == o] == TP).mean()), 3),
+                "share_FP": round(float((yp[org == o] == 1).mean()), 3), "contribution": round(float(contrib[o]), 4)}
+
+    for name in ["lgbm memory", "lgbm base+memory", "lgbm base"]:
         if name not in models:
             continue
         a = models[name].argmax(1)
         gap = macro_f1(yp, a) - macro_f1(yp, rule_p)
+        # leave-one-org-out contributions; macro-F1 is not additive, so they do not sum to the gap
         contrib = gap - (without_each_org(yp, a, org) - without_each_org(yp, rule_p, org))
         order = np.argsort(-contrib)
         c = {"a": name, "b": "org-free chain", "gap": round(gap, 4),
+             "contrib_sum_pos": round(float(contrib[contrib > 0].sum()), 4),
+             "contrib_sum_neg": round(float(contrib[contrib < 0].sum()), 4),
              "per_fold": [round(macro_f1(yp[fp == k], a[fp == k]) - macro_f1(yp[fp == k], rule_p[fp == k]), 4)
                           for k in range(5)],
-             "top_orgs": [{"OrgId": int(org_id[org == o][0]), "n": int((org == o).sum()), "fold": int(fp[org == o][0]),
-                           "share_TP": round(float((yp[org == o] == TP).mean()), 3),
-                           "share_FP": round(float((yp[org == o] == 1).mean()), 3),
-                           "contribution": round(float(contrib[o]), 4)} for o in order[:5]]}
-        drops = [(f"without top-{kk} orgs", ~np.isin(org, order[:kk])) for kk in [1, 3, 5]]
-        drops.append(("without the top org's fold", fp != c["top_orgs"][0]["fold"]))
+             "top_gainers": [org_info(o, contrib) for o in order[:5]],
+             "top_losers": [org_info(o, contrib) for o in order[::-1][:5]]}
+        # trims chosen on the same data: robustness readings, not tests. One-sided trims are shown for contrast
+        # only (removing the top gainers always shrinks a gap); the two-sided trim is the reading.
+        drops = []
+        for kk in [3, 5, 10]:
+            g, l_ = ~np.isin(org, order[:kk]), ~np.isin(org, order[::-1][:kk])
+            drops += [(f"without top-{kk} gainers (one-sided)", g), (f"without top-{kk} losers (one-sided)", l_),
+                      (f"without top-{kk} gainers and losers", g & l_)]
+        drops.append(("without the top gainer's fold", fp != c["top_gainers"][0]["fold"]))
         for label, m in drops:
             d = paired_bootstrap(yp[m], a[m], rule_p[m], clusters=org[m], n_boot=N_BOOT)
             c[label] = [round(d["estimate"], 4), round(d["ci_low"], 4), round(d["ci_high"], 4)]
@@ -354,6 +387,8 @@ def summary():
         out["scores"][r0["name"]] = {m: agg([r[m] for r in rs]) for m in
                                      ["macro_f1", "fold_std", "tp_auc", "log_loss", "org_mean_macro_f1"]
                                      if all(r.get(m) is not None for r in rs)}
+        if all(r.get("tp_auc_within_org") for r in rs):
+            out["scores"][r0["name"]]["tp_auc_within_org"] = agg([r["tp_auc_within_org"]["mean"] for r in rs])
     for p0 in first["pairs"]:
         ps = [find(res["pairs"], a=p0["a"], b=p0["b"]) for res in runs.values()]
         out["pairs"][f"{p0['a']} - {p0['b']}"] = {**agg([p["diff"] for p in ps]),
@@ -365,12 +400,14 @@ def summary():
     for c0 in first["concentration"]:
         cs = [find(res["concentration"], a=c0["a"]) for res in runs.values()]
         out["concentration"][c0["a"]] = {**{k: [c[k] for c in cs] for k in c0 if k == "gap" or
-                                            k.startswith("without")},
-                                         "top3_orgs": [[o["OrgId"] for o in c["top_orgs"][:3]] for c in cs],
+                                            k.startswith(("without", "contrib_sum"))},
+                                         "top3_gainers": [[o["OrgId"] for o in c["top_gainers"][:3]] for c in cs],
+                                         "top3_losers": [[o["OrgId"] for o in c["top_losers"][:3]] for c in cs],
                                          "per_fold": [c["per_fold"] for c in cs]}
     (RESULTS_DIR / "org_protocol_seeds.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
     for n, v in out["scores"].items():
-        print(f"{n:45s} F1 {v['macro_f1']['mean']:.4f} +- {v['macro_f1']['std']}  {v['macro_f1']['per_seed']}")
+        extra = "".join(f"  {m} {v[m]['per_seed']}" for m in ["tp_auc", "tp_auc_within_org"] if m in v)
+        print(f"{n:45s} F1 {v['macro_f1']['mean']:.4f} +- {v['macro_f1']['std']}  {v['macro_f1']['per_seed']}{extra}")
     for part in ["pairs", "tp_auc_pairs"]:
         for k, v in out[part].items():
             print(f"{part}: {k:75s} {v['mean']:+.4f} +- {v['std']}  {v['ci_org_per_seed']}")

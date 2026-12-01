@@ -91,6 +91,7 @@
    "fold_std": 0.0238,
    "log_loss": null,
    "tp_auc": null,
+   "tp_auc_within_org": null,
    "org_mean_accuracy": 0.2177,
    "org_mean_macro_f1": 0.2143,
    "n_orgs": 5232,
@@ -118,6 +119,7 @@
    "fold_std": 0.0697,
    "log_loss": null,
    "tp_auc": null,
+   "tp_auc_within_org": null,
    "org_mean_accuracy": 0.6503,
    "org_mean_macro_f1": 0.36,
    "n_orgs": 5232,
@@ -145,6 +147,7 @@
    "fold_std": 0.0658,
    "log_loss": null,
    "tp_auc": null,
+   "tp_auc_within_org": null,
    "org_mean_accuracy": 0.6057,
    "org_mean_macro_f1": 0.3178,
    "n_orgs": 5232,
@@ -172,6 +175,10 @@
    "fold_std": 0.0697,
    "log_loss": 0.9278,
    "tp_auc": 0.619,
+   "tp_auc_within_org": {
+    "mean": 0.6353,
+    "n_orgs": 676
+   },
    "org_mean_accuracy": 0.6503,
    "org_mean_macro_f1": 0.36,
    "n_orgs": 5232,
@@ -199,8 +206,43 @@
    "fold_std": 0.0747,
    "log_loss": 1.0134,
    "tp_auc": 0.6475,
+   "tp_auc_within_org": {
+    "mean": 0.6408,
+    "n_orgs": 676
+   },
    "org_mean_accuracy": 0.6318,
    "org_mean_macro_f1": 0.3394,
+   "n_orgs": 5232,
+   "n_orgs_f1": 1162
+  },
+  {
+   "name": "org-free chain (alpha by log-loss)",
+   "kind": "rule",
+   "macro_f1": 0.5066,
+   "ci_org": [
+    0.4387,
+    0.5702
+   ],
+   "F1_BP": 0.704,
+   "F1_FP": 0.5676,
+   "F1_TP": 0.2483,
+   "tp_precision": 0.4038,
+   "tp_recall": 0.1793,
+   "fold0": 0.4114,
+   "fold1": 0.4125,
+   "fold2": 0.4639,
+   "fold3": 0.5701,
+   "fold4": 0.5557,
+   "fold_mean": 0.4827,
+   "fold_std": 0.0764,
+   "log_loss": 0.9318,
+   "tp_auc": 0.6436,
+   "tp_auc_within_org": {
+    "mean": 0.644,
+    "n_orgs": 676
+   },
+   "org_mean_accuracy": 0.6454,
+   "org_mean_macro_f1": 0.3614,
    "n_orgs": 5232,
    "n_orgs_f1": 1162
   },
@@ -226,6 +268,10 @@
    "fold_std": 0.0767,
    "log_loss": 0.8976,
    "tp_auc": 0.7179,
+   "tp_auc_within_org": {
+    "mean": 0.6991,
+    "n_orgs": 676
+   },
    "org_mean_accuracy": 0.6711,
    "org_mean_macro_f1": 0.3647,
    "n_orgs": 5232,
@@ -253,6 +299,10 @@
    "fold_std": 0.0825,
    "log_loss": 0.9033,
    "tp_auc": 0.7102,
+   "tp_auc_within_org": {
+    "mean": 0.6743,
+    "n_orgs": 676
+   },
    "org_mean_accuracy": 0.6615,
    "org_mean_macro_f1": 0.3566,
    "n_orgs": 5232,
@@ -280,6 +330,10 @@
    "fold_std": 0.0551,
    "log_loss": 0.9352,
    "tp_auc": 0.5976,
+   "tp_auc_within_org": {
+    "mean": 0.614,
+    "n_orgs": 676
+   },
    "org_mean_accuracy": 0.6439,
    "org_mean_macro_f1": 0.3564,
    "n_orgs": 5232,
@@ -307,6 +361,10 @@
    "fold_std": 0.0693,
    "log_loss": 0.9237,
    "tp_auc": 0.6489,
+   "tp_auc_within_org": {
+    "mean": 0.6675,
+    "n_orgs": 676
+   },
    "org_mean_accuracy": 0.6603,
    "org_mean_macro_f1": 0.359,
    "n_orgs": 5232,
@@ -334,6 +392,7 @@
    "fold_std": 0.0151,
    "log_loss": null,
    "tp_auc": null,
+   "tp_auc_within_org": null,
    "org_mean_accuracy": 0.8081,
    "org_mean_macro_f1": 0.6206,
    "n_orgs": 5232,
@@ -361,6 +420,7 @@
    "fold_std": 0.0119,
    "log_loss": null,
    "tp_auc": null,
+   "tp_auc_within_org": null,
    "org_mean_accuracy": 0.8301,
    "org_mean_macro_f1": 0.6865,
    "n_orgs": 5232,
@@ -388,6 +448,10 @@
    "fold_std": 0.0116,
    "log_loss": 0.1771,
    "tp_auc": 0.9893,
+   "tp_auc_within_org": {
+    "mean": 0.8903,
+    "n_orgs": 676
+   },
    "org_mean_accuracy": 0.8399,
    "org_mean_macro_f1": 0.6703,
    "n_orgs": 5232,
@@ -415,6 +479,7 @@
    "fold_std": 0.0901,
    "log_loss": null,
    "tp_auc": null,
+   "tp_auc_within_org": null,
    "org_mean_accuracy": 0.6512,
    "org_mean_macro_f1": 0.3655,
    "n_orgs": 5232,
@@ -464,6 +529,7 @@
    "fold_std": 0.0635,
    "log_loss": null,
    "tp_auc": null,
+   "tp_auc_within_org": null,
    "org_mean_accuracy": 0.6224,
    "org_mean_macro_f1": 0.3447,
    "n_orgs": 5232,
@@ -480,6 +546,56 @@
     [
      1.0,
      1.4
+    ],
+    [
+     1.0,
+     1.4
+    ],
+    [
+     1.0,
+     2.0
+    ]
+   ]
+  },
+  {
+   "name": "org-free chain (alpha by log-loss) (LOFO class weights)",
+   "kind": "rule",
+   "macro_f1": 0.5342,
+   "ci_org": [
+    0.4707,
+    0.5915
+   ],
+   "F1_BP": 0.6719,
+   "F1_FP": 0.551,
+   "F1_TP": 0.3798,
+   "tp_precision": 0.357,
+   "tp_recall": 0.4056,
+   "fold0": 0.565,
+   "fold1": 0.4243,
+   "fold2": 0.4974,
+   "fold3": 0.5674,
+   "fold4": 0.5521,
+   "fold_mean": 0.5212,
+   "fold_std": 0.0612,
+   "log_loss": null,
+   "tp_auc": null,
+   "tp_auc_within_org": null,
+   "org_mean_accuracy": 0.6493,
+   "org_mean_macro_f1": 0.3756,
+   "n_orgs": 5232,
+   "n_orgs_f1": 1162,
+   "weights_fp_tp_per_fold": [
+    [
+     1.0,
+     2.0
+    ],
+    [
+     1.0,
+     2.0
+    ],
+    [
+     1.0,
+     2.0
     ],
     [
      1.0,
@@ -513,6 +629,7 @@
    "fold_std": 0.0576,
    "log_loss": null,
    "tp_auc": null,
+   "tp_auc_within_org": null,
    "org_mean_accuracy": 0.6619,
    "org_mean_macro_f1": 0.3821,
    "n_orgs": 5232,
@@ -562,6 +679,7 @@
    "fold_std": 0.0608,
    "log_loss": null,
    "tp_auc": null,
+   "tp_auc_within_org": null,
    "org_mean_accuracy": 0.6585,
    "org_mean_macro_f1": 0.3736,
    "n_orgs": 5232,
@@ -611,6 +729,7 @@
    "fold_std": 0.1146,
    "log_loss": null,
    "tp_auc": null,
+   "tp_auc_within_org": null,
    "org_mean_accuracy": 0.585,
    "org_mean_macro_f1": 0.3359,
    "n_orgs": 5232,
@@ -660,6 +779,7 @@
    "fold_std": 0.0855,
    "log_loss": null,
    "tp_auc": null,
+   "tp_auc_within_org": null,
    "org_mean_accuracy": 0.6604,
    "org_mean_macro_f1": 0.3608,
    "n_orgs": 5232,
@@ -893,6 +1013,8 @@
    "a": "lgbm memory",
    "b": "org-free chain",
    "gap": 0.019,
+   "contrib_sum_pos": 0.0524,
+   "contrib_sum_neg": -0.0523,
    "per_fold": [
     0.1606,
     -0.0171,
@@ -900,7 +1022,7 @@
     -0.0425,
     0.0142
    ],
-   "top_orgs": [
+   "top_gainers": [
     {
      "OrgId": 62,
      "n": 8339,
@@ -942,22 +1064,94 @@
      "contribution": 0.001
     }
    ],
-   "without top-1 orgs": [
-    -0.0024,
-    -0.0228,
-    0.0199
+   "top_losers": [
+    {
+     "OrgId": 24,
+     "n": 12248,
+     "fold": 3,
+     "share_TP": 0.447,
+     "share_FP": 0.043,
+     "contribution": -0.0093
+    },
+    {
+     "OrgId": 18,
+     "n": 16211,
+     "fold": 4,
+     "share_TP": 0.003,
+     "share_FP": 0.997,
+     "contribution": -0.003
+    },
+    {
+     "OrgId": 246,
+     "n": 2949,
+     "fold": 1,
+     "share_TP": 0.0,
+     "share_FP": 0.0,
+     "contribution": -0.0028
+    },
+    {
+     "OrgId": 66,
+     "n": 3946,
+     "fold": 3,
+     "share_TP": 0.991,
+     "share_FP": 0.0,
+     "contribution": -0.0024
+    },
+    {
+     "OrgId": 13,
+     "n": 6092,
+     "fold": 3,
+     "share_TP": 0.0,
+     "share_FP": 0.001,
+     "contribution": -0.0012
+    }
    ],
-   "without top-3 orgs": [
+   "without top-3 gainers (one-sided)": [
     -0.0084,
     -0.0269,
     0.0114
    ],
-   "without top-5 orgs": [
+   "without top-3 losers (one-sided)": [
+    0.0346,
+    0.0017,
+    0.0828
+   ],
+   "without top-3 gainers and losers": [
+    0.0061,
+    -0.0039,
+    0.0168
+   ],
+   "without top-5 gainers (one-sided)": [
     -0.012,
     -0.0334,
     0.0067
    ],
-   "without the top org's fold": [
+   "without top-5 losers (one-sided)": [
+    0.0389,
+    0.0049,
+    0.0856
+   ],
+   "without top-5 gainers and losers": [
+    0.0068,
+    -0.0019,
+    0.0162
+   ],
+   "without top-10 gainers (one-sided)": [
+    -0.0172,
+    -0.0377,
+    0.0011
+   ],
+   "without top-10 losers (one-sided)": [
+    0.0454,
+    0.0115,
+    0.0917
+   ],
+   "without top-10 gainers and losers": [
+    0.007,
+    -0.0,
+    0.0141
+   ],
+   "without the top gainer's fold": [
     -0.006,
     -0.029,
     0.0173
@@ -967,6 +1161,8 @@
    "a": "lgbm base+memory",
    "b": "org-free chain",
    "gap": 0.0434,
+   "contrib_sum_pos": 0.0662,
+   "contrib_sum_neg": -0.0659,
    "per_fold": [
     0.1634,
     -0.005,
@@ -974,7 +1170,7 @@
     -0.0258,
     0.0613
    ],
-   "top_orgs": [
+   "top_gainers": [
     {
      "OrgId": 62,
      "n": 8339,
@@ -1016,25 +1212,245 @@
      "contribution": 0.0011
     }
    ],
-   "without top-1 orgs": [
-    0.0225,
-    -0.0089,
-    0.0627
+   "top_losers": [
+    {
+     "OrgId": 24,
+     "n": 12248,
+     "fold": 3,
+     "share_TP": 0.447,
+     "share_FP": 0.043,
+     "contribution": -0.0077
+    },
+    {
+     "OrgId": 11,
+     "n": 25670,
+     "fold": 4,
+     "share_TP": 0.021,
+     "share_FP": 0.979,
+     "contribution": -0.0044
+    },
+    {
+     "OrgId": 246,
+     "n": 2949,
+     "fold": 1,
+     "share_TP": 0.0,
+     "share_FP": 0.0,
+     "contribution": -0.0028
+    },
+    {
+     "OrgId": 52,
+     "n": 3505,
+     "fold": 4,
+     "share_TP": 0.067,
+     "share_FP": 0.003,
+     "contribution": -0.0019
+    },
+    {
+     "OrgId": 98,
+     "n": 3772,
+     "fold": 3,
+     "share_TP": 0.003,
+     "share_FP": 0.997,
+     "contribution": -0.0014
+    }
    ],
-   "without top-3 orgs": [
+   "without top-3 gainers (one-sided)": [
     0.0022,
     -0.0159,
     0.0186
    ],
-   "without top-5 orgs": [
+   "without top-3 losers (one-sided)": [
+    0.0584,
+    0.0093,
+    0.1163
+   ],
+   "without top-3 gainers and losers": [
+    0.0131,
+    0.0023,
+    0.0245
+   ],
+   "without top-5 gainers (one-sided)": [
     -0.0019,
     -0.0186,
     0.0139
    ],
-   "without the top org's fold": [
+   "without top-5 losers (one-sided)": [
+    0.0624,
+    0.0134,
+    0.1238
+   ],
+   "without top-5 gainers and losers": [
+    0.0128,
+    0.0038,
+    0.0215
+   ],
+   "without top-10 gainers (one-sided)": [
+    -0.006,
+    -0.0229,
+    0.0092
+   ],
+   "without top-10 losers (one-sided)": [
+    0.0691,
+    0.0191,
+    0.125
+   ],
+   "without top-10 gainers and losers": [
+    0.0131,
+    0.0051,
+    0.022
+   ],
+   "without the top gainer's fold": [
     0.0221,
     -0.0107,
     0.0642
+   ]
+  },
+  {
+   "a": "lgbm base",
+   "b": "org-free chain",
+   "gap": 0.0343,
+   "contrib_sum_pos": 0.072,
+   "contrib_sum_neg": -0.0725,
+   "per_fold": [
+    0.0698,
+    -0.0157,
+    0.0275,
+    0.0089,
+    0.059
+   ],
+   "top_gainers": [
+    {
+     "OrgId": 18,
+     "n": 16211,
+     "fold": 4,
+     "share_TP": 0.003,
+     "share_FP": 0.997,
+     "contribution": 0.0197
+    },
+    {
+     "OrgId": 62,
+     "n": 8339,
+     "fold": 0,
+     "share_TP": 0.975,
+     "share_FP": 0.009,
+     "contribution": 0.0075
+    },
+    {
+     "OrgId": 66,
+     "n": 3946,
+     "fold": 3,
+     "share_TP": 0.991,
+     "share_FP": 0.0,
+     "contribution": 0.0054
+    },
+    {
+     "OrgId": 243,
+     "n": 1933,
+     "fold": 2,
+     "share_TP": 0.956,
+     "share_FP": 0.042,
+     "contribution": 0.0043
+    },
+    {
+     "OrgId": 38,
+     "n": 8600,
+     "fold": 4,
+     "share_TP": 0.452,
+     "share_FP": 0.011,
+     "contribution": 0.0019
+    }
+   ],
+   "top_losers": [
+    {
+     "OrgId": 11,
+     "n": 25670,
+     "fold": 4,
+     "share_TP": 0.021,
+     "share_FP": 0.979,
+     "contribution": -0.0079
+    },
+    {
+     "OrgId": 24,
+     "n": 12248,
+     "fold": 3,
+     "share_TP": 0.447,
+     "share_FP": 0.043,
+     "contribution": -0.0048
+    },
+    {
+     "OrgId": 48,
+     "n": 8775,
+     "fold": 1,
+     "share_TP": 0.004,
+     "share_FP": 0.001,
+     "contribution": -0.0035
+    },
+    {
+     "OrgId": 5,
+     "n": 3083,
+     "fold": 3,
+     "share_TP": 0.923,
+     "share_FP": 0.077,
+     "contribution": -0.0027
+    },
+    {
+     "OrgId": 52,
+     "n": 3505,
+     "fold": 4,
+     "share_TP": 0.067,
+     "share_FP": 0.003,
+     "contribution": -0.0019
+    }
+   ],
+   "without top-3 gainers (one-sided)": [
+    0.0011,
+    -0.0169,
+    0.0251
+   ],
+   "without top-3 losers (one-sided)": [
+    0.0508,
+    0.0075,
+    0.1056
+   ],
+   "without top-3 gainers and losers": [
+    0.0128,
+    -0.0037,
+    0.0307
+   ],
+   "without top-5 gainers (one-sided)": [
+    -0.0065,
+    -0.022,
+    0.0115
+   ],
+   "without top-5 losers (one-sided)": [
+    0.056,
+    0.0158,
+    0.1102
+   ],
+   "without top-5 gainers and losers": [
+    0.0099,
+    -0.0019,
+    0.0244
+   ],
+   "without top-10 gainers (one-sided)": [
+    -0.0146,
+    -0.028,
+    0.0014
+   ],
+   "without top-10 losers (one-sided)": [
+    0.0638,
+    0.0204,
+    0.1173
+   ],
+   "without top-10 gainers and losers": [
+    0.0072,
+    -0.0028,
+    0.0173
+   ],
+   "without the top gainer's fold": [
+    0.0191,
+    -0.0115,
+    0.0566
    ]
   }
  ],
@@ -1098,12 +1514,14 @@
    "xorg entity": 0.5147,
    "smoothed detset": 0.431,
    "org-free chain": 0.4215,
+   "org-free chain (alpha by log-loss)": 0.4114,
    "lgbm base+memory": 0.5849,
    "lgbm base": 0.4913,
    "lgbm keys": 0.4333,
    "lgbm memory": 0.5821,
    "smoothed detset (LOFO class weights)": 0.5944,
    "org-free chain (LOFO class weights)": 0.5541,
+   "org-free chain (alpha by log-loss) (LOFO class weights)": 0.565,
    "lgbm base+memory (LOFO class weights)": 0.5932,
    "lgbm base (LOFO class weights)": 0.5843,
    "lgbm keys (LOFO class weights)": 0.603,
@@ -1121,12 +1539,14 @@
    "xorg entity": 0.3865,
    "smoothed detset": 0.3762,
    "org-free chain": 0.4328,
+   "org-free chain (alpha by log-loss)": 0.4125,
    "lgbm base+memory": 0.4279,
    "lgbm base": 0.4171,
    "lgbm keys": 0.3737,
    "lgbm memory": 0.4158,
    "smoothed detset (LOFO class weights)": 0.3807,
    "org-free chain (LOFO class weights)": 0.4265,
+   "org-free chain (alpha by log-loss) (LOFO class weights)": 0.4243,
    "lgbm base+memory (LOFO class weights)": 0.4597,
    "lgbm base (LOFO class weights)": 0.4569,
    "lgbm keys (LOFO class weights)": 0.3773,
@@ -1144,12 +1564,14 @@
    "xorg entity": 0.457,
    "smoothed detset": 0.4817,
    "org-free chain": 0.4661,
+   "org-free chain (alpha by log-loss)": 0.4639,
    "lgbm base+memory": 0.4948,
    "lgbm base": 0.4936,
    "lgbm keys": 0.4492,
    "lgbm memory": 0.487,
    "smoothed detset (LOFO class weights)": 0.4865,
    "org-free chain (LOFO class weights)": 0.4727,
+   "org-free chain (alpha by log-loss) (LOFO class weights)": 0.4974,
    "lgbm base+memory (LOFO class weights)": 0.52,
    "lgbm base (LOFO class weights)": 0.5108,
    "lgbm keys (LOFO class weights)": 0.3555,
@@ -1167,12 +1589,14 @@
    "xorg entity": 0.5323,
    "smoothed detset": 0.4983,
    "org-free chain": 0.5844,
+   "org-free chain (alpha by log-loss)": 0.5701,
    "lgbm base+memory": 0.5587,
    "lgbm base": 0.5933,
    "lgbm keys": 0.4912,
    "lgbm memory": 0.5419,
    "smoothed detset (LOFO class weights)": 0.5935,
    "org-free chain (LOFO class weights)": 0.5749,
+   "org-free chain (alpha by log-loss) (LOFO class weights)": 0.5674,
    "lgbm base+memory (LOFO class weights)": 0.5817,
    "lgbm base (LOFO class weights)": 0.6009,
    "lgbm keys (LOFO class weights)": 0.3933,
@@ -1190,12 +1614,14 @@
    "xorg entity": 0.5462,
    "smoothed detset": 0.5605,
    "org-free chain": 0.56,
+   "org-free chain (alpha by log-loss)": 0.5557,
    "lgbm base+memory": 0.6213,
    "lgbm base": 0.6189,
    "lgbm keys": 0.5161,
    "lgbm memory": 0.5742,
    "smoothed detset (LOFO class weights)": 0.5523,
    "org-free chain (LOFO class weights)": 0.5523,
+   "org-free chain (alpha by log-loss) (LOFO class weights)": 0.5521,
    "lgbm base+memory (LOFO class weights)": 0.587,
    "lgbm base (LOFO class weights)": 0.5795,
    "lgbm keys (LOFO class weights)": 0.5596,
@@ -1209,5 +1635,5 @@
   "lgbm memory": 296.6
  },
  "n_boot": 1000,
- "seconds": 375.4
+ "seconds": 328.1
 }
