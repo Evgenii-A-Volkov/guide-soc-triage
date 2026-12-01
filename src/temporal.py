@@ -3,6 +3,7 @@
 Usage (from the repository root, after python -m src.memory_sets delay 0 and delay 7 and python -m src.final test):
     python -m src.temporal              # fits and saves predictions, then the analysis
     python -m src.temporal analyze      # the analysis only, from saved predictions
+    python -m src.temporal calibration  # stage-3 calibration slice: the same model fit two days earlier (fit_calibration)
 
 Output: results/temporal_models.csv / .json (fits), results/temporal_analysis.json, temporal_days.csv,
 figures/temporal_days.png (analysis); data/processed/temporal/*.npy (probabilities of the scored rows),
@@ -251,9 +252,67 @@ def analyze():
     fig.savefig(RESULTS_DIR / "figures" / "temporal_days.png", dpi=130)
 
 
+CAL_DAYS = 2           # calibration window: the last two pre-cut days (June 11-12)
+
+
+def fit_calibration():
+    """Temporal calibration slice for stage 3 (out-of-sample scores on the days before the cut).
+    The main temporal model is fit at the cut on every pre-cut row, so it has no unseen pre-cut rows to calibrate on.
+    Here the same recipe (MAIN: cut_oof training memory, LightGBM base+memory, d = 0 and 7) is fit CAL_DAYS days
+    earlier, at day CUT - CAL_DAYS: training rows are train-proper incidents whose grade is known by then. The model
+    scores (a) the calibration slice: train-proper incidents starting in the CAL_DAYS days before the cut, and (b)
+    unchanged, the post-cut incidents of train and test - a SOC that calibrates on its last two days and then deploys.
+    Scored rows get rolling past-only memory (memory_delay<d>), as in the main protocol. Test labels are never used.
+    Output: data/processed/temporal/cal_targets.npy (scored rows), cal_d<d>__cut_oof__base+memory.npy,
+    results/temporal_calibration.json (sizes, class shares, macro-F1 of the slices)."""
+    start = time.time()
+    sp, y, base_cols, sig, sets, _ = setup()
+    fd, ld = sp["first_day"].to_numpy(), sp["last_day"].to_numpy()
+    proper = (sp["fold_official"] >= 0).to_numpy()
+    test = (sp["split"] == "test").to_numpy()
+    cal_cut = CUT - CAL_DAYS
+    cal = proper & (fd >= cal_cut) & (fd < CUT)
+    targets = cal | sets["train post"] | sets["test post"]
+    np.save(PRED_DIR / "cal_targets.npy", np.flatnonzero(targets))
+    base = pd.read_parquet(PROCESSED_DIR / "features.parquet", columns=base_cols).astype("float32")
+    links, out = None, {"cal_cut_day": cal_cut, "first_post_day": CUT, "delays": {}}
+    for d in FULL_DELAYS:
+        mem = pd.read_parquet(PROCESSED_DIR / f"memory_delay{d}.parquet")
+        cut_path = PROCESSED_DIR / f"memory_cut{d}_at{cal_cut}.parquet"
+        if not fresh(cut_path, [PROCESSED_DIR / "splits.parquet"]):
+            links = links if links is not None else all_links(incident_index(), sig)
+            f = np.where(proper & (ld + d < cal_cut), sp["fold_official"].to_numpy(), -1)
+            build(sp, links, f).reset_index(drop=True).to_parquet(cut_path, index=False)
+        mem_cut = pd.read_parquet(cut_path)
+        tr = np.flatnonzero(proper & (ld + d < cal_cut))
+        assert not np.isin(np.flatnonzero(cal), tr).any(), "calibration rows must not be training rows"
+        cols = [c for c in feature_columns(MAIN[1], base_cols, list(mem.columns))
+                if c in base_cols or (c in mem_cut.columns and mem_cut.loc[tr, c].notna().any())]
+        Xt = pd.concat([base, mem_cut], axis=1)[cols].to_numpy(dtype=np.float32)
+        X = pd.concat([base, mem], axis=1)[cols].to_numpy(dtype=np.float32)
+        t = time.time()
+        model = make_model("lgbm").fit(Xt[tr], y[tr])
+        proba = model.predict_proba(X[targets]).astype(np.float32)
+        np.save(PRED_DIR / f"cal_d{d}__{MAIN[0]}__{file_tag(MAIN[1])}.npy", proba)
+        pred = np.full(len(sp), -1)
+        pred[targets] = proba.argmax(1)
+        res = {"n_train": len(tr), "fit_seconds": round(time.time() - t, 1)}
+        for name, m in [("calibration (train, 2 days before the cut)", cal), ("train post", sets["train post"]),
+                        ("test post", sets["test post"])]:
+            res[name] = {"n": int(m.sum()), "class_shares": np.round(np.bincount(y[m], minlength=K) / m.sum(), 4).tolist(),
+                         "macro_f1": round(macro_f1(y[m], pred[m]), 4)}
+        out["delays"][f"d{d}"] = res
+        print(d, res, flush=True)
+        del X, Xt
+    out["seconds"] = round(time.time() - start, 1)
+    (RESULTS_DIR / "temporal_calibration.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+
+
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "analyze":
         analyze()
+    elif len(sys.argv) > 1 and sys.argv[1] == "calibration":
+        fit_calibration()
     else:
         fit_all()
         analyze()

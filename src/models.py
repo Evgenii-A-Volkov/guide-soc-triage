@@ -5,13 +5,18 @@ Usage (from the repository root, after python -m src.memory_sets nested):
     python -m src.models cv <model> <feature_set> [--sample N] [--protocol org[_s<seed>]]
                                                                   # 5-fold nested CV -> OOF probabilities
     python -m src.models summary                                  # table of every CV run vs the lookup
+    python -m src.models iforest [feature_set]                    # Isolation Forest on non-TP incidents (TP-AUC)
 
 Models (fixed settings here; tuning is a separate step that reports its own search)
     lgbm   LightGBM multiclass, 400 trees, learning rate 0.05, 127 leaves (src.check_nested settings)
     rf     random forest, 300 trees, min 5 rows per leaf, sqrt features, half-size bootstrap samples
     xgb    XGBoost multiclass (hist), 400 trees, learning rate 0.05, depth 8, row / column subsampling 0.8 / 0.5,
            L2 1; untuned, one row on the official protocol (comparable with lgbm at similar capacity)
+    et     extremely randomized trees, the random-forest settings (300 trees, min 5 rows per leaf, half samples)
+    dt     one decision tree, min 50 rows per leaf (an interpretable single-tree row)
     lr     multinomial logistic regression (L2, C = 1) on log1p counts, median imputation + missing flags, scaling
+    lr_l1  the same with an L1 penalty (saga solver; run on a training sample per fold, --sample)
+    et, dt, lr_l1 and the Isolation Forest are one untuned row each (proposal models; official CV F1 is saturated)
 Class weighting: none; decision: argmax of the probabilities (the lookup is a hard rule).
 Feature sets (the ladder that explains a margin over the lookup)
     keys          memory of the lookup's own keys only: m_orgsig + m_detset (a smoothed, learned lookup)
@@ -45,11 +50,12 @@ import time
 import lightgbm as lgb
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import RandomForestClassifier
+from sklearn.ensemble import ExtraTreesClassifier, RandomForestClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import FunctionTransformer, StandardScaler
+from sklearn.tree import DecisionTreeClassifier
 
 from src.baselines import codes, level_counts, majority_backoff
 from src.config import PROCESSED_DIR, RESULTS_DIR, SEED
@@ -80,10 +86,61 @@ def make_model(name):
     if name == "rf":
         return RandomForestClassifier(n_estimators=300, min_samples_leaf=5, max_features="sqrt", max_samples=0.5,
                                       n_jobs=16, random_state=SEED)
+    if name == "et":
+        return ExtraTreesClassifier(n_estimators=300, min_samples_leaf=5, max_features="sqrt", bootstrap=True,
+                                    max_samples=0.5, n_jobs=16, random_state=SEED)
+    if name == "dt":
+        return DecisionTreeClassifier(min_samples_leaf=50, random_state=SEED)
     if name == "lr":
         return make_pipeline(FunctionTransformer(signed_log1p), SimpleImputer(strategy="median", add_indicator=True),
                              StandardScaler(), LogisticRegression(C=1.0, max_iter=300, random_state=SEED))
+    if name == "lr_l1":
+        return make_pipeline(FunctionTransformer(signed_log1p), SimpleImputer(strategy="median", add_indicator=True),
+                             StandardScaler(), LogisticRegression(C=1.0, l1_ratio=1.0, solver="saga", max_iter=300,
+                                                                  tol=1e-3, random_state=SEED))
     raise ValueError(name)
+
+
+def run_iforest(fset="base+memory"):
+    """Isolation Forest fit on the NON-TP training incidents of folds != k (nested memory), scored on fold k: the
+    anomaly score as a TP score, against LightGBM's P(TP) on the same rows (TP-vs-rest ROC-AUC)."""
+    from sklearn.ensemble import IsolationForest
+    from sklearn.metrics import roc_auc_score
+    start = time.time()
+    sp, y, base_cols = load_common()
+    fold = sp["fold_official"].to_numpy()
+    proper = np.flatnonzero(fold >= 0)
+    base = pd.read_parquet(PROCESSED_DIR / "features.parquet", columns=base_cols).astype("float32")
+    score = np.full(len(sp), np.nan)
+    rows = []
+    tp = CLASSES.index("TruePositive")
+    for k in range(5):
+        mem = pd.read_parquet(PROCESSED_DIR / f"memory_nested{k}.parquet")
+        cols = [c for c in feature_columns(fset, base_cols, list(mem.columns))
+                if c in base_cols or mem[c].notna().any()]
+        X = pd.concat([base, mem], axis=1)[cols].to_numpy(dtype=np.float32)
+        tr = proper[(fold[proper] != k) & (y[proper] != tp)]
+        ev = proper[fold[proper] == k]
+        imp = SimpleImputer(strategy="median").fit(X[tr])
+        t = time.time()
+        model = IsolationForest(n_estimators=300, random_state=SEED, n_jobs=16).fit(imp.transform(X[tr]))
+        score[ev] = -model.score_samples(imp.transform(X[ev]))          # higher = more anomalous
+        rows.append({"fold": k, "n_train_non_tp": len(tr), "tp_auc": round(roc_auc_score(y[ev] == tp, score[ev]), 4),
+                     "fit_seconds": round(time.time() - t, 1), "size_mb": round(model_size_mb(model), 1)})
+        print(rows[-1], flush=True)
+        del X, mem
+    yp = y[proper]
+    out = {"features": fset, "folds": rows,
+           "tp_auc_pooled": round(roc_auc_score(yp == tp, score[proper]), 4),
+           "seconds": round(time.time() - start, 1)}
+    for ref in ["lgbm__base+memory", "lgbm__base"]:
+        path = OOF_DIR / f"{ref}.npy"
+        if path.exists():
+            out[f"tp_auc_{ref}"] = round(roc_auc_score(yp == tp, np.load(path)[:, tp]), 4)
+    (PROCESSED_DIR / "iforest").mkdir(exist_ok=True)
+    np.save(PROCESSED_DIR / "iforest" / f"{file_tag(fset)}.npy", score[proper].astype(np.float32))
+    (RESULTS_DIR / f"iforest_{file_tag(fset)}.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+    print(out)
 
 
 def feature_columns(fset, base_cols, mem_cols):
@@ -226,6 +283,8 @@ if __name__ == "__main__":
         s = int(sys.argv[sys.argv.index("--sample") + 1]) if "--sample" in sys.argv else None
         prot = sys.argv[sys.argv.index("--protocol") + 1] if "--protocol" in sys.argv else "official"
         run_cv(sys.argv[2], sys.argv[3], s, prot)
+    elif sys.argv[1] == "iforest":
+        run_iforest(sys.argv[2] if len(sys.argv) > 2 else "base+memory")
     elif sys.argv[1] == "summary":
         summary()
     else:

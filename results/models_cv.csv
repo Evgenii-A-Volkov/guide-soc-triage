@@ -119,3 +119,13 @@ xgb,base+memory,1,509119,412,0.9302,0.167,115.8,,official,7.6
 xgb,base+memory,2,509119,412,0.9265,0.1831,114.2,,official,7.6
 xgb,base+memory,3,509118,412,0.9305,0.1716,112.3,,official,7.6
 xgb,base+memory,4,509116,412,0.9207,0.1825,113.6,,official,7.7
+dt,base+memory,0,509116,412,0.9203,0.4013,66.8,,official,0.5
+dt,base+memory,1,509119,412,0.9167,0.4415,72.0,,official,0.5
+dt,base+memory,2,509119,412,0.9157,0.4235,67.2,,official,0.5
+dt,base+memory,3,509118,412,0.9197,0.4142,63.0,,official,0.5
+dt,base+memory,4,509116,412,0.9114,0.5319,68.0,,official,0.5
+et,base+memory,0,509116,412,0.929,0.1704,39.6,,official,276.6
+et,base+memory,1,509119,412,0.9308,0.1757,39.0,,official,273.7
+et,base+memory,2,509119,412,0.9236,0.1952,39.2,,official,276.3
+et,base+memory,3,509118,412,0.9291,0.1794,38.3,,official,274.3
+et,base+memory,4,509116,412,0.9171,0.1908,37.9,,official,276.3

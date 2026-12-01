@@ -1,0 +1,69 @@
+{
+ "cal_cut_day": 10,
+ "first_post_day": 12,
+ "delays": {
+  "d0": {
+   "n_train": 378031,
+   "fit_seconds": 54.8,
+   "calibration (train, 2 days before the cut)": {
+    "n": 112384,
+    "class_shares": [
+     0.4869,
+     0.3175,
+     0.1956
+    ],
+    "macro_f1": 0.915
+   },
+   "train post": {
+    "n": 143744,
+    "class_shares": [
+     0.4435,
+     0.376,
+     0.1805
+    ],
+    "macro_f1": 0.9315
+   },
+   "test post": {
+    "n": 68407,
+    "class_shares": [
+     0.4429,
+     0.3777,
+     0.1794
+    ],
+    "macro_f1": 0.9336
+   }
+  },
+  "d7": {
+   "n_train": 64962,
+   "fit_seconds": 30.5,
+   "calibration (train, 2 days before the cut)": {
+    "n": 112384,
+    "class_shares": [
+     0.4869,
+     0.3175,
+     0.1956
+    ],
+    "macro_f1": 0.8407
+   },
+   "train post": {
+    "n": 143744,
+    "class_shares": [
+     0.4435,
+     0.376,
+     0.1805
+    ],
+    "macro_f1": 0.8863
+   },
+   "test post": {
+    "n": 68407,
+    "class_shares": [
+     0.4429,
+     0.3777,
+     0.1794
+    ],
+    "macro_f1": 0.8864
+   }
+  }
+ },
+ "seconds": 163.2
+}

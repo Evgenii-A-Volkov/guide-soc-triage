@@ -1,0 +1,44 @@
+{
+ "features": "base+memory",
+ "folds": [
+  {
+   "fold": 0,
+   "n_train_non_tp": 404289,
+   "tp_auc": 0.771,
+   "fit_seconds": 7.9,
+   "size_mb": 2.6
+  },
+  {
+   "fold": 1,
+   "n_train_non_tp": 404291,
+   "tp_auc": 0.7828,
+   "fit_seconds": 7.5,
+   "size_mb": 2.6
+  },
+  {
+   "fold": 2,
+   "n_train_non_tp": 404291,
+   "tp_auc": 0.775,
+   "fit_seconds": 10.0,
+   "size_mb": 2.6
+  },
+  {
+   "fold": 3,
+   "n_train_non_tp": 404291,
+   "tp_auc": 0.7591,
+   "fit_seconds": 10.1,
+   "size_mb": 2.6
+  },
+  {
+   "fold": 4,
+   "n_train_non_tp": 404290,
+   "tp_auc": 0.7611,
+   "fit_seconds": 8.0,
+   "size_mb": 2.6
+  }
+ ],
+ "tp_auc_pooled": 0.7698,
+ "seconds": 110.1,
+ "tp_auc_lgbm__base+memory": 0.9893,
+ "tp_auc_lgbm__base": 0.8406
+}
