@@ -2,9 +2,12 @@
 
 Usage (from the repository root, after python -m src.stage2_summary):
     python -m src.auto_close prereg     # validation numbers for the pre-registration; reads no test label
-    python -m src.auto_close test       # the registered run (official test, temporal test post), run once
+    python -m src.auto_close test       # the registered run (official test, temporal test post), run once;
+                                        # also draws the figures (python -m src.auto_close figures redraws them)
+    python -m src.auto_close posthoc    # readouts decided after the registered run (labelled post hoc)
 
-Output: results/auto_close_prereg.json (prereg), results/auto_close.json / .csv (test),
+Output: results/auto_close_prereg.json and auto_close_registered.json (prereg), results/auto_close.json / .csv and
+figures/auto_close_{tradeoff,days,stratum}.png (test), results/auto_close_posthoc.json (posthoc),
 data/processed/auto_close/ (rule scores on the temporal calibration slice).
 
 Design (fixed in docs/stage3_preregistration.md before the first test run):
@@ -45,6 +48,7 @@ from scipy.stats import beta, binom
 from src.baselines import codes, hierarchy, level_counts
 from src.config import PROCESSED_DIR, RESULTS_DIR
 from src.label_delay import CUT, STORM_DAY, past_levels
+from src.splits import DAY0
 from src.metrics import CLASSES
 from src.models import load_common
 
@@ -499,10 +503,15 @@ def evaluate(score, tp, thr, org, alpha, closed=None):
         out.update(realized_risk=round(k / n, 5), over_alpha=bool(k / n > alpha),
                    exact_95=[round(float(beta.ppf(0.025, k, n - k + 1)) if k else 0.0, 5),
                              round(float(beta.ppf(0.975, k + 1, n - k)), 5)],
-                   org_ci=ratio_ci(closed, tp, org))
+                   org_ci=ratio_ci(closed, tp, org) if len(np.unique(org[closed])) > 1 else None)
         # decision rule fixed in the pre-registration: flagged only when BOTH the exact (independent incidents) and
-        # the org-cluster lower bounds exceed alpha
-        out["significantly_over_alpha"] = bool(out["exact_95"][0] > alpha and out["org_ci"][0] > alpha)
+        # the org-cluster lower bounds exceed alpha; with a single organization there is no cluster interval and the
+        # exact interval decides alone
+        if out["org_ci"] is None:
+            out["significantly_over_alpha"] = bool(out["exact_95"][0] > alpha)
+            out["flag_rule"] = "exact interval only (one organization)"
+        else:
+            out["significantly_over_alpha"] = bool(out["exact_95"][0] > alpha and out["org_ci"][0] > alpha)
     return out
 
 
@@ -527,7 +536,7 @@ def per_day(score, tp, thr, fd, alpha):
     if thr is None:
         return {}
     c = score <= thr
-    return {f"June {int(d) - CUT + 13}": {"closed": int(c[fd == d].sum()), "tp_closed": int((c & tp)[fd == d].sum()),
+    return {str((DAY0 + pd.Timedelta(days=int(d))).date()): {"closed": int(c[fd == d].sum()), "tp_closed": int((c & tp)[fd == d].sum()),
                                           "realized_risk": round(float(tp[c & (fd == d)].mean()), 5) if (c & (fd == d)).any() else None}
             for d in np.unique(fd)}
 
@@ -729,7 +738,9 @@ def design():
 REGISTERED = RESULTS_DIR / "auto_close_registered.json"   # the frozen thresholds (committed before the test run)
 OFF_PAIRS = [("ltt model blind", "ltt chain plain"), ("ltt model blind", "ltt lookup plain"),   # registered
              ("ltt model plain", "ltt chain plain"), ("ltt model blind", "ltt chain blind"),    # plain/plain, blind/blind
-             ("ltt model blind", "hard rule plain"), ("ltt model blind", "naive model blind")]
+             ("ltt model blind", "hard rule plain"), ("ltt model blind", "naive model blind"),
+             ("ltt model plain", "ltt lookup plain"), ("ltt model blind", "ltt lookup blind"),
+             ("ltt model plain", "hard rule plain"), ("ltt model blind", "hard rule blind")]
 T_PAIRS = [("ltt model", "ltt chain"), ("ltt model", "ltt lookup"), ("ltt model", "hard rule"),
            ("ltt model", "naive model")]
 
@@ -902,12 +913,210 @@ def test():
     out["seconds"] = round(time.time() - start, 1)
     (RESULTS_DIR / "auto_close.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
     pd.DataFrame(flat).to_csv(RESULTS_DIR / "auto_close.csv", index=False)
+    figures()
     print("done", out["seconds"], "s")
+
+SERIES = {"model": "#257de0", "chain": "#f47230", "lookup": "#00b894", "hard rule": "#f2a600"}
+INK, INK2, GRID = "#191919", "#666666", "#e5e5e5"
+
+
+def _axes_style(ax):
+    for side in ["top", "right"]:
+        ax.spines[side].set_visible(False)
+    for side in ["left", "bottom"]:
+        ax.spines[side].set_color(INK2)
+    ax.tick_params(colors=INK2, labelsize=8)
+    ax.grid(axis="y", color=GRID, linewidth=0.6)
+    ax.set_axisbelow(True)
+
+
+def figures():
+    """Figures of the registered run (results/figures/auto_close_*.png), from results/auto_close.json only."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    d = json.loads((RESULTS_DIR / "auto_close.json").read_text(encoding="utf-8"))
+    fig_dir = RESULTS_DIR / "figures"
+    fig_dir.mkdir(exist_ok=True)
+    # 1. work removed vs realized TP share among closed, per policy, at the three alphas (org-cluster 95% bars)
+    panels = [("Official test (registered pairing)", "official_test",
+               {"model": "ltt model blind", "chain": "ltt chain plain", "lookup": "ltt lookup plain",
+                "hard rule": "hard rule plain"}),
+              ("Temporal d = 0, test post (June 13-17)", "temporal_test_post",
+               {"model": "ltt model", "chain": "ltt chain", "lookup": "ltt lookup", "hard rule": "hard rule"})]
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4.4), sharey=True)
+    for ax, (title, key, pols) in zip(axes, panels):
+        for a in ALPHAS:
+            ax.axhline(100 * a, color=INK2, linewidth=0.8, linestyle=(0, (4, 3)))
+            ax.text(1, 100 * a, f" alpha {100 * a:g}%", color=INK2, fontsize=7, va="bottom", ha="left",
+                    transform=ax.get_yaxis_transform())
+        for label, name in pols.items():
+            r = [d[key][name][str(a)] for a in ALPHAS]
+            r = [x for x in r if x["closed"] > 0]
+            xs = np.array([100 * x["closed_share"] for x in r])
+            ys = np.array([100 * x["realized_risk"] for x in r])
+            lo = np.array([100 * (x["org_ci"] or [x["realized_risk"]] * 2)[0] for x in r])
+            hi = np.array([100 * (x["org_ci"] or [x["realized_risk"]] * 2)[1] for x in r])
+            ax.errorbar(xs, ys, yerr=[ys - lo, hi - ys], color=SERIES[label], linewidth=2, marker="o", markersize=6,
+                        markeredgecolor="white", markeredgewidth=1.5, elinewidth=1, capsize=0, label=label, zorder=3)
+        ax.set_title(title, fontsize=10, color=INK, loc="left")
+        ax.set_xlabel("closed share = analyst work removed (%)", fontsize=8, color=INK2)
+        ax.set_xlim(0, 85)
+        _axes_style(ax)
+    axes[0].set_ylabel("TP share among closed incidents (%)", fontsize=8, color=INK2)
+    axes[0].set_ylim(0, 1.3)
+    axes[0].legend(frameon=False, fontsize=8, loc="upper left")
+    fig.suptitle("Each point: a threshold certified on calibration data at alpha 0.1 / 0.5 / 1%, applied once; "
+                 "lines join separately certified thresholds; bars: org-cluster 95%", fontsize=9, color=INK,
+                 x=0.01, ha="left")
+    fig.tight_layout()
+    fig.savefig(fig_dir / "auto_close_tradeoff.png", dpi=150)
+    plt.close(fig)
+    # 2. temporal per day, model, alpha 0.5% and 1%, exact 95% intervals
+    fig, ax = plt.subplots(figsize=(6.6, 3.8))
+    colors = {"0.005": "#257de0", "0.01": "#6a4ce2"}
+    for j, a in enumerate(["0.005", "0.01"]):
+        days = d["temporal_test_post"]["ltt model"][a]["per_day"]
+        names = list(days)
+        n = np.array([days[k]["closed"] for k in names])
+        k = np.array([days[k]["tp_closed"] for k in names])
+        ys = 100 * k / np.maximum(n, 1)
+        lo = 100 * np.where(k > 0, beta.ppf(0.025, np.maximum(k, 1), n - k + 1), 0)
+        hi = 100 * beta.ppf(0.975, k + 1, n - k)
+        xs = np.arange(len(names)) + (j - 0.5) * 0.12
+        ax.errorbar(xs, ys, yerr=[ys - lo, hi - ys], color=colors[a], linewidth=2, marker="o", markersize=6,
+                    markeredgecolor="white", markeredgewidth=1.5, elinewidth=1, capsize=0,
+                    label=f"alpha {100 * float(a):g}%")
+        ax.axhline(100 * float(a), color=colors[a], linewidth=0.8, linestyle=(0, (4, 3)))
+    n1 = [d["temporal_test_post"]["ltt model"]["0.01"]["per_day"][k]["closed"] for k in names]
+    ax.set_xticks(range(len(names)), [f"June {int(k[-2:])}\nn={c:,}" for k, c in zip(names, n1)], fontsize=8)
+    ax.set_ylabel("TP share among closed (%)", fontsize=8, color=INK2)
+    ax.set_xlabel("first day of the incident (June 13 = detector storm day; n = closed at alpha 1%)", fontsize=8,
+                  color=INK2)
+    ax.set_title("Temporal test post, LTT rule on the model, per day (dashed: alpha; bars: exact 95%)",
+                 fontsize=9.5, color=INK, loc="left")
+    ax.set_ylim(0, 1.3)
+    ax.legend(frameon=False, fontsize=8, loc="upper right", ncol=2)
+    _axes_style(ax)
+    fig.tight_layout()
+    fig.savefig(fig_dir / "auto_close_days.png", dpi=150)
+    plt.close(fig)
+    # 3. stratum: share of each TP group auto-closed, alpha 1%, temporal test post
+    st = d["stratum_temporal_test_post"]["all"]
+    pols = ["ltt model", "ltt chain", "ltt lookup", "hard rule"]
+    n_s, n_o = st["stratum_tp"], st["n_tp"] - st["stratum_tp"]
+    fig, ax = plt.subplots(figsize=(6.6, 3.8))
+    x = np.arange(len(pols))
+    rs = [st[f"{p} | alpha 0.01"] for p in pols]
+    inside = [100 * r["loss_share_in_stratum"] for r in rs]
+    other = [100 * r["loss_share_other_tp"] for r in rs]
+    ax.bar(x - 0.19, inside, width=0.36, color="#257de0", label=f"TPs with benign (org, detector set) memory ({n_s})",
+           zorder=3)
+    ax.bar(x + 0.19, other, width=0.36, color="#f47230", label=f"all other TPs ({n_o:,})", zorder=3)
+    for i, r in enumerate(rs):
+        ins, oth = r["closed_tp_in_stratum"], r["closed_tp"] - r["closed_tp_in_stratum"]
+        ax.text(i - 0.19, inside[i] + 1.5, f"{ins} of {n_s}", ha="center", fontsize=7.5, color=INK)
+        ax.text(i + 0.19, other[i] + 1.5, f"{oth} of {n_o:,}", ha="center", fontsize=7.5, color=INK)
+    ax.set_xticks(x, ["LTT model", "LTT chain", "LTT lookup*", "hard rule"], fontsize=8)
+    ax.set_ylabel("share of the group's TPs auto-closed (%)", fontsize=8, color=INK2)
+    ax.set_ylim(0, 135)
+    ax.set_title("Share of each TP group auto-closed, alpha 1%, temporal test post", fontsize=10, color=INK, loc="left")
+    ax.text(0, -0.16, "* the stratum is defined by the lookup's own smoothed TP rate, so its 100% holds by construction",
+            transform=ax.transAxes, fontsize=7, color=INK2, va="top")
+    ax.set_yticks([0, 20, 40, 60, 80, 100])
+    ax.legend(frameon=False, fontsize=8, loc="upper left", ncol=2)
+    _axes_style(ax)
+    fig.tight_layout()
+    fig.savefig(fig_dir / "auto_close_stratum.png", dpi=150)
+    plt.close(fig)
+
+
+def posthoc():
+    """Readouts decided AFTER the registered run (stage-end review); post hoc, not part of the registered result.
+    From the registered predictions and thresholds only (no new threshold, no new model):
+    1. organizations above / below the per-org size cut (>= ceil(2 / alpha) closed incidents) as two groups
+    2. official test without OrgId 24 (the largest single excess)
+    3. expert queue (20 incidents from each of 499 organizations, so organizations weigh equally): TP share among
+       closed with an org-cluster interval
+    4. overdispersion: for organizations flagged by the binomial test (official, alpha 1%), how many distinct detector
+       sets and days their closed TPs come from
+    5. closed TPs by organization size (labeled train-proper incidents of the org) and by (org, detector set) memory
+       depth (visible references), official test and temporal test post, alpha 1%
+    6. exchangeability check: calibration vs test composition by organization size bucket"""
+    from src.memory_sets import load_inc
+    d = json.loads((RESULTS_DIR / "auto_close.json").read_text(encoding="utf-8"))
+    c = Context()
+    th = d["thresholds"]
+    out = {"note": "post hoc: decided after the registered run; descriptive"}
+    sets = {"official test": (c.test, c.off[("model", "blind")][1], th["official"]["ltt model blind"],
+                              pd.read_parquet(PROCESSED_DIR / "memory_official.parquet", columns=["m_orgsig_n_log"])),
+            "temporal test post": (c.post["test post"], c.tmp[("model", "d0")][1]["test post"], th["temporal"]["ltt model"],
+                                   pd.read_parquet(PROCESSED_DIR / "memory_delay0.parquet", columns=["m_orgsig_n_log"]))}
+    labeled = pd.Series(c.org[c.proper]).value_counts()
+    size_of = pd.Series(c.org).map(labeled).fillna(0).to_numpy()
+    size_bucket = np.select([size_of < 200, size_of < 2000], ["< 200", "200-1,999"], ">= 2,000")
+    out["split_by_org_closed_count"], out["by_org_size_and_memory_depth"] = {}, {}
+    for name, (rows, s, per_a, mem) in sets.items():
+        tp, org = c.tp[rows], c.org[rows]
+        r1 = {}
+        for a in ALPHAS:
+            closed = s <= per_a[str(a)]["threshold"] if per_a[str(a)]["threshold"] is not None else np.zeros(len(rows), bool)
+            cnt = pd.Series(org[closed]).value_counts()
+            big = np.isin(org, cnt[cnt >= min_closed(a)].index.to_numpy())
+            r1[str(a)] = {g: {"closed": int((closed & m).sum()), "tp_closed": int((closed & m & tp).sum()),
+                              "tp_share": round(float(tp[closed & m].mean()), 5) if (closed & m).any() else None}
+                          for g, m in [(f"orgs >= {min_closed(a)} closed", big), ("other orgs", ~big)]}
+        out["split_by_org_closed_count"][name] = r1
+        closed = s <= per_a[str(PRIMARY_ALPHA)]["threshold"]
+        n_ref = np.expm1(mem["m_orgsig_n_log"].to_numpy()[rows])
+        depth = np.select([n_ref < 1, n_ref < 5, n_ref < 50], ["0", "1-4", "5-49"], "50+")
+        tab = {}
+        for col, lab in [("org size (labeled train incidents)", size_bucket[rows]), ("(org, sig) references", depth)]:
+            g = pd.DataFrame({"k": lab, "closed": closed, "tpc": closed & tp, "tp": tp}).groupby("k").sum()
+            tab[col] = {str(k): {"closed": int(v["closed"]), "tp_closed": int(v["tpc"]), "tps": int(v["tp"]),
+                                 "tp_share_closed": round(v["tpc"] / v["closed"], 5) if v["closed"] else None,
+                                 "tp_loss_share": round(v["tpc"] / v["tp"], 4) if v["tp"] else None}
+                        for k, v in g.iterrows()}
+        out["by_org_size_and_memory_depth"][name] = tab
+    # 2. official test without OrgId 24
+    rows, s, per_a, _ = sets["official test"]
+    keep = c.org[rows] != 24
+    out["official_without_org_24"] = {str(a): evaluate(s[keep], c.tp[rows][keep], per_a[str(a)]["threshold"],
+                                                       c.org[rows][keep], a) for a in ALPHAS}
+    # 3. queue
+    q = pd.read_parquet(PROCESSED_DIR / "queue.parquet")
+    t = c.sp.iloc[c.test][["OrgId", "IncidentId"]].reset_index(drop=True)
+    t["pos"] = np.arange(len(t))
+    m = q.merge(t, on=["OrgId", "IncidentId"])["pos"].to_numpy()
+    out["queue"] = {str(a): evaluate(s[m], c.tp[rows][m], per_a[str(a)]["threshold"], c.org[rows][m], a) for a in ALPHAS}
+    # 4. overdispersion among flagged organizations (official, alpha 1%)
+    _, sig = load_inc()
+    closed = s <= per_a[str(PRIMARY_ALPHA)]["threshold"]
+    det = d["official_test"]["ltt model blind"][str(PRIMARY_ALPHA)]["per_org"]["groups_detail"]
+    flagged = [int(g) for g, (n, k) in det.items() if binom.sf(k - 1, n, PRIMARY_ALPHA) < 0.05]
+    od = {}
+    for o in flagged:
+        mm = closed & (c.org[rows] == o) & c.tp[rows]
+        od[str(o)] = {"closed": det[str(o)][0], "tp_closed": int(mm.sum()),
+                      "distinct_detector_sets": int(len(np.unique(sig[rows][mm]))),
+                      "distinct_days": int(len(np.unique(c.fd[rows][mm])))}
+    out["overdispersion_flagged_orgs_official_1pct"] = od
+    # 6. composition by org size bucket: calibration vs test
+    out["org_size_composition"] = {nm: {b: round(float((size_bucket[r] == b).mean()), 4) for b in ["< 200", "200-1,999", ">= 2,000"]}
+                                   for nm, r in [("calibration", c.calib), ("official test", c.test),
+                                                 ("temporal calibration", c.cal_rows[c.t_cal]),
+                                                 ("temporal test post", c.post["test post"])]}
+    (RESULTS_DIR / "auto_close_posthoc.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+    print(json.dumps(out, indent=1)[:4000])
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["prereg"]:
         prereg()
     elif sys.argv[1:] == ["test"]:
         test()
+    elif sys.argv[1:] == ["figures"]:
+        figures()
+    elif sys.argv[1:] == ["posthoc"]:
+        posthoc()
     else:
         raise SystemExit(__doc__)
