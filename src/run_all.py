@@ -71,6 +71,8 @@ STEPS = [
     ("combiner_org_shares", [sys.executable, "-m", "src.combiner", "org", "--shares"]),
     ("temporal_calibration", [sys.executable, "-m", "src.temporal", "calibration"]),
     ("stage2_summary", [sys.executable, "-m", "src.stage2_summary"]),
+    ("auto_close_prereg", [sys.executable, "-m", "src.auto_close", "prereg"]),
+    ("auto_close_test", [sys.executable, "-m", "src.auto_close", "test"]),
     ("tests", [sys.executable, "-m", "pytest", "-q"]),
     ("eda_notebook", [sys.executable, "-m", "jupyter", "nbconvert", "--to", "notebook", "--execute", "--inplace",
                       "--ExecutePreprocessor.timeout=3600", "notebooks/01_eda.ipynb"]),
