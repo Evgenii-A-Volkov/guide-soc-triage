@@ -1,0 +1,92 @@
+{
+ "n_streams": 10000,
+ "looks": 20,
+ "delta": 0.1,
+ "c": 0.9,
+ "alpha": {
+  "0.01": {
+   "0": {
+    "r": 0.0,
+    "betting_ever": 1.0,
+    "peeking_ever": 1.0,
+    "single_test_at_end": 1.0,
+    "betting_median_n": 255.0,
+    "T": 2380
+   },
+   "0.25": {
+    "r": 0.0025,
+    "betting_ever": 0.9273,
+    "peeking_ever": 0.9997,
+    "single_test_at_end": 0.9995,
+    "betting_median_n": 255.0,
+    "T": 2007
+   },
+   "0.5": {
+    "r": 0.005,
+    "betting_ever": 0.5145,
+    "peeking_ever": 0.9465,
+    "single_test_at_end": 0.9087,
+    "betting_median_n": 255.0,
+    "T": 2018
+   },
+   "1.0": {
+    "r": 0.01,
+    "betting_ever": 0.0951,
+    "peeking_ever": 0.2271,
+    "single_test_at_end": 0.0813,
+    "betting_median_n": 255.0,
+    "T": 2519
+   },
+   "1.5": {
+    "r": 0.015,
+    "betting_ever": 0.0193,
+    "peeking_ever": 0.0185,
+    "single_test_at_end": 0.0005,
+    "betting_median_n": 255.0,
+    "T": 2176
+   }
+  },
+  "0.05": {
+   "0": {
+    "r": 0.0,
+    "betting_ever": 1.0,
+    "peeking_ever": 1.0,
+    "single_test_at_end": 1.0,
+    "betting_median_n": 50.0,
+    "T": 2194
+   },
+   "0.25": {
+    "r": 0.0125,
+    "betting_ever": 0.9996,
+    "peeking_ever": 1.0,
+    "single_test_at_end": 1.0,
+    "betting_median_n": 50.0,
+    "T": 2003
+   },
+   "0.5": {
+    "r": 0.025,
+    "betting_ever": 0.7546,
+    "peeking_ever": 1.0,
+    "single_test_at_end": 1.0,
+    "betting_median_n": 153.0,
+    "T": 1826
+   },
+   "1.0": {
+    "r": 0.05,
+    "betting_ever": 0.0971,
+    "peeking_ever": 0.3497,
+    "single_test_at_end": 0.0994,
+    "betting_median_n": 50.0,
+    "T": 2318
+   },
+   "1.5": {
+    "r": 0.07500000000000001,
+    "betting_ever": 0.0211,
+    "peeking_ever": 0.0042,
+    "single_test_at_end": 0.0,
+    "betting_median_n": 50.0,
+    "T": 2151
+   }
+  }
+ }
+}
