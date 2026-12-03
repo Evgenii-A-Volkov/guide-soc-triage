@@ -1,0 +1,8042 @@
+{
+ "design": "docs/stage4_lifecycle_design.md",
+ "alphas": [
+  0.01,
+  0.05
+ ],
+ "delta": 0.1,
+ "f_grid": [
+  0.1,
+  0.25,
+  0.5
+ ],
+ "c_bet": {
+  "0.01": 0.9,
+  "0.05": 0.5
+ },
+ "off_bets": [
+  0.5,
+  1.0,
+  2.0,
+  5.0
+ ],
+ "grids": {
+  "0.01": {
+   "grids": {
+    "0": [
+     0.00015908674686215818,
+     0.00166126131080091,
+     0.008086291141808033
+    ],
+    "1": [
+     1.9493867512210272e-05,
+     0.0011273693526163697,
+     0.007520442828536034
+    ],
+    "2": [
+     9.600040357327089e-06,
+     0.0009354359353892505,
+     0.006493968889117241
+    ],
+    "3": [
+     5.851691753377963e-07,
+     0.0009238854981958866,
+     0.006492957007139921
+    ],
+    "4": [
+     2.4257983568531927e-06,
+     0.0010818644659593701,
+     0.008843435905873775
+    ]
+   },
+   "global": {
+    "0": 0.008086291141808033,
+    "1": 0.007520442828536034,
+    "2": 0.006493968889117241,
+    "3": 0.006492957007139921,
+    "4": 0.008843435905873775
+   }
+  },
+  "0.05": {
+   "grids": {
+    "0": [
+     0.008086291141808033,
+     0.06938834488391876,
+     0.23179470002651215
+    ],
+    "1": [
+     0.007520442828536034,
+     0.06397345662117004,
+     0.24692969024181366
+    ],
+    "2": [
+     0.006493968889117241,
+     0.06285359710454941,
+     0.2400583028793335
+    ],
+    "3": [
+     0.006492957007139921,
+     0.06422457844018936,
+     0.22817839682102203
+    ],
+    "4": [
+     0.008843435905873775,
+     0.08268216252326965,
+     0.26092529296875
+    ]
+   },
+   "global": {
+    "0": 0.23179470002651215,
+    "1": 0.24692969024181366,
+    "2": 0.2400583028793335,
+    "3": 0.22817839682102203,
+    "4": 0.26092529296875
+   }
+  }
+ },
+ "runs": {
+  "a0.01_betting_eps0.0_open_s0_c0.9": {
+   "n 0-99": {
+    "orgs": 4452,
+    "incidents": 63180,
+    "switched_on": 0,
+    "share_on": 0.0,
+    "labels_to_on_median": null,
+    "labels_to_on_q25_q75": null,
+    "day_on_median": null,
+    "cert_j_counts": {},
+    "closed": 0,
+    "closed_share_all": 0.0,
+    "closed_share_after_on": null,
+    "tp_closed": 0,
+    "risk_pooled": null,
+    "risk_org_ci": null,
+    "orgs_closing": 0,
+    "orgs_over_alpha": 0,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.0,
+    "tp_closed_never_audited": 0,
+    "audit_ceiling_median": null,
+    "audit_ceiling_share_ge1": null,
+    "multi_share_closed": 0.0,
+    "pre_top_sig_share_median": null,
+    "risk_closed_seen_sig": null,
+    "risk_closed_unseen_sig": null,
+    "closed_unseen_share": null
+   },
+   "n 100-299": {
+    "orgs": 430,
+    "incidents": 72555,
+    "switched_on": 1,
+    "share_on": 0.0023,
+    "labels_to_on_median": 277.0,
+    "labels_to_on_q25_q75": [
+     277.0,
+     277.0
+    ],
+    "day_on_median": 14.0,
+    "cert_j_counts": {
+     "3": 1
+    },
+    "closed": 7,
+    "closed_share_all": 0.0001,
+    "closed_share_after_on": 1.0,
+    "tp_closed": 0,
+    "risk_pooled": 0.0,
+    "risk_org_ci": [
+     0.0,
+     0.0
+    ],
+    "orgs_closing": 1,
+    "orgs_over_alpha": 0,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.0001,
+    "tp_closed_never_audited": 0,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0,
+    "pre_top_sig_share_median": 0.7704280155642024,
+    "risk_closed_seen_sig": 0.0,
+    "risk_closed_unseen_sig": null,
+    "closed_unseen_share": 0.0
+   },
+   "n 300-999": {
+    "orgs": 222,
+    "incidents": 118593,
+    "switched_on": 42,
+    "share_on": 0.1892,
+    "labels_to_on_median": 434.5,
+    "labels_to_on_q25_q75": [
+     376.25,
+     492.5
+    ],
+    "day_on_median": 12.0,
+    "cert_j_counts": {
+     "1": 3,
+     "2": 4,
+     "3": 35
+    },
+    "closed": 5851,
+    "closed_share_all": 0.0493,
+    "closed_share_after_on": 0.9655,
+    "tp_closed": 2,
+    "risk_pooled": 0.00034,
+    "risk_org_ci": [
+     0.0,
+     0.0008
+    ],
+    "orgs_closing": 41,
+    "orgs_over_alpha": 0,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.0493,
+    "tp_closed_never_audited": 2,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0147,
+    "pre_top_sig_share_median": 0.7685415030775855,
+    "risk_closed_seen_sig": 0.00035,
+    "risk_closed_unseen_sig": 0.0,
+    "closed_unseen_share": 0.0123
+   },
+   "n 1000+": {
+    "orgs": 128,
+    "incidents": 382069,
+    "switched_on": 77,
+    "share_on": 0.6016,
+    "labels_to_on_median": 786.0,
+    "labels_to_on_q25_q75": [
+     579.0,
+     1015.0
+    ],
+    "day_on_median": 6.0,
+    "cert_j_counts": {
+     "1": 8,
+     "2": 4,
+     "3": 65
+    },
+    "closed": 148134,
+    "closed_share_all": 0.3877,
+    "closed_share_after_on": 0.9584,
+    "tp_closed": 220,
+    "risk_pooled": 0.00149,
+    "risk_org_ci": [
+     0.00049,
+     0.00332
+    ],
+    "orgs_closing": 77,
+    "orgs_over_alpha": 4,
+    "orgs_sig_over_alpha": 2,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.3877,
+    "tp_closed_never_audited": 220,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0263,
+    "pre_top_sig_share_median": 0.6888260254596889,
+    "risk_closed_seen_sig": 0.0012,
+    "risk_closed_unseen_sig": 0.00506,
+    "closed_unseen_share": 0.0733
+   },
+   "n 300+": {
+    "orgs": 350,
+    "incidents": 500662,
+    "switched_on": 119,
+    "share_on": 0.34,
+    "labels_to_on_median": 614.0,
+    "labels_to_on_q25_q75": [
+     446.5,
+     876.5
+    ],
+    "day_on_median": 8.0,
+    "cert_j_counts": {
+     "1": 11,
+     "2": 8,
+     "3": 100
+    },
+    "closed": 153985,
+    "closed_share_all": 0.3076,
+    "closed_share_after_on": 0.9586,
+    "tp_closed": 222,
+    "risk_pooled": 0.00144,
+    "risk_org_ci": [
+     0.00048,
+     0.00328
+    ],
+    "orgs_closing": 118,
+    "orgs_over_alpha": 4,
+    "orgs_sig_over_alpha": 2,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.3076,
+    "tp_closed_never_audited": 222,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0259,
+    "pre_top_sig_share_median": 0.7073170731707317,
+    "risk_closed_seen_sig": 0.00117,
+    "risk_closed_unseen_sig": 0.00503,
+    "closed_unseen_share": 0.071
+   },
+   "n 0+": {
+    "orgs": 5232,
+    "incidents": 636397,
+    "switched_on": 120,
+    "share_on": 0.0229,
+    "labels_to_on_median": 604.0,
+    "labels_to_on_q25_q75": [
+     444.75,
+     875.25
+    ],
+    "day_on_median": 8.0,
+    "cert_j_counts": {
+     "1": 11,
+     "2": 8,
+     "3": 101
+    },
+    "closed": 153992,
+    "closed_share_all": 0.242,
+    "closed_share_after_on": 0.9586,
+    "tp_closed": 222,
+    "risk_pooled": 0.00144,
+    "risk_org_ci": [
+     0.00047,
+     0.00327
+    ],
+    "orgs_closing": 119,
+    "orgs_over_alpha": 4,
+    "orgs_sig_over_alpha": 2,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.242,
+    "tp_closed_never_audited": 222,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0259,
+    "pre_top_sig_share_median": 0.7090397025046484,
+    "risk_closed_seen_sig": 0.00117,
+    "risk_closed_unseen_sig": 0.00503,
+    "closed_unseen_share": 0.071
+   }
+  },
+  "a0.01_betting_eps0.01_open_s0_c0.9": {
+   "n 0-99": {
+    "orgs": 4452,
+    "incidents": 63180,
+    "switched_on": 0,
+    "share_on": 0.0,
+    "labels_to_on_median": null,
+    "labels_to_on_q25_q75": null,
+    "day_on_median": null,
+    "cert_j_counts": {},
+    "closed": 0,
+    "closed_share_all": 0.0,
+    "closed_share_after_on": null,
+    "tp_closed": 0,
+    "risk_pooled": null,
+    "risk_org_ci": null,
+    "orgs_closing": 0,
+    "orgs_over_alpha": 0,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.0,
+    "tp_closed_never_audited": 0,
+    "audit_ceiling_median": null,
+    "audit_ceiling_share_ge1": null,
+    "multi_share_closed": 0.0,
+    "pre_top_sig_share_median": null,
+    "risk_closed_seen_sig": null,
+    "risk_closed_unseen_sig": null,
+    "closed_unseen_share": null
+   },
+   "n 100-299": {
+    "orgs": 430,
+    "incidents": 72555,
+    "switched_on": 1,
+    "share_on": 0.0023,
+    "labels_to_on_median": 277.0,
+    "labels_to_on_q25_q75": [
+     277.0,
+     277.0
+    ],
+    "day_on_median": 14.0,
+    "cert_j_counts": {
+     "3": 1
+    },
+    "closed": 7,
+    "closed_share_all": 0.0001,
+    "closed_share_after_on": 1.0,
+    "tp_closed": 0,
+    "risk_pooled": 0.0,
+    "risk_org_ci": [
+     0.0,
+     0.0
+    ],
+    "orgs_closing": 1,
+    "orgs_over_alpha": 0,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.0001,
+    "tp_closed_never_audited": 0,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0,
+    "pre_top_sig_share_median": 0.7704280155642024,
+    "risk_closed_seen_sig": 0.0,
+    "risk_closed_unseen_sig": null,
+    "closed_unseen_share": 0.0
+   },
+   "n 300-999": {
+    "orgs": 222,
+    "incidents": 118593,
+    "switched_on": 42,
+    "share_on": 0.1892,
+    "labels_to_on_median": 434.5,
+    "labels_to_on_q25_q75": [
+     376.25,
+     492.5
+    ],
+    "day_on_median": 12.0,
+    "cert_j_counts": {
+     "1": 3,
+     "2": 4,
+     "3": 35
+    },
+    "closed": 5851,
+    "closed_share_all": 0.0493,
+    "closed_share_after_on": 0.9655,
+    "tp_closed": 2,
+    "risk_pooled": 0.00034,
+    "risk_org_ci": [
+     0.0,
+     0.0008
+    ],
+    "orgs_closing": 41,
+    "orgs_over_alpha": 0,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 61,
+    "never_graded_share": 0.0488,
+    "tp_closed_never_audited": 2,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0147,
+    "pre_top_sig_share_median": 0.7685415030775855,
+    "risk_closed_seen_sig": 0.00035,
+    "risk_closed_unseen_sig": 0.0,
+    "closed_unseen_share": 0.0123
+   },
+   "n 1000+": {
+    "orgs": 128,
+    "incidents": 382069,
+    "switched_on": 77,
+    "share_on": 0.6016,
+    "labels_to_on_median": 786.0,
+    "labels_to_on_q25_q75": [
+     579.0,
+     1015.0
+    ],
+    "day_on_median": 6.0,
+    "cert_j_counts": {
+     "1": 8,
+     "2": 4,
+     "3": 65
+    },
+    "closed": 148134,
+    "closed_share_all": 0.3877,
+    "closed_share_after_on": 0.9584,
+    "tp_closed": 220,
+    "risk_pooled": 0.00149,
+    "risk_org_ci": [
+     0.00049,
+     0.00332
+    ],
+    "orgs_closing": 77,
+    "orgs_over_alpha": 4,
+    "orgs_sig_over_alpha": 2,
+    "switched_off": 0,
+    "audits": 1523,
+    "never_graded_share": 0.3837,
+    "tp_closed_never_audited": 217,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.013,
+    "multi_share_closed": 0.0263,
+    "pre_top_sig_share_median": 0.6888260254596889,
+    "risk_closed_seen_sig": 0.0012,
+    "risk_closed_unseen_sig": 0.00506,
+    "closed_unseen_share": 0.0733
+   },
+   "n 300+": {
+    "orgs": 350,
+    "incidents": 500662,
+    "switched_on": 119,
+    "share_on": 0.34,
+    "labels_to_on_median": 614.0,
+    "labels_to_on_q25_q75": [
+     446.5,
+     876.5
+    ],
+    "day_on_median": 8.0,
+    "cert_j_counts": {
+     "1": 11,
+     "2": 8,
+     "3": 100
+    },
+    "closed": 153985,
+    "closed_share_all": 0.3076,
+    "closed_share_after_on": 0.9586,
+    "tp_closed": 222,
+    "risk_pooled": 0.00144,
+    "risk_org_ci": [
+     0.00048,
+     0.00328
+    ],
+    "orgs_closing": 118,
+    "orgs_over_alpha": 4,
+    "orgs_sig_over_alpha": 2,
+    "switched_off": 0,
+    "audits": 1584,
+    "never_graded_share": 0.3044,
+    "tp_closed_never_audited": 219,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0084,
+    "multi_share_closed": 0.0259,
+    "pre_top_sig_share_median": 0.7073170731707317,
+    "risk_closed_seen_sig": 0.00117,
+    "risk_closed_unseen_sig": 0.00503,
+    "closed_unseen_share": 0.071
+   },
+   "n 0+": {
+    "orgs": 5232,
+    "incidents": 636397,
+    "switched_on": 120,
+    "share_on": 0.0229,
+    "labels_to_on_median": 604.0,
+    "labels_to_on_q25_q75": [
+     444.75,
+     875.25
+    ],
+    "day_on_median": 8.0,
+    "cert_j_counts": {
+     "1": 11,
+     "2": 8,
+     "3": 101
+    },
+    "closed": 153992,
+    "closed_share_all": 0.242,
+    "closed_share_after_on": 0.9586,
+    "tp_closed": 222,
+    "risk_pooled": 0.00144,
+    "risk_org_ci": [
+     0.00047,
+     0.00327
+    ],
+    "orgs_closing": 119,
+    "orgs_over_alpha": 4,
+    "orgs_sig_over_alpha": 2,
+    "switched_off": 0,
+    "audits": 1584,
+    "never_graded_share": 0.2395,
+    "tp_closed_never_audited": 219,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0083,
+    "multi_share_closed": 0.0259,
+    "pre_top_sig_share_median": 0.7090397025046484,
+    "risk_closed_seen_sig": 0.00117,
+    "risk_closed_unseen_sig": 0.00503,
+    "closed_unseen_share": 0.071
+   }
+  },
+  "a0.01_betting_eps0.05_open_s0_c0.9": {
+   "n 0-99": {
+    "orgs": 4452,
+    "incidents": 63180,
+    "switched_on": 0,
+    "share_on": 0.0,
+    "labels_to_on_median": null,
+    "labels_to_on_q25_q75": null,
+    "day_on_median": null,
+    "cert_j_counts": {},
+    "closed": 0,
+    "closed_share_all": 0.0,
+    "closed_share_after_on": null,
+    "tp_closed": 0,
+    "risk_pooled": null,
+    "risk_org_ci": null,
+    "orgs_closing": 0,
+    "orgs_over_alpha": 0,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.0,
+    "tp_closed_never_audited": 0,
+    "audit_ceiling_median": null,
+    "audit_ceiling_share_ge1": null,
+    "multi_share_closed": 0.0,
+    "pre_top_sig_share_median": null,
+    "risk_closed_seen_sig": null,
+    "risk_closed_unseen_sig": null,
+    "closed_unseen_share": null
+   },
+   "n 100-299": {
+    "orgs": 430,
+    "incidents": 72555,
+    "switched_on": 1,
+    "share_on": 0.0023,
+    "labels_to_on_median": 277.0,
+    "labels_to_on_q25_q75": [
+     277.0,
+     277.0
+    ],
+    "day_on_median": 14.0,
+    "cert_j_counts": {
+     "3": 1
+    },
+    "closed": 7,
+    "closed_share_all": 0.0001,
+    "closed_share_after_on": 1.0,
+    "tp_closed": 0,
+    "risk_pooled": 0.0,
+    "risk_org_ci": [
+     0.0,
+     0.0
+    ],
+    "orgs_closing": 1,
+    "orgs_over_alpha": 0,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.0001,
+    "tp_closed_never_audited": 0,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0,
+    "pre_top_sig_share_median": 0.7704280155642024,
+    "risk_closed_seen_sig": 0.0,
+    "risk_closed_unseen_sig": null,
+    "closed_unseen_share": 0.0
+   },
+   "n 300-999": {
+    "orgs": 222,
+    "incidents": 118593,
+    "switched_on": 42,
+    "share_on": 0.1892,
+    "labels_to_on_median": 434.5,
+    "labels_to_on_q25_q75": [
+     376.25,
+     492.5
+    ],
+    "day_on_median": 12.0,
+    "cert_j_counts": {
+     "1": 3,
+     "2": 4,
+     "3": 35
+    },
+    "closed": 5851,
+    "closed_share_all": 0.0493,
+    "closed_share_after_on": 0.9655,
+    "tp_closed": 2,
+    "risk_pooled": 0.00034,
+    "risk_org_ci": [
+     0.0,
+     0.0008
+    ],
+    "orgs_closing": 41,
+    "orgs_over_alpha": 0,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 297,
+    "never_graded_share": 0.0468,
+    "tp_closed_never_audited": 2,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0147,
+    "pre_top_sig_share_median": 0.7685415030775855,
+    "risk_closed_seen_sig": 0.00035,
+    "risk_closed_unseen_sig": 0.0,
+    "closed_unseen_share": 0.0123
+   },
+   "n 1000+": {
+    "orgs": 128,
+    "incidents": 382069,
+    "switched_on": 77,
+    "share_on": 0.6016,
+    "labels_to_on_median": 786.0,
+    "labels_to_on_q25_q75": [
+     579.0,
+     1015.0
+    ],
+    "day_on_median": 6.0,
+    "cert_j_counts": {
+     "1": 8,
+     "2": 4,
+     "3": 65
+    },
+    "closed": 148101,
+    "closed_share_all": 0.3876,
+    "closed_share_after_on": 0.9582,
+    "tp_closed": 216,
+    "risk_pooled": 0.00146,
+    "risk_org_ci": [
+     0.00049,
+     0.00324
+    ],
+    "orgs_closing": 77,
+    "orgs_over_alpha": 4,
+    "orgs_sig_over_alpha": 2,
+    "switched_off": 1,
+    "audits": 7376,
+    "never_graded_share": 0.3683,
+    "tp_closed_never_audited": 203,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.013,
+    "multi_share_closed": 0.0263,
+    "pre_top_sig_share_median": 0.6888260254596889,
+    "risk_closed_seen_sig": 0.00117,
+    "risk_closed_unseen_sig": 0.00507,
+    "closed_unseen_share": 0.0733
+   },
+   "n 300+": {
+    "orgs": 350,
+    "incidents": 500662,
+    "switched_on": 119,
+    "share_on": 0.34,
+    "labels_to_on_median": 614.0,
+    "labels_to_on_q25_q75": [
+     446.5,
+     876.5
+    ],
+    "day_on_median": 8.0,
+    "cert_j_counts": {
+     "1": 11,
+     "2": 8,
+     "3": 100
+    },
+    "closed": 153952,
+    "closed_share_all": 0.3075,
+    "closed_share_after_on": 0.9584,
+    "tp_closed": 218,
+    "risk_pooled": 0.00142,
+    "risk_org_ci": [
+     0.00048,
+     0.00321
+    ],
+    "orgs_closing": 118,
+    "orgs_over_alpha": 4,
+    "orgs_sig_over_alpha": 2,
+    "switched_off": 1,
+    "audits": 7673,
+    "never_graded_share": 0.2922,
+    "tp_closed_never_audited": 205,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0084,
+    "multi_share_closed": 0.0259,
+    "pre_top_sig_share_median": 0.7073170731707317,
+    "risk_closed_seen_sig": 0.00114,
+    "risk_closed_unseen_sig": 0.00503,
+    "closed_unseen_share": 0.071
+   },
+   "n 0+": {
+    "orgs": 5232,
+    "incidents": 636397,
+    "switched_on": 120,
+    "share_on": 0.0229,
+    "labels_to_on_median": 604.0,
+    "labels_to_on_q25_q75": [
+     444.75,
+     875.25
+    ],
+    "day_on_median": 8.0,
+    "cert_j_counts": {
+     "1": 11,
+     "2": 8,
+     "3": 101
+    },
+    "closed": 153959,
+    "closed_share_all": 0.2419,
+    "closed_share_after_on": 0.9584,
+    "tp_closed": 218,
+    "risk_pooled": 0.00142,
+    "risk_org_ci": [
+     0.00047,
+     0.00318
+    ],
+    "orgs_closing": 119,
+    "orgs_over_alpha": 4,
+    "orgs_sig_over_alpha": 2,
+    "switched_off": 1,
+    "audits": 7673,
+    "never_graded_share": 0.2299,
+    "tp_closed_never_audited": 205,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0083,
+    "multi_share_closed": 0.0259,
+    "pre_top_sig_share_median": 0.7090397025046484,
+    "risk_closed_seen_sig": 0.00114,
+    "risk_closed_unseen_sig": 0.00503,
+    "closed_unseen_share": 0.071
+   }
+  },
+  "a0.01_global_eps0.0_open_s0_c0.9": {
+   "n 0-99": {
+    "orgs": 4452,
+    "incidents": 63180,
+    "switched_on": 4452,
+    "share_on": 1.0,
+    "labels_to_on_median": 0.0,
+    "labels_to_on_q25_q75": [
+     0.0,
+     0.0
+    ],
+    "day_on_median": -1.0,
+    "cert_j_counts": {
+     "3": 4452
+    },
+    "closed": 20791,
+    "closed_share_all": 0.3291,
+    "closed_share_after_on": 0.3291,
+    "tp_closed": 287,
+    "risk_pooled": 0.0138,
+    "risk_org_ci": [
+     0.01131,
+     0.01622
+    ],
+    "orgs_closing": 1726,
+    "orgs_over_alpha": 177,
+    "orgs_sig_over_alpha": 81,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.3291,
+    "tp_closed_never_audited": 287,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0224,
+    "pre_top_sig_share_median": NaN,
+    "risk_closed_seen_sig": 0.0,
+    "risk_closed_unseen_sig": 0.0138,
+    "closed_unseen_share": 1.0
+   },
+   "n 100-299": {
+    "orgs": 430,
+    "incidents": 72555,
+    "switched_on": 430,
+    "share_on": 1.0,
+    "labels_to_on_median": 0.0,
+    "labels_to_on_q25_q75": [
+     0.0,
+     0.0
+    ],
+    "day_on_median": -1.0,
+    "cert_j_counts": {
+     "3": 430
+    },
+    "closed": 33472,
+    "closed_share_all": 0.4613,
+    "closed_share_after_on": 0.4613,
+    "tp_closed": 377,
+    "risk_pooled": 0.01126,
+    "risk_org_ci": [
+     0.0088,
+     0.01397
+    ],
+    "orgs_closing": 378,
+    "orgs_over_alpha": 106,
+    "orgs_sig_over_alpha": 35,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.4613,
+    "tp_closed_never_audited": 377,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0268,
+    "pre_top_sig_share_median": NaN,
+    "risk_closed_seen_sig": 0.0,
+    "risk_closed_unseen_sig": 0.01126,
+    "closed_unseen_share": 1.0
+   },
+   "n 300-999": {
+    "orgs": 222,
+    "incidents": 118593,
+    "switched_on": 222,
+    "share_on": 1.0,
+    "labels_to_on_median": 0.0,
+    "labels_to_on_q25_q75": [
+     0.0,
+     0.0
+    ],
+    "day_on_median": -1.0,
+    "cert_j_counts": {
+     "3": 222
+    },
+    "closed": 67505,
+    "closed_share_all": 0.5692,
+    "closed_share_after_on": 0.5692,
+    "tp_closed": 463,
+    "risk_pooled": 0.00686,
+    "risk_org_ci": [
+     0.00457,
+     0.01029
+    ],
+    "orgs_closing": 202,
+    "orgs_over_alpha": 48,
+    "orgs_sig_over_alpha": 17,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.5692,
+    "tp_closed_never_audited": 463,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0229,
+    "pre_top_sig_share_median": NaN,
+    "risk_closed_seen_sig": 0.0,
+    "risk_closed_unseen_sig": 0.00686,
+    "closed_unseen_share": 1.0
+   },
+   "n 1000+": {
+    "orgs": 128,
+    "incidents": 382069,
+    "switched_on": 128,
+    "share_on": 1.0,
+    "labels_to_on_median": 0.0,
+    "labels_to_on_q25_q75": [
+     0.0,
+     0.0
+    ],
+    "day_on_median": -1.0,
+    "cert_j_counts": {
+     "3": 128
+    },
+    "closed": 249921,
+    "closed_share_all": 0.6541,
+    "closed_share_after_on": 0.6541,
+    "tp_closed": 727,
+    "risk_pooled": 0.00291,
+    "risk_org_ci": [
+     0.00163,
+     0.00437
+    ],
+    "orgs_closing": 120,
+    "orgs_over_alpha": 12,
+    "orgs_sig_over_alpha": 7,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.6541,
+    "tp_closed_never_audited": 727,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0241,
+    "pre_top_sig_share_median": NaN,
+    "risk_closed_seen_sig": 0.0,
+    "risk_closed_unseen_sig": 0.00291,
+    "closed_unseen_share": 1.0
+   },
+   "n 300+": {
+    "orgs": 350,
+    "incidents": 500662,
+    "switched_on": 350,
+    "share_on": 1.0,
+    "labels_to_on_median": 0.0,
+    "labels_to_on_q25_q75": [
+     0.0,
+     0.0
+    ],
+    "day_on_median": -1.0,
+    "cert_j_counts": {
+     "3": 350
+    },
+    "closed": 317426,
+    "closed_share_all": 0.634,
+    "closed_share_after_on": 0.634,
+    "tp_closed": 1190,
+    "risk_pooled": 0.00375,
+    "risk_org_ci": [
+     0.00254,
+     0.00522
+    ],
+    "orgs_closing": 322,
+    "orgs_over_alpha": 60,
+    "orgs_sig_over_alpha": 24,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.634,
+    "tp_closed_never_audited": 1190,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0238,
+    "pre_top_sig_share_median": NaN,
+    "risk_closed_seen_sig": 0.0,
+    "risk_closed_unseen_sig": 0.00375,
+    "closed_unseen_share": 1.0
+   },
+   "n 0+": {
+    "orgs": 5232,
+    "incidents": 636397,
+    "switched_on": 5232,
+    "share_on": 1.0,
+    "labels_to_on_median": 0.0,
+    "labels_to_on_q25_q75": [
+     0.0,
+     0.0
+    ],
+    "day_on_median": -1.0,
+    "cert_j_counts": {
+     "3": 5232
+    },
+    "closed": 371689,
+    "closed_share_all": 0.5841,
+    "closed_share_after_on": 0.5841,
+    "tp_closed": 1854,
+    "risk_pooled": 0.00499,
+    "risk_org_ci": [
+     0.00386,
+     0.00638
+    ],
+    "orgs_closing": 2426,
+    "orgs_over_alpha": 343,
+    "orgs_sig_over_alpha": 140,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.5841,
+    "tp_closed_never_audited": 1854,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.024,
+    "pre_top_sig_share_median": NaN,
+    "risk_closed_seen_sig": 0.0,
+    "risk_closed_unseen_sig": 0.00499,
+    "closed_unseen_share": 1.0
+   }
+  },
+  "a0.01_betting_eps0.0_closed_s0_c0.9": {
+   "n 0-99": {
+    "orgs": 4452,
+    "incidents": 63180,
+    "switched_on": 0,
+    "share_on": 0.0,
+    "labels_to_on_median": null,
+    "labels_to_on_q25_q75": null,
+    "day_on_median": null,
+    "cert_j_counts": {},
+    "closed": 0,
+    "closed_share_all": 0.0,
+    "closed_share_after_on": null,
+    "tp_closed": 0,
+    "risk_pooled": null,
+    "risk_org_ci": null,
+    "orgs_closing": 0,
+    "orgs_over_alpha": 0,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.0,
+    "tp_closed_never_audited": 0,
+    "audit_ceiling_median": null,
+    "audit_ceiling_share_ge1": null,
+    "multi_share_closed": 0.0,
+    "pre_top_sig_share_median": null,
+    "risk_closed_seen_sig": null,
+    "risk_closed_unseen_sig": null,
+    "closed_unseen_share": null
+   },
+   "n 100-299": {
+    "orgs": 430,
+    "incidents": 72555,
+    "switched_on": 1,
+    "share_on": 0.0023,
+    "labels_to_on_median": 277.0,
+    "labels_to_on_q25_q75": [
+     277.0,
+     277.0
+    ],
+    "day_on_median": 14.0,
+    "cert_j_counts": {
+     "3": 1
+    },
+    "closed": 7,
+    "closed_share_all": 0.0001,
+    "closed_share_after_on": 1.0,
+    "tp_closed": 0,
+    "risk_pooled": 0.0,
+    "risk_org_ci": [
+     0.0,
+     0.0
+    ],
+    "orgs_closing": 1,
+    "orgs_over_alpha": 0,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.0001,
+    "tp_closed_never_audited": 0,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0,
+    "pre_top_sig_share_median": 0.7704280155642024,
+    "risk_closed_seen_sig": 0.0,
+    "risk_closed_unseen_sig": null,
+    "closed_unseen_share": 0.0
+   },
+   "n 300-999": {
+    "orgs": 222,
+    "incidents": 118593,
+    "switched_on": 42,
+    "share_on": 0.1892,
+    "labels_to_on_median": 434.5,
+    "labels_to_on_q25_q75": [
+     376.25,
+     492.5
+    ],
+    "day_on_median": 12.0,
+    "cert_j_counts": {
+     "1": 3,
+     "2": 4,
+     "3": 35
+    },
+    "closed": 5856,
+    "closed_share_all": 0.0494,
+    "closed_share_after_on": 0.9663,
+    "tp_closed": 2,
+    "risk_pooled": 0.00034,
+    "risk_org_ci": [
+     0.0,
+     0.0008
+    ],
+    "orgs_closing": 41,
+    "orgs_over_alpha": 0,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.0494,
+    "tp_closed_never_audited": 2,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0147,
+    "pre_top_sig_share_median": 0.7685415030775855,
+    "risk_closed_seen_sig": 0.00035,
+    "risk_closed_unseen_sig": 0.0,
+    "closed_unseen_share": 0.0123
+   },
+   "n 1000+": {
+    "orgs": 128,
+    "incidents": 382069,
+    "switched_on": 77,
+    "share_on": 0.6016,
+    "labels_to_on_median": 786.0,
+    "labels_to_on_q25_q75": [
+     579.0,
+     1015.0
+    ],
+    "day_on_median": 6.0,
+    "cert_j_counts": {
+     "1": 8,
+     "2": 4,
+     "3": 65
+    },
+    "closed": 148696,
+    "closed_share_all": 0.3892,
+    "closed_share_after_on": 0.962,
+    "tp_closed": 293,
+    "risk_pooled": 0.00197,
+    "risk_org_ci": [
+     0.00062,
+     0.0042
+    ],
+    "orgs_closing": 77,
+    "orgs_over_alpha": 4,
+    "orgs_sig_over_alpha": 2,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.3892,
+    "tp_closed_never_audited": 293,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0263,
+    "pre_top_sig_share_median": 0.6888260254596889,
+    "risk_closed_seen_sig": 0.00155,
+    "risk_closed_unseen_sig": 0.00718,
+    "closed_unseen_share": 0.074
+   },
+   "n 300+": {
+    "orgs": 350,
+    "incidents": 500662,
+    "switched_on": 119,
+    "share_on": 0.34,
+    "labels_to_on_median": 614.0,
+    "labels_to_on_q25_q75": [
+     446.5,
+     876.5
+    ],
+    "day_on_median": 8.0,
+    "cert_j_counts": {
+     "1": 11,
+     "2": 8,
+     "3": 100
+    },
+    "closed": 154552,
+    "closed_share_all": 0.3087,
+    "closed_share_after_on": 0.9622,
+    "tp_closed": 295,
+    "risk_pooled": 0.00191,
+    "risk_org_ci": [
+     0.00059,
+     0.00412
+    ],
+    "orgs_closing": 118,
+    "orgs_over_alpha": 4,
+    "orgs_sig_over_alpha": 2,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.3087,
+    "tp_closed_never_audited": 295,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0258,
+    "pre_top_sig_share_median": 0.7073170731707317,
+    "risk_closed_seen_sig": 0.00151,
+    "risk_closed_unseen_sig": 0.00713,
+    "closed_unseen_share": 0.0717
+   },
+   "n 0+": {
+    "orgs": 5232,
+    "incidents": 636397,
+    "switched_on": 120,
+    "share_on": 0.0229,
+    "labels_to_on_median": 604.0,
+    "labels_to_on_q25_q75": [
+     444.75,
+     875.25
+    ],
+    "day_on_median": 8.0,
+    "cert_j_counts": {
+     "1": 11,
+     "2": 8,
+     "3": 101
+    },
+    "closed": 154559,
+    "closed_share_all": 0.2429,
+    "closed_share_after_on": 0.9622,
+    "tp_closed": 295,
+    "risk_pooled": 0.00191,
+    "risk_org_ci": [
+     0.00059,
+     0.00403
+    ],
+    "orgs_closing": 119,
+    "orgs_over_alpha": 4,
+    "orgs_sig_over_alpha": 2,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.2429,
+    "tp_closed_never_audited": 295,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0258,
+    "pre_top_sig_share_median": 0.7090397025046484,
+    "risk_closed_seen_sig": 0.00151,
+    "risk_closed_unseen_sig": 0.00713,
+    "closed_unseen_share": 0.0717
+   }
+  },
+  "a0.01_betting_eps0.01_closed_s0_c0.9": {
+   "n 0-99": {
+    "orgs": 4452,
+    "incidents": 63180,
+    "switched_on": 0,
+    "share_on": 0.0,
+    "labels_to_on_median": null,
+    "labels_to_on_q25_q75": null,
+    "day_on_median": null,
+    "cert_j_counts": {},
+    "closed": 0,
+    "closed_share_all": 0.0,
+    "closed_share_after_on": null,
+    "tp_closed": 0,
+    "risk_pooled": null,
+    "risk_org_ci": null,
+    "orgs_closing": 0,
+    "orgs_over_alpha": 0,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.0,
+    "tp_closed_never_audited": 0,
+    "audit_ceiling_median": null,
+    "audit_ceiling_share_ge1": null,
+    "multi_share_closed": 0.0,
+    "pre_top_sig_share_median": null,
+    "risk_closed_seen_sig": null,
+    "risk_closed_unseen_sig": null,
+    "closed_unseen_share": null
+   },
+   "n 100-299": {
+    "orgs": 430,
+    "incidents": 72555,
+    "switched_on": 1,
+    "share_on": 0.0023,
+    "labels_to_on_median": 277.0,
+    "labels_to_on_q25_q75": [
+     277.0,
+     277.0
+    ],
+    "day_on_median": 14.0,
+    "cert_j_counts": {
+     "3": 1
+    },
+    "closed": 7,
+    "closed_share_all": 0.0001,
+    "closed_share_after_on": 1.0,
+    "tp_closed": 0,
+    "risk_pooled": 0.0,
+    "risk_org_ci": [
+     0.0,
+     0.0
+    ],
+    "orgs_closing": 1,
+    "orgs_over_alpha": 0,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.0001,
+    "tp_closed_never_audited": 0,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0,
+    "pre_top_sig_share_median": 0.7704280155642024,
+    "risk_closed_seen_sig": 0.0,
+    "risk_closed_unseen_sig": null,
+    "closed_unseen_share": 0.0
+   },
+   "n 300-999": {
+    "orgs": 222,
+    "incidents": 118593,
+    "switched_on": 42,
+    "share_on": 0.1892,
+    "labels_to_on_median": 434.5,
+    "labels_to_on_q25_q75": [
+     376.25,
+     492.5
+    ],
+    "day_on_median": 12.0,
+    "cert_j_counts": {
+     "1": 3,
+     "2": 4,
+     "3": 35
+    },
+    "closed": 5856,
+    "closed_share_all": 0.0494,
+    "closed_share_after_on": 0.9663,
+    "tp_closed": 2,
+    "risk_pooled": 0.00034,
+    "risk_org_ci": [
+     0.0,
+     0.0008
+    ],
+    "orgs_closing": 41,
+    "orgs_over_alpha": 0,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 61,
+    "never_graded_share": 0.0489,
+    "tp_closed_never_audited": 2,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0147,
+    "pre_top_sig_share_median": 0.7685415030775855,
+    "risk_closed_seen_sig": 0.00035,
+    "risk_closed_unseen_sig": 0.0,
+    "closed_unseen_share": 0.0123
+   },
+   "n 1000+": {
+    "orgs": 128,
+    "incidents": 382069,
+    "switched_on": 77,
+    "share_on": 0.6016,
+    "labels_to_on_median": 786.0,
+    "labels_to_on_q25_q75": [
+     579.0,
+     1015.0
+    ],
+    "day_on_median": 6.0,
+    "cert_j_counts": {
+     "1": 8,
+     "2": 4,
+     "3": 65
+    },
+    "closed": 148463,
+    "closed_share_all": 0.3886,
+    "closed_share_after_on": 0.9605,
+    "tp_closed": 268,
+    "risk_pooled": 0.00181,
+    "risk_org_ci": [
+     0.00059,
+     0.00394
+    ],
+    "orgs_closing": 77,
+    "orgs_over_alpha": 4,
+    "orgs_sig_over_alpha": 2,
+    "switched_off": 0,
+    "audits": 1524,
+    "never_graded_share": 0.3846,
+    "tp_closed_never_audited": 264,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.013,
+    "multi_share_closed": 0.0263,
+    "pre_top_sig_share_median": 0.6888260254596889,
+    "risk_closed_seen_sig": 0.00145,
+    "risk_closed_unseen_sig": 0.00628,
+    "closed_unseen_share": 0.0729
+   },
+   "n 300+": {
+    "orgs": 350,
+    "incidents": 500662,
+    "switched_on": 119,
+    "share_on": 0.34,
+    "labels_to_on_median": 614.0,
+    "labels_to_on_q25_q75": [
+     446.5,
+     876.5
+    ],
+    "day_on_median": 8.0,
+    "cert_j_counts": {
+     "1": 11,
+     "2": 8,
+     "3": 100
+    },
+    "closed": 154319,
+    "closed_share_all": 0.3082,
+    "closed_share_after_on": 0.9607,
+    "tp_closed": 270,
+    "risk_pooled": 0.00175,
+    "risk_org_ci": [
+     0.00058,
+     0.0038
+    ],
+    "orgs_closing": 118,
+    "orgs_over_alpha": 4,
+    "orgs_sig_over_alpha": 2,
+    "switched_off": 0,
+    "audits": 1585,
+    "never_graded_share": 0.3051,
+    "tp_closed_never_audited": 266,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0084,
+    "multi_share_closed": 0.0259,
+    "pre_top_sig_share_median": 0.7073170731707317,
+    "risk_closed_seen_sig": 0.00141,
+    "risk_closed_unseen_sig": 0.00624,
+    "closed_unseen_share": 0.0706
+   },
+   "n 0+": {
+    "orgs": 5232,
+    "incidents": 636397,
+    "switched_on": 120,
+    "share_on": 0.0229,
+    "labels_to_on_median": 604.0,
+    "labels_to_on_q25_q75": [
+     444.75,
+     875.25
+    ],
+    "day_on_median": 8.0,
+    "cert_j_counts": {
+     "1": 11,
+     "2": 8,
+     "3": 101
+    },
+    "closed": 154326,
+    "closed_share_all": 0.2425,
+    "closed_share_after_on": 0.9607,
+    "tp_closed": 270,
+    "risk_pooled": 0.00175,
+    "risk_org_ci": [
+     0.00057,
+     0.00375
+    ],
+    "orgs_closing": 119,
+    "orgs_over_alpha": 4,
+    "orgs_sig_over_alpha": 2,
+    "switched_off": 0,
+    "audits": 1585,
+    "never_graded_share": 0.24,
+    "tp_closed_never_audited": 266,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0083,
+    "multi_share_closed": 0.0259,
+    "pre_top_sig_share_median": 0.7090397025046484,
+    "risk_closed_seen_sig": 0.00141,
+    "risk_closed_unseen_sig": 0.00624,
+    "closed_unseen_share": 0.0706
+   }
+  },
+  "a0.01_betting_eps0.05_closed_s0_c0.9": {
+   "n 0-99": {
+    "orgs": 4452,
+    "incidents": 63180,
+    "switched_on": 0,
+    "share_on": 0.0,
+    "labels_to_on_median": null,
+    "labels_to_on_q25_q75": null,
+    "day_on_median": null,
+    "cert_j_counts": {},
+    "closed": 0,
+    "closed_share_all": 0.0,
+    "closed_share_after_on": null,
+    "tp_closed": 0,
+    "risk_pooled": null,
+    "risk_org_ci": null,
+    "orgs_closing": 0,
+    "orgs_over_alpha": 0,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.0,
+    "tp_closed_never_audited": 0,
+    "audit_ceiling_median": null,
+    "audit_ceiling_share_ge1": null,
+    "multi_share_closed": 0.0,
+    "pre_top_sig_share_median": null,
+    "risk_closed_seen_sig": null,
+    "risk_closed_unseen_sig": null,
+    "closed_unseen_share": null
+   },
+   "n 100-299": {
+    "orgs": 430,
+    "incidents": 72555,
+    "switched_on": 1,
+    "share_on": 0.0023,
+    "labels_to_on_median": 277.0,
+    "labels_to_on_q25_q75": [
+     277.0,
+     277.0
+    ],
+    "day_on_median": 14.0,
+    "cert_j_counts": {
+     "3": 1
+    },
+    "closed": 7,
+    "closed_share_all": 0.0001,
+    "closed_share_after_on": 1.0,
+    "tp_closed": 0,
+    "risk_pooled": 0.0,
+    "risk_org_ci": [
+     0.0,
+     0.0
+    ],
+    "orgs_closing": 1,
+    "orgs_over_alpha": 0,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.0001,
+    "tp_closed_never_audited": 0,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0,
+    "pre_top_sig_share_median": 0.7704280155642024,
+    "risk_closed_seen_sig": 0.0,
+    "risk_closed_unseen_sig": null,
+    "closed_unseen_share": 0.0
+   },
+   "n 300-999": {
+    "orgs": 222,
+    "incidents": 118593,
+    "switched_on": 42,
+    "share_on": 0.1892,
+    "labels_to_on_median": 434.5,
+    "labels_to_on_q25_q75": [
+     376.25,
+     492.5
+    ],
+    "day_on_median": 12.0,
+    "cert_j_counts": {
+     "1": 3,
+     "2": 4,
+     "3": 35
+    },
+    "closed": 5856,
+    "closed_share_all": 0.0494,
+    "closed_share_after_on": 0.9663,
+    "tp_closed": 2,
+    "risk_pooled": 0.00034,
+    "risk_org_ci": [
+     0.0,
+     0.0008
+    ],
+    "orgs_closing": 41,
+    "orgs_over_alpha": 0,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 297,
+    "never_graded_share": 0.0469,
+    "tp_closed_never_audited": 2,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0147,
+    "pre_top_sig_share_median": 0.7685415030775855,
+    "risk_closed_seen_sig": 0.00035,
+    "risk_closed_unseen_sig": 0.0,
+    "closed_unseen_share": 0.0123
+   },
+   "n 1000+": {
+    "orgs": 128,
+    "incidents": 382069,
+    "switched_on": 77,
+    "share_on": 0.6016,
+    "labels_to_on_median": 786.0,
+    "labels_to_on_q25_q75": [
+     579.0,
+     1015.0
+    ],
+    "day_on_median": 6.0,
+    "cert_j_counts": {
+     "1": 8,
+     "2": 4,
+     "3": 65
+    },
+    "closed": 148244,
+    "closed_share_all": 0.388,
+    "closed_share_after_on": 0.9591,
+    "tp_closed": 245,
+    "risk_pooled": 0.00165,
+    "risk_org_ci": [
+     0.00058,
+     0.00346
+    ],
+    "orgs_closing": 77,
+    "orgs_over_alpha": 4,
+    "orgs_sig_over_alpha": 2,
+    "switched_off": 1,
+    "audits": 7378,
+    "never_graded_share": 0.3687,
+    "tp_closed_never_audited": 230,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.026,
+    "multi_share_closed": 0.0263,
+    "pre_top_sig_share_median": 0.6888260254596889,
+    "risk_closed_seen_sig": 0.0013,
+    "risk_closed_unseen_sig": 0.00609,
+    "closed_unseen_share": 0.0731
+   },
+   "n 300+": {
+    "orgs": 350,
+    "incidents": 500662,
+    "switched_on": 119,
+    "share_on": 0.34,
+    "labels_to_on_median": 614.0,
+    "labels_to_on_q25_q75": [
+     446.5,
+     876.5
+    ],
+    "day_on_median": 8.0,
+    "cert_j_counts": {
+     "1": 11,
+     "2": 8,
+     "3": 100
+    },
+    "closed": 154100,
+    "closed_share_all": 0.3078,
+    "closed_share_after_on": 0.9594,
+    "tp_closed": 247,
+    "risk_pooled": 0.0016,
+    "risk_org_ci": [
+     0.00057,
+     0.00334
+    ],
+    "orgs_closing": 118,
+    "orgs_over_alpha": 4,
+    "orgs_sig_over_alpha": 2,
+    "switched_off": 1,
+    "audits": 7675,
+    "never_graded_share": 0.2925,
+    "tp_closed_never_audited": 232,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0168,
+    "multi_share_closed": 0.0259,
+    "pre_top_sig_share_median": 0.7073170731707317,
+    "risk_closed_seen_sig": 0.00126,
+    "risk_closed_unseen_sig": 0.00605,
+    "closed_unseen_share": 0.0708
+   },
+   "n 0+": {
+    "orgs": 5232,
+    "incidents": 636397,
+    "switched_on": 120,
+    "share_on": 0.0229,
+    "labels_to_on_median": 604.0,
+    "labels_to_on_q25_q75": [
+     444.75,
+     875.25
+    ],
+    "day_on_median": 8.0,
+    "cert_j_counts": {
+     "1": 11,
+     "2": 8,
+     "3": 101
+    },
+    "closed": 154107,
+    "closed_share_all": 0.2422,
+    "closed_share_after_on": 0.9594,
+    "tp_closed": 247,
+    "risk_pooled": 0.0016,
+    "risk_org_ci": [
+     0.00057,
+     0.00332
+    ],
+    "orgs_closing": 119,
+    "orgs_over_alpha": 4,
+    "orgs_sig_over_alpha": 2,
+    "switched_off": 1,
+    "audits": 7675,
+    "never_graded_share": 0.2301,
+    "tp_closed_never_audited": 232,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0167,
+    "multi_share_closed": 0.0259,
+    "pre_top_sig_share_median": 0.7090397025046484,
+    "risk_closed_seen_sig": 0.00126,
+    "risk_closed_unseen_sig": 0.00605,
+    "closed_unseen_share": 0.0708
+   }
+  },
+  "a0.01_global_eps0.0_closed_s0_c0.9": {
+   "n 0-99": {
+    "orgs": 4452,
+    "incidents": 63180,
+    "switched_on": 4452,
+    "share_on": 1.0,
+    "labels_to_on_median": 0.0,
+    "labels_to_on_q25_q75": [
+     0.0,
+     0.0
+    ],
+    "day_on_median": -1.0,
+    "cert_j_counts": {
+     "3": 4452
+    },
+    "closed": 19818,
+    "closed_share_all": 0.3137,
+    "closed_share_after_on": 0.3137,
+    "tp_closed": 333,
+    "risk_pooled": 0.0168,
+    "risk_org_ci": [
+     0.01287,
+     0.02078
+    ],
+    "orgs_closing": 1726,
+    "orgs_over_alpha": 145,
+    "orgs_sig_over_alpha": 77,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.3137,
+    "tp_closed_never_audited": 333,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0222,
+    "pre_top_sig_share_median": NaN,
+    "risk_closed_seen_sig": 0.0,
+    "risk_closed_unseen_sig": 0.0168,
+    "closed_unseen_share": 1.0
+   },
+   "n 100-299": {
+    "orgs": 430,
+    "incidents": 72555,
+    "switched_on": 430,
+    "share_on": 1.0,
+    "labels_to_on_median": 0.0,
+    "labels_to_on_q25_q75": [
+     0.0,
+     0.0
+    ],
+    "day_on_median": -1.0,
+    "cert_j_counts": {
+     "3": 430
+    },
+    "closed": 31815,
+    "closed_share_all": 0.4385,
+    "closed_share_after_on": 0.4385,
+    "tp_closed": 512,
+    "risk_pooled": 0.01609,
+    "risk_org_ci": [
+     0.01105,
+     0.02235
+    ],
+    "orgs_closing": 378,
+    "orgs_over_alpha": 83,
+    "orgs_sig_over_alpha": 39,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.4385,
+    "tp_closed_never_audited": 512,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0267,
+    "pre_top_sig_share_median": NaN,
+    "risk_closed_seen_sig": 0.0,
+    "risk_closed_unseen_sig": 0.01609,
+    "closed_unseen_share": 1.0
+   },
+   "n 300-999": {
+    "orgs": 222,
+    "incidents": 118593,
+    "switched_on": 222,
+    "share_on": 1.0,
+    "labels_to_on_median": 0.0,
+    "labels_to_on_q25_q75": [
+     0.0,
+     0.0
+    ],
+    "day_on_median": -1.0,
+    "cert_j_counts": {
+     "3": 222
+    },
+    "closed": 67062,
+    "closed_share_all": 0.5655,
+    "closed_share_after_on": 0.5655,
+    "tp_closed": 566,
+    "risk_pooled": 0.00844,
+    "risk_org_ci": [
+     0.00544,
+     0.01241
+    ],
+    "orgs_closing": 202,
+    "orgs_over_alpha": 44,
+    "orgs_sig_over_alpha": 20,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.5655,
+    "tp_closed_never_audited": 566,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0224,
+    "pre_top_sig_share_median": NaN,
+    "risk_closed_seen_sig": 0.0,
+    "risk_closed_unseen_sig": 0.00844,
+    "closed_unseen_share": 1.0
+   },
+   "n 1000+": {
+    "orgs": 128,
+    "incidents": 382069,
+    "switched_on": 128,
+    "share_on": 1.0,
+    "labels_to_on_median": 0.0,
+    "labels_to_on_q25_q75": [
+     0.0,
+     0.0
+    ],
+    "day_on_median": -1.0,
+    "cert_j_counts": {
+     "3": 128
+    },
+    "closed": 247590,
+    "closed_share_all": 0.648,
+    "closed_share_after_on": 0.648,
+    "tp_closed": 797,
+    "risk_pooled": 0.00322,
+    "risk_org_ci": [
+     0.00161,
+     0.00511
+    ],
+    "orgs_closing": 120,
+    "orgs_over_alpha": 13,
+    "orgs_sig_over_alpha": 7,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.648,
+    "tp_closed_never_audited": 797,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.024,
+    "pre_top_sig_share_median": NaN,
+    "risk_closed_seen_sig": 0.0,
+    "risk_closed_unseen_sig": 0.00322,
+    "closed_unseen_share": 1.0
+   },
+   "n 300+": {
+    "orgs": 350,
+    "incidents": 500662,
+    "switched_on": 350,
+    "share_on": 1.0,
+    "labels_to_on_median": 0.0,
+    "labels_to_on_q25_q75": [
+     0.0,
+     0.0
+    ],
+    "day_on_median": -1.0,
+    "cert_j_counts": {
+     "3": 350
+    },
+    "closed": 314652,
+    "closed_share_all": 0.6285,
+    "closed_share_after_on": 0.6285,
+    "tp_closed": 1363,
+    "risk_pooled": 0.00433,
+    "risk_org_ci": [
+     0.00284,
+     0.00611
+    ],
+    "orgs_closing": 322,
+    "orgs_over_alpha": 57,
+    "orgs_sig_over_alpha": 27,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.6285,
+    "tp_closed_never_audited": 1363,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0237,
+    "pre_top_sig_share_median": NaN,
+    "risk_closed_seen_sig": 0.0,
+    "risk_closed_unseen_sig": 0.00433,
+    "closed_unseen_share": 1.0
+   },
+   "n 0+": {
+    "orgs": 5232,
+    "incidents": 636397,
+    "switched_on": 5232,
+    "share_on": 1.0,
+    "labels_to_on_median": 0.0,
+    "labels_to_on_q25_q75": [
+     0.0,
+     0.0
+    ],
+    "day_on_median": -1.0,
+    "cert_j_counts": {
+     "3": 5232
+    },
+    "closed": 366285,
+    "closed_share_all": 0.5756,
+    "closed_share_after_on": 0.5756,
+    "tp_closed": 2208,
+    "risk_pooled": 0.00603,
+    "risk_org_ci": [
+     0.00453,
+     0.00773
+    ],
+    "orgs_closing": 2426,
+    "orgs_over_alpha": 285,
+    "orgs_sig_over_alpha": 143,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.5756,
+    "tp_closed_never_audited": 2208,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0239,
+    "pre_top_sig_share_median": NaN,
+    "risk_closed_seen_sig": 0.0,
+    "risk_closed_unseen_sig": 0.00603,
+    "closed_unseen_share": 1.0
+   }
+  },
+  "a0.01_betting_eps0.0_open_s1_c0.9": {
+   "n 0-99": {
+    "orgs": 4452,
+    "incidents": 63180,
+    "switched_on": 0,
+    "share_on": 0.0,
+    "labels_to_on_median": null,
+    "labels_to_on_q25_q75": null,
+    "day_on_median": null,
+    "cert_j_counts": {},
+    "closed": 0,
+    "closed_share_all": 0.0,
+    "closed_share_after_on": null,
+    "tp_closed": 0,
+    "risk_pooled": null,
+    "risk_org_ci": null,
+    "orgs_closing": 0,
+    "orgs_over_alpha": 0,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.0,
+    "tp_closed_never_audited": 0,
+    "audit_ceiling_median": null,
+    "audit_ceiling_share_ge1": null,
+    "multi_share_closed": 0.0,
+    "pre_top_sig_share_median": null,
+    "risk_closed_seen_sig": null,
+    "risk_closed_unseen_sig": null,
+    "closed_unseen_share": null
+   },
+   "n 100-299": {
+    "orgs": 430,
+    "incidents": 72555,
+    "switched_on": 1,
+    "share_on": 0.0023,
+    "labels_to_on_median": 277.0,
+    "labels_to_on_q25_q75": [
+     277.0,
+     277.0
+    ],
+    "day_on_median": 14.0,
+    "cert_j_counts": {
+     "3": 1
+    },
+    "closed": 7,
+    "closed_share_all": 0.0001,
+    "closed_share_after_on": 1.0,
+    "tp_closed": 0,
+    "risk_pooled": 0.0,
+    "risk_org_ci": [
+     0.0,
+     0.0
+    ],
+    "orgs_closing": 1,
+    "orgs_over_alpha": 0,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.0001,
+    "tp_closed_never_audited": 0,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0,
+    "pre_top_sig_share_median": 0.7704280155642024,
+    "risk_closed_seen_sig": 0.0,
+    "risk_closed_unseen_sig": null,
+    "closed_unseen_share": 0.0
+   },
+   "n 300-999": {
+    "orgs": 222,
+    "incidents": 118593,
+    "switched_on": 42,
+    "share_on": 0.1892,
+    "labels_to_on_median": 434.5,
+    "labels_to_on_q25_q75": [
+     376.25,
+     492.5
+    ],
+    "day_on_median": 12.0,
+    "cert_j_counts": {
+     "1": 3,
+     "2": 4,
+     "3": 35
+    },
+    "closed": 5851,
+    "closed_share_all": 0.0493,
+    "closed_share_after_on": 0.9655,
+    "tp_closed": 2,
+    "risk_pooled": 0.00034,
+    "risk_org_ci": [
+     0.0,
+     0.0008
+    ],
+    "orgs_closing": 41,
+    "orgs_over_alpha": 0,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.0493,
+    "tp_closed_never_audited": 2,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0147,
+    "pre_top_sig_share_median": 0.7685415030775855,
+    "risk_closed_seen_sig": 0.00035,
+    "risk_closed_unseen_sig": 0.0,
+    "closed_unseen_share": 0.0123
+   },
+   "n 1000+": {
+    "orgs": 128,
+    "incidents": 382069,
+    "switched_on": 77,
+    "share_on": 0.6016,
+    "labels_to_on_median": 786.0,
+    "labels_to_on_q25_q75": [
+     579.0,
+     1015.0
+    ],
+    "day_on_median": 6.0,
+    "cert_j_counts": {
+     "1": 8,
+     "2": 4,
+     "3": 65
+    },
+    "closed": 148134,
+    "closed_share_all": 0.3877,
+    "closed_share_after_on": 0.9584,
+    "tp_closed": 220,
+    "risk_pooled": 0.00149,
+    "risk_org_ci": [
+     0.00049,
+     0.00332
+    ],
+    "orgs_closing": 77,
+    "orgs_over_alpha": 4,
+    "orgs_sig_over_alpha": 2,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.3877,
+    "tp_closed_never_audited": 220,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0263,
+    "pre_top_sig_share_median": 0.6888260254596889,
+    "risk_closed_seen_sig": 0.0012,
+    "risk_closed_unseen_sig": 0.00506,
+    "closed_unseen_share": 0.0733
+   },
+   "n 300+": {
+    "orgs": 350,
+    "incidents": 500662,
+    "switched_on": 119,
+    "share_on": 0.34,
+    "labels_to_on_median": 614.0,
+    "labels_to_on_q25_q75": [
+     446.5,
+     876.5
+    ],
+    "day_on_median": 8.0,
+    "cert_j_counts": {
+     "1": 11,
+     "2": 8,
+     "3": 100
+    },
+    "closed": 153985,
+    "closed_share_all": 0.3076,
+    "closed_share_after_on": 0.9586,
+    "tp_closed": 222,
+    "risk_pooled": 0.00144,
+    "risk_org_ci": [
+     0.00048,
+     0.00328
+    ],
+    "orgs_closing": 118,
+    "orgs_over_alpha": 4,
+    "orgs_sig_over_alpha": 2,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.3076,
+    "tp_closed_never_audited": 222,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0259,
+    "pre_top_sig_share_median": 0.7073170731707317,
+    "risk_closed_seen_sig": 0.00117,
+    "risk_closed_unseen_sig": 0.00503,
+    "closed_unseen_share": 0.071
+   },
+   "n 0+": {
+    "orgs": 5232,
+    "incidents": 636397,
+    "switched_on": 120,
+    "share_on": 0.0229,
+    "labels_to_on_median": 604.0,
+    "labels_to_on_q25_q75": [
+     444.75,
+     875.25
+    ],
+    "day_on_median": 8.0,
+    "cert_j_counts": {
+     "1": 11,
+     "2": 8,
+     "3": 101
+    },
+    "closed": 153992,
+    "closed_share_all": 0.242,
+    "closed_share_after_on": 0.9586,
+    "tp_closed": 222,
+    "risk_pooled": 0.00144,
+    "risk_org_ci": [
+     0.00047,
+     0.00327
+    ],
+    "orgs_closing": 119,
+    "orgs_over_alpha": 4,
+    "orgs_sig_over_alpha": 2,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.242,
+    "tp_closed_never_audited": 222,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0259,
+    "pre_top_sig_share_median": 0.7090397025046484,
+    "risk_closed_seen_sig": 0.00117,
+    "risk_closed_unseen_sig": 0.00503,
+    "closed_unseen_share": 0.071
+   }
+  },
+  "a0.01_betting_eps0.0_open_s2_c0.9": {
+   "n 0-99": {
+    "orgs": 4452,
+    "incidents": 63180,
+    "switched_on": 0,
+    "share_on": 0.0,
+    "labels_to_on_median": null,
+    "labels_to_on_q25_q75": null,
+    "day_on_median": null,
+    "cert_j_counts": {},
+    "closed": 0,
+    "closed_share_all": 0.0,
+    "closed_share_after_on": null,
+    "tp_closed": 0,
+    "risk_pooled": null,
+    "risk_org_ci": null,
+    "orgs_closing": 0,
+    "orgs_over_alpha": 0,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.0,
+    "tp_closed_never_audited": 0,
+    "audit_ceiling_median": null,
+    "audit_ceiling_share_ge1": null,
+    "multi_share_closed": 0.0,
+    "pre_top_sig_share_median": null,
+    "risk_closed_seen_sig": null,
+    "risk_closed_unseen_sig": null,
+    "closed_unseen_share": null
+   },
+   "n 100-299": {
+    "orgs": 430,
+    "incidents": 72555,
+    "switched_on": 1,
+    "share_on": 0.0023,
+    "labels_to_on_median": 277.0,
+    "labels_to_on_q25_q75": [
+     277.0,
+     277.0
+    ],
+    "day_on_median": 14.0,
+    "cert_j_counts": {
+     "3": 1
+    },
+    "closed": 7,
+    "closed_share_all": 0.0001,
+    "closed_share_after_on": 1.0,
+    "tp_closed": 0,
+    "risk_pooled": 0.0,
+    "risk_org_ci": [
+     0.0,
+     0.0
+    ],
+    "orgs_closing": 1,
+    "orgs_over_alpha": 0,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.0001,
+    "tp_closed_never_audited": 0,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0,
+    "pre_top_sig_share_median": 0.7704280155642024,
+    "risk_closed_seen_sig": 0.0,
+    "risk_closed_unseen_sig": null,
+    "closed_unseen_share": 0.0
+   },
+   "n 300-999": {
+    "orgs": 222,
+    "incidents": 118593,
+    "switched_on": 42,
+    "share_on": 0.1892,
+    "labels_to_on_median": 434.5,
+    "labels_to_on_q25_q75": [
+     376.25,
+     492.5
+    ],
+    "day_on_median": 12.0,
+    "cert_j_counts": {
+     "1": 3,
+     "2": 4,
+     "3": 35
+    },
+    "closed": 5851,
+    "closed_share_all": 0.0493,
+    "closed_share_after_on": 0.9655,
+    "tp_closed": 2,
+    "risk_pooled": 0.00034,
+    "risk_org_ci": [
+     0.0,
+     0.0008
+    ],
+    "orgs_closing": 41,
+    "orgs_over_alpha": 0,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.0493,
+    "tp_closed_never_audited": 2,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0147,
+    "pre_top_sig_share_median": 0.7685415030775855,
+    "risk_closed_seen_sig": 0.00035,
+    "risk_closed_unseen_sig": 0.0,
+    "closed_unseen_share": 0.0123
+   },
+   "n 1000+": {
+    "orgs": 128,
+    "incidents": 382069,
+    "switched_on": 77,
+    "share_on": 0.6016,
+    "labels_to_on_median": 786.0,
+    "labels_to_on_q25_q75": [
+     579.0,
+     1015.0
+    ],
+    "day_on_median": 6.0,
+    "cert_j_counts": {
+     "1": 8,
+     "2": 4,
+     "3": 65
+    },
+    "closed": 148134,
+    "closed_share_all": 0.3877,
+    "closed_share_after_on": 0.9584,
+    "tp_closed": 220,
+    "risk_pooled": 0.00149,
+    "risk_org_ci": [
+     0.00049,
+     0.00332
+    ],
+    "orgs_closing": 77,
+    "orgs_over_alpha": 4,
+    "orgs_sig_over_alpha": 2,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.3877,
+    "tp_closed_never_audited": 220,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0263,
+    "pre_top_sig_share_median": 0.6888260254596889,
+    "risk_closed_seen_sig": 0.0012,
+    "risk_closed_unseen_sig": 0.00506,
+    "closed_unseen_share": 0.0733
+   },
+   "n 300+": {
+    "orgs": 350,
+    "incidents": 500662,
+    "switched_on": 119,
+    "share_on": 0.34,
+    "labels_to_on_median": 614.0,
+    "labels_to_on_q25_q75": [
+     446.5,
+     876.5
+    ],
+    "day_on_median": 8.0,
+    "cert_j_counts": {
+     "1": 11,
+     "2": 8,
+     "3": 100
+    },
+    "closed": 153985,
+    "closed_share_all": 0.3076,
+    "closed_share_after_on": 0.9586,
+    "tp_closed": 222,
+    "risk_pooled": 0.00144,
+    "risk_org_ci": [
+     0.00048,
+     0.00328
+    ],
+    "orgs_closing": 118,
+    "orgs_over_alpha": 4,
+    "orgs_sig_over_alpha": 2,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.3076,
+    "tp_closed_never_audited": 222,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0259,
+    "pre_top_sig_share_median": 0.7073170731707317,
+    "risk_closed_seen_sig": 0.00117,
+    "risk_closed_unseen_sig": 0.00503,
+    "closed_unseen_share": 0.071
+   },
+   "n 0+": {
+    "orgs": 5232,
+    "incidents": 636397,
+    "switched_on": 120,
+    "share_on": 0.0229,
+    "labels_to_on_median": 604.0,
+    "labels_to_on_q25_q75": [
+     444.75,
+     875.25
+    ],
+    "day_on_median": 8.0,
+    "cert_j_counts": {
+     "1": 11,
+     "2": 8,
+     "3": 101
+    },
+    "closed": 153992,
+    "closed_share_all": 0.242,
+    "closed_share_after_on": 0.9586,
+    "tp_closed": 222,
+    "risk_pooled": 0.00144,
+    "risk_org_ci": [
+     0.00047,
+     0.00327
+    ],
+    "orgs_closing": 119,
+    "orgs_over_alpha": 4,
+    "orgs_sig_over_alpha": 2,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.242,
+    "tp_closed_never_audited": 222,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0259,
+    "pre_top_sig_share_median": 0.7090397025046484,
+    "risk_closed_seen_sig": 0.00117,
+    "risk_closed_unseen_sig": 0.00503,
+    "closed_unseen_share": 0.071
+   }
+  },
+  "a0.01_betting_eps0.0_open_s0_c0.5": {
+   "n 0-99": {
+    "orgs": 4452,
+    "incidents": 63180,
+    "switched_on": 0,
+    "share_on": 0.0,
+    "labels_to_on_median": null,
+    "labels_to_on_q25_q75": null,
+    "day_on_median": null,
+    "cert_j_counts": {},
+    "closed": 0,
+    "closed_share_all": 0.0,
+    "closed_share_after_on": null,
+    "tp_closed": 0,
+    "risk_pooled": null,
+    "risk_org_ci": null,
+    "orgs_closing": 0,
+    "orgs_over_alpha": 0,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.0,
+    "tp_closed_never_audited": 0,
+    "audit_ceiling_median": null,
+    "audit_ceiling_share_ge1": null,
+    "multi_share_closed": 0.0,
+    "pre_top_sig_share_median": null,
+    "risk_closed_seen_sig": null,
+    "risk_closed_unseen_sig": null,
+    "closed_unseen_share": null
+   },
+   "n 100-299": {
+    "orgs": 430,
+    "incidents": 72555,
+    "switched_on": 0,
+    "share_on": 0.0,
+    "labels_to_on_median": null,
+    "labels_to_on_q25_q75": null,
+    "day_on_median": null,
+    "cert_j_counts": {},
+    "closed": 0,
+    "closed_share_all": 0.0,
+    "closed_share_after_on": null,
+    "tp_closed": 0,
+    "risk_pooled": null,
+    "risk_org_ci": null,
+    "orgs_closing": 0,
+    "orgs_over_alpha": 0,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.0,
+    "tp_closed_never_audited": 0,
+    "audit_ceiling_median": null,
+    "audit_ceiling_share_ge1": null,
+    "multi_share_closed": 0.0,
+    "pre_top_sig_share_median": null,
+    "risk_closed_seen_sig": null,
+    "risk_closed_unseen_sig": null,
+    "closed_unseen_share": null
+   },
+   "n 300-999": {
+    "orgs": 222,
+    "incidents": 118593,
+    "switched_on": 12,
+    "share_on": 0.0541,
+    "labels_to_on_median": 669.0,
+    "labels_to_on_q25_q75": [
+     600.5,
+     708.25
+    ],
+    "day_on_median": 13.0,
+    "cert_j_counts": {
+     "3": 12
+    },
+    "closed": 1082,
+    "closed_share_all": 0.0091,
+    "closed_share_after_on": 0.9991,
+    "tp_closed": 1,
+    "risk_pooled": 0.00092,
+    "risk_org_ci": [
+     0.0,
+     0.00347
+    ],
+    "orgs_closing": 11,
+    "orgs_over_alpha": 0,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.0091,
+    "tp_closed_never_audited": 1,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.012,
+    "pre_top_sig_share_median": 0.8113544833576816,
+    "risk_closed_seen_sig": 0.00093,
+    "risk_closed_unseen_sig": 0.0,
+    "closed_unseen_share": 0.0065
+   },
+   "n 1000+": {
+    "orgs": 128,
+    "incidents": 382069,
+    "switched_on": 69,
+    "share_on": 0.5391,
+    "labels_to_on_median": 1062.0,
+    "labels_to_on_q25_q75": [
+     823.0,
+     1303.0
+    ],
+    "day_on_median": 7.0,
+    "cert_j_counts": {
+     "1": 4,
+     "2": 3,
+     "3": 62
+    },
+    "closed": 129015,
+    "closed_share_all": 0.3377,
+    "closed_share_after_on": 0.9665,
+    "tp_closed": 183,
+    "risk_pooled": 0.00142,
+    "risk_org_ci": [
+     0.00035,
+     0.00361
+    ],
+    "orgs_closing": 68,
+    "orgs_over_alpha": 1,
+    "orgs_sig_over_alpha": 1,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.3377,
+    "tp_closed_never_audited": 183,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0264,
+    "pre_top_sig_share_median": 0.6746347941567065,
+    "risk_closed_seen_sig": 0.00114,
+    "risk_closed_unseen_sig": 0.00503,
+    "closed_unseen_share": 0.0724
+   },
+   "n 300+": {
+    "orgs": 350,
+    "incidents": 500662,
+    "switched_on": 81,
+    "share_on": 0.2314,
+    "labels_to_on_median": 908.0,
+    "labels_to_on_q25_q75": [
+     748.0,
+     1252.0
+    ],
+    "day_on_median": 9.0,
+    "cert_j_counts": {
+     "1": 4,
+     "2": 3,
+     "3": 74
+    },
+    "closed": 130097,
+    "closed_share_all": 0.2598,
+    "closed_share_after_on": 0.9668,
+    "tp_closed": 184,
+    "risk_pooled": 0.00141,
+    "risk_org_ci": [
+     0.00036,
+     0.00356
+    ],
+    "orgs_closing": 79,
+    "orgs_over_alpha": 1,
+    "orgs_sig_over_alpha": 1,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.2598,
+    "tp_closed_never_audited": 184,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0262,
+    "pre_top_sig_share_median": 0.6952922917744438,
+    "risk_closed_seen_sig": 0.00113,
+    "risk_closed_unseen_sig": 0.00503,
+    "closed_unseen_share": 0.0719
+   },
+   "n 0+": {
+    "orgs": 5232,
+    "incidents": 636397,
+    "switched_on": 81,
+    "share_on": 0.0155,
+    "labels_to_on_median": 908.0,
+    "labels_to_on_q25_q75": [
+     748.0,
+     1252.0
+    ],
+    "day_on_median": 9.0,
+    "cert_j_counts": {
+     "1": 4,
+     "2": 3,
+     "3": 74
+    },
+    "closed": 130097,
+    "closed_share_all": 0.2044,
+    "closed_share_after_on": 0.9668,
+    "tp_closed": 184,
+    "risk_pooled": 0.00141,
+    "risk_org_ci": [
+     0.00035,
+     0.00353
+    ],
+    "orgs_closing": 79,
+    "orgs_over_alpha": 1,
+    "orgs_sig_over_alpha": 1,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.2044,
+    "tp_closed_never_audited": 184,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0262,
+    "pre_top_sig_share_median": 0.6952922917744438,
+    "risk_closed_seen_sig": 0.00113,
+    "risk_closed_unseen_sig": 0.00503,
+    "closed_unseen_share": 0.0719
+   }
+  },
+  "a0.01_peeking_eps0.0_open_s0_c0.9": {
+   "n 0-99": {
+    "orgs": 4452,
+    "incidents": 63180,
+    "switched_on": 0,
+    "share_on": 0.0,
+    "labels_to_on_median": null,
+    "labels_to_on_q25_q75": null,
+    "day_on_median": null,
+    "cert_j_counts": {},
+    "closed": 0,
+    "closed_share_all": 0.0,
+    "closed_share_after_on": null,
+    "tp_closed": 0,
+    "risk_pooled": null,
+    "risk_org_ci": null,
+    "orgs_closing": 0,
+    "orgs_over_alpha": 0,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.0,
+    "tp_closed_never_audited": 0,
+    "audit_ceiling_median": null,
+    "audit_ceiling_share_ge1": null,
+    "multi_share_closed": 0.0,
+    "pre_top_sig_share_median": null,
+    "risk_closed_seen_sig": null,
+    "risk_closed_unseen_sig": null,
+    "closed_unseen_share": null
+   },
+   "n 100-299": {
+    "orgs": 430,
+    "incidents": 72555,
+    "switched_on": 1,
+    "share_on": 0.0023,
+    "labels_to_on_median": 253.0,
+    "labels_to_on_q25_q75": [
+     253.0,
+     253.0
+    ],
+    "day_on_median": 13.0,
+    "cert_j_counts": {
+     "3": 1
+    },
+    "closed": 31,
+    "closed_share_all": 0.0004,
+    "closed_share_after_on": 1.0,
+    "tp_closed": 0,
+    "risk_pooled": 0.0,
+    "risk_org_ci": [
+     0.0,
+     0.0
+    ],
+    "orgs_closing": 1,
+    "orgs_over_alpha": 0,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.0004,
+    "tp_closed_never_audited": 0,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0,
+    "pre_top_sig_share_median": 0.7854077253218884,
+    "risk_closed_seen_sig": 0.0,
+    "risk_closed_unseen_sig": null,
+    "closed_unseen_share": 0.0
+   },
+   "n 300-999": {
+    "orgs": 222,
+    "incidents": 118593,
+    "switched_on": 47,
+    "share_on": 0.2117,
+    "labels_to_on_median": 393.0,
+    "labels_to_on_q25_q75": [
+     345.0,
+     490.0
+    ],
+    "day_on_median": 12.0,
+    "cert_j_counts": {
+     "1": 5,
+     "2": 5,
+     "3": 37
+    },
+    "closed": 7004,
+    "closed_share_all": 0.0591,
+    "closed_share_after_on": 0.9704,
+    "tp_closed": 3,
+    "risk_pooled": 0.00043,
+    "risk_org_ci": [
+     0.0,
+     0.0009
+    ],
+    "orgs_closing": 45,
+    "orgs_over_alpha": 0,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.0591,
+    "tp_closed_never_audited": 3,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0154,
+    "pre_top_sig_share_median": 0.7613293051359517,
+    "risk_closed_seen_sig": 0.00044,
+    "risk_closed_unseen_sig": 0.0,
+    "closed_unseen_share": 0.0191
+   },
+   "n 1000+": {
+    "orgs": 128,
+    "incidents": 382069,
+    "switched_on": 78,
+    "share_on": 0.6094,
+    "labels_to_on_median": 774.0,
+    "labels_to_on_q25_q75": [
+     565.0,
+     1015.5
+    ],
+    "day_on_median": 6.0,
+    "cert_j_counts": {
+     "1": 6,
+     "2": 3,
+     "3": 69
+    },
+    "closed": 150951,
+    "closed_share_all": 0.3951,
+    "closed_share_after_on": 0.956,
+    "tp_closed": 227,
+    "risk_pooled": 0.0015,
+    "risk_org_ci": [
+     0.00053,
+     0.0033
+    ],
+    "orgs_closing": 78,
+    "orgs_over_alpha": 3,
+    "orgs_sig_over_alpha": 2,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.3951,
+    "tp_closed_never_audited": 227,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0262,
+    "pre_top_sig_share_median": 0.6550112487721411,
+    "risk_closed_seen_sig": 0.00119,
+    "risk_closed_unseen_sig": 0.00548,
+    "closed_unseen_share": 0.0737
+   },
+   "n 300+": {
+    "orgs": 350,
+    "incidents": 500662,
+    "switched_on": 125,
+    "share_on": 0.3571,
+    "labels_to_on_median": 572.0,
+    "labels_to_on_q25_q75": [
+     400.0,
+     830.0
+    ],
+    "day_on_median": 8.0,
+    "cert_j_counts": {
+     "1": 11,
+     "2": 8,
+     "3": 106
+    },
+    "closed": 157955,
+    "closed_share_all": 0.3155,
+    "closed_share_after_on": 0.9567,
+    "tp_closed": 230,
+    "risk_pooled": 0.00146,
+    "risk_org_ci": [
+     0.00052,
+     0.00326
+    ],
+    "orgs_closing": 123,
+    "orgs_over_alpha": 3,
+    "orgs_sig_over_alpha": 2,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.3155,
+    "tp_closed_never_audited": 230,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0257,
+    "pre_top_sig_share_median": 0.7070217917675545,
+    "risk_closed_seen_sig": 0.00115,
+    "risk_closed_unseen_sig": 0.00542,
+    "closed_unseen_share": 0.0713
+   },
+   "n 0+": {
+    "orgs": 5232,
+    "incidents": 636397,
+    "switched_on": 126,
+    "share_on": 0.0241,
+    "labels_to_on_median": 572.0,
+    "labels_to_on_q25_q75": [
+     398.5,
+     829.5
+    ],
+    "day_on_median": 8.0,
+    "cert_j_counts": {
+     "1": 11,
+     "2": 8,
+     "3": 107
+    },
+    "closed": 157986,
+    "closed_share_all": 0.2483,
+    "closed_share_after_on": 0.9567,
+    "tp_closed": 230,
+    "risk_pooled": 0.00146,
+    "risk_org_ci": [
+     0.00051,
+     0.00323
+    ],
+    "orgs_closing": 124,
+    "orgs_over_alpha": 3,
+    "orgs_sig_over_alpha": 2,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.2483,
+    "tp_closed_never_audited": 230,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0257,
+    "pre_top_sig_share_median": 0.7071694324691431,
+    "risk_closed_seen_sig": 0.00115,
+    "risk_closed_unseen_sig": 0.00542,
+    "closed_unseen_share": 0.0713
+   }
+  },
+  "a0.01_bonferroni_eps0.0_open_s0_c0.9": {
+   "n 0-99": {
+    "orgs": 4452,
+    "incidents": 63180,
+    "switched_on": 0,
+    "share_on": 0.0,
+    "labels_to_on_median": null,
+    "labels_to_on_q25_q75": null,
+    "day_on_median": null,
+    "cert_j_counts": {},
+    "closed": 0,
+    "closed_share_all": 0.0,
+    "closed_share_after_on": null,
+    "tp_closed": 0,
+    "risk_pooled": null,
+    "risk_org_ci": null,
+    "orgs_closing": 0,
+    "orgs_over_alpha": 0,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.0,
+    "tp_closed_never_audited": 0,
+    "audit_ceiling_median": null,
+    "audit_ceiling_share_ge1": null,
+    "multi_share_closed": 0.0,
+    "pre_top_sig_share_median": null,
+    "risk_closed_seen_sig": null,
+    "risk_closed_unseen_sig": null,
+    "closed_unseen_share": null
+   },
+   "n 100-299": {
+    "orgs": 430,
+    "incidents": 72555,
+    "switched_on": 0,
+    "share_on": 0.0,
+    "labels_to_on_median": null,
+    "labels_to_on_q25_q75": null,
+    "day_on_median": null,
+    "cert_j_counts": {},
+    "closed": 0,
+    "closed_share_all": 0.0,
+    "closed_share_after_on": null,
+    "tp_closed": 0,
+    "risk_pooled": null,
+    "risk_org_ci": null,
+    "orgs_closing": 0,
+    "orgs_over_alpha": 0,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.0,
+    "tp_closed_never_audited": 0,
+    "audit_ceiling_median": null,
+    "audit_ceiling_share_ge1": null,
+    "multi_share_closed": 0.0,
+    "pre_top_sig_share_median": null,
+    "risk_closed_seen_sig": null,
+    "risk_closed_unseen_sig": null,
+    "closed_unseen_share": null
+   },
+   "n 300-999": {
+    "orgs": 222,
+    "incidents": 118593,
+    "switched_on": 8,
+    "share_on": 0.036,
+    "labels_to_on_median": 682.0,
+    "labels_to_on_q25_q75": [
+     653.0,
+     762.25
+    ],
+    "day_on_median": 13.5,
+    "cert_j_counts": {
+     "3": 8
+    },
+    "closed": 802,
+    "closed_share_all": 0.0068,
+    "closed_share_after_on": 0.9988,
+    "tp_closed": 1,
+    "risk_pooled": 0.00125,
+    "risk_org_ci": [
+     0.0,
+     0.0058
+    ],
+    "orgs_closing": 7,
+    "orgs_over_alpha": 0,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.0068,
+    "tp_closed_never_audited": 1,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0087,
+    "pre_top_sig_share_median": 0.8113544833576816,
+    "risk_closed_seen_sig": 0.00126,
+    "risk_closed_unseen_sig": 0.0,
+    "closed_unseen_share": 0.0075
+   },
+   "n 1000+": {
+    "orgs": 128,
+    "incidents": 382069,
+    "switched_on": 64,
+    "share_on": 0.5,
+    "labels_to_on_median": 1109.5,
+    "labels_to_on_q25_q75": [
+     864.5,
+     1433.25
+    ],
+    "day_on_median": 6.5,
+    "cert_j_counts": {
+     "1": 2,
+     "2": 5,
+     "3": 57
+    },
+    "closed": 124102,
+    "closed_share_all": 0.3248,
+    "closed_share_after_on": 0.9681,
+    "tp_closed": 179,
+    "risk_pooled": 0.00144,
+    "risk_org_ci": [
+     0.00034,
+     0.00375
+    ],
+    "orgs_closing": 64,
+    "orgs_over_alpha": 1,
+    "orgs_sig_over_alpha": 1,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.3248,
+    "tp_closed_never_audited": 179,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0264,
+    "pre_top_sig_share_median": 0.6441107807211832,
+    "risk_closed_seen_sig": 0.00119,
+    "risk_closed_unseen_sig": 0.00812,
+    "closed_unseen_share": 0.0357
+   },
+   "n 300+": {
+    "orgs": 350,
+    "incidents": 500662,
+    "switched_on": 72,
+    "share_on": 0.2057,
+    "labels_to_on_median": 1058.0,
+    "labels_to_on_q25_q75": [
+     817.25,
+     1350.5
+    ],
+    "day_on_median": 7.5,
+    "cert_j_counts": {
+     "1": 2,
+     "2": 5,
+     "3": 65
+    },
+    "closed": 124904,
+    "closed_share_all": 0.2495,
+    "closed_share_after_on": 0.9683,
+    "tp_closed": 180,
+    "risk_pooled": 0.00144,
+    "risk_org_ci": [
+     0.00034,
+     0.00369
+    ],
+    "orgs_closing": 71,
+    "orgs_over_alpha": 1,
+    "orgs_sig_over_alpha": 1,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.2495,
+    "tp_closed_never_audited": 180,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0263,
+    "pre_top_sig_share_median": 0.6947756518952326,
+    "risk_closed_seen_sig": 0.0012,
+    "risk_closed_unseen_sig": 0.00811,
+    "closed_unseen_share": 0.0355
+   },
+   "n 0+": {
+    "orgs": 5232,
+    "incidents": 636397,
+    "switched_on": 72,
+    "share_on": 0.0138,
+    "labels_to_on_median": 1058.0,
+    "labels_to_on_q25_q75": [
+     817.25,
+     1350.5
+    ],
+    "day_on_median": 7.5,
+    "cert_j_counts": {
+     "1": 2,
+     "2": 5,
+     "3": 65
+    },
+    "closed": 124904,
+    "closed_share_all": 0.1963,
+    "closed_share_after_on": 0.9683,
+    "tp_closed": 180,
+    "risk_pooled": 0.00144,
+    "risk_org_ci": [
+     0.00034,
+     0.00363
+    ],
+    "orgs_closing": 71,
+    "orgs_over_alpha": 1,
+    "orgs_sig_over_alpha": 1,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.1963,
+    "tp_closed_never_audited": 180,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0263,
+    "pre_top_sig_share_median": 0.6947756518952326,
+    "risk_closed_seen_sig": 0.0012,
+    "risk_closed_unseen_sig": 0.00811,
+    "closed_unseen_share": 0.0355
+   }
+  },
+  "a0.01_fixed_eps0.0_open_s0_c0.9": {
+   "n 0-99": {
+    "orgs": 4452,
+    "incidents": 63180,
+    "switched_on": 0,
+    "share_on": 0.0,
+    "labels_to_on_median": null,
+    "labels_to_on_q25_q75": null,
+    "day_on_median": null,
+    "cert_j_counts": {},
+    "closed": 0,
+    "closed_share_all": 0.0,
+    "closed_share_after_on": null,
+    "tp_closed": 0,
+    "risk_pooled": null,
+    "risk_org_ci": null,
+    "orgs_closing": 0,
+    "orgs_over_alpha": 0,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.0,
+    "tp_closed_never_audited": 0,
+    "audit_ceiling_median": null,
+    "audit_ceiling_share_ge1": null,
+    "multi_share_closed": 0.0,
+    "pre_top_sig_share_median": null,
+    "risk_closed_seen_sig": null,
+    "risk_closed_unseen_sig": null,
+    "closed_unseen_share": null
+   },
+   "n 100-299": {
+    "orgs": 430,
+    "incidents": 72555,
+    "switched_on": 0,
+    "share_on": 0.0,
+    "labels_to_on_median": null,
+    "labels_to_on_q25_q75": null,
+    "day_on_median": null,
+    "cert_j_counts": {},
+    "closed": 0,
+    "closed_share_all": 0.0,
+    "closed_share_after_on": null,
+    "tp_closed": 0,
+    "risk_pooled": null,
+    "risk_org_ci": null,
+    "orgs_closing": 0,
+    "orgs_over_alpha": 0,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.0,
+    "tp_closed_never_audited": 0,
+    "audit_ceiling_median": null,
+    "audit_ceiling_share_ge1": null,
+    "multi_share_closed": 0.0,
+    "pre_top_sig_share_median": null,
+    "risk_closed_seen_sig": null,
+    "risk_closed_unseen_sig": null,
+    "closed_unseen_share": null
+   },
+   "n 300-999": {
+    "orgs": 222,
+    "incidents": 118593,
+    "switched_on": 12,
+    "share_on": 0.0541,
+    "labels_to_on_median": 669.0,
+    "labels_to_on_q25_q75": [
+     600.5,
+     708.25
+    ],
+    "day_on_median": 13.0,
+    "cert_j_counts": {
+     "3": 12
+    },
+    "closed": 1082,
+    "closed_share_all": 0.0091,
+    "closed_share_after_on": 0.9991,
+    "tp_closed": 1,
+    "risk_pooled": 0.00092,
+    "risk_org_ci": [
+     0.0,
+     0.00347
+    ],
+    "orgs_closing": 11,
+    "orgs_over_alpha": 0,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.0091,
+    "tp_closed_never_audited": 1,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.012,
+    "pre_top_sig_share_median": 0.8113544833576816,
+    "risk_closed_seen_sig": 0.00093,
+    "risk_closed_unseen_sig": 0.0,
+    "closed_unseen_share": 0.0065
+   },
+   "n 1000+": {
+    "orgs": 128,
+    "incidents": 382069,
+    "switched_on": 68,
+    "share_on": 0.5312,
+    "labels_to_on_median": 1065.0,
+    "labels_to_on_q25_q75": [
+     792.75,
+     1305.75
+    ],
+    "day_on_median": 7.0,
+    "cert_j_counts": {
+     "1": 1,
+     "2": 3,
+     "3": 64
+    },
+    "closed": 129923,
+    "closed_share_all": 0.3401,
+    "closed_share_after_on": 0.9685,
+    "tp_closed": 188,
+    "risk_pooled": 0.00145,
+    "risk_org_ci": [
+     0.00038,
+     0.00361
+    ],
+    "orgs_closing": 68,
+    "orgs_over_alpha": 1,
+    "orgs_sig_over_alpha": 1,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.3401,
+    "tp_closed_never_audited": 188,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0264,
+    "pre_top_sig_share_median": 0.6529257525083612,
+    "risk_closed_seen_sig": 0.00114,
+    "risk_closed_unseen_sig": 0.00538,
+    "closed_unseen_share": 0.073
+   },
+   "n 300+": {
+    "orgs": 350,
+    "incidents": 500662,
+    "switched_on": 80,
+    "share_on": 0.2286,
+    "labels_to_on_median": 895.0,
+    "labels_to_on_q25_q75": [
+     743.5,
+     1259.0
+    ],
+    "day_on_median": 8.0,
+    "cert_j_counts": {
+     "1": 1,
+     "2": 3,
+     "3": 76
+    },
+    "closed": 131005,
+    "closed_share_all": 0.2617,
+    "closed_share_after_on": 0.9687,
+    "tp_closed": 189,
+    "risk_pooled": 0.00144,
+    "risk_org_ci": [
+     0.00039,
+     0.00356
+    ],
+    "orgs_closing": 79,
+    "orgs_over_alpha": 1,
+    "orgs_sig_over_alpha": 1,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.2617,
+    "tp_closed_never_audited": 189,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0263,
+    "pre_top_sig_share_median": 0.6923371126067148,
+    "risk_closed_seen_sig": 0.00114,
+    "risk_closed_unseen_sig": 0.00538,
+    "closed_unseen_share": 0.0724
+   },
+   "n 0+": {
+    "orgs": 5232,
+    "incidents": 636397,
+    "switched_on": 80,
+    "share_on": 0.0153,
+    "labels_to_on_median": 895.0,
+    "labels_to_on_q25_q75": [
+     743.5,
+     1259.0
+    ],
+    "day_on_median": 8.0,
+    "cert_j_counts": {
+     "1": 1,
+     "2": 3,
+     "3": 76
+    },
+    "closed": 131005,
+    "closed_share_all": 0.2059,
+    "closed_share_after_on": 0.9687,
+    "tp_closed": 189,
+    "risk_pooled": 0.00144,
+    "risk_org_ci": [
+     0.00039,
+     0.00358
+    ],
+    "orgs_closing": 79,
+    "orgs_over_alpha": 1,
+    "orgs_sig_over_alpha": 1,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.2059,
+    "tp_closed_never_audited": 189,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0263,
+    "pre_top_sig_share_median": 0.6923371126067148,
+    "risk_closed_seen_sig": 0.00114,
+    "risk_closed_unseen_sig": 0.00538,
+    "closed_unseen_share": 0.0724
+   }
+  },
+  "a0.01_betting_eps0.0_open_s0_c0.9_pastpool": {
+   "n 0-99": {
+    "orgs": 4452,
+    "incidents": 63180,
+    "switched_on": 0,
+    "share_on": 0.0,
+    "labels_to_on_median": null,
+    "labels_to_on_q25_q75": null,
+    "day_on_median": null,
+    "cert_j_counts": {},
+    "closed": 0,
+    "closed_share_all": 0.0,
+    "closed_share_after_on": null,
+    "tp_closed": 0,
+    "risk_pooled": null,
+    "risk_org_ci": null,
+    "orgs_closing": 0,
+    "orgs_over_alpha": 0,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.0,
+    "tp_closed_never_audited": 0,
+    "audit_ceiling_median": null,
+    "audit_ceiling_share_ge1": null,
+    "multi_share_closed": 0.0,
+    "pre_top_sig_share_median": null,
+    "risk_closed_seen_sig": null,
+    "risk_closed_unseen_sig": null,
+    "closed_unseen_share": null
+   },
+   "n 100-299": {
+    "orgs": 430,
+    "incidents": 72555,
+    "switched_on": 1,
+    "share_on": 0.0023,
+    "labels_to_on_median": 277.0,
+    "labels_to_on_q25_q75": [
+     277.0,
+     277.0
+    ],
+    "day_on_median": 14.0,
+    "cert_j_counts": {
+     "3": 1
+    },
+    "closed": 7,
+    "closed_share_all": 0.0001,
+    "closed_share_after_on": 1.0,
+    "tp_closed": 0,
+    "risk_pooled": 0.0,
+    "risk_org_ci": [
+     0.0,
+     0.0
+    ],
+    "orgs_closing": 1,
+    "orgs_over_alpha": 0,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.0001,
+    "tp_closed_never_audited": 0,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0,
+    "pre_top_sig_share_median": 0.7704280155642024,
+    "risk_closed_seen_sig": 0.0,
+    "risk_closed_unseen_sig": null,
+    "closed_unseen_share": 0.0
+   },
+   "n 300-999": {
+    "orgs": 222,
+    "incidents": 118593,
+    "switched_on": 42,
+    "share_on": 0.1892,
+    "labels_to_on_median": 434.5,
+    "labels_to_on_q25_q75": [
+     376.25,
+     514.75
+    ],
+    "day_on_median": 12.0,
+    "cert_j_counts": {
+     "1": 3,
+     "2": 4,
+     "3": 35
+    },
+    "closed": 5831,
+    "closed_share_all": 0.0492,
+    "closed_share_after_on": 0.9657,
+    "tp_closed": 2,
+    "risk_pooled": 0.00034,
+    "risk_org_ci": [
+     0.0,
+     0.0008
+    ],
+    "orgs_closing": 41,
+    "orgs_over_alpha": 0,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.0492,
+    "tp_closed_never_audited": 2,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0146,
+    "pre_top_sig_share_median": 0.7685415030775855,
+    "risk_closed_seen_sig": 0.00035,
+    "risk_closed_unseen_sig": 0.0,
+    "closed_unseen_share": 0.0122
+   },
+   "n 1000+": {
+    "orgs": 128,
+    "incidents": 382069,
+    "switched_on": 76,
+    "share_on": 0.5938,
+    "labels_to_on_median": 788.5,
+    "labels_to_on_q25_q75": [
+     579.0,
+     1021.75
+    ],
+    "day_on_median": 6.0,
+    "cert_j_counts": {
+     "1": 7,
+     "2": 5,
+     "3": 64
+    },
+    "closed": 147128,
+    "closed_share_all": 0.3851,
+    "closed_share_after_on": 0.9585,
+    "tp_closed": 218,
+    "risk_pooled": 0.00148,
+    "risk_org_ci": [
+     0.00049,
+     0.00334
+    ],
+    "orgs_closing": 76,
+    "orgs_over_alpha": 3,
+    "orgs_sig_over_alpha": 2,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.3851,
+    "tp_closed_never_audited": 218,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0264,
+    "pre_top_sig_share_median": 0.6929434932443521,
+    "risk_closed_seen_sig": 0.00119,
+    "risk_closed_unseen_sig": 0.0051,
+    "closed_unseen_share": 0.0746
+   },
+   "n 300+": {
+    "orgs": 350,
+    "incidents": 500662,
+    "switched_on": 118,
+    "share_on": 0.3371,
+    "labels_to_on_median": 604.0,
+    "labels_to_on_q25_q75": [
+     445.75,
+     898.5
+    ],
+    "day_on_median": 8.0,
+    "cert_j_counts": {
+     "1": 10,
+     "2": 9,
+     "3": 99
+    },
+    "closed": 152959,
+    "closed_share_all": 0.3055,
+    "closed_share_after_on": 0.9588,
+    "tp_closed": 220,
+    "risk_pooled": 0.00144,
+    "risk_org_ci": [
+     0.00046,
+     0.00328
+    ],
+    "orgs_closing": 117,
+    "orgs_over_alpha": 3,
+    "orgs_sig_over_alpha": 2,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.3055,
+    "tp_closed_never_audited": 220,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.026,
+    "pre_top_sig_share_median": 0.7123493810782067,
+    "risk_closed_seen_sig": 0.00116,
+    "risk_closed_unseen_sig": 0.00507,
+    "closed_unseen_share": 0.0722
+   },
+   "n 0+": {
+    "orgs": 5232,
+    "incidents": 636397,
+    "switched_on": 119,
+    "share_on": 0.0227,
+    "labels_to_on_median": 594.0,
+    "labels_to_on_q25_q75": [
+     444.5,
+     893.0
+    ],
+    "day_on_median": 8.0,
+    "cert_j_counts": {
+     "1": 10,
+     "2": 9,
+     "3": 100
+    },
+    "closed": 152966,
+    "closed_share_all": 0.2404,
+    "closed_share_after_on": 0.9588,
+    "tp_closed": 220,
+    "risk_pooled": 0.00144,
+    "risk_org_ci": [
+     0.00047,
+     0.00325
+    ],
+    "orgs_closing": 118,
+    "orgs_over_alpha": 3,
+    "orgs_sig_over_alpha": 2,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.2404,
+    "tp_closed_never_audited": 220,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.026,
+    "pre_top_sig_share_median": 0.7139364303178484,
+    "risk_closed_seen_sig": 0.00116,
+    "risk_closed_unseen_sig": 0.00507,
+    "closed_unseen_share": 0.0722
+   }
+  },
+  "a0.05_betting_eps0.0_open_s0_c0.5": {
+   "n 0-99": {
+    "orgs": 4452,
+    "incidents": 63180,
+    "switched_on": 0,
+    "share_on": 0.0,
+    "labels_to_on_median": null,
+    "labels_to_on_q25_q75": null,
+    "day_on_median": null,
+    "cert_j_counts": {},
+    "closed": 0,
+    "closed_share_all": 0.0,
+    "closed_share_after_on": null,
+    "tp_closed": 0,
+    "risk_pooled": null,
+    "risk_org_ci": null,
+    "orgs_closing": 0,
+    "orgs_over_alpha": 0,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.0,
+    "tp_closed_never_audited": 0,
+    "audit_ceiling_median": null,
+    "audit_ceiling_share_ge1": null,
+    "multi_share_closed": 0.0,
+    "pre_top_sig_share_median": null,
+    "risk_closed_seen_sig": null,
+    "risk_closed_unseen_sig": null,
+    "closed_unseen_share": null
+   },
+   "n 100-299": {
+    "orgs": 430,
+    "incidents": 72555,
+    "switched_on": 158,
+    "share_on": 0.3674,
+    "labels_to_on_median": 125.0,
+    "labels_to_on_q25_q75": [
+     113.0,
+     147.75
+    ],
+    "day_on_median": 12.0,
+    "cert_j_counts": {
+     "1": 23,
+     "2": 21,
+     "3": 114
+    },
+    "closed": 6375,
+    "closed_share_all": 0.0879,
+    "closed_share_after_on": 0.9702,
+    "tp_closed": 53,
+    "risk_pooled": 0.00831,
+    "risk_org_ci": [
+     0.00463,
+     0.01269
+    ],
+    "orgs_closing": 140,
+    "orgs_over_alpha": 10,
+    "orgs_sig_over_alpha": 1,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.0879,
+    "tp_closed_never_audited": 53,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0218,
+    "pre_top_sig_share_median": 0.5474979491386383,
+    "risk_closed_seen_sig": 0.00497,
+    "risk_closed_unseen_sig": 0.04428,
+    "closed_unseen_share": 0.085
+   },
+   "n 300-999": {
+    "orgs": 222,
+    "incidents": 118593,
+    "switched_on": 153,
+    "share_on": 0.6892,
+    "labels_to_on_median": 194.0,
+    "labels_to_on_q25_q75": [
+     149.0,
+     264.0
+    ],
+    "day_on_median": 6.0,
+    "cert_j_counts": {
+     "1": 25,
+     "2": 15,
+     "3": 113
+    },
+    "closed": 45243,
+    "closed_share_all": 0.3815,
+    "closed_share_after_on": 0.9128,
+    "tp_closed": 317,
+    "risk_pooled": 0.00701,
+    "risk_org_ci": [
+     0.00498,
+     0.00933
+    ],
+    "orgs_closing": 152,
+    "orgs_over_alpha": 2,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.3815,
+    "tp_closed_never_audited": 317,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0221,
+    "pre_top_sig_share_median": 0.5545454545454546,
+    "risk_closed_seen_sig": 0.00338,
+    "risk_closed_unseen_sig": 0.03845,
+    "closed_unseen_share": 0.1035
+   },
+   "n 1000+": {
+    "orgs": 128,
+    "incidents": 382069,
+    "switched_on": 107,
+    "share_on": 0.8359,
+    "labels_to_on_median": 364.0,
+    "labels_to_on_q25_q75": [
+     240.0,
+     668.0
+    ],
+    "day_on_median": 4.0,
+    "cert_j_counts": {
+     "1": 16,
+     "2": 11,
+     "3": 80
+    },
+    "closed": 239522,
+    "closed_share_all": 0.6269,
+    "closed_share_after_on": 0.9161,
+    "tp_closed": 1236,
+    "risk_pooled": 0.00516,
+    "risk_org_ci": [
+     0.00295,
+     0.00747
+    ],
+    "orgs_closing": 107,
+    "orgs_over_alpha": 3,
+    "orgs_sig_over_alpha": 2,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.6269,
+    "tp_closed_never_audited": 1236,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0238,
+    "pre_top_sig_share_median": 0.6068249258160238,
+    "risk_closed_seen_sig": 0.00411,
+    "risk_closed_unseen_sig": 0.01403,
+    "closed_unseen_share": 0.106
+   },
+   "n 300+": {
+    "orgs": 350,
+    "incidents": 500662,
+    "switched_on": 260,
+    "share_on": 0.7429,
+    "labels_to_on_median": 240.0,
+    "labels_to_on_q25_q75": [
+     167.0,
+     372.25
+    ],
+    "day_on_median": 5.0,
+    "cert_j_counts": {
+     "1": 41,
+     "2": 26,
+     "3": 193
+    },
+    "closed": 284765,
+    "closed_share_all": 0.5688,
+    "closed_share_after_on": 0.9156,
+    "tp_closed": 1553,
+    "risk_pooled": 0.00545,
+    "risk_org_ci": [
+     0.00354,
+     0.00775
+    ],
+    "orgs_closing": 259,
+    "orgs_over_alpha": 5,
+    "orgs_sig_over_alpha": 2,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.5688,
+    "tp_closed_never_audited": 1553,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0235,
+    "pre_top_sig_share_median": 0.5785055480821398,
+    "risk_closed_seen_sig": 0.00399,
+    "risk_closed_unseen_sig": 0.01783,
+    "closed_unseen_share": 0.1056
+   },
+   "n 0+": {
+    "orgs": 5232,
+    "incidents": 636397,
+    "switched_on": 418,
+    "share_on": 0.0799,
+    "labels_to_on_median": 177.5,
+    "labels_to_on_q25_q75": [
+     130.0,
+     278.0
+    ],
+    "day_on_median": 7.0,
+    "cert_j_counts": {
+     "1": 64,
+     "2": 47,
+     "3": 307
+    },
+    "closed": 291140,
+    "closed_share_all": 0.4575,
+    "closed_share_after_on": 0.9167,
+    "tp_closed": 1606,
+    "risk_pooled": 0.00552,
+    "risk_org_ci": [
+     0.00367,
+     0.00733
+    ],
+    "orgs_closing": 399,
+    "orgs_over_alpha": 15,
+    "orgs_sig_over_alpha": 3,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.4575,
+    "tp_closed_never_audited": 1606,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0235,
+    "pre_top_sig_share_median": 0.5650863473444119,
+    "risk_closed_seen_sig": 0.00401,
+    "risk_closed_unseen_sig": 0.0183,
+    "closed_unseen_share": 0.1051
+   }
+  },
+  "a0.05_betting_eps0.01_open_s0_c0.5": {
+   "n 0-99": {
+    "orgs": 4452,
+    "incidents": 63180,
+    "switched_on": 0,
+    "share_on": 0.0,
+    "labels_to_on_median": null,
+    "labels_to_on_q25_q75": null,
+    "day_on_median": null,
+    "cert_j_counts": {},
+    "closed": 0,
+    "closed_share_all": 0.0,
+    "closed_share_after_on": null,
+    "tp_closed": 0,
+    "risk_pooled": null,
+    "risk_org_ci": null,
+    "orgs_closing": 0,
+    "orgs_over_alpha": 0,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.0,
+    "tp_closed_never_audited": 0,
+    "audit_ceiling_median": null,
+    "audit_ceiling_share_ge1": null,
+    "multi_share_closed": 0.0,
+    "pre_top_sig_share_median": null,
+    "risk_closed_seen_sig": null,
+    "risk_closed_unseen_sig": null,
+    "closed_unseen_share": null
+   },
+   "n 100-299": {
+    "orgs": 430,
+    "incidents": 72555,
+    "switched_on": 158,
+    "share_on": 0.3674,
+    "labels_to_on_median": 125.0,
+    "labels_to_on_q25_q75": [
+     113.0,
+     147.75
+    ],
+    "day_on_median": 12.0,
+    "cert_j_counts": {
+     "1": 23,
+     "2": 21,
+     "3": 114
+    },
+    "closed": 6375,
+    "closed_share_all": 0.0879,
+    "closed_share_after_on": 0.9702,
+    "tp_closed": 53,
+    "risk_pooled": 0.00831,
+    "risk_org_ci": [
+     0.00463,
+     0.01269
+    ],
+    "orgs_closing": 140,
+    "orgs_over_alpha": 10,
+    "orgs_sig_over_alpha": 1,
+    "switched_off": 0,
+    "audits": 64,
+    "never_graded_share": 0.087,
+    "tp_closed_never_audited": 53,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0218,
+    "pre_top_sig_share_median": 0.5474979491386383,
+    "risk_closed_seen_sig": 0.00497,
+    "risk_closed_unseen_sig": 0.04428,
+    "closed_unseen_share": 0.085
+   },
+   "n 300-999": {
+    "orgs": 222,
+    "incidents": 118593,
+    "switched_on": 153,
+    "share_on": 0.6892,
+    "labels_to_on_median": 194.0,
+    "labels_to_on_q25_q75": [
+     149.0,
+     264.0
+    ],
+    "day_on_median": 6.0,
+    "cert_j_counts": {
+     "1": 25,
+     "2": 15,
+     "3": 113
+    },
+    "closed": 45243,
+    "closed_share_all": 0.3815,
+    "closed_share_after_on": 0.9128,
+    "tp_closed": 317,
+    "risk_pooled": 0.00701,
+    "risk_org_ci": [
+     0.00498,
+     0.00933
+    ],
+    "orgs_closing": 152,
+    "orgs_over_alpha": 2,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 431,
+    "never_graded_share": 0.3779,
+    "tp_closed_never_audited": 313,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0221,
+    "pre_top_sig_share_median": 0.5545454545454546,
+    "risk_closed_seen_sig": 0.00338,
+    "risk_closed_unseen_sig": 0.03845,
+    "closed_unseen_share": 0.1035
+   },
+   "n 1000+": {
+    "orgs": 128,
+    "incidents": 382069,
+    "switched_on": 107,
+    "share_on": 0.8359,
+    "labels_to_on_median": 364.0,
+    "labels_to_on_q25_q75": [
+     240.0,
+     668.0
+    ],
+    "day_on_median": 4.0,
+    "cert_j_counts": {
+     "1": 16,
+     "2": 11,
+     "3": 80
+    },
+    "closed": 239522,
+    "closed_share_all": 0.6269,
+    "closed_share_after_on": 0.9161,
+    "tp_closed": 1236,
+    "risk_pooled": 0.00516,
+    "risk_org_ci": [
+     0.00295,
+     0.00747
+    ],
+    "orgs_closing": 107,
+    "orgs_over_alpha": 3,
+    "orgs_sig_over_alpha": 2,
+    "switched_off": 0,
+    "audits": 2476,
+    "never_graded_share": 0.6204,
+    "tp_closed_never_audited": 1223,
+    "audit_ceiling_median": 0.02,
+    "audit_ceiling_share_ge1": 0.0187,
+    "multi_share_closed": 0.0238,
+    "pre_top_sig_share_median": 0.6068249258160238,
+    "risk_closed_seen_sig": 0.00411,
+    "risk_closed_unseen_sig": 0.01403,
+    "closed_unseen_share": 0.106
+   },
+   "n 300+": {
+    "orgs": 350,
+    "incidents": 500662,
+    "switched_on": 260,
+    "share_on": 0.7429,
+    "labels_to_on_median": 240.0,
+    "labels_to_on_q25_q75": [
+     167.0,
+     372.25
+    ],
+    "day_on_median": 5.0,
+    "cert_j_counts": {
+     "1": 41,
+     "2": 26,
+     "3": 193
+    },
+    "closed": 284765,
+    "closed_share_all": 0.5688,
+    "closed_share_after_on": 0.9156,
+    "tp_closed": 1553,
+    "risk_pooled": 0.00545,
+    "risk_org_ci": [
+     0.00354,
+     0.00775
+    ],
+    "orgs_closing": 259,
+    "orgs_over_alpha": 5,
+    "orgs_sig_over_alpha": 2,
+    "switched_off": 0,
+    "audits": 2907,
+    "never_graded_share": 0.563,
+    "tp_closed_never_audited": 1536,
+    "audit_ceiling_median": 0.009999999999999998,
+    "audit_ceiling_share_ge1": 0.0077,
+    "multi_share_closed": 0.0235,
+    "pre_top_sig_share_median": 0.5785055480821398,
+    "risk_closed_seen_sig": 0.00399,
+    "risk_closed_unseen_sig": 0.01783,
+    "closed_unseen_share": 0.1056
+   },
+   "n 0+": {
+    "orgs": 5232,
+    "incidents": 636397,
+    "switched_on": 418,
+    "share_on": 0.0799,
+    "labels_to_on_median": 177.5,
+    "labels_to_on_q25_q75": [
+     130.0,
+     278.0
+    ],
+    "day_on_median": 7.0,
+    "cert_j_counts": {
+     "1": 64,
+     "2": 47,
+     "3": 307
+    },
+    "closed": 291140,
+    "closed_share_all": 0.4575,
+    "closed_share_after_on": 0.9167,
+    "tp_closed": 1606,
+    "risk_pooled": 0.00552,
+    "risk_org_ci": [
+     0.00367,
+     0.00733
+    ],
+    "orgs_closing": 399,
+    "orgs_over_alpha": 15,
+    "orgs_sig_over_alpha": 3,
+    "switched_off": 0,
+    "audits": 2971,
+    "never_graded_share": 0.4528,
+    "tp_closed_never_audited": 1589,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0048,
+    "multi_share_closed": 0.0235,
+    "pre_top_sig_share_median": 0.5650863473444119,
+    "risk_closed_seen_sig": 0.00401,
+    "risk_closed_unseen_sig": 0.0183,
+    "closed_unseen_share": 0.1051
+   }
+  },
+  "a0.05_betting_eps0.05_open_s0_c0.5": {
+   "n 0-99": {
+    "orgs": 4452,
+    "incidents": 63180,
+    "switched_on": 0,
+    "share_on": 0.0,
+    "labels_to_on_median": null,
+    "labels_to_on_q25_q75": null,
+    "day_on_median": null,
+    "cert_j_counts": {},
+    "closed": 0,
+    "closed_share_all": 0.0,
+    "closed_share_after_on": null,
+    "tp_closed": 0,
+    "risk_pooled": null,
+    "risk_org_ci": null,
+    "orgs_closing": 0,
+    "orgs_over_alpha": 0,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.0,
+    "tp_closed_never_audited": 0,
+    "audit_ceiling_median": null,
+    "audit_ceiling_share_ge1": null,
+    "multi_share_closed": 0.0,
+    "pre_top_sig_share_median": null,
+    "risk_closed_seen_sig": null,
+    "risk_closed_unseen_sig": null,
+    "closed_unseen_share": null
+   },
+   "n 100-299": {
+    "orgs": 430,
+    "incidents": 72555,
+    "switched_on": 158,
+    "share_on": 0.3674,
+    "labels_to_on_median": 125.0,
+    "labels_to_on_q25_q75": [
+     113.0,
+     147.75
+    ],
+    "day_on_median": 12.0,
+    "cert_j_counts": {
+     "1": 23,
+     "2": 21,
+     "3": 114
+    },
+    "closed": 6375,
+    "closed_share_all": 0.0879,
+    "closed_share_after_on": 0.9702,
+    "tp_closed": 53,
+    "risk_pooled": 0.00831,
+    "risk_org_ci": [
+     0.00463,
+     0.01269
+    ],
+    "orgs_closing": 140,
+    "orgs_over_alpha": 10,
+    "orgs_sig_over_alpha": 1,
+    "switched_off": 0,
+    "audits": 318,
+    "never_graded_share": 0.0835,
+    "tp_closed_never_audited": 49,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0218,
+    "pre_top_sig_share_median": 0.5474979491386383,
+    "risk_closed_seen_sig": 0.00497,
+    "risk_closed_unseen_sig": 0.04428,
+    "closed_unseen_share": 0.085
+   },
+   "n 300-999": {
+    "orgs": 222,
+    "incidents": 118593,
+    "switched_on": 153,
+    "share_on": 0.6892,
+    "labels_to_on_median": 194.0,
+    "labels_to_on_q25_q75": [
+     149.0,
+     264.0
+    ],
+    "day_on_median": 6.0,
+    "cert_j_counts": {
+     "1": 25,
+     "2": 15,
+     "3": 113
+    },
+    "closed": 45243,
+    "closed_share_all": 0.3815,
+    "closed_share_after_on": 0.9128,
+    "tp_closed": 317,
+    "risk_pooled": 0.00701,
+    "risk_org_ci": [
+     0.00498,
+     0.00933
+    ],
+    "orgs_closing": 152,
+    "orgs_over_alpha": 2,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 2230,
+    "never_graded_share": 0.3627,
+    "tp_closed_never_audited": 303,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0196,
+    "multi_share_closed": 0.0221,
+    "pre_top_sig_share_median": 0.5545454545454546,
+    "risk_closed_seen_sig": 0.00338,
+    "risk_closed_unseen_sig": 0.03845,
+    "closed_unseen_share": 0.1035
+   },
+   "n 1000+": {
+    "orgs": 128,
+    "incidents": 382069,
+    "switched_on": 107,
+    "share_on": 0.8359,
+    "labels_to_on_median": 364.0,
+    "labels_to_on_q25_q75": [
+     240.0,
+     668.0
+    ],
+    "day_on_median": 4.0,
+    "cert_j_counts": {
+     "1": 16,
+     "2": 11,
+     "3": 80
+    },
+    "closed": 239522,
+    "closed_share_all": 0.6269,
+    "closed_share_after_on": 0.9161,
+    "tp_closed": 1236,
+    "risk_pooled": 0.00516,
+    "risk_org_ci": [
+     0.00295,
+     0.00747
+    ],
+    "orgs_closing": 107,
+    "orgs_over_alpha": 3,
+    "orgs_sig_over_alpha": 2,
+    "switched_off": 0,
+    "audits": 11926,
+    "never_graded_share": 0.5957,
+    "tp_closed_never_audited": 1172,
+    "audit_ceiling_median": 0.09999999999999999,
+    "audit_ceiling_share_ge1": 0.1589,
+    "multi_share_closed": 0.0238,
+    "pre_top_sig_share_median": 0.6068249258160238,
+    "risk_closed_seen_sig": 0.00411,
+    "risk_closed_unseen_sig": 0.01403,
+    "closed_unseen_share": 0.106
+   },
+   "n 300+": {
+    "orgs": 350,
+    "incidents": 500662,
+    "switched_on": 260,
+    "share_on": 0.7429,
+    "labels_to_on_median": 240.0,
+    "labels_to_on_q25_q75": [
+     167.0,
+     372.25
+    ],
+    "day_on_median": 5.0,
+    "cert_j_counts": {
+     "1": 41,
+     "2": 26,
+     "3": 193
+    },
+    "closed": 284765,
+    "closed_share_all": 0.5688,
+    "closed_share_after_on": 0.9156,
+    "tp_closed": 1553,
+    "risk_pooled": 0.00545,
+    "risk_org_ci": [
+     0.00354,
+     0.00775
+    ],
+    "orgs_closing": 259,
+    "orgs_over_alpha": 5,
+    "orgs_sig_over_alpha": 2,
+    "switched_off": 0,
+    "audits": 14156,
+    "never_graded_share": 0.5405,
+    "tp_closed_never_audited": 1475,
+    "audit_ceiling_median": 0.049999999999999996,
+    "audit_ceiling_share_ge1": 0.0769,
+    "multi_share_closed": 0.0235,
+    "pre_top_sig_share_median": 0.5785055480821398,
+    "risk_closed_seen_sig": 0.00399,
+    "risk_closed_unseen_sig": 0.01783,
+    "closed_unseen_share": 0.1056
+   },
+   "n 0+": {
+    "orgs": 5232,
+    "incidents": 636397,
+    "switched_on": 418,
+    "share_on": 0.0799,
+    "labels_to_on_median": 177.5,
+    "labels_to_on_q25_q75": [
+     130.0,
+     278.0
+    ],
+    "day_on_median": 7.0,
+    "cert_j_counts": {
+     "1": 64,
+     "2": 47,
+     "3": 307
+    },
+    "closed": 291140,
+    "closed_share_all": 0.4575,
+    "closed_share_after_on": 0.9167,
+    "tp_closed": 1606,
+    "risk_pooled": 0.00552,
+    "risk_org_ci": [
+     0.00367,
+     0.00733
+    ],
+    "orgs_closing": 399,
+    "orgs_over_alpha": 15,
+    "orgs_sig_over_alpha": 3,
+    "switched_off": 0,
+    "audits": 14474,
+    "never_graded_share": 0.4347,
+    "tp_closed_never_audited": 1524,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0478,
+    "multi_share_closed": 0.0235,
+    "pre_top_sig_share_median": 0.5650863473444119,
+    "risk_closed_seen_sig": 0.00401,
+    "risk_closed_unseen_sig": 0.0183,
+    "closed_unseen_share": 0.1051
+   }
+  },
+  "a0.05_global_eps0.0_open_s0_c0.5": {
+   "n 0-99": {
+    "orgs": 4452,
+    "incidents": 63180,
+    "switched_on": 4452,
+    "share_on": 1.0,
+    "labels_to_on_median": 0.0,
+    "labels_to_on_q25_q75": [
+     0.0,
+     0.0
+    ],
+    "day_on_median": -1.0,
+    "cert_j_counts": {
+     "3": 4452
+    },
+    "closed": 43912,
+    "closed_share_all": 0.695,
+    "closed_share_after_on": 0.695,
+    "tp_closed": 2774,
+    "risk_pooled": 0.06317,
+    "risk_org_ci": [
+     0.05851,
+     0.06824
+    ],
+    "orgs_closing": 3891,
+    "orgs_over_alpha": 948,
+    "orgs_sig_over_alpha": 320,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.695,
+    "tp_closed_never_audited": 2774,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0299,
+    "pre_top_sig_share_median": NaN,
+    "risk_closed_seen_sig": 0.0,
+    "risk_closed_unseen_sig": 0.06317,
+    "closed_unseen_share": 1.0
+   },
+   "n 100-299": {
+    "orgs": 430,
+    "incidents": 72555,
+    "switched_on": 430,
+    "share_on": 1.0,
+    "labels_to_on_median": 0.0,
+    "labels_to_on_q25_q75": [
+     0.0,
+     0.0
+    ],
+    "day_on_median": -1.0,
+    "cert_j_counts": {
+     "3": 430
+    },
+    "closed": 50878,
+    "closed_share_all": 0.7012,
+    "closed_share_after_on": 0.7012,
+    "tp_closed": 2305,
+    "risk_pooled": 0.0453,
+    "risk_org_ci": [
+     0.03735,
+     0.05378
+    ],
+    "orgs_closing": 414,
+    "orgs_over_alpha": 147,
+    "orgs_sig_over_alpha": 80,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.7012,
+    "tp_closed_never_audited": 2305,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0354,
+    "pre_top_sig_share_median": NaN,
+    "risk_closed_seen_sig": 0.0,
+    "risk_closed_unseen_sig": 0.0453,
+    "closed_unseen_share": 1.0
+   },
+   "n 300-999": {
+    "orgs": 222,
+    "incidents": 118593,
+    "switched_on": 222,
+    "share_on": 1.0,
+    "labels_to_on_median": 0.0,
+    "labels_to_on_q25_q75": [
+     0.0,
+     0.0
+    ],
+    "day_on_median": -1.0,
+    "cert_j_counts": {
+     "3": 222
+    },
+    "closed": 90442,
+    "closed_share_all": 0.7626,
+    "closed_share_after_on": 0.7626,
+    "tp_closed": 2693,
+    "risk_pooled": 0.02978,
+    "risk_org_ci": [
+     0.02402,
+     0.03607
+    ],
+    "orgs_closing": 220,
+    "orgs_over_alpha": 65,
+    "orgs_sig_over_alpha": 49,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.7626,
+    "tp_closed_never_audited": 2693,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0265,
+    "pre_top_sig_share_median": NaN,
+    "risk_closed_seen_sig": 0.0,
+    "risk_closed_unseen_sig": 0.02978,
+    "closed_unseen_share": 1.0
+   },
+   "n 1000+": {
+    "orgs": 128,
+    "incidents": 382069,
+    "switched_on": 128,
+    "share_on": 1.0,
+    "labels_to_on_median": 0.0,
+    "labels_to_on_q25_q75": [
+     0.0,
+     0.0
+    ],
+    "day_on_median": -1.0,
+    "cert_j_counts": {
+     "3": 128
+    },
+    "closed": 299017,
+    "closed_share_all": 0.7826,
+    "closed_share_after_on": 0.7826,
+    "tp_closed": 4198,
+    "risk_pooled": 0.01404,
+    "risk_org_ci": [
+     0.00909,
+     0.02062
+    ],
+    "orgs_closing": 127,
+    "orgs_over_alpha": 22,
+    "orgs_sig_over_alpha": 14,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.7826,
+    "tp_closed_never_audited": 4198,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0238,
+    "pre_top_sig_share_median": NaN,
+    "risk_closed_seen_sig": 0.0,
+    "risk_closed_unseen_sig": 0.01404,
+    "closed_unseen_share": 1.0
+   },
+   "n 300+": {
+    "orgs": 350,
+    "incidents": 500662,
+    "switched_on": 350,
+    "share_on": 1.0,
+    "labels_to_on_median": 0.0,
+    "labels_to_on_q25_q75": [
+     0.0,
+     0.0
+    ],
+    "day_on_median": -1.0,
+    "cert_j_counts": {
+     "3": 350
+    },
+    "closed": 389459,
+    "closed_share_all": 0.7779,
+    "closed_share_after_on": 0.7779,
+    "tp_closed": 6891,
+    "risk_pooled": 0.01769,
+    "risk_org_ci": [
+     0.01336,
+     0.02351
+    ],
+    "orgs_closing": 347,
+    "orgs_over_alpha": 87,
+    "orgs_sig_over_alpha": 63,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.7779,
+    "tp_closed_never_audited": 6891,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0244,
+    "pre_top_sig_share_median": NaN,
+    "risk_closed_seen_sig": 0.0,
+    "risk_closed_unseen_sig": 0.01769,
+    "closed_unseen_share": 1.0
+   },
+   "n 0+": {
+    "orgs": 5232,
+    "incidents": 636397,
+    "switched_on": 5232,
+    "share_on": 1.0,
+    "labels_to_on_median": 0.0,
+    "labels_to_on_q25_q75": [
+     0.0,
+     0.0
+    ],
+    "day_on_median": -1.0,
+    "cert_j_counts": {
+     "3": 5232
+    },
+    "closed": 484249,
+    "closed_share_all": 0.7609,
+    "closed_share_after_on": 0.7609,
+    "tp_closed": 11970,
+    "risk_pooled": 0.02472,
+    "risk_org_ci": [
+     0.02023,
+     0.03047
+    ],
+    "orgs_closing": 4652,
+    "orgs_over_alpha": 1182,
+    "orgs_sig_over_alpha": 463,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.7609,
+    "tp_closed_never_audited": 11970,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0261,
+    "pre_top_sig_share_median": NaN,
+    "risk_closed_seen_sig": 0.0,
+    "risk_closed_unseen_sig": 0.02472,
+    "closed_unseen_share": 1.0
+   }
+  },
+  "a0.05_betting_eps0.0_closed_s0_c0.5": {
+   "n 0-99": {
+    "orgs": 4452,
+    "incidents": 63180,
+    "switched_on": 0,
+    "share_on": 0.0,
+    "labels_to_on_median": null,
+    "labels_to_on_q25_q75": null,
+    "day_on_median": null,
+    "cert_j_counts": {},
+    "closed": 0,
+    "closed_share_all": 0.0,
+    "closed_share_after_on": null,
+    "tp_closed": 0,
+    "risk_pooled": null,
+    "risk_org_ci": null,
+    "orgs_closing": 0,
+    "orgs_over_alpha": 0,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.0,
+    "tp_closed_never_audited": 0,
+    "audit_ceiling_median": null,
+    "audit_ceiling_share_ge1": null,
+    "multi_share_closed": 0.0,
+    "pre_top_sig_share_median": null,
+    "risk_closed_seen_sig": null,
+    "risk_closed_unseen_sig": null,
+    "closed_unseen_share": null
+   },
+   "n 100-299": {
+    "orgs": 430,
+    "incidents": 72555,
+    "switched_on": 158,
+    "share_on": 0.3674,
+    "labels_to_on_median": 125.0,
+    "labels_to_on_q25_q75": [
+     113.0,
+     147.75
+    ],
+    "day_on_median": 12.0,
+    "cert_j_counts": {
+     "1": 23,
+     "2": 21,
+     "3": 114
+    },
+    "closed": 6382,
+    "closed_share_all": 0.088,
+    "closed_share_after_on": 0.9712,
+    "tp_closed": 64,
+    "risk_pooled": 0.01003,
+    "risk_org_ci": [
+     0.00582,
+     0.01533
+    ],
+    "orgs_closing": 140,
+    "orgs_over_alpha": 12,
+    "orgs_sig_over_alpha": 1,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.088,
+    "tp_closed_never_audited": 64,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0218,
+    "pre_top_sig_share_median": 0.5474979491386383,
+    "risk_closed_seen_sig": 0.00514,
+    "risk_closed_unseen_sig": 0.06182,
+    "closed_unseen_share": 0.0862
+   },
+   "n 300-999": {
+    "orgs": 222,
+    "incidents": 118593,
+    "switched_on": 153,
+    "share_on": 0.6892,
+    "labels_to_on_median": 194.0,
+    "labels_to_on_q25_q75": [
+     149.0,
+     264.0
+    ],
+    "day_on_median": 6.0,
+    "cert_j_counts": {
+     "1": 25,
+     "2": 15,
+     "3": 113
+    },
+    "closed": 45546,
+    "closed_share_all": 0.3841,
+    "closed_share_after_on": 0.9189,
+    "tp_closed": 660,
+    "risk_pooled": 0.01449,
+    "risk_org_ci": [
+     0.00681,
+     0.02736
+    ],
+    "orgs_closing": 152,
+    "orgs_over_alpha": 9,
+    "orgs_sig_over_alpha": 3,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.3841,
+    "tp_closed_never_audited": 660,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0226,
+    "pre_top_sig_share_median": 0.5545454545454546,
+    "risk_closed_seen_sig": 0.0052,
+    "risk_closed_unseen_sig": 0.09043,
+    "closed_unseen_share": 0.109
+   },
+   "n 1000+": {
+    "orgs": 128,
+    "incidents": 382069,
+    "switched_on": 107,
+    "share_on": 0.8359,
+    "labels_to_on_median": 364.0,
+    "labels_to_on_q25_q75": [
+     240.0,
+     668.0
+    ],
+    "day_on_median": 4.0,
+    "cert_j_counts": {
+     "1": 16,
+     "2": 11,
+     "3": 80
+    },
+    "closed": 239692,
+    "closed_share_all": 0.6274,
+    "closed_share_after_on": 0.9168,
+    "tp_closed": 1574,
+    "risk_pooled": 0.00657,
+    "risk_org_ci": [
+     0.00383,
+     0.00975
+    ],
+    "orgs_closing": 107,
+    "orgs_over_alpha": 6,
+    "orgs_sig_over_alpha": 3,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.6274,
+    "tp_closed_never_audited": 1574,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0237,
+    "pre_top_sig_share_median": 0.6068249258160238,
+    "risk_closed_seen_sig": 0.00457,
+    "risk_closed_unseen_sig": 0.02357,
+    "closed_unseen_share": 0.1053
+   },
+   "n 300+": {
+    "orgs": 350,
+    "incidents": 500662,
+    "switched_on": 260,
+    "share_on": 0.7429,
+    "labels_to_on_median": 240.0,
+    "labels_to_on_q25_q75": [
+     167.0,
+     372.25
+    ],
+    "day_on_median": 5.0,
+    "cert_j_counts": {
+     "1": 41,
+     "2": 26,
+     "3": 193
+    },
+    "closed": 285238,
+    "closed_share_all": 0.5697,
+    "closed_share_after_on": 0.9171,
+    "tp_closed": 2234,
+    "risk_pooled": 0.00783,
+    "risk_org_ci": [
+     0.00496,
+     0.01166
+    ],
+    "orgs_closing": 259,
+    "orgs_over_alpha": 15,
+    "orgs_sig_over_alpha": 6,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.5697,
+    "tp_closed_never_audited": 2234,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0235,
+    "pre_top_sig_share_median": 0.5785055480821398,
+    "risk_closed_seen_sig": 0.00467,
+    "risk_closed_unseen_sig": 0.03455,
+    "closed_unseen_share": 0.1059
+   },
+   "n 0+": {
+    "orgs": 5232,
+    "incidents": 636397,
+    "switched_on": 418,
+    "share_on": 0.0799,
+    "labels_to_on_median": 177.5,
+    "labels_to_on_q25_q75": [
+     130.0,
+     278.0
+    ],
+    "day_on_median": 7.0,
+    "cert_j_counts": {
+     "1": 64,
+     "2": 47,
+     "3": 307
+    },
+    "closed": 291620,
+    "closed_share_all": 0.4582,
+    "closed_share_after_on": 0.9182,
+    "tp_closed": 2298,
+    "risk_pooled": 0.00788,
+    "risk_org_ci": [
+     0.00519,
+     0.01127
+    ],
+    "orgs_closing": 399,
+    "orgs_over_alpha": 27,
+    "orgs_sig_over_alpha": 7,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.4582,
+    "tp_closed_never_audited": 2298,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0235,
+    "pre_top_sig_share_median": 0.5650863473444119,
+    "risk_closed_seen_sig": 0.00468,
+    "risk_closed_unseen_sig": 0.03504,
+    "closed_unseen_share": 0.1055
+   }
+  },
+  "a0.05_betting_eps0.01_closed_s0_c0.5": {
+   "n 0-99": {
+    "orgs": 4452,
+    "incidents": 63180,
+    "switched_on": 0,
+    "share_on": 0.0,
+    "labels_to_on_median": null,
+    "labels_to_on_q25_q75": null,
+    "day_on_median": null,
+    "cert_j_counts": {},
+    "closed": 0,
+    "closed_share_all": 0.0,
+    "closed_share_after_on": null,
+    "tp_closed": 0,
+    "risk_pooled": null,
+    "risk_org_ci": null,
+    "orgs_closing": 0,
+    "orgs_over_alpha": 0,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.0,
+    "tp_closed_never_audited": 0,
+    "audit_ceiling_median": null,
+    "audit_ceiling_share_ge1": null,
+    "multi_share_closed": 0.0,
+    "pre_top_sig_share_median": null,
+    "risk_closed_seen_sig": null,
+    "risk_closed_unseen_sig": null,
+    "closed_unseen_share": null
+   },
+   "n 100-299": {
+    "orgs": 430,
+    "incidents": 72555,
+    "switched_on": 158,
+    "share_on": 0.3674,
+    "labels_to_on_median": 125.0,
+    "labels_to_on_q25_q75": [
+     113.0,
+     147.75
+    ],
+    "day_on_median": 12.0,
+    "cert_j_counts": {
+     "1": 23,
+     "2": 21,
+     "3": 114
+    },
+    "closed": 6382,
+    "closed_share_all": 0.088,
+    "closed_share_after_on": 0.9712,
+    "tp_closed": 64,
+    "risk_pooled": 0.01003,
+    "risk_org_ci": [
+     0.00582,
+     0.01533
+    ],
+    "orgs_closing": 140,
+    "orgs_over_alpha": 12,
+    "orgs_sig_over_alpha": 1,
+    "switched_off": 0,
+    "audits": 65,
+    "never_graded_share": 0.0871,
+    "tp_closed_never_audited": 64,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0218,
+    "pre_top_sig_share_median": 0.5474979491386383,
+    "risk_closed_seen_sig": 0.00514,
+    "risk_closed_unseen_sig": 0.06182,
+    "closed_unseen_share": 0.0862
+   },
+   "n 300-999": {
+    "orgs": 222,
+    "incidents": 118593,
+    "switched_on": 153,
+    "share_on": 0.6892,
+    "labels_to_on_median": 194.0,
+    "labels_to_on_q25_q75": [
+     149.0,
+     264.0
+    ],
+    "day_on_median": 6.0,
+    "cert_j_counts": {
+     "1": 25,
+     "2": 15,
+     "3": 113
+    },
+    "closed": 45522,
+    "closed_share_all": 0.3839,
+    "closed_share_after_on": 0.9184,
+    "tp_closed": 636,
+    "risk_pooled": 0.01397,
+    "risk_org_ci": [
+     0.00676,
+     0.02582
+    ],
+    "orgs_closing": 152,
+    "orgs_over_alpha": 9,
+    "orgs_sig_over_alpha": 3,
+    "switched_off": 0,
+    "audits": 431,
+    "never_graded_share": 0.3802,
+    "tp_closed_never_audited": 631,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0065,
+    "multi_share_closed": 0.0226,
+    "pre_top_sig_share_median": 0.5545454545454546,
+    "risk_closed_seen_sig": 0.00515,
+    "risk_closed_unseen_sig": 0.0864,
+    "closed_unseen_share": 0.1086
+   },
+   "n 1000+": {
+    "orgs": 128,
+    "incidents": 382069,
+    "switched_on": 107,
+    "share_on": 0.8359,
+    "labels_to_on_median": 364.0,
+    "labels_to_on_q25_q75": [
+     240.0,
+     668.0
+    ],
+    "day_on_median": 4.0,
+    "cert_j_counts": {
+     "1": 16,
+     "2": 11,
+     "3": 80
+    },
+    "closed": 239671,
+    "closed_share_all": 0.6273,
+    "closed_share_after_on": 0.9167,
+    "tp_closed": 1558,
+    "risk_pooled": 0.0065,
+    "risk_org_ci": [
+     0.0038,
+     0.00962
+    ],
+    "orgs_closing": 107,
+    "orgs_over_alpha": 6,
+    "orgs_sig_over_alpha": 3,
+    "switched_off": 0,
+    "audits": 2479,
+    "never_graded_share": 0.6208,
+    "tp_closed_never_audited": 1545,
+    "audit_ceiling_median": 0.010000000000000002,
+    "audit_ceiling_share_ge1": 0.0374,
+    "multi_share_closed": 0.0237,
+    "pre_top_sig_share_median": 0.6068249258160238,
+    "risk_closed_seen_sig": 0.00457,
+    "risk_closed_unseen_sig": 0.02292,
+    "closed_unseen_share": 0.1052
+   },
+   "n 300+": {
+    "orgs": 350,
+    "incidents": 500662,
+    "switched_on": 260,
+    "share_on": 0.7429,
+    "labels_to_on_median": 240.0,
+    "labels_to_on_q25_q75": [
+     167.0,
+     372.25
+    ],
+    "day_on_median": 5.0,
+    "cert_j_counts": {
+     "1": 41,
+     "2": 26,
+     "3": 193
+    },
+    "closed": 285193,
+    "closed_share_all": 0.5696,
+    "closed_share_after_on": 0.917,
+    "tp_closed": 2194,
+    "risk_pooled": 0.00769,
+    "risk_org_ci": [
+     0.00491,
+     0.0113
+    ],
+    "orgs_closing": 259,
+    "orgs_over_alpha": 15,
+    "orgs_sig_over_alpha": 6,
+    "switched_off": 0,
+    "audits": 2910,
+    "never_graded_share": 0.5638,
+    "tp_closed_never_audited": 2176,
+    "audit_ceiling_median": 0.004999999999999999,
+    "audit_ceiling_share_ge1": 0.0192,
+    "multi_share_closed": 0.0235,
+    "pre_top_sig_share_median": 0.5785055480821398,
+    "risk_closed_seen_sig": 0.00466,
+    "risk_closed_unseen_sig": 0.03332,
+    "closed_unseen_share": 0.1058
+   },
+   "n 0+": {
+    "orgs": 5232,
+    "incidents": 636397,
+    "switched_on": 418,
+    "share_on": 0.0799,
+    "labels_to_on_median": 177.5,
+    "labels_to_on_q25_q75": [
+     130.0,
+     278.0
+    ],
+    "day_on_median": 7.0,
+    "cert_j_counts": {
+     "1": 64,
+     "2": 47,
+     "3": 307
+    },
+    "closed": 291575,
+    "closed_share_all": 0.4582,
+    "closed_share_after_on": 0.9181,
+    "tp_closed": 2258,
+    "risk_pooled": 0.00774,
+    "risk_org_ci": [
+     0.00508,
+     0.01098
+    ],
+    "orgs_closing": 399,
+    "orgs_over_alpha": 27,
+    "orgs_sig_over_alpha": 7,
+    "switched_off": 0,
+    "audits": 2975,
+    "never_graded_share": 0.4535,
+    "tp_closed_never_audited": 2240,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.012,
+    "multi_share_closed": 0.0235,
+    "pre_top_sig_share_median": 0.5650863473444119,
+    "risk_closed_seen_sig": 0.00467,
+    "risk_closed_unseen_sig": 0.03383,
+    "closed_unseen_share": 0.1053
+   }
+  },
+  "a0.05_betting_eps0.05_closed_s0_c0.5": {
+   "n 0-99": {
+    "orgs": 4452,
+    "incidents": 63180,
+    "switched_on": 0,
+    "share_on": 0.0,
+    "labels_to_on_median": null,
+    "labels_to_on_q25_q75": null,
+    "day_on_median": null,
+    "cert_j_counts": {},
+    "closed": 0,
+    "closed_share_all": 0.0,
+    "closed_share_after_on": null,
+    "tp_closed": 0,
+    "risk_pooled": null,
+    "risk_org_ci": null,
+    "orgs_closing": 0,
+    "orgs_over_alpha": 0,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.0,
+    "tp_closed_never_audited": 0,
+    "audit_ceiling_median": null,
+    "audit_ceiling_share_ge1": null,
+    "multi_share_closed": 0.0,
+    "pre_top_sig_share_median": null,
+    "risk_closed_seen_sig": null,
+    "risk_closed_unseen_sig": null,
+    "closed_unseen_share": null
+   },
+   "n 100-299": {
+    "orgs": 430,
+    "incidents": 72555,
+    "switched_on": 158,
+    "share_on": 0.3674,
+    "labels_to_on_median": 125.0,
+    "labels_to_on_q25_q75": [
+     113.0,
+     147.75
+    ],
+    "day_on_median": 12.0,
+    "cert_j_counts": {
+     "1": 23,
+     "2": 21,
+     "3": 114
+    },
+    "closed": 6383,
+    "closed_share_all": 0.088,
+    "closed_share_after_on": 0.9714,
+    "tp_closed": 64,
+    "risk_pooled": 0.01003,
+    "risk_org_ci": [
+     0.00582,
+     0.01533
+    ],
+    "orgs_closing": 140,
+    "orgs_over_alpha": 12,
+    "orgs_sig_over_alpha": 1,
+    "switched_off": 0,
+    "audits": 318,
+    "never_graded_share": 0.0836,
+    "tp_closed_never_audited": 60,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0218,
+    "pre_top_sig_share_median": 0.5474979491386383,
+    "risk_closed_seen_sig": 0.00514,
+    "risk_closed_unseen_sig": 0.06182,
+    "closed_unseen_share": 0.0862
+   },
+   "n 300-999": {
+    "orgs": 222,
+    "incidents": 118593,
+    "switched_on": 153,
+    "share_on": 0.6892,
+    "labels_to_on_median": 194.0,
+    "labels_to_on_q25_q75": [
+     149.0,
+     264.0
+    ],
+    "day_on_median": 6.0,
+    "cert_j_counts": {
+     "1": 25,
+     "2": 15,
+     "3": 113
+    },
+    "closed": 45272,
+    "closed_share_all": 0.3817,
+    "closed_share_after_on": 0.9134,
+    "tp_closed": 420,
+    "risk_pooled": 0.00928,
+    "risk_org_ci": [
+     0.0063,
+     0.01266
+    ],
+    "orgs_closing": 152,
+    "orgs_over_alpha": 8,
+    "orgs_sig_over_alpha": 2,
+    "switched_off": 0,
+    "audits": 2228,
+    "never_graded_share": 0.363,
+    "tp_closed_never_audited": 400,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0458,
+    "multi_share_closed": 0.0222,
+    "pre_top_sig_share_median": 0.5545454545454546,
+    "risk_closed_seen_sig": 0.0051,
+    "risk_closed_unseen_sig": 0.04558,
+    "closed_unseen_share": 0.1032
+   },
+   "n 1000+": {
+    "orgs": 128,
+    "incidents": 382069,
+    "switched_on": 107,
+    "share_on": 0.8359,
+    "labels_to_on_median": 364.0,
+    "labels_to_on_q25_q75": [
+     240.0,
+     668.0
+    ],
+    "day_on_median": 4.0,
+    "cert_j_counts": {
+     "1": 16,
+     "2": 11,
+     "3": 80
+    },
+    "closed": 239582,
+    "closed_share_all": 0.6271,
+    "closed_share_after_on": 0.9164,
+    "tp_closed": 1411,
+    "risk_pooled": 0.00589,
+    "risk_org_ci": [
+     0.00352,
+     0.00851
+    ],
+    "orgs_closing": 107,
+    "orgs_over_alpha": 6,
+    "orgs_sig_over_alpha": 2,
+    "switched_off": 0,
+    "audits": 11932,
+    "never_graded_share": 0.5958,
+    "tp_closed_never_audited": 1342,
+    "audit_ceiling_median": 0.05000000000000001,
+    "audit_ceiling_share_ge1": 0.1682,
+    "multi_share_closed": 0.0237,
+    "pre_top_sig_share_median": 0.6068249258160238,
+    "risk_closed_seen_sig": 0.00451,
+    "risk_closed_unseen_sig": 0.01769,
+    "closed_unseen_share": 0.1048
+   },
+   "n 300+": {
+    "orgs": 350,
+    "incidents": 500662,
+    "switched_on": 260,
+    "share_on": 0.7429,
+    "labels_to_on_median": 240.0,
+    "labels_to_on_q25_q75": [
+     167.0,
+     372.25
+    ],
+    "day_on_median": 5.0,
+    "cert_j_counts": {
+     "1": 41,
+     "2": 26,
+     "3": 193
+    },
+    "closed": 284854,
+    "closed_share_all": 0.569,
+    "closed_share_after_on": 0.9159,
+    "tp_closed": 1831,
+    "risk_pooled": 0.00643,
+    "risk_org_ci": [
+     0.00429,
+     0.00896
+    ],
+    "orgs_closing": 259,
+    "orgs_over_alpha": 14,
+    "orgs_sig_over_alpha": 4,
+    "switched_off": 0,
+    "audits": 14160,
+    "never_graded_share": 0.5407,
+    "tp_closed_never_audited": 1742,
+    "audit_ceiling_median": 0.024999999999999998,
+    "audit_ceiling_share_ge1": 0.0962,
+    "multi_share_closed": 0.0235,
+    "pre_top_sig_share_median": 0.5785055480821398,
+    "risk_closed_seen_sig": 0.0046,
+    "risk_closed_unseen_sig": 0.02207,
+    "closed_unseen_share": 0.1045
+   },
+   "n 0+": {
+    "orgs": 5232,
+    "incidents": 636397,
+    "switched_on": 418,
+    "share_on": 0.0799,
+    "labels_to_on_median": 177.5,
+    "labels_to_on_q25_q75": [
+     130.0,
+     278.0
+    ],
+    "day_on_median": 7.0,
+    "cert_j_counts": {
+     "1": 64,
+     "2": 47,
+     "3": 307
+    },
+    "closed": 291237,
+    "closed_share_all": 0.4576,
+    "closed_share_after_on": 0.917,
+    "tp_closed": 1895,
+    "risk_pooled": 0.00651,
+    "risk_org_ci": [
+     0.00445,
+     0.00858
+    ],
+    "orgs_closing": 399,
+    "orgs_over_alpha": 26,
+    "orgs_sig_over_alpha": 5,
+    "switched_off": 0,
+    "audits": 14478,
+    "never_graded_share": 0.4349,
+    "tp_closed_never_audited": 1802,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0598,
+    "multi_share_closed": 0.0235,
+    "pre_top_sig_share_median": 0.5650863473444119,
+    "risk_closed_seen_sig": 0.00461,
+    "risk_closed_unseen_sig": 0.02279,
+    "closed_unseen_share": 0.1041
+   }
+  },
+  "a0.05_global_eps0.0_closed_s0_c0.5": {
+   "n 0-99": {
+    "orgs": 4452,
+    "incidents": 63180,
+    "switched_on": 4452,
+    "share_on": 1.0,
+    "labels_to_on_median": 0.0,
+    "labels_to_on_q25_q75": [
+     0.0,
+     0.0
+    ],
+    "day_on_median": -1.0,
+    "cert_j_counts": {
+     "3": 4452
+    },
+    "closed": 44226,
+    "closed_share_all": 0.7,
+    "closed_share_after_on": 0.7,
+    "tp_closed": 3946,
+    "risk_pooled": 0.08922,
+    "risk_org_ci": [
+     0.08092,
+     0.09824
+    ],
+    "orgs_closing": 3891,
+    "orgs_over_alpha": 845,
+    "orgs_sig_over_alpha": 407,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.7,
+    "tp_closed_never_audited": 3946,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0297,
+    "pre_top_sig_share_median": NaN,
+    "risk_closed_seen_sig": 0.0,
+    "risk_closed_unseen_sig": 0.08922,
+    "closed_unseen_share": 1.0
+   },
+   "n 100-299": {
+    "orgs": 430,
+    "incidents": 72555,
+    "switched_on": 430,
+    "share_on": 1.0,
+    "labels_to_on_median": 0.0,
+    "labels_to_on_q25_q75": [
+     0.0,
+     0.0
+    ],
+    "day_on_median": -1.0,
+    "cert_j_counts": {
+     "3": 430
+    },
+    "closed": 52026,
+    "closed_share_all": 0.7171,
+    "closed_share_after_on": 0.7171,
+    "tp_closed": 4104,
+    "risk_pooled": 0.07888,
+    "risk_org_ci": [
+     0.06329,
+     0.09685
+    ],
+    "orgs_closing": 414,
+    "orgs_over_alpha": 158,
+    "orgs_sig_over_alpha": 101,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.7171,
+    "tp_closed_never_audited": 4104,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0342,
+    "pre_top_sig_share_median": NaN,
+    "risk_closed_seen_sig": 0.0,
+    "risk_closed_unseen_sig": 0.07888,
+    "closed_unseen_share": 1.0
+   },
+   "n 300-999": {
+    "orgs": 222,
+    "incidents": 118593,
+    "switched_on": 222,
+    "share_on": 1.0,
+    "labels_to_on_median": 0.0,
+    "labels_to_on_q25_q75": [
+     0.0,
+     0.0
+    ],
+    "day_on_median": -1.0,
+    "cert_j_counts": {
+     "3": 222
+    },
+    "closed": 92698,
+    "closed_share_all": 0.7816,
+    "closed_share_after_on": 0.7816,
+    "tp_closed": 5999,
+    "risk_pooled": 0.06472,
+    "risk_org_ci": [
+     0.0457,
+     0.08607
+    ],
+    "orgs_closing": 220,
+    "orgs_over_alpha": 78,
+    "orgs_sig_over_alpha": 62,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.7816,
+    "tp_closed_never_audited": 5999,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0263,
+    "pre_top_sig_share_median": NaN,
+    "risk_closed_seen_sig": 0.0,
+    "risk_closed_unseen_sig": 0.06472,
+    "closed_unseen_share": 1.0
+   },
+   "n 1000+": {
+    "orgs": 128,
+    "incidents": 382069,
+    "switched_on": 128,
+    "share_on": 1.0,
+    "labels_to_on_median": 0.0,
+    "labels_to_on_q25_q75": [
+     0.0,
+     0.0
+    ],
+    "day_on_median": -1.0,
+    "cert_j_counts": {
+     "3": 128
+    },
+    "closed": 304916,
+    "closed_share_all": 0.7981,
+    "closed_share_after_on": 0.7981,
+    "tp_closed": 12930,
+    "risk_pooled": 0.04241,
+    "risk_org_ci": [
+     0.01985,
+     0.07819
+    ],
+    "orgs_closing": 127,
+    "orgs_over_alpha": 28,
+    "orgs_sig_over_alpha": 22,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.7981,
+    "tp_closed_never_audited": 12930,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0234,
+    "pre_top_sig_share_median": NaN,
+    "risk_closed_seen_sig": 0.0,
+    "risk_closed_unseen_sig": 0.04241,
+    "closed_unseen_share": 1.0
+   },
+   "n 300+": {
+    "orgs": 350,
+    "incidents": 500662,
+    "switched_on": 350,
+    "share_on": 1.0,
+    "labels_to_on_median": 0.0,
+    "labels_to_on_q25_q75": [
+     0.0,
+     0.0
+    ],
+    "day_on_median": -1.0,
+    "cert_j_counts": {
+     "3": 350
+    },
+    "closed": 397614,
+    "closed_share_all": 0.7942,
+    "closed_share_after_on": 0.7942,
+    "tp_closed": 18929,
+    "risk_pooled": 0.04761,
+    "risk_org_ci": [
+     0.02871,
+     0.07518
+    ],
+    "orgs_closing": 347,
+    "orgs_over_alpha": 106,
+    "orgs_sig_over_alpha": 84,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.7942,
+    "tp_closed_never_audited": 18929,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0241,
+    "pre_top_sig_share_median": NaN,
+    "risk_closed_seen_sig": 0.0,
+    "risk_closed_unseen_sig": 0.04761,
+    "closed_unseen_share": 1.0
+   },
+   "n 0+": {
+    "orgs": 5232,
+    "incidents": 636397,
+    "switched_on": 5232,
+    "share_on": 1.0,
+    "labels_to_on_median": 0.0,
+    "labels_to_on_q25_q75": [
+     0.0,
+     0.0
+    ],
+    "day_on_median": -1.0,
+    "cert_j_counts": {
+     "3": 5232
+    },
+    "closed": 493866,
+    "closed_share_all": 0.776,
+    "closed_share_after_on": 0.776,
+    "tp_closed": 26979,
+    "risk_pooled": 0.05463,
+    "risk_org_ci": [
+     0.03919,
+     0.07829
+    ],
+    "orgs_closing": 4652,
+    "orgs_over_alpha": 1109,
+    "orgs_sig_over_alpha": 592,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.776,
+    "tp_closed_never_audited": 26979,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0257,
+    "pre_top_sig_share_median": NaN,
+    "risk_closed_seen_sig": 0.0,
+    "risk_closed_unseen_sig": 0.05463,
+    "closed_unseen_share": 1.0
+   }
+  },
+  "a0.05_betting_eps0.0_open_s1_c0.5": {
+   "n 0-99": {
+    "orgs": 4452,
+    "incidents": 63180,
+    "switched_on": 0,
+    "share_on": 0.0,
+    "labels_to_on_median": null,
+    "labels_to_on_q25_q75": null,
+    "day_on_median": null,
+    "cert_j_counts": {},
+    "closed": 0,
+    "closed_share_all": 0.0,
+    "closed_share_after_on": null,
+    "tp_closed": 0,
+    "risk_pooled": null,
+    "risk_org_ci": null,
+    "orgs_closing": 0,
+    "orgs_over_alpha": 0,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.0,
+    "tp_closed_never_audited": 0,
+    "audit_ceiling_median": null,
+    "audit_ceiling_share_ge1": null,
+    "multi_share_closed": 0.0,
+    "pre_top_sig_share_median": null,
+    "risk_closed_seen_sig": null,
+    "risk_closed_unseen_sig": null,
+    "closed_unseen_share": null
+   },
+   "n 100-299": {
+    "orgs": 430,
+    "incidents": 72555,
+    "switched_on": 159,
+    "share_on": 0.3698,
+    "labels_to_on_median": 126.0,
+    "labels_to_on_q25_q75": [
+     113.0,
+     147.5
+    ],
+    "day_on_median": 12.0,
+    "cert_j_counts": {
+     "1": 23,
+     "2": 21,
+     "3": 115
+    },
+    "closed": 6362,
+    "closed_share_all": 0.0877,
+    "closed_share_after_on": 0.9635,
+    "tp_closed": 50,
+    "risk_pooled": 0.00786,
+    "risk_org_ci": [
+     0.00426,
+     0.01225
+    ],
+    "orgs_closing": 141,
+    "orgs_over_alpha": 10,
+    "orgs_sig_over_alpha": 1,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.0877,
+    "tp_closed_never_audited": 50,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0223,
+    "pre_top_sig_share_median": 0.5462184873949579,
+    "risk_closed_seen_sig": 0.00498,
+    "risk_closed_unseen_sig": 0.03925,
+    "closed_unseen_share": 0.0841
+   },
+   "n 300-999": {
+    "orgs": 222,
+    "incidents": 118593,
+    "switched_on": 153,
+    "share_on": 0.6892,
+    "labels_to_on_median": 194.0,
+    "labels_to_on_q25_q75": [
+     149.0,
+     264.0
+    ],
+    "day_on_median": 6.0,
+    "cert_j_counts": {
+     "1": 25,
+     "2": 17,
+     "3": 111
+    },
+    "closed": 45328,
+    "closed_share_all": 0.3822,
+    "closed_share_after_on": 0.9145,
+    "tp_closed": 325,
+    "risk_pooled": 0.00717,
+    "risk_org_ci": [
+     0.00502,
+     0.00973
+    ],
+    "orgs_closing": 152,
+    "orgs_over_alpha": 2,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.3822,
+    "tp_closed_never_audited": 325,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0222,
+    "pre_top_sig_share_median": 0.5545454545454546,
+    "risk_closed_seen_sig": 0.00362,
+    "risk_closed_unseen_sig": 0.03809,
+    "closed_unseen_share": 0.1031
+   },
+   "n 1000+": {
+    "orgs": 128,
+    "incidents": 382069,
+    "switched_on": 107,
+    "share_on": 0.8359,
+    "labels_to_on_median": 370.0,
+    "labels_to_on_q25_q75": [
+     243.5,
+     668.0
+    ],
+    "day_on_median": 4.0,
+    "cert_j_counts": {
+     "1": 12,
+     "2": 11,
+     "3": 84
+    },
+    "closed": 240557,
+    "closed_share_all": 0.6296,
+    "closed_share_after_on": 0.9208,
+    "tp_closed": 1279,
+    "risk_pooled": 0.00532,
+    "risk_org_ci": [
+     0.00318,
+     0.00769
+    ],
+    "orgs_closing": 107,
+    "orgs_over_alpha": 3,
+    "orgs_sig_over_alpha": 2,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.6296,
+    "tp_closed_never_audited": 1279,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0237,
+    "pre_top_sig_share_median": 0.6059113300492611,
+    "risk_closed_seen_sig": 0.00409,
+    "risk_closed_unseen_sig": 0.01567,
+    "closed_unseen_share": 0.1058
+   },
+   "n 300+": {
+    "orgs": 350,
+    "incidents": 500662,
+    "switched_on": 260,
+    "share_on": 0.7429,
+    "labels_to_on_median": 241.5,
+    "labels_to_on_q25_q75": [
+     167.75,
+     390.0
+    ],
+    "day_on_median": 5.0,
+    "cert_j_counts": {
+     "1": 37,
+     "2": 28,
+     "3": 195
+    },
+    "closed": 285885,
+    "closed_share_all": 0.571,
+    "closed_share_after_on": 0.9198,
+    "tp_closed": 1604,
+    "risk_pooled": 0.00561,
+    "risk_org_ci": [
+     0.00364,
+     0.00791
+    ],
+    "orgs_closing": 259,
+    "orgs_over_alpha": 5,
+    "orgs_sig_over_alpha": 2,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.571,
+    "tp_closed_never_audited": 1604,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0235,
+    "pre_top_sig_share_median": 0.5763537352354655,
+    "risk_closed_seen_sig": 0.00402,
+    "risk_closed_unseen_sig": 0.01915,
+    "closed_unseen_share": 0.1054
+   },
+   "n 0+": {
+    "orgs": 5232,
+    "incidents": 636397,
+    "switched_on": 419,
+    "share_on": 0.0801,
+    "labels_to_on_median": 181.0,
+    "labels_to_on_q25_q75": [
+     130.0,
+     281.0
+    ],
+    "day_on_median": 7.0,
+    "cert_j_counts": {
+     "1": 60,
+     "2": 49,
+     "3": 310
+    },
+    "closed": 292247,
+    "closed_share_all": 0.4592,
+    "closed_share_after_on": 0.9207,
+    "tp_closed": 1654,
+    "risk_pooled": 0.00566,
+    "risk_org_ci": [
+     0.00375,
+     0.00762
+    ],
+    "orgs_closing": 400,
+    "orgs_over_alpha": 15,
+    "orgs_sig_over_alpha": 3,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.4592,
+    "tp_closed_never_audited": 1654,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0234,
+    "pre_top_sig_share_median": 0.5606694560669456,
+    "risk_closed_seen_sig": 0.00404,
+    "risk_closed_unseen_sig": 0.0195,
+    "closed_unseen_share": 0.1049
+   }
+  },
+  "a0.05_betting_eps0.0_open_s2_c0.5": {
+   "n 0-99": {
+    "orgs": 4452,
+    "incidents": 63180,
+    "switched_on": 0,
+    "share_on": 0.0,
+    "labels_to_on_median": null,
+    "labels_to_on_q25_q75": null,
+    "day_on_median": null,
+    "cert_j_counts": {},
+    "closed": 0,
+    "closed_share_all": 0.0,
+    "closed_share_after_on": null,
+    "tp_closed": 0,
+    "risk_pooled": null,
+    "risk_org_ci": null,
+    "orgs_closing": 0,
+    "orgs_over_alpha": 0,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.0,
+    "tp_closed_never_audited": 0,
+    "audit_ceiling_median": null,
+    "audit_ceiling_share_ge1": null,
+    "multi_share_closed": 0.0,
+    "pre_top_sig_share_median": null,
+    "risk_closed_seen_sig": null,
+    "risk_closed_unseen_sig": null,
+    "closed_unseen_share": null
+   },
+   "n 100-299": {
+    "orgs": 430,
+    "incidents": 72555,
+    "switched_on": 157,
+    "share_on": 0.3651,
+    "labels_to_on_median": 125.0,
+    "labels_to_on_q25_q75": [
+     113.0,
+     147.0
+    ],
+    "day_on_median": 12.0,
+    "cert_j_counts": {
+     "1": 21,
+     "2": 21,
+     "3": 115
+    },
+    "closed": 6263,
+    "closed_share_all": 0.0863,
+    "closed_share_after_on": 0.9721,
+    "tp_closed": 50,
+    "risk_pooled": 0.00798,
+    "risk_org_ci": [
+     0.00433,
+     0.01247
+    ],
+    "orgs_closing": 138,
+    "orgs_over_alpha": 10,
+    "orgs_sig_over_alpha": 1,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.0863,
+    "tp_closed_never_audited": 50,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.022,
+    "pre_top_sig_share_median": 0.5462184873949579,
+    "risk_closed_seen_sig": 0.00506,
+    "risk_closed_unseen_sig": 0.03947,
+    "closed_unseen_share": 0.0849
+   },
+   "n 300-999": {
+    "orgs": 222,
+    "incidents": 118593,
+    "switched_on": 153,
+    "share_on": 0.6892,
+    "labels_to_on_median": 194.0,
+    "labels_to_on_q25_q75": [
+     149.0,
+     264.0
+    ],
+    "day_on_median": 6.0,
+    "cert_j_counts": {
+     "1": 26,
+     "2": 17,
+     "3": 110
+    },
+    "closed": 45274,
+    "closed_share_all": 0.3818,
+    "closed_share_after_on": 0.9125,
+    "tp_closed": 312,
+    "risk_pooled": 0.00689,
+    "risk_org_ci": [
+     0.00492,
+     0.00925
+    ],
+    "orgs_closing": 152,
+    "orgs_over_alpha": 2,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.3818,
+    "tp_closed_never_audited": 312,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0221,
+    "pre_top_sig_share_median": 0.5545454545454546,
+    "risk_closed_seen_sig": 0.00338,
+    "risk_closed_unseen_sig": 0.03737,
+    "closed_unseen_share": 0.1034
+   },
+   "n 1000+": {
+    "orgs": 128,
+    "incidents": 382069,
+    "switched_on": 107,
+    "share_on": 0.8359,
+    "labels_to_on_median": 369.0,
+    "labels_to_on_q25_q75": [
+     243.5,
+     668.0
+    ],
+    "day_on_median": 4.0,
+    "cert_j_counts": {
+     "1": 14,
+     "2": 12,
+     "3": 81
+    },
+    "closed": 240439,
+    "closed_share_all": 0.6293,
+    "closed_share_after_on": 0.9196,
+    "tp_closed": 1240,
+    "risk_pooled": 0.00516,
+    "risk_org_ci": [
+     0.00295,
+     0.00746
+    ],
+    "orgs_closing": 107,
+    "orgs_over_alpha": 3,
+    "orgs_sig_over_alpha": 2,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.6293,
+    "tp_closed_never_audited": 1240,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0237,
+    "pre_top_sig_share_median": 0.6068249258160238,
+    "risk_closed_seen_sig": 0.00409,
+    "risk_closed_unseen_sig": 0.01423,
+    "closed_unseen_share": 0.1052
+   },
+   "n 300+": {
+    "orgs": 350,
+    "incidents": 500662,
+    "switched_on": 260,
+    "share_on": 0.7429,
+    "labels_to_on_median": 241.5,
+    "labels_to_on_q25_q75": [
+     166.75,
+     381.25
+    ],
+    "day_on_median": 5.0,
+    "cert_j_counts": {
+     "1": 40,
+     "2": 29,
+     "3": 191
+    },
+    "closed": 285713,
+    "closed_share_all": 0.5707,
+    "closed_share_after_on": 0.9185,
+    "tp_closed": 1552,
+    "risk_pooled": 0.00543,
+    "risk_org_ci": [
+     0.00353,
+     0.00769
+    ],
+    "orgs_closing": 259,
+    "orgs_over_alpha": 5,
+    "orgs_sig_over_alpha": 2,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.5707,
+    "tp_closed_never_audited": 1552,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0235,
+    "pre_top_sig_share_median": 0.577783332738159,
+    "risk_closed_seen_sig": 0.00398,
+    "risk_closed_unseen_sig": 0.01785,
+    "closed_unseen_share": 0.1049
+   },
+   "n 0+": {
+    "orgs": 5232,
+    "incidents": 636397,
+    "switched_on": 417,
+    "share_on": 0.0797,
+    "labels_to_on_median": 181.0,
+    "labels_to_on_q25_q75": [
+     130.0,
+     278.0
+    ],
+    "day_on_median": 7.0,
+    "cert_j_counts": {
+     "1": 61,
+     "2": 50,
+     "3": 306
+    },
+    "closed": 291976,
+    "closed_share_all": 0.4588,
+    "closed_share_after_on": 0.9196,
+    "tp_closed": 1602,
+    "risk_pooled": 0.00549,
+    "risk_org_ci": [
+     0.00365,
+     0.00729
+    ],
+    "orgs_closing": 397,
+    "orgs_over_alpha": 15,
+    "orgs_sig_over_alpha": 3,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.4588,
+    "tp_closed_never_audited": 1602,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0234,
+    "pre_top_sig_share_median": 0.5620915032679739,
+    "risk_closed_seen_sig": 0.004,
+    "risk_closed_unseen_sig": 0.01823,
+    "closed_unseen_share": 0.1045
+   }
+  },
+  "a0.05_betting_eps0.0_open_s0_c0.9": {
+   "n 0-99": {
+    "orgs": 4452,
+    "incidents": 63180,
+    "switched_on": 74,
+    "share_on": 0.0166,
+    "labels_to_on_median": 68.0,
+    "labels_to_on_q25_q75": [
+     62.25,
+     75.0
+    ],
+    "day_on_median": 13.0,
+    "cert_j_counts": {
+     "1": 13,
+     "2": 6,
+     "3": 55
+    },
+    "closed": 744,
+    "closed_share_all": 0.0118,
+    "closed_share_after_on": 0.9713,
+    "tp_closed": 6,
+    "risk_pooled": 0.00806,
+    "risk_org_ci": [
+     0.0011,
+     0.01774
+    ],
+    "orgs_closing": 59,
+    "orgs_over_alpha": 4,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.0118,
+    "tp_closed_never_audited": 6,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0108,
+    "pre_top_sig_share_median": 0.7398202009518773,
+    "risk_closed_seen_sig": 0.00594,
+    "risk_closed_unseen_sig": 0.02817,
+    "closed_unseen_share": 0.0954
+   },
+   "n 100-299": {
+    "orgs": 430,
+    "incidents": 72555,
+    "switched_on": 208,
+    "share_on": 0.4837,
+    "labels_to_on_median": 88.0,
+    "labels_to_on_q25_q75": [
+     74.0,
+     117.5
+    ],
+    "day_on_median": 10.0,
+    "cert_j_counts": {
+     "1": 40,
+     "2": 33,
+     "3": 135
+    },
+    "closed": 13725,
+    "closed_share_all": 0.1892,
+    "closed_share_after_on": 0.9374,
+    "tp_closed": 156,
+    "risk_pooled": 0.01137,
+    "risk_org_ci": [
+     0.00684,
+     0.01774
+    ],
+    "orgs_closing": 203,
+    "orgs_over_alpha": 13,
+    "orgs_sig_over_alpha": 3,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.1892,
+    "tp_closed_never_audited": 156,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0265,
+    "pre_top_sig_share_median": 0.5617039586919106,
+    "risk_closed_seen_sig": 0.00844,
+    "risk_closed_unseen_sig": 0.03469,
+    "closed_unseen_share": 0.1113
+   },
+   "n 300-999": {
+    "orgs": 222,
+    "incidents": 118593,
+    "switched_on": 160,
+    "share_on": 0.7207,
+    "labels_to_on_median": 150.5,
+    "labels_to_on_q25_q75": [
+     103.0,
+     220.0
+    ],
+    "day_on_median": 5.0,
+    "cert_j_counts": {
+     "1": 31,
+     "2": 22,
+     "3": 107
+    },
+    "closed": 52168,
+    "closed_share_all": 0.4399,
+    "closed_share_after_on": 0.8889,
+    "tp_closed": 451,
+    "risk_pooled": 0.00865,
+    "risk_org_ci": [
+     0.00603,
+     0.01171
+    ],
+    "orgs_closing": 159,
+    "orgs_over_alpha": 6,
+    "orgs_sig_over_alpha": 3,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.4399,
+    "tp_closed_never_audited": 451,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0215,
+    "pre_top_sig_share_median": 0.5755744079179923,
+    "risk_closed_seen_sig": 0.00363,
+    "risk_closed_unseen_sig": 0.04227,
+    "closed_unseen_share": 0.1297
+   },
+   "n 1000+": {
+    "orgs": 128,
+    "incidents": 382069,
+    "switched_on": 112,
+    "share_on": 0.875,
+    "labels_to_on_median": 354.0,
+    "labels_to_on_q25_q75": [
+     222.75,
+     623.0
+    ],
+    "day_on_median": 4.0,
+    "cert_j_counts": {
+     "1": 16,
+     "2": 16,
+     "3": 80
+    },
+    "closed": 242346,
+    "closed_share_all": 0.6343,
+    "closed_share_after_on": 0.9195,
+    "tp_closed": 1241,
+    "risk_pooled": 0.00512,
+    "risk_org_ci": [
+     0.00288,
+     0.00746
+    ],
+    "orgs_closing": 112,
+    "orgs_over_alpha": 4,
+    "orgs_sig_over_alpha": 4,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.6343,
+    "tp_closed_never_audited": 1241,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0236,
+    "pre_top_sig_share_median": 0.6223945700945913,
+    "risk_closed_seen_sig": 0.00368,
+    "risk_closed_unseen_sig": 0.01555,
+    "closed_unseen_share": 0.1216
+   },
+   "n 300+": {
+    "orgs": 350,
+    "incidents": 500662,
+    "switched_on": 272,
+    "share_on": 0.7771,
+    "labels_to_on_median": 201.5,
+    "labels_to_on_q25_q75": [
+     123.5,
+     351.5
+    ],
+    "day_on_median": 4.0,
+    "cert_j_counts": {
+     "1": 47,
+     "2": 38,
+     "3": 187
+    },
+    "closed": 294514,
+    "closed_share_all": 0.5882,
+    "closed_share_after_on": 0.914,
+    "tp_closed": 1692,
+    "risk_pooled": 0.00575,
+    "risk_org_ci": [
+     0.00386,
+     0.00798
+    ],
+    "orgs_closing": 271,
+    "orgs_over_alpha": 10,
+    "orgs_sig_over_alpha": 7,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.5882,
+    "tp_closed_never_audited": 1692,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0232,
+    "pre_top_sig_share_median": 0.6013698630136985,
+    "risk_closed_seen_sig": 0.00367,
+    "risk_closed_unseen_sig": 0.02054,
+    "closed_unseen_share": 0.123
+   },
+   "n 0+": {
+    "orgs": 5232,
+    "incidents": 636397,
+    "switched_on": 554,
+    "share_on": 0.1059,
+    "labels_to_on_median": 110.0,
+    "labels_to_on_q25_q75": [
+     77.0,
+     211.0
+    ],
+    "day_on_median": 7.0,
+    "cert_j_counts": {
+     "1": 100,
+     "2": 77,
+     "3": 377
+    },
+    "closed": 308983,
+    "closed_share_all": 0.4855,
+    "closed_share_after_on": 0.9151,
+    "tp_closed": 1854,
+    "risk_pooled": 0.006,
+    "risk_org_ci": [
+     0.00418,
+     0.0079
+    ],
+    "orgs_closing": 533,
+    "orgs_over_alpha": 27,
+    "orgs_sig_over_alpha": 10,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.4855,
+    "tp_closed_never_audited": 1854,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0233,
+    "pre_top_sig_share_median": 0.604212373848179,
+    "risk_closed_seen_sig": 0.00389,
+    "risk_closed_unseen_sig": 0.02112,
+    "closed_unseen_share": 0.1224
+   }
+  },
+  "a0.05_peeking_eps0.0_open_s0_c0.5": {
+   "n 0-99": {
+    "orgs": 4452,
+    "incidents": 63180,
+    "switched_on": 94,
+    "share_on": 0.0211,
+    "labels_to_on_median": 60.0,
+    "labels_to_on_q25_q75": [
+     56.0,
+     69.75
+    ],
+    "day_on_median": 13.0,
+    "cert_j_counts": {
+     "1": 15,
+     "2": 5,
+     "3": 74
+    },
+    "closed": 1084,
+    "closed_share_all": 0.0172,
+    "closed_share_after_on": 0.9653,
+    "tp_closed": 12,
+    "risk_pooled": 0.01107,
+    "risk_org_ci": [
+     0.00389,
+     0.0207
+    ],
+    "orgs_closing": 81,
+    "orgs_over_alpha": 6,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.0172,
+    "tp_closed_never_audited": 12,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0157,
+    "pre_top_sig_share_median": 0.7571929824561403,
+    "risk_closed_seen_sig": 0.00612,
+    "risk_closed_unseen_sig": 0.05825,
+    "closed_unseen_share": 0.095
+   },
+   "n 100-299": {
+    "orgs": 430,
+    "incidents": 72555,
+    "switched_on": 225,
+    "share_on": 0.5233,
+    "labels_to_on_median": 85.0,
+    "labels_to_on_q25_q75": [
+     70.0,
+     115.0
+    ],
+    "day_on_median": 9.0,
+    "cert_j_counts": {
+     "1": 34,
+     "2": 29,
+     "3": 162
+    },
+    "closed": 15646,
+    "closed_share_all": 0.2156,
+    "closed_share_after_on": 0.938,
+    "tp_closed": 207,
+    "risk_pooled": 0.01323,
+    "risk_org_ci": [
+     0.00779,
+     0.02169
+    ],
+    "orgs_closing": 220,
+    "orgs_over_alpha": 18,
+    "orgs_sig_over_alpha": 3,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.2156,
+    "tp_closed_never_audited": 207,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.027,
+    "pre_top_sig_share_median": 0.5510204081632653,
+    "risk_closed_seen_sig": 0.00928,
+    "risk_closed_unseen_sig": 0.0409,
+    "closed_unseen_share": 0.125
+   },
+   "n 300-999": {
+    "orgs": 222,
+    "incidents": 118593,
+    "switched_on": 163,
+    "share_on": 0.7342,
+    "labels_to_on_median": 146.0,
+    "labels_to_on_q25_q75": [
+     102.5,
+     219.0
+    ],
+    "day_on_median": 5.0,
+    "cert_j_counts": {
+     "1": 31,
+     "2": 19,
+     "3": 113
+    },
+    "closed": 53742,
+    "closed_share_all": 0.4532,
+    "closed_share_after_on": 0.8885,
+    "tp_closed": 442,
+    "risk_pooled": 0.00822,
+    "risk_org_ci": [
+     0.00572,
+     0.01081
+    ],
+    "orgs_closing": 162,
+    "orgs_over_alpha": 5,
+    "orgs_sig_over_alpha": 3,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.4532,
+    "tp_closed_never_audited": 442,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0221,
+    "pre_top_sig_share_median": 0.5739130434782609,
+    "risk_closed_seen_sig": 0.00405,
+    "risk_closed_unseen_sig": 0.03702,
+    "closed_unseen_share": 0.1267
+   },
+   "n 1000+": {
+    "orgs": 128,
+    "incidents": 382069,
+    "switched_on": 113,
+    "share_on": 0.8828,
+    "labels_to_on_median": 345.0,
+    "labels_to_on_q25_q75": [
+     194.0,
+     588.0
+    ],
+    "day_on_median": 4.0,
+    "cert_j_counts": {
+     "1": 13,
+     "2": 15,
+     "3": 85
+    },
+    "closed": 245977,
+    "closed_share_all": 0.6438,
+    "closed_share_after_on": 0.8987,
+    "tp_closed": 1422,
+    "risk_pooled": 0.00578,
+    "risk_org_ci": [
+     0.00353,
+     0.00809
+    ],
+    "orgs_closing": 113,
+    "orgs_over_alpha": 4,
+    "orgs_sig_over_alpha": 4,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.6438,
+    "tp_closed_never_audited": 1422,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0236,
+    "pre_top_sig_share_median": 0.630188679245283,
+    "risk_closed_seen_sig": 0.00422,
+    "risk_closed_unseen_sig": 0.01617,
+    "closed_unseen_share": 0.1305
+   },
+   "n 300+": {
+    "orgs": 350,
+    "incidents": 500662,
+    "switched_on": 276,
+    "share_on": 0.7886,
+    "labels_to_on_median": 192.0,
+    "labels_to_on_q25_q75": [
+     120.0,
+     330.0
+    ],
+    "day_on_median": 4.0,
+    "cert_j_counts": {
+     "1": 44,
+     "2": 34,
+     "3": 198
+    },
+    "closed": 299719,
+    "closed_share_all": 0.5986,
+    "closed_share_after_on": 0.8969,
+    "tp_closed": 1864,
+    "risk_pooled": 0.00622,
+    "risk_org_ci": [
+     0.00432,
+     0.00853
+    ],
+    "orgs_closing": 275,
+    "orgs_over_alpha": 9,
+    "orgs_sig_over_alpha": 7,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.5986,
+    "tp_closed_never_audited": 1864,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0233,
+    "pre_top_sig_share_median": 0.6032566554665288,
+    "risk_closed_seen_sig": 0.00419,
+    "risk_closed_unseen_sig": 0.01982,
+    "closed_unseen_share": 0.1298
+   },
+   "n 0+": {
+    "orgs": 5232,
+    "incidents": 636397,
+    "switched_on": 595,
+    "share_on": 0.1137,
+    "labels_to_on_median": 103.0,
+    "labels_to_on_q25_q75": [
+     72.0,
+     187.5
+    ],
+    "day_on_median": 7.0,
+    "cert_j_counts": {
+     "1": 93,
+     "2": 68,
+     "3": 434
+    },
+    "closed": 316449,
+    "closed_share_all": 0.4973,
+    "closed_share_after_on": 0.899,
+    "tp_closed": 2083,
+    "risk_pooled": 0.00658,
+    "risk_org_ci": [
+     0.00468,
+     0.00857
+    ],
+    "orgs_closing": 576,
+    "orgs_over_alpha": 33,
+    "orgs_sig_over_alpha": 10,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.4973,
+    "tp_closed_never_audited": 2083,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0235,
+    "pre_top_sig_share_median": 0.6068249258160238,
+    "risk_closed_seen_sig": 0.00445,
+    "risk_closed_unseen_sig": 0.02093,
+    "closed_unseen_share": 0.1294
+   }
+  },
+  "a0.05_bonferroni_eps0.0_open_s0_c0.5": {
+   "n 0-99": {
+    "orgs": 4452,
+    "incidents": 63180,
+    "switched_on": 0,
+    "share_on": 0.0,
+    "labels_to_on_median": null,
+    "labels_to_on_q25_q75": null,
+    "day_on_median": null,
+    "cert_j_counts": {},
+    "closed": 0,
+    "closed_share_all": 0.0,
+    "closed_share_after_on": null,
+    "tp_closed": 0,
+    "risk_pooled": null,
+    "risk_org_ci": null,
+    "orgs_closing": 0,
+    "orgs_over_alpha": 0,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.0,
+    "tp_closed_never_audited": 0,
+    "audit_ceiling_median": null,
+    "audit_ceiling_share_ge1": null,
+    "multi_share_closed": 0.0,
+    "pre_top_sig_share_median": null,
+    "risk_closed_seen_sig": null,
+    "risk_closed_unseen_sig": null,
+    "closed_unseen_share": null
+   },
+   "n 100-299": {
+    "orgs": 430,
+    "incidents": 72555,
+    "switched_on": 121,
+    "share_on": 0.2814,
+    "labels_to_on_median": 139.0,
+    "labels_to_on_q25_q75": [
+     127.0,
+     167.0
+    ],
+    "day_on_median": 12.0,
+    "cert_j_counts": {
+     "1": 20,
+     "2": 11,
+     "3": 90
+    },
+    "closed": 4495,
+    "closed_share_all": 0.062,
+    "closed_share_after_on": 0.9742,
+    "tp_closed": 37,
+    "risk_pooled": 0.00823,
+    "risk_org_ci": [
+     0.00397,
+     0.01354
+    ],
+    "orgs_closing": 112,
+    "orgs_over_alpha": 6,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.062,
+    "tp_closed_never_audited": 37,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0198,
+    "pre_top_sig_share_median": 0.5289256198347108,
+    "risk_closed_seen_sig": 0.00538,
+    "risk_closed_unseen_sig": 0.03686,
+    "closed_unseen_share": 0.0905
+   },
+   "n 300-999": {
+    "orgs": 222,
+    "incidents": 118593,
+    "switched_on": 151,
+    "share_on": 0.6802,
+    "labels_to_on_median": 212.0,
+    "labels_to_on_q25_q75": [
+     158.0,
+     293.0
+    ],
+    "day_on_median": 7.0,
+    "cert_j_counts": {
+     "1": 30,
+     "2": 18,
+     "3": 103
+    },
+    "closed": 42272,
+    "closed_share_all": 0.3564,
+    "closed_share_after_on": 0.9196,
+    "tp_closed": 258,
+    "risk_pooled": 0.0061,
+    "risk_org_ci": [
+     0.00414,
+     0.00845
+    ],
+    "orgs_closing": 150,
+    "orgs_over_alpha": 2,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.3564,
+    "tp_closed_never_audited": 258,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0222,
+    "pre_top_sig_share_median": 0.548728813559322,
+    "risk_closed_seen_sig": 0.00302,
+    "risk_closed_unseen_sig": 0.03635,
+    "closed_unseen_share": 0.0924
+   },
+   "n 1000+": {
+    "orgs": 128,
+    "incidents": 382069,
+    "switched_on": 105,
+    "share_on": 0.8203,
+    "labels_to_on_median": 394.0,
+    "labels_to_on_q25_q75": [
+     282.0,
+     653.0
+    ],
+    "day_on_median": 4.0,
+    "cert_j_counts": {
+     "1": 18,
+     "2": 10,
+     "3": 77
+    },
+    "closed": 236065,
+    "closed_share_all": 0.6179,
+    "closed_share_after_on": 0.9385,
+    "tp_closed": 1075,
+    "risk_pooled": 0.00455,
+    "risk_org_ci": [
+     0.00248,
+     0.00683
+    ],
+    "orgs_closing": 105,
+    "orgs_over_alpha": 3,
+    "orgs_sig_over_alpha": 1,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.6179,
+    "tp_closed_never_audited": 1075,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0238,
+    "pre_top_sig_share_median": 0.6059113300492611,
+    "risk_closed_seen_sig": 0.00377,
+    "risk_closed_unseen_sig": 0.01226,
+    "closed_unseen_share": 0.0926
+   },
+   "n 300+": {
+    "orgs": 350,
+    "incidents": 500662,
+    "switched_on": 256,
+    "share_on": 0.7314,
+    "labels_to_on_median": 265.5,
+    "labels_to_on_q25_q75": [
+     184.0,
+     401.75
+    ],
+    "day_on_median": 5.0,
+    "cert_j_counts": {
+     "1": 48,
+     "2": 28,
+     "3": 180
+    },
+    "closed": 278337,
+    "closed_share_all": 0.5559,
+    "closed_share_after_on": 0.9356,
+    "tp_closed": 1333,
+    "risk_pooled": 0.00479,
+    "risk_org_ci": [
+     0.00294,
+     0.00693
+    ],
+    "orgs_closing": 255,
+    "orgs_over_alpha": 5,
+    "orgs_sig_over_alpha": 1,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.5559,
+    "tp_closed_never_audited": 1333,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0235,
+    "pre_top_sig_share_median": 0.5747728860936407,
+    "risk_closed_seen_sig": 0.00365,
+    "risk_closed_unseen_sig": 0.01591,
+    "closed_unseen_share": 0.0926
+   },
+   "n 0+": {
+    "orgs": 5232,
+    "incidents": 636397,
+    "switched_on": 377,
+    "share_on": 0.0721,
+    "labels_to_on_median": 204.0,
+    "labels_to_on_q25_q75": [
+     143.0,
+     332.0
+    ],
+    "day_on_median": 7.0,
+    "cert_j_counts": {
+     "1": 68,
+     "2": 39,
+     "3": 270
+    },
+    "closed": 282832,
+    "closed_share_all": 0.4444,
+    "closed_share_after_on": 0.9362,
+    "tp_closed": 1370,
+    "risk_pooled": 0.00484,
+    "risk_org_ci": [
+     0.00299,
+     0.00659
+    ],
+    "orgs_closing": 367,
+    "orgs_over_alpha": 11,
+    "orgs_sig_over_alpha": 1,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.4444,
+    "tp_closed_never_audited": 1370,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0235,
+    "pre_top_sig_share_median": 0.5497382198952879,
+    "risk_closed_seen_sig": 0.00368,
+    "risk_closed_unseen_sig": 0.01624,
+    "closed_unseen_share": 0.0926
+   }
+  },
+  "a0.05_fixed_eps0.0_open_s0_c0.5": {
+   "n 0-99": {
+    "orgs": 4452,
+    "incidents": 63180,
+    "switched_on": 0,
+    "share_on": 0.0,
+    "labels_to_on_median": null,
+    "labels_to_on_q25_q75": null,
+    "day_on_median": null,
+    "cert_j_counts": {},
+    "closed": 0,
+    "closed_share_all": 0.0,
+    "closed_share_after_on": null,
+    "tp_closed": 0,
+    "risk_pooled": null,
+    "risk_org_ci": null,
+    "orgs_closing": 0,
+    "orgs_over_alpha": 0,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.0,
+    "tp_closed_never_audited": 0,
+    "audit_ceiling_median": null,
+    "audit_ceiling_share_ge1": null,
+    "multi_share_closed": 0.0,
+    "pre_top_sig_share_median": null,
+    "risk_closed_seen_sig": null,
+    "risk_closed_unseen_sig": null,
+    "closed_unseen_share": null
+   },
+   "n 100-299": {
+    "orgs": 430,
+    "incidents": 72555,
+    "switched_on": 161,
+    "share_on": 0.3744,
+    "labels_to_on_median": 125.0,
+    "labels_to_on_q25_q75": [
+     113.0,
+     143.0
+    ],
+    "day_on_median": 12.0,
+    "cert_j_counts": {
+     "1": 12,
+     "2": 9,
+     "3": 140
+    },
+    "closed": 6943,
+    "closed_share_all": 0.0957,
+    "closed_share_after_on": 0.9622,
+    "tp_closed": 65,
+    "risk_pooled": 0.00936,
+    "risk_org_ci": [
+     0.00582,
+     0.01326
+    ],
+    "orgs_closing": 141,
+    "orgs_over_alpha": 9,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.0957,
+    "tp_closed_never_audited": 65,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0228,
+    "pre_top_sig_share_median": 0.5341614906832298,
+    "risk_closed_seen_sig": 0.00524,
+    "risk_closed_unseen_sig": 0.04954,
+    "closed_unseen_share": 0.093
+   },
+   "n 300-999": {
+    "orgs": 222,
+    "incidents": 118593,
+    "switched_on": 146,
+    "share_on": 0.6577,
+    "labels_to_on_median": 181.0,
+    "labels_to_on_q25_q75": [
+     145.25,
+     245.75
+    ],
+    "day_on_median": 6.0,
+    "cert_j_counts": {
+     "1": 15,
+     "2": 12,
+     "3": 119
+    },
+    "closed": 44203,
+    "closed_share_all": 0.3727,
+    "closed_share_after_on": 0.9174,
+    "tp_closed": 433,
+    "risk_pooled": 0.0098,
+    "risk_org_ci": [
+     0.00648,
+     0.0133
+    ],
+    "orgs_closing": 145,
+    "orgs_over_alpha": 6,
+    "orgs_sig_over_alpha": 4,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.3727,
+    "tp_closed_never_audited": 433,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0228,
+    "pre_top_sig_share_median": 0.5450473292765382,
+    "risk_closed_seen_sig": 0.00403,
+    "risk_closed_unseen_sig": 0.06008,
+    "closed_unseen_share": 0.1028
+   },
+   "n 1000+": {
+    "orgs": 128,
+    "incidents": 382069,
+    "switched_on": 105,
+    "share_on": 0.8203,
+    "labels_to_on_median": 351.0,
+    "labels_to_on_q25_q75": [
+     234.0,
+     588.0
+    ],
+    "day_on_median": 4.0,
+    "cert_j_counts": {
+     "1": 8,
+     "2": 12,
+     "3": 85
+    },
+    "closed": 240795,
+    "closed_share_all": 0.6302,
+    "closed_share_after_on": 0.9454,
+    "tp_closed": 1274,
+    "risk_pooled": 0.00529,
+    "risk_org_ci": [
+     0.00316,
+     0.00763
+    ],
+    "orgs_closing": 105,
+    "orgs_over_alpha": 3,
+    "orgs_sig_over_alpha": 2,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.6302,
+    "tp_closed_never_audited": 1274,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0237,
+    "pre_top_sig_share_median": 0.6049046321525886,
+    "risk_closed_seen_sig": 0.00391,
+    "risk_closed_unseen_sig": 0.01691,
+    "closed_unseen_share": 0.1061
+   },
+   "n 300+": {
+    "orgs": 350,
+    "incidents": 500662,
+    "switched_on": 251,
+    "share_on": 0.7171,
+    "labels_to_on_median": 229.0,
+    "labels_to_on_q25_q75": [
+     161.5,
+     350.5
+    ],
+    "day_on_median": 5.0,
+    "cert_j_counts": {
+     "1": 23,
+     "2": 24,
+     "3": 204
+    },
+    "closed": 284998,
+    "closed_share_all": 0.5692,
+    "closed_share_after_on": 0.941,
+    "tp_closed": 1707,
+    "risk_pooled": 0.00599,
+    "risk_org_ci": [
+     0.00414,
+     0.00832
+    ],
+    "orgs_closing": 250,
+    "orgs_over_alpha": 9,
+    "orgs_sig_over_alpha": 6,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.5692,
+    "tp_closed_never_audited": 1707,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0236,
+    "pre_top_sig_share_median": 0.5663716814159292,
+    "risk_closed_seen_sig": 0.00393,
+    "risk_closed_unseen_sig": 0.02343,
+    "closed_unseen_share": 0.1056
+   },
+   "n 0+": {
+    "orgs": 5232,
+    "incidents": 636397,
+    "switched_on": 412,
+    "share_on": 0.0787,
+    "labels_to_on_median": 165.0,
+    "labels_to_on_q25_q75": [
+     127.0,
+     255.25
+    ],
+    "day_on_median": 7.0,
+    "cert_j_counts": {
+     "1": 35,
+     "2": 33,
+     "3": 344
+    },
+    "closed": 291941,
+    "closed_share_all": 0.4587,
+    "closed_share_after_on": 0.9415,
+    "tp_closed": 1772,
+    "risk_pooled": 0.00607,
+    "risk_org_ci": [
+     0.00415,
+     0.00807
+    ],
+    "orgs_closing": 391,
+    "orgs_over_alpha": 18,
+    "orgs_sig_over_alpha": 6,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.4587,
+    "tp_closed_never_audited": 1772,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0236,
+    "pre_top_sig_share_median": 0.5494534995206136,
+    "risk_closed_seen_sig": 0.00396,
+    "risk_closed_unseen_sig": 0.02398,
+    "closed_unseen_share": 0.1053
+   }
+  },
+  "a0.05_betting_eps0.0_open_s0_c0.5_pastpool": {
+   "n 0-99": {
+    "orgs": 4452,
+    "incidents": 63180,
+    "switched_on": 0,
+    "share_on": 0.0,
+    "labels_to_on_median": null,
+    "labels_to_on_q25_q75": null,
+    "day_on_median": null,
+    "cert_j_counts": {},
+    "closed": 0,
+    "closed_share_all": 0.0,
+    "closed_share_after_on": null,
+    "tp_closed": 0,
+    "risk_pooled": null,
+    "risk_org_ci": null,
+    "orgs_closing": 0,
+    "orgs_over_alpha": 0,
+    "orgs_sig_over_alpha": 0,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.0,
+    "tp_closed_never_audited": 0,
+    "audit_ceiling_median": null,
+    "audit_ceiling_share_ge1": null,
+    "multi_share_closed": 0.0,
+    "pre_top_sig_share_median": null,
+    "risk_closed_seen_sig": null,
+    "risk_closed_unseen_sig": null,
+    "closed_unseen_share": null
+   },
+   "n 100-299": {
+    "orgs": 430,
+    "incidents": 72555,
+    "switched_on": 154,
+    "share_on": 0.3581,
+    "labels_to_on_median": 127.0,
+    "labels_to_on_q25_q75": [
+     114.0,
+     158.0
+    ],
+    "day_on_median": 12.0,
+    "cert_j_counts": {
+     "1": 24,
+     "2": 17,
+     "3": 113
+    },
+    "closed": 6114,
+    "closed_share_all": 0.0843,
+    "closed_share_after_on": 0.9631,
+    "tp_closed": 52,
+    "risk_pooled": 0.00851,
+    "risk_org_ci": [
+     0.00462,
+     0.01317
+    ],
+    "orgs_closing": 138,
+    "orgs_over_alpha": 9,
+    "orgs_sig_over_alpha": 1,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.0843,
+    "tp_closed_never_audited": 52,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0221,
+    "pre_top_sig_share_median": 0.5332499478840942,
+    "risk_closed_seen_sig": 0.00524,
+    "risk_closed_unseen_sig": 0.03966,
+    "closed_unseen_share": 0.0949
+   },
+   "n 300-999": {
+    "orgs": 222,
+    "incidents": 118593,
+    "switched_on": 155,
+    "share_on": 0.6982,
+    "labels_to_on_median": 208.0,
+    "labels_to_on_q25_q75": [
+     151.5,
+     280.0
+    ],
+    "day_on_median": 6.0,
+    "cert_j_counts": {
+     "1": 22,
+     "2": 19,
+     "3": 114
+    },
+    "closed": 45185,
+    "closed_share_all": 0.381,
+    "closed_share_after_on": 0.924,
+    "tp_closed": 339,
+    "risk_pooled": 0.0075,
+    "risk_org_ci": [
+     0.00516,
+     0.01037
+    ],
+    "orgs_closing": 154,
+    "orgs_over_alpha": 3,
+    "orgs_sig_over_alpha": 1,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.381,
+    "tp_closed_never_audited": 339,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0221,
+    "pre_top_sig_share_median": 0.5520833333333334,
+    "risk_closed_seen_sig": 0.00402,
+    "risk_closed_unseen_sig": 0.03809,
+    "closed_unseen_share": 0.1023
+   },
+   "n 1000+": {
+    "orgs": 128,
+    "incidents": 382069,
+    "switched_on": 106,
+    "share_on": 0.8281,
+    "labels_to_on_median": 366.5,
+    "labels_to_on_q25_q75": [
+     240.75,
+     688.25
+    ],
+    "day_on_median": 4.0,
+    "cert_j_counts": {
+     "1": 15,
+     "2": 14,
+     "3": 77
+    },
+    "closed": 238401,
+    "closed_share_all": 0.624,
+    "closed_share_after_on": 0.9151,
+    "tp_closed": 1243,
+    "risk_pooled": 0.00521,
+    "risk_org_ci": [
+     0.003,
+     0.00753
+    ],
+    "orgs_closing": 106,
+    "orgs_over_alpha": 4,
+    "orgs_sig_over_alpha": 2,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.624,
+    "tp_closed_never_audited": 1243,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0235,
+    "pre_top_sig_share_median": 0.6374185136897002,
+    "risk_closed_seen_sig": 0.00407,
+    "risk_closed_unseen_sig": 0.01483,
+    "closed_unseen_share": 0.1066
+   },
+   "n 300+": {
+    "orgs": 350,
+    "incidents": 500662,
+    "switched_on": 261,
+    "share_on": 0.7457,
+    "labels_to_on_median": 242.0,
+    "labels_to_on_q25_q75": [
+     166.0,
+     388.0
+    ],
+    "day_on_median": 5.0,
+    "cert_j_counts": {
+     "1": 37,
+     "2": 33,
+     "3": 191
+    },
+    "closed": 283586,
+    "closed_share_all": 0.5664,
+    "closed_share_after_on": 0.9165,
+    "tp_closed": 1582,
+    "risk_pooled": 0.00558,
+    "risk_org_ci": [
+     0.00367,
+     0.0079
+    ],
+    "orgs_closing": 260,
+    "orgs_over_alpha": 7,
+    "orgs_sig_over_alpha": 3,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.5664,
+    "tp_closed_never_audited": 1582,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0233,
+    "pre_top_sig_share_median": 0.5885714285714285,
+    "risk_closed_seen_sig": 0.00406,
+    "risk_closed_unseen_sig": 0.01841,
+    "closed_unseen_share": 0.1059
+   },
+   "n 0+": {
+    "orgs": 5232,
+    "incidents": 636397,
+    "switched_on": 415,
+    "share_on": 0.0793,
+    "labels_to_on_median": 180.0,
+    "labels_to_on_q25_q75": [
+     130.5,
+     292.5
+    ],
+    "day_on_median": 7.0,
+    "cert_j_counts": {
+     "1": 61,
+     "2": 50,
+     "3": 304
+    },
+    "closed": 289700,
+    "closed_share_all": 0.4552,
+    "closed_share_after_on": 0.9175,
+    "tp_closed": 1634,
+    "risk_pooled": 0.00564,
+    "risk_org_ci": [
+     0.00372,
+     0.00756
+    ],
+    "orgs_closing": 398,
+    "orgs_over_alpha": 16,
+    "orgs_sig_over_alpha": 4,
+    "switched_off": 0,
+    "audits": 0,
+    "never_graded_share": 0.4552,
+    "tp_closed_never_audited": 1634,
+    "audit_ceiling_median": 0.0,
+    "audit_ceiling_share_ge1": 0.0,
+    "multi_share_closed": 0.0233,
+    "pre_top_sig_share_median": 0.5655172413793104,
+    "risk_closed_seen_sig": 0.00408,
+    "risk_closed_unseen_sig": 0.01881,
+    "closed_unseen_share": 0.1057
+   }
+  }
+ },
+ "matched": {
+  "0.01": {
+   "a0.01_betting_eps0.01_open_s0_c0.9": {
+    "orgs": 119,
+    "incidents": 160635,
+    "base_closed_share": 0.9586,
+    "other_closed_share": 0.9586,
+    "base_risk": 0.00144,
+    "other_risk": 0.00144,
+    "base_risk_ci": [
+     0.00046,
+     0.00324
+    ],
+    "other_risk_ci": [
+     0.00046,
+     0.00324
+    ],
+    "risk_diff_other_minus_base": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "closed_share_diff": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "orgs_over_alpha_other": 4,
+    "orgs_over_alpha_base": 4
+   },
+   "a0.01_betting_eps0.05_open_s0_c0.9": {
+    "orgs": 119,
+    "incidents": 160635,
+    "base_closed_share": 0.9586,
+    "other_closed_share": 0.9584,
+    "base_risk": 0.00144,
+    "other_risk": 0.00142,
+    "base_risk_ci": [
+     0.00046,
+     0.00324
+    ],
+    "other_risk_ci": [
+     0.00046,
+     0.00315
+    ],
+    "risk_diff_other_minus_base": [
+     -3e-05,
+     -9e-05,
+     0.0
+    ],
+    "closed_share_diff": [
+     -0.0002,
+     -0.0007,
+     0.0
+    ],
+    "orgs_over_alpha_other": 4,
+    "orgs_over_alpha_base": 4
+   },
+   "a0.01_global_eps0.0_open_s0_c0.9": {
+    "orgs": 119,
+    "incidents": 160635,
+    "base_closed_share": 0.9586,
+    "other_closed_share": 0.9655,
+    "base_risk": 0.00144,
+    "other_risk": 0.00153,
+    "base_risk_ci": [
+     0.00046,
+     0.00324
+    ],
+    "other_risk_ci": [
+     0.00055,
+     0.00336
+    ],
+    "risk_diff_other_minus_base": [
+     9e-05,
+     1e-05,
+     0.00021
+    ],
+    "closed_share_diff": [
+     0.0068,
+     0.0024,
+     0.0144
+    ],
+    "orgs_over_alpha_other": 5,
+    "orgs_over_alpha_base": 4
+   },
+   "a0.01_betting_eps0.0_closed_s0_c0.9": {
+    "orgs": 119,
+    "incidents": 160635,
+    "base_closed_share": 0.9586,
+    "other_closed_share": 0.9622,
+    "base_risk": 0.00144,
+    "other_risk": 0.00191,
+    "base_risk_ci": [
+     0.00046,
+     0.00324
+    ],
+    "other_risk_ci": [
+     0.00055,
+     0.00418
+    ],
+    "risk_diff_other_minus_base": [
+     0.00047,
+     2e-05,
+     0.00099
+    ],
+    "closed_share_diff": [
+     0.0035,
+     -0.0006,
+     0.0082
+    ],
+    "orgs_over_alpha_other": 4,
+    "orgs_over_alpha_base": 4
+   },
+   "a0.01_betting_eps0.01_closed_s0_c0.9": {
+    "orgs": 119,
+    "incidents": 160635,
+    "base_closed_share": 0.9586,
+    "other_closed_share": 0.9607,
+    "base_risk": 0.00144,
+    "other_risk": 0.00175,
+    "base_risk_ci": [
+     0.00046,
+     0.00324
+    ],
+    "other_risk_ci": [
+     0.00054,
+     0.00389
+    ],
+    "risk_diff_other_minus_base": [
+     0.00031,
+     2e-05,
+     0.00065
+    ],
+    "closed_share_diff": [
+     0.0021,
+     -0.0011,
+     0.0059
+    ],
+    "orgs_over_alpha_other": 4,
+    "orgs_over_alpha_base": 4
+   },
+   "a0.01_betting_eps0.05_closed_s0_c0.9": {
+    "orgs": 119,
+    "incidents": 160635,
+    "base_closed_share": 0.9586,
+    "other_closed_share": 0.9594,
+    "base_risk": 0.00144,
+    "other_risk": 0.0016,
+    "base_risk_ci": [
+     0.00046,
+     0.00324
+    ],
+    "other_risk_ci": [
+     0.00054,
+     0.0034
+    ],
+    "risk_diff_other_minus_base": [
+     0.00016,
+     -5e-05,
+     0.00038
+    ],
+    "closed_share_diff": [
+     0.0007,
+     -0.0016,
+     0.0031
+    ],
+    "orgs_over_alpha_other": 4,
+    "orgs_over_alpha_base": 4
+   },
+   "a0.01_global_eps0.0_closed_s0_c0.9": {
+    "orgs": 119,
+    "incidents": 160635,
+    "base_closed_share": 0.9586,
+    "other_closed_share": 0.9631,
+    "base_risk": 0.00144,
+    "other_risk": 0.00185,
+    "base_risk_ci": [
+     0.00046,
+     0.00324
+    ],
+    "other_risk_ci": [
+     0.0005,
+     0.00411
+    ],
+    "risk_diff_other_minus_base": [
+     0.00041,
+     -6e-05,
+     0.00094
+    ],
+    "closed_share_diff": [
+     0.0045,
+     -0.0029,
+     0.0133
+    ],
+    "orgs_over_alpha_other": 3,
+    "orgs_over_alpha_base": 4
+   },
+   "a0.01_betting_eps0.0_open_s1_c0.9": {
+    "orgs": 119,
+    "incidents": 160635,
+    "base_closed_share": 0.9586,
+    "other_closed_share": 0.9586,
+    "base_risk": 0.00144,
+    "other_risk": 0.00144,
+    "base_risk_ci": [
+     0.00046,
+     0.00324
+    ],
+    "other_risk_ci": [
+     0.00046,
+     0.00324
+    ],
+    "risk_diff_other_minus_base": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "closed_share_diff": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "orgs_over_alpha_other": 4,
+    "orgs_over_alpha_base": 4
+   },
+   "a0.01_betting_eps0.0_open_s2_c0.9": {
+    "orgs": 119,
+    "incidents": 160635,
+    "base_closed_share": 0.9586,
+    "other_closed_share": 0.9586,
+    "base_risk": 0.00144,
+    "other_risk": 0.00144,
+    "base_risk_ci": [
+     0.00046,
+     0.00324
+    ],
+    "other_risk_ci": [
+     0.00046,
+     0.00324
+    ],
+    "risk_diff_other_minus_base": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "closed_share_diff": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "orgs_over_alpha_other": 4,
+    "orgs_over_alpha_base": 4
+   },
+   "a0.01_betting_eps0.0_open_s0_c0.5": {
+    "orgs": 119,
+    "incidents": 160635,
+    "base_closed_share": 0.9586,
+    "other_closed_share": 0.8099,
+    "base_risk": 0.00144,
+    "other_risk": 0.00141,
+    "base_risk_ci": [
+     0.00046,
+     0.00324
+    ],
+    "other_risk_ci": [
+     0.00034,
+     0.00357
+    ],
+    "risk_diff_other_minus_base": [
+     -3e-05,
+     -0.0004,
+     0.00041
+    ],
+    "closed_share_diff": [
+     -0.1488,
+     -0.2083,
+     -0.1074
+    ],
+    "orgs_over_alpha_other": 1,
+    "orgs_over_alpha_base": 4
+   },
+   "a0.01_peeking_eps0.0_open_s0_c0.9": {
+    "orgs": 119,
+    "incidents": 160635,
+    "base_closed_share": 0.9586,
+    "other_closed_share": 0.9603,
+    "base_risk": 0.00144,
+    "other_risk": 0.00147,
+    "base_risk_ci": [
+     0.00046,
+     0.00324
+    ],
+    "other_risk_ci": [
+     0.00048,
+     0.00326
+    ],
+    "risk_diff_other_minus_base": [
+     2e-05,
+     -2e-05,
+     0.00011
+    ],
+    "closed_share_diff": [
+     0.0017,
+     -0.0027,
+     0.0075
+    ],
+    "orgs_over_alpha_other": 4,
+    "orgs_over_alpha_base": 4
+   },
+   "a0.01_bonferroni_eps0.0_open_s0_c0.9": {
+    "orgs": 119,
+    "incidents": 160635,
+    "base_closed_share": 0.9586,
+    "other_closed_share": 0.7776,
+    "base_risk": 0.00144,
+    "other_risk": 0.00144,
+    "base_risk_ci": [
+     0.00046,
+     0.00324
+    ],
+    "other_risk_ci": [
+     0.00032,
+     0.00372
+    ],
+    "risk_diff_other_minus_base": [
+     -0.0,
+     -0.0004,
+     0.00054
+    ],
+    "closed_share_diff": [
+     -0.1811,
+     -0.2488,
+     -0.1336
+    ],
+    "orgs_over_alpha_other": 1,
+    "orgs_over_alpha_base": 4
+   },
+   "a0.01_fixed_eps0.0_open_s0_c0.9": {
+    "orgs": 119,
+    "incidents": 160635,
+    "base_closed_share": 0.9586,
+    "other_closed_share": 0.8143,
+    "base_risk": 0.00144,
+    "other_risk": 0.00144,
+    "base_risk_ci": [
+     0.00046,
+     0.00324
+    ],
+    "other_risk_ci": [
+     0.00037,
+     0.00359
+    ],
+    "risk_diff_other_minus_base": [
+     -0.0,
+     -0.00037,
+     0.00042
+    ],
+    "closed_share_diff": [
+     -0.1443,
+     -0.2017,
+     -0.1041
+    ],
+    "orgs_over_alpha_other": 1,
+    "orgs_over_alpha_base": 4
+   }
+  },
+  "0.05": {
+   "a0.05_betting_eps0.01_open_s0_c0.5": {
+    "orgs": 399,
+    "incidents": 317583,
+    "base_closed_share": 0.9167,
+    "other_closed_share": 0.9167,
+    "base_risk": 0.00552,
+    "other_risk": 0.00552,
+    "base_risk_ci": [
+     0.00364,
+     0.00774
+    ],
+    "other_risk_ci": [
+     0.00364,
+     0.00774
+    ],
+    "risk_diff_other_minus_base": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "closed_share_diff": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "orgs_over_alpha_other": 15,
+    "orgs_over_alpha_base": 15
+   },
+   "a0.05_betting_eps0.05_open_s0_c0.5": {
+    "orgs": 399,
+    "incidents": 317583,
+    "base_closed_share": 0.9167,
+    "other_closed_share": 0.9167,
+    "base_risk": 0.00552,
+    "other_risk": 0.00552,
+    "base_risk_ci": [
+     0.00364,
+     0.00774
+    ],
+    "other_risk_ci": [
+     0.00364,
+     0.00774
+    ],
+    "risk_diff_other_minus_base": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "closed_share_diff": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "orgs_over_alpha_other": 15,
+    "orgs_over_alpha_base": 15
+   },
+   "a0.05_global_eps0.0_open_s0_c0.5": {
+    "orgs": 399,
+    "incidents": 317583,
+    "base_closed_share": 0.9167,
+    "other_closed_share": 0.9382,
+    "base_risk": 0.00552,
+    "other_risk": 0.00768,
+    "base_risk_ci": [
+     0.00364,
+     0.00774
+    ],
+    "other_risk_ci": [
+     0.00509,
+     0.01091
+    ],
+    "risk_diff_other_minus_base": [
+     0.00216,
+     0.00087,
+     0.00423
+    ],
+    "closed_share_diff": [
+     0.0215,
+     0.0104,
+     0.0357
+    ],
+    "orgs_over_alpha_other": 23,
+    "orgs_over_alpha_base": 15
+   },
+   "a0.05_betting_eps0.0_closed_s0_c0.5": {
+    "orgs": 399,
+    "incidents": 317583,
+    "base_closed_share": 0.9167,
+    "other_closed_share": 0.9182,
+    "base_risk": 0.00552,
+    "other_risk": 0.00788,
+    "base_risk_ci": [
+     0.00364,
+     0.00774
+    ],
+    "other_risk_ci": [
+     0.00503,
+     0.01132
+    ],
+    "risk_diff_other_minus_base": [
+     0.00236,
+     0.00084,
+     0.0048
+    ],
+    "closed_share_diff": [
+     0.0015,
+     -0.0006,
+     0.0042
+    ],
+    "orgs_over_alpha_other": 27,
+    "orgs_over_alpha_base": 15
+   },
+   "a0.05_betting_eps0.01_closed_s0_c0.5": {
+    "orgs": 399,
+    "incidents": 317583,
+    "base_closed_share": 0.9167,
+    "other_closed_share": 0.9181,
+    "base_risk": 0.00552,
+    "other_risk": 0.00774,
+    "base_risk_ci": [
+     0.00364,
+     0.00774
+    ],
+    "other_risk_ci": [
+     0.00497,
+     0.01105
+    ],
+    "risk_diff_other_minus_base": [
+     0.00223,
+     0.00084,
+     0.00446
+    ],
+    "closed_share_diff": [
+     0.0014,
+     -0.0007,
+     0.0038
+    ],
+    "orgs_over_alpha_other": 27,
+    "orgs_over_alpha_base": 15
+   },
+   "a0.05_betting_eps0.05_closed_s0_c0.5": {
+    "orgs": 399,
+    "incidents": 317583,
+    "base_closed_share": 0.9167,
+    "other_closed_share": 0.917,
+    "base_risk": 0.00552,
+    "other_risk": 0.00651,
+    "base_risk_ci": [
+     0.00364,
+     0.00774
+    ],
+    "other_risk_ci": [
+     0.00437,
+     0.00893
+    ],
+    "risk_diff_other_minus_base": [
+     0.00099,
+     0.00056,
+     0.00149
+    ],
+    "closed_share_diff": [
+     0.0003,
+     -0.0011,
+     0.0017
+    ],
+    "orgs_over_alpha_other": 26,
+    "orgs_over_alpha_base": 15
+   },
+   "a0.05_global_eps0.0_closed_s0_c0.5": {
+    "orgs": 399,
+    "incidents": 317583,
+    "base_closed_share": 0.9167,
+    "other_closed_share": 0.9433,
+    "base_risk": 0.00552,
+    "other_risk": 0.01614,
+    "base_risk_ci": [
+     0.00364,
+     0.00774
+    ],
+    "other_risk_ci": [
+     0.00919,
+     0.02613
+    ],
+    "risk_diff_other_minus_base": [
+     0.01063,
+     0.00411,
+     0.01997
+    ],
+    "closed_share_diff": [
+     0.0266,
+     0.0133,
+     0.0431
+    ],
+    "orgs_over_alpha_other": 41,
+    "orgs_over_alpha_base": 15
+   },
+   "a0.05_betting_eps0.0_open_s1_c0.5": {
+    "orgs": 399,
+    "incidents": 317583,
+    "base_closed_share": 0.9167,
+    "other_closed_share": 0.9195,
+    "base_risk": 0.00552,
+    "other_risk": 0.00566,
+    "base_risk_ci": [
+     0.00364,
+     0.00774
+    ],
+    "other_risk_ci": [
+     0.00374,
+     0.00789
+    ],
+    "risk_diff_other_minus_base": [
+     0.00015,
+     -3e-05,
+     0.00042
+    ],
+    "closed_share_diff": [
+     0.0027,
+     -0.0019,
+     0.0104
+    ],
+    "orgs_over_alpha_other": 15,
+    "orgs_over_alpha_base": 15
+   },
+   "a0.05_betting_eps0.0_open_s2_c0.5": {
+    "orgs": 399,
+    "incidents": 317583,
+    "base_closed_share": 0.9167,
+    "other_closed_share": 0.9185,
+    "base_risk": 0.00552,
+    "other_risk": 0.00549,
+    "base_risk_ci": [
+     0.00364,
+     0.00774
+    ],
+    "other_risk_ci": [
+     0.00363,
+     0.00772
+    ],
+    "risk_diff_other_minus_base": [
+     -3e-05,
+     -8e-05,
+     1e-05
+    ],
+    "closed_share_diff": [
+     0.0018,
+     -0.0021,
+     0.0092
+    ],
+    "orgs_over_alpha_other": 15,
+    "orgs_over_alpha_base": 15
+   },
+   "a0.05_betting_eps0.0_open_s0_c0.9": {
+    "orgs": 399,
+    "incidents": 317583,
+    "base_closed_share": 0.9167,
+    "other_closed_share": 0.9136,
+    "base_risk": 0.00552,
+    "other_risk": 0.00518,
+    "base_risk_ci": [
+     0.00364,
+     0.00774
+    ],
+    "other_risk_ci": [
+     0.00335,
+     0.00746
+    ],
+    "risk_diff_other_minus_base": [
+     -0.00033,
+     -0.00086,
+     9e-05
+    ],
+    "closed_share_diff": [
+     -0.0031,
+     -0.0128,
+     0.0062
+    ],
+    "orgs_over_alpha_other": 14,
+    "orgs_over_alpha_base": 15
+   },
+   "a0.05_peeking_eps0.0_open_s0_c0.5": {
+    "orgs": 399,
+    "incidents": 317583,
+    "base_closed_share": 0.9167,
+    "other_closed_share": 0.9203,
+    "base_risk": 0.00552,
+    "other_risk": 0.00571,
+    "base_risk_ci": [
+     0.00364,
+     0.00774
+    ],
+    "other_risk_ci": [
+     0.00383,
+     0.008
+    ],
+    "risk_diff_other_minus_base": [
+     0.0002,
+     -3e-05,
+     0.0005
+    ],
+    "closed_share_diff": [
+     0.0035,
+     -0.0021,
+     0.0111
+    ],
+    "orgs_over_alpha_other": 14,
+    "orgs_over_alpha_base": 15
+   },
+   "a0.05_bonferroni_eps0.0_open_s0_c0.5": {
+    "orgs": 399,
+    "incidents": 317583,
+    "base_closed_share": 0.9167,
+    "other_closed_share": 0.8906,
+    "base_risk": 0.00552,
+    "other_risk": 0.00484,
+    "base_risk_ci": [
+     0.00364,
+     0.00774
+    ],
+    "other_risk_ci": [
+     0.00303,
+     0.00695
+    ],
+    "risk_diff_other_minus_base": [
+     -0.00067,
+     -0.00143,
+     -0.00016
+    ],
+    "closed_share_diff": [
+     -0.0262,
+     -0.0373,
+     -0.0183
+    ],
+    "orgs_over_alpha_other": 11,
+    "orgs_over_alpha_base": 15
+   },
+   "a0.05_fixed_eps0.0_open_s0_c0.5": {
+    "orgs": 399,
+    "incidents": 317583,
+    "base_closed_share": 0.9167,
+    "other_closed_share": 0.9095,
+    "base_risk": 0.00552,
+    "other_risk": 0.00575,
+    "base_risk_ci": [
+     0.00364,
+     0.00774
+    ],
+    "other_risk_ci": [
+     0.00381,
+     0.00805
+    ],
+    "risk_diff_other_minus_base": [
+     0.00023,
+     -0.00021,
+     0.00079
+    ],
+    "closed_share_diff": [
+     -0.0072,
+     -0.0192,
+     0.0032
+    ],
+    "orgs_over_alpha_other": 15,
+    "orgs_over_alpha_base": 15
+   }
+  }
+ },
+ "loop_diff": {
+  "0.01": {
+   "0.0": {
+    "closed_share_open": 0.3076,
+    "closed_share_closed": 0.3087,
+    "risk_open": 0.00144,
+    "risk_closed": 0.00191,
+    "labels_in_memory_open": 346677,
+    "labels_in_memory_closed": 346110,
+    "same_switch_on": true
+   },
+   "0.01": {
+    "closed_share_open": 0.3076,
+    "closed_share_closed": 0.3082,
+    "risk_open": 0.00144,
+    "risk_closed": 0.00175,
+    "labels_in_memory_open": 348261,
+    "labels_in_memory_closed": 347928,
+    "same_switch_on": true
+   },
+   "0.05": {
+    "closed_share_open": 0.3075,
+    "closed_share_closed": 0.3078,
+    "risk_open": 0.00142,
+    "risk_closed": 0.0016,
+    "labels_in_memory_open": 354383,
+    "labels_in_memory_closed": 354237,
+    "same_switch_on": true
+   },
+   "global": {
+    "closed_share_open": 0.634,
+    "closed_share_closed": 0.6285,
+    "risk_open": 0.00375,
+    "risk_closed": 0.00433,
+    "labels_in_memory_open": 183236,
+    "labels_in_memory_closed": 186010,
+    "same_switch_on": true
+   }
+  },
+  "0.05": {
+   "0.0": {
+    "closed_share_open": 0.5688,
+    "closed_share_closed": 0.5697,
+    "risk_open": 0.00545,
+    "risk_closed": 0.00783,
+    "labels_in_memory_open": 215897,
+    "labels_in_memory_closed": 215424,
+    "same_switch_on": true
+   },
+   "0.01": {
+    "closed_share_open": 0.5688,
+    "closed_share_closed": 0.5696,
+    "risk_open": 0.00545,
+    "risk_closed": 0.00769,
+    "labels_in_memory_open": 218804,
+    "labels_in_memory_closed": 218379,
+    "same_switch_on": true
+   },
+   "0.05": {
+    "closed_share_open": 0.5688,
+    "closed_share_closed": 0.569,
+    "risk_open": 0.00545,
+    "risk_closed": 0.00643,
+    "labels_in_memory_open": 230053,
+    "labels_in_memory_closed": 229968,
+    "same_switch_on": true
+   },
+   "global": {
+    "closed_share_open": 0.7779,
+    "closed_share_closed": 0.7942,
+    "risk_open": 0.01769,
+    "risk_closed": 0.04761,
+    "labels_in_memory_open": 111203,
+    "labels_in_memory_closed": 103048,
+    "same_switch_on": true
+   }
+  }
+ },
+ "cost_of_validity": {
+  "0.01": {
+   "bonferroni": {
+    "orgs_both": 72,
+    "betting_median": 705.5,
+    "other_median": 1058.0,
+    "median_diff_other_minus_betting": 296.5,
+    "betting_fewer_share": 0.8889
+   },
+   "fixed": {
+    "orgs_both": 80,
+    "betting_median": 697.0,
+    "other_median": 895.0,
+    "median_diff_other_minus_betting": 242.0,
+    "betting_fewer_share": 0.85
+   },
+   "peeking": {
+    "orgs_both": 119,
+    "betting_median": 614.0,
+    "other_median": 572.0,
+    "median_diff_other_minus_betting": 0.0,
+    "betting_fewer_share": 0.0
+   }
+  },
+  "0.05": {
+   "bonferroni": {
+    "orgs_both": 256,
+    "betting_median": 238.5,
+    "other_median": 265.5,
+    "median_diff_other_minus_betting": 0.0,
+    "betting_fewer_share": 0.3242
+   },
+   "fixed": {
+    "orgs_both": 247,
+    "betting_median": 235.0,
+    "other_median": 229.0,
+    "median_diff_other_minus_betting": 0.0,
+    "betting_fewer_share": 0.0162
+   },
+   "peeking": {
+    "orgs_both": 260,
+    "betting_median": 240.0,
+    "other_median": 186.5,
+    "median_diff_other_minus_betting": -38.0,
+    "betting_fewer_share": 0.0
+   }
+  }
+ },
+ "power": {
+  "0.01": {
+   "lambda_1": {
+    "orgs_300": 350,
+    "proxy_safe": 256,
+    "proxy_safe_switched_on": 117,
+    "median_wb_share": 0.1931
+   },
+   "lambda_2": {
+    "orgs_300": 350,
+    "proxy_safe": 274,
+    "proxy_safe_switched_on": 117,
+    "median_wb_share": 0.6018
+   },
+   "lambda_3": {
+    "orgs_300": 350,
+    "proxy_safe": 262,
+    "proxy_safe_switched_on": 117,
+    "median_wb_share": 0.7481
+   }
+  },
+  "0.05": {
+   "lambda_1": {
+    "orgs_300": 350,
+    "proxy_safe": 304,
+    "proxy_safe_switched_on": 258,
+    "median_wb_share": 0.7481
+   },
+   "lambda_2": {
+    "orgs_300": 350,
+    "proxy_safe": 298,
+    "proxy_safe_switched_on": 255,
+    "median_wb_share": 0.8782
+   },
+   "lambda_3": {
+    "orgs_300": 350,
+    "proxy_safe": 260,
+    "proxy_safe_switched_on": 243,
+    "median_wb_share": 0.9383
+   }
+  }
+ },
+ "seeds": {
+  "0.01": {
+   "0": {
+    "share_on": 0.34,
+    "labels_to_on_median": 614.0,
+    "risk_pooled": 0.00144
+   },
+   "1": {
+    "share_on": 0.34,
+    "labels_to_on_median": 614.0,
+    "risk_pooled": 0.00144
+   },
+   "2": {
+    "share_on": 0.34,
+    "labels_to_on_median": 614.0,
+    "risk_pooled": 0.00144
+   }
+  },
+  "0.05": {
+   "0": {
+    "share_on": 0.7429,
+    "labels_to_on_median": 240.0,
+    "risk_pooled": 0.00545
+   },
+   "1": {
+    "share_on": 0.7429,
+    "labels_to_on_median": 241.5,
+    "risk_pooled": 0.00561
+   },
+   "2": {
+    "share_on": 0.7429,
+    "labels_to_on_median": 241.5,
+    "risk_pooled": 0.00543
+   }
+  }
+ },
+ "pastpool": {
+  "0.01": {
+   "share_on": [
+    0.34,
+    0.3371
+   ],
+   "labels_to_on_median": [
+    614.0,
+    604.0
+   ],
+   "risk_pooled": [
+    0.00144,
+    0.00144
+   ],
+   "risk_org_ci": [
+    [
+     0.00048,
+     0.00328
+    ],
+    [
+     0.00046,
+     0.00328
+    ]
+   ]
+  },
+  "0.05": {
+   "share_on": [
+    0.7429,
+    0.7457
+   ],
+   "labels_to_on_median": [
+    240.0,
+    242.0
+   ],
+   "risk_pooled": [
+    0.00545,
+    0.00558
+   ],
+   "risk_org_ci": [
+    [
+     0.00354,
+     0.00775
+    ],
+    [
+     0.00367,
+     0.0079
+    ]
+   ]
+  }
+ },
+ "semisynthetic": {
+  "reps": 200,
+  "cap": 5000,
+  "alpha": {
+   "0.01": {
+    "orgs": 271,
+    "labels_median": 223.0,
+    "1.0": {
+     "betting": 0.0388,
+     "peeking": 0.0698,
+     "bonferroni": 0.0025,
+     "mc_se_at_0.1": 0.0013
+    },
+    "1.5": {
+     "betting": 0.0097,
+     "peeking": 0.0112,
+     "bonferroni": 0.0001,
+     "mc_se_at_0.1": 0.0013
+    }
+   },
+   "0.05": {
+    "orgs": 322,
+    "labels_median": 453.0,
+    "1.0": {
+     "betting": 0.0511,
+     "peeking": 0.1957,
+     "bonferroni": 0.0127,
+     "mc_se_at_0.1": 0.0012
+    },
+    "1.5": {
+     "betting": 0.0023,
+     "peeking": 0.0152,
+     "bonferroni": 0.0002,
+     "mc_se_at_0.1": 0.0012
+    }
+   }
+  }
+ },
+ "seconds": 213.6
+}

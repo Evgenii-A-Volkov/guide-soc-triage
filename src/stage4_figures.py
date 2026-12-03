@@ -4,7 +4,8 @@ Usage (from the repository root, after src.group_close, src.cluster_close and sr
     python -m src.stage4_figures
 
 Output: results/figures/stage4_group_depth.png, stage4_group_tradeoff.png, stage4_few_labels_epita.png,
-stage4_few_labels_closing.png (+ stage4_few_labels_org.png when results/few_labels_org.json exists).
+stage4_few_labels_closing.png (+ stage4_few_labels_org.png when results/few_labels_org.json exists;
+stage4_lifecycle.png when results/lifecycle.json exists; `python -m src.stage4_figures lifecycle` draws only it).
 """
 import json
 
@@ -202,6 +203,110 @@ def fig_org():
     plt.close(fig)
 
 
+LC_CDF = [("betting", "a{a}_betting_eps0.0_open_s0_c{c}", "betting (anytime-valid)"),
+          ("bonferroni", "a{a}_bonferroni_eps0.0_open_s0_c{c}", "Bonferroni-daily (delta/18)"),
+          ("fixed", "a{a}_fixed_eps0.0_open_s0_c{c}", "fixed-n (one test)"),
+          ("peeking", "a{a}_peeking_eps0.0_open_s0_c{c}", "daily peeking (not valid)")]
+LC_MATCHED = [("a{a}_betting_eps0.0_open_s0_c{c}", "betting, open loop"),
+              ("a{a}_betting_eps0.0_closed_s0_c{c}", "betting, closed loop, eps 0"),
+              ("a{a}_betting_eps0.01_closed_s0_c{c}", "betting, closed loop, eps 1%"),
+              ("a{a}_betting_eps0.05_closed_s0_c{c}", "betting, closed loop, eps 5%"),
+              ("a{a}_peeking_eps0.0_open_s0_c{c}", "daily peeking, open loop"),
+              ("a{a}_global_eps0.0_open_s0_c{c}", "global from day one, open loop"),
+              ("a{a}_global_eps0.0_closed_s0_c{c}", "global from day one, closed loop")]
+
+
+def fig_lifecycle():
+    """Headline figure of the lifecycle piece (named in docs/stage4_lifecycle_design.md before the run): per alpha,
+    (left) CDF over organizations with >= 300 incidents of graded labels until switch-on (never = mass at infinity),
+    (right) TP share among closed incidents after switch-on on the betting policy's organizations and days."""
+    import pandas as pd
+    from src.config import PROCESSED_DIR
+    d = load("lifecycle.json")
+    tp = PROCESSED_DIR / "lifecycle" / "org_tables.parquet"
+    if d is None or not tp.exists():
+        return
+    t = pd.read_parquet(tp)
+    fig, axes = plt.subplots(2, 2, figsize=(12, 9), gridspec_kw={"width_ratios": [1.15, 1]})
+    for row, a in enumerate(d["alphas"]):
+        c = d["c_bet"][str(a)]
+        ax = axes[row, 0]
+        n_orgs = None
+        for (_, key, label), col in zip(LC_CDF, PALETTE):
+            k = key.format(a=a, c=c)
+            b = t[(t["run"] == k) & (t["n"] >= 300)]
+            if not len(b):
+                continue
+            n_orgs = len(b)
+            x = np.sort(b.loc[b["on"], "labels_at_on"].to_numpy())
+            yv = np.arange(1, len(x) + 1) / len(b)
+            ax.step(np.r_[1, x], np.r_[0, yv], where="post", color=col, linewidth=2,
+                    label=f"{label}: {100 * len(x) / len(b):.0f}% on")
+        ax.set_xscale("log")
+        ax.set_xlim(30, 3e4)
+        ax.set_ylim(0, 1)
+        ax.set_xlabel("graded incidents of the organization before switch-on (log)", color=INK2, fontsize=8)
+        ax.set_ylabel("share of organizations switched on", color=INK2, fontsize=8)
+        ax.legend(frameon=False, fontsize=7, loc="upper left")
+        ax.set_title(f"alpha {100 * a:g}%: when auto-closing switches on\n({n_orgs} orgs with >= 300 incidents; never on = "
+                     "curve ends below 1)", fontsize=8.5, color=INK, loc="left")
+        style(ax)
+        ax = axes[row, 1]
+        m = d["matched"].get(str(a), {})
+        run_base = LC_MATCHED[0][0].format(a=a, c=c)
+        ent = []
+        for key, label in LC_MATCHED:
+            k = key.format(a=a, c=c)
+            if k == run_base:
+                ref = next(iter(m.values()), None)
+                if ref:
+                    ent.append((f"{label}; {ref['orgs_over_alpha_base']} of {ref['orgs']} orgs over alpha",
+                                ref["base_risk"], ref["base_risk_ci"], ref["base_closed_share"]))
+            elif k in m:
+                ent.append((f"{label}; {m[k]['orgs_over_alpha_other']} of {m[k]['orgs']} over",
+                            m[k]["other_risk"], m[k]["other_risk_ci"], m[k]["other_closed_share"]))
+        n_matched = len(ent)
+        for key, label in [(LC_MATCHED[0][0], "betting, all organizations, open loop"),
+                           (LC_MATCHED[5][0], "global from day one, all organizations, open loop"),
+                           (LC_MATCHED[6][0], "global from day one, all organizations, closed loop")]:
+            b = d["runs"].get(key.format(a=a, c=c), {}).get("n 0+")
+            if b and b["risk_pooled"] is not None:
+                ent.append((f"{label}; {b['orgs_sig_over_alpha']} of {b['orgs_closing']} closing orgs significantly over",
+                            b["risk_pooled"], b["risk_org_ci"], b["closed_share_all"]))
+        yy = np.arange(len(ent))[::-1].astype(float)
+        yy[n_matched:] -= 0.6
+        for i, ((label, r, ci, cs), yi) in enumerate(zip(ent, yy)):
+            col = PALETTE[0] if label.startswith("betting") else PALETTE[1]
+            ax.plot([100 * ci[0], 100 * ci[1]], [yi, yi], color=col, linewidth=2, solid_capstyle="round")
+            ax.plot(100 * r, yi, "o", color=col, markersize=8, markeredgecolor="white", markeredgewidth=1.5)
+            share = "of all incidents" if i >= n_matched else "after switch-on"
+            ax.text(0, yi + 0.28, f"{label} (closes {100 * cs:.0f}% {share})", fontsize=7,
+                    color=INK, ha="left", va="bottom")
+        if len(ent) > n_matched:
+            ax.axhline(yy[n_matched - 1] - 0.8, color=GRID, linewidth=1)
+        ax.axvline(100 * a, color=INK2, linewidth=0.8, linestyle=(0, (4, 3)))
+        ax.text(100 * a, (yy.min() if len(ent) else 0) - 0.55, f" alpha {100 * a:g}%", color=INK2, fontsize=7,
+                va="bottom")
+        ax.set_yticks([])
+        ax.set_xlim(0, max([100 * e[2][1] for e in ent] + [100 * a]) * 1.15 if ent else 1)
+        ax.set_ylim(yy.min() - 0.6 if len(ent) else -0.6, len(ent) + 0.1)
+        ax.set_xlabel("TP share among closed incidents, % (org-cluster 95% interval)",
+                      color=INK2, fontsize=8)
+        ref = next(iter(m.values()), None)
+        n_on = d["runs"].get(run_base, {}).get("n 0+", {}).get("switched_on", 0)
+        ax.set_title(f"TP share among closed (oracle). Top: the {n_on} organizations betting switched on, post-switch "
+                     f"days\n({ref['orgs'] if ref else 0} with post-switch incidents); bottom: all 5,232 organizations, "
+                     "whole window", fontsize=8.5, color=INK, loc="left")
+        style(ax)
+        ax.grid(axis="y", visible=False)
+        ax.grid(axis="x", color=GRID, linewidth=0.6)
+    fig.suptitle("New organizations: switching auto-closing on with an anytime-valid test (development, train only)",
+                 fontsize=10, color=INK, x=0.01, ha="left")
+    fig.tight_layout()
+    fig.savefig(FIG / "stage4_lifecycle.png", dpi=150)
+    plt.close(fig)
+
+
 def main():
     FIG.mkdir(exist_ok=True)
     fig_depth()
@@ -209,8 +314,14 @@ def main():
     fig_epita()
     fig_closing()
     fig_org()
+    fig_lifecycle()
     print("figures written to", FIG)
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    if sys.argv[1:] == ["lifecycle"]:
+        FIG.mkdir(exist_ok=True)
+        fig_lifecycle()
+    else:
+        main()

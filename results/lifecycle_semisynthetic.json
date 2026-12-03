@@ -1,0 +1,38 @@
+{
+ "reps": 200,
+ "cap": 5000,
+ "alpha": {
+  "0.01": {
+   "orgs": 271,
+   "labels_median": 223.0,
+   "1.0": {
+    "betting": 0.0388,
+    "peeking": 0.0698,
+    "bonferroni": 0.0025,
+    "mc_se_at_0.1": 0.0013
+   },
+   "1.5": {
+    "betting": 0.0097,
+    "peeking": 0.0112,
+    "bonferroni": 0.0001,
+    "mc_se_at_0.1": 0.0013
+   }
+  },
+  "0.05": {
+   "orgs": 322,
+   "labels_median": 453.0,
+   "1.0": {
+    "betting": 0.0511,
+    "peeking": 0.1957,
+    "bonferroni": 0.0127,
+    "mc_se_at_0.1": 0.0012
+   },
+   "1.5": {
+    "betting": 0.0023,
+    "peeking": 0.0152,
+    "bonferroni": 0.0002,
+    "mc_se_at_0.1": 0.0012
+   }
+  }
+ }
+}
