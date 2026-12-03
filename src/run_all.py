@@ -99,6 +99,7 @@ STEPS = [
     ("lifecycle_simulate", [sys.executable, "-m", "src.lifecycle", "simulate"]),
     ("lifecycle_readout", [sys.executable, "-m", "src.lifecycle", "readout"]),
     ("lifecycle_figures", [sys.executable, "-m", "src.stage4_figures", "lifecycle"]),
+    ("lifecycle_posthoc", [sys.executable, "-m", "src.lifecycle", "posthoc"]),   # failure analysis after iteration 1
     ("tests", [sys.executable, "-m", "pytest", "-q"]),
     ("eda_notebook", [sys.executable, "-m", "jupyter", "nbconvert", "--to", "notebook", "--execute", "--inplace",
                       "--ExecutePreprocessor.timeout=3600", "notebooks/01_eda.ipynb"]),

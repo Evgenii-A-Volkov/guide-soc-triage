@@ -10,6 +10,7 @@ Usage (from the repository root, after python -m src.org_protocol):
     python -m src.lifecycle semisynthetic  # real per-organization look schedules, simulated grades
     python -m src.lifecycle simulate       # every policy run (data/processed/lifecycle/runs/)
     python -m src.lifecycle readout        # results/lifecycle.json from the saved runs
+    python -m src.lifecycle posthoc        # post-hoc readouts after the claim check (results/lifecycle_posthoc.json)
 
 Setting (see the design note): organization folds (fold_org seed 0) as in src.few_labels; the organizations of a fold
 are new customers, memory of other customers = the other folds' train-proper incidents (the org-free chain levels of
@@ -54,6 +55,7 @@ F_GRID = [0.1, 0.25, 0.5]
 C_BET = {0.01: 0.9, 0.05: 0.5}           # chosen on data-free streams (design note section 3)
 C_SENS = {0.01: 0.5, 0.05: 0.9}
 OFF_BETS = [0.5, 1.0, 2.0, 5.0]
+OFF_BETS_SMALL = [0.02, 0.05, 0.1]    # post-hoc arm: the designed bets cannot fire at 14-29% TP (claim check)
 EPS = [0.0, 0.01, 0.05]
 FIRST_DAY = -1
 LAST_DAY = 16
@@ -287,9 +289,9 @@ def bet_vec(x, alpha, c, n, mu, ss, logk):
 class OffTest:
     """Switch-off test of 'TP share among closed <= alpha': mean over constant bets g of prod (1 + g (w - alpha))."""
 
-    def __init__(self, alpha):
+    def __init__(self, alpha, bets=None):
         self.a = alpha
-        self.g = np.array([g for g in OFF_BETS if g * alpha < 1])
+        self.g = np.array([g for g in (OFF_BETS if bets is None else bets) if g * alpha < 1])
         self.logw = np.zeros(len(self.g))
 
     def step(self, w):
@@ -307,7 +309,7 @@ def exact_ok(k, n, alpha, level):
 # ---------------------------------------------------------------- simulation
 
 
-def simulate(F, p_open, grid, alpha, rule, eps, loop, seed, c=0.9, lam_global=None):
+def simulate(F, p_open, grid, alpha, rule, eps, loop, seed, c=0.9, lam_global=None, off_bets=None):
     """One policy on one fold. rule: betting / peeking / bonferroni / fixed / global. Returns per-row closed and audit
     flags, the TP scores used, and per-organization records."""
     rng = np.random.default_rng(seed)
@@ -368,7 +370,7 @@ def simulate(F, p_open, grid, alpha, rule, eps, loop, seed, c=0.9, lam_global=No
             if closed[i]:
                 if eps > 0 and rule == "betting":
                     if o not in off:
-                        off[o] = OffTest(alpha)
+                        off[o] = OffTest(alpha, off_bets)
                     off[o].step((zt[i] / eps) if audited[i] else 0.0)
                 continue
             graded_seen[o] += 1
@@ -798,6 +800,104 @@ def semisynthetic_main(seed=0):
     (RESULTS_DIR / "lifecycle_semisynthetic.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
 
 
+# ---------------------------------------------------------------- post hoc (after the claim check; not in the design)
+
+
+def posthoc_main():
+    """Post-hoc readouts asked for by the claim check (results/lifecycle_posthoc.json; they do not change
+    results/lifecycle.json): (a) who switches on, (b) the profile of the organization carrying most closed TPs,
+    (c) TP loss after switch-on, (d) a switch-off arm with small constant bets, (e) the closed-loop mechanism."""
+    t0 = time.time()
+    D, folds = load_folds()
+    R = Rows(folds)
+    df = R.df
+    opn = {F.f: np.load(OUT_DIR / f"open_fold{F.f}.npz") for F in folds}
+    out = {"note": "post hoc, after the observer claim check of the lifecycle results; not part of the design note"}
+    tp_org = df.groupby("org")["tp"].mean()
+    for a in ALPHAS:
+        c = C_BET[a]
+        A = out[str(a)] = {}
+        r, recs = load_run(run_key(a, "betting", 0.0, "open", 0, c, "open"))
+        on_day = recs.set_index("org")["on_day"]
+        big = R.size.index[R.size >= BIG]
+        is_on = on_day.reindex(big).notna().to_numpy()
+        # (a) who switches on: whole-window TP share (all incidents), >= 300 band
+        A["who_switches_on"] = {}
+        for g, ix in [("switched_on", big[is_on]), ("not_switched_on", big[~is_on])]:
+            A["who_switches_on"][g] = {"orgs": int(len(ix)), "tp_share_median": round(float(tp_org[ix].median()), 5),
+                                       "tp_share_q25_q75": [round(float(tp_org[ix].quantile(q)), 5) for q in (0.25, 0.75)],
+                                       "tp_share_pooled": round(float(df.loc[df["org"].isin(ix), "tp"].mean()), 5)}
+        # (c) TP loss after switch-on
+        x = df.assign(closed=r["closed"], on_day=df["org"].map(on_day))
+        post = x[x["dday"] >= x["on_day"]]
+        ctp = int((post["closed"] & post["tp"]).sum())
+        A["tp_loss_after_switch_on"] = {"post_switch_incidents": int(len(post)), "post_switch_tps": int(post["tp"].sum()),
+                                        "closed_tps": ctp, "tp_loss_share": round(ctp / max(int(post["tp"].sum()), 1), 4)}
+        # (b) the organization with the most closed TPs
+        ct = x[x["closed"] & x["tp"]].groupby("org").size().sort_values(ascending=False)
+        if len(ct):
+            o = ct.index[0]
+            xo = x[x["org"] == o]
+            od = float(on_day.loc[o])
+            pre = xo[xo["dday"] < od]
+            sig_tp = xo[xo["closed"] & xo["tp"]].groupby("sig").size().sort_values(ascending=False).head(5)
+            A["worst_org"] = {
+                "org": int(o), "incidents": int(len(xo)), "closed": int(xo["closed"].sum()), "closed_tps": int(ct.iloc[0]),
+                "share_of_all_closed_tps": round(float(ct.iloc[0] / ct.sum()), 4), "on_day": od,
+                "daily": [{"day": int(d), "n": int(len(g)), "tp": int(g["tp"].sum()), "closed": int(g["closed"].sum()),
+                           "closed_tp": int((g["closed"] & g["tp"]).sum())} for d, g in xo.groupby("dday")],
+                "top_closed_tp_detector_sets": [
+                    {"sig": int(sg), "closed_tps": int(k), "pre_switch_incidents": int((pre["sig"] == sg).sum()),
+                     "pre_switch_tps": int(pre.loc[pre["sig"] == sg, "tp"].sum()),
+                     "first_tp_day": int(xo.loc[(xo["sig"] == sg) & xo["tp"], "dday"].min())}
+                    for sg, k in sig_tp.items()]}
+        # (e) closed-loop mechanism (eps 0): does an incident closed only in the closed loop follow a TP of the same
+        # (org, detector set) whose label was visible in the open loop but hidden (closed, unaudited) in the closed loop?
+        rc, _ = load_run(run_key(a, "betting", 0.0, "closed", 0, c, "open"))
+        y = df.assign(co=r["closed"], cc=rc["closed"], hid=rc["closed"] & ~rc["audited"])
+        y["key"] = codes(y["org"].to_numpy(), y["sig"].to_numpy())
+        first_hidden = y["key"].map(y[y["hid"] & y["tp"]].groupby("key")["vday"].min())
+        y["after_hidden_tp"] = first_hidden.notna() & (first_hidden <= y["dday"])
+        groups = {"closed_only_in_closed_loop": y["cc"] & ~y["co"], "closed_in_both": y["cc"] & y["co"],
+                  "closed_only_in_open_loop": y["co"] & ~y["cc"]}
+        A["closed_loop_mechanism"] = {
+            k: {"incidents": int(m.sum()), "tps": int((m & y["tp"]).sum()),
+                "after_a_hidden_tp_same_key": round(float(y.loc[m, "after_hidden_tp"].mean()), 4) if m.any() else None,
+                "tps_after_a_hidden_tp_same_key": int((m & y["tp"] & y["after_hidden_tp"]).sum())}
+            for k, m in groups.items()}
+        # (d) small-bet switch-off arm, closed loop, eps 1% / 5%
+        grids, glob = fold_grids(folds, opn, a)
+        A["small_bet_switch_off"] = {}
+        for e in [0.01, 0.05]:
+            t = time.time()
+            res = [simulate(F, opn[F.f]["p"].astype(float), grids[F.f], a, "betting", e, "closed", 0, c, glob[F.f],
+                            off_bets=OFF_BETS_SMALL) for F in folds]
+            run = {k: np.concatenate([v[k] for v in res]) for k in ["closed", "audited", "p"]}
+            tab = org_table(R, run, pd.concat([v["orgs"] for v in res]), e).set_index("org")
+            rd, recd = load_run(run_key(a, "betting", e, "closed", 0, c, "open"))
+            tab_d = org_table(R, rd, recd, e).set_index("org")
+            offs = tab[tab["off_day"].notna()]
+            A["small_bet_switch_off"][str(e)] = {
+                "bets": OFF_BETS_SMALL, "switched_off": int(len(offs)),
+                "orgs": [{"org": int(o), "on_day": float(v["on_day"]), "off_day": float(v["off_day"]),
+                          "closed_designed": int(tab_d.loc[o, "closed"]), "closed_small": int(v["closed"]),
+                          "risk_designed": round(float(tab_d.loc[o, "risk"]), 4) if tab_d.loc[o, "closed"] else None,
+                          "risk_small": round(float(v["risk"]), 4) if v["closed"] else None,
+                          "closed_tps_designed": int(tab_d.loc[o, "tpc"]), "closed_tps_small": int(v["tpc"])}
+                         for o, v in offs.iterrows()],
+                "switched_off_orgs_with_designed_risk_le_alpha": int(sum(
+                    (tab_d.loc[o, "risk"] <= a) for o in offs.index if tab_d.loc[o, "closed"])),
+                "risk_pooled_designed": round(float(tab_d["tpc"].sum() / max(tab_d["closed"].sum(), 1)), 5),
+                "risk_pooled_small": round(float(tab["tpc"].sum() / max(tab["closed"].sum(), 1)), 5),
+                "risk_org_ci_small": ratio_ci(tab["tpc"].to_numpy(), tab["closed"].to_numpy()),
+                "closed_tps_designed": int(tab_d["tpc"].sum()), "closed_tps_small": int(tab["tpc"].sum()),
+                "closed_designed": int(tab_d["closed"].sum()), "closed_small": int(tab["closed"].sum())}
+            print(a, e, "small bets: switched off", len(offs), f"{time.time() - t:.0f} s", flush=True)
+    out["seconds"] = round(time.time() - t0, 1)
+    (RESULTS_DIR / "lifecycle_posthoc.json").write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
+    print(json.dumps(out, indent=1, default=float))
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1:]
     if cmd == ["check"]:
@@ -814,5 +914,7 @@ if __name__ == "__main__":
         simulate_main(cmd[1] if len(cmd) > 1 else None)
     elif cmd == ["readout"]:
         readout_main()
+    elif cmd == ["posthoc"]:
+        posthoc_main()
     else:
         raise SystemExit(__doc__)

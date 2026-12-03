@@ -1,0 +1,531 @@
+{
+ "note": "post hoc, after the observer claim check of the lifecycle results; not part of the design note",
+ "0.01": {
+  "who_switches_on": {
+   "switched_on": {
+    "orgs": 119,
+    "tp_share_median": 0.00077,
+    "tp_share_q25_q75": [
+     0.0,
+     0.00515
+    ],
+    "tp_share_pooled": 0.01532
+   },
+   "not_switched_on": {
+    "orgs": 231,
+    "tp_share_median": 0.12521,
+    "tp_share_q25_q75": [
+     0.02057,
+     0.48516
+    ],
+    "tp_share_pooled": 0.38029
+   }
+  },
+  "tp_loss_after_switch_on": {
+   "post_switch_incidents": 160635,
+   "post_switch_tps": 1370,
+   "closed_tps": 222,
+   "tp_loss_share": 0.162
+  },
+  "worst_org": {
+   "org": 85,
+   "incidents": 1567,
+   "closed": 751,
+   "closed_tps": 110,
+   "share_of_all_closed_tps": 0.4955,
+   "on_day": 5.0,
+   "daily": [
+    {
+     "day": -1,
+     "n": 1,
+     "tp": 0,
+     "closed": 0,
+     "closed_tp": 0
+    },
+    {
+     "day": 1,
+     "n": 1,
+     "tp": 0,
+     "closed": 0,
+     "closed_tp": 0
+    },
+    {
+     "day": 2,
+     "n": 131,
+     "tp": 0,
+     "closed": 0,
+     "closed_tp": 0
+    },
+    {
+     "day": 3,
+     "n": 224,
+     "tp": 0,
+     "closed": 0,
+     "closed_tp": 0
+    },
+    {
+     "day": 4,
+     "n": 204,
+     "tp": 0,
+     "closed": 0,
+     "closed_tp": 0
+    },
+    {
+     "day": 5,
+     "n": 169,
+     "tp": 0,
+     "closed": 169,
+     "closed_tp": 0
+    },
+    {
+     "day": 6,
+     "n": 197,
+     "tp": 0,
+     "closed": 197,
+     "closed_tp": 0
+    },
+    {
+     "day": 7,
+     "n": 22,
+     "tp": 0,
+     "closed": 22,
+     "closed_tp": 0
+    },
+    {
+     "day": 8,
+     "n": 31,
+     "tp": 0,
+     "closed": 31,
+     "closed_tp": 0
+    },
+    {
+     "day": 9,
+     "n": 93,
+     "tp": 3,
+     "closed": 93,
+     "closed_tp": 3
+    },
+    {
+     "day": 10,
+     "n": 206,
+     "tp": 103,
+     "closed": 206,
+     "closed_tp": 103
+    },
+    {
+     "day": 11,
+     "n": 184,
+     "tp": 32,
+     "closed": 28,
+     "closed_tp": 4
+    },
+    {
+     "day": 12,
+     "n": 26,
+     "tp": 0,
+     "closed": 0,
+     "closed_tp": 0
+    },
+    {
+     "day": 13,
+     "n": 14,
+     "tp": 0,
+     "closed": 0,
+     "closed_tp": 0
+    },
+    {
+     "day": 14,
+     "n": 22,
+     "tp": 0,
+     "closed": 1,
+     "closed_tp": 0
+    },
+    {
+     "day": 15,
+     "n": 32,
+     "tp": 0,
+     "closed": 3,
+     "closed_tp": 0
+    },
+    {
+     "day": 16,
+     "n": 10,
+     "tp": 0,
+     "closed": 1,
+     "closed_tp": 0
+    }
+   ],
+   "top_closed_tp_detector_sets": [
+    {
+     "sig": 3403,
+     "closed_tps": 72,
+     "pre_switch_incidents": 398,
+     "pre_switch_tps": 0,
+     "first_tp_day": 9
+    },
+    {
+     "sig": 114,
+     "closed_tps": 11,
+     "pre_switch_incidents": 54,
+     "pre_switch_tps": 0,
+     "first_tp_day": 10
+    },
+    {
+     "sig": 3402,
+     "closed_tps": 11,
+     "pre_switch_incidents": 51,
+     "pre_switch_tps": 0,
+     "first_tp_day": 10
+    },
+    {
+     "sig": 192,
+     "closed_tps": 10,
+     "pre_switch_incidents": 22,
+     "pre_switch_tps": 0,
+     "first_tp_day": 10
+    },
+    {
+     "sig": 119,
+     "closed_tps": 3,
+     "pre_switch_incidents": 0,
+     "pre_switch_tps": 0,
+     "first_tp_day": 10
+    }
+   ]
+  },
+  "closed_loop_mechanism": {
+   "closed_only_in_closed_loop": {
+    "incidents": 918,
+    "tps": 77,
+    "after_a_hidden_tp_same_key": 0.9619,
+    "tps_after_a_hidden_tp_same_key": 76
+   },
+   "closed_in_both": {
+    "incidents": 153641,
+    "tps": 218,
+    "after_a_hidden_tp_same_key": 0.0883,
+    "tps_after_a_hidden_tp_same_key": 79
+   },
+   "closed_only_in_open_loop": {
+    "incidents": 351,
+    "tps": 4,
+    "after_a_hidden_tp_same_key": 0.0513,
+    "tps_after_a_hidden_tp_same_key": 0
+   }
+  },
+  "small_bet_switch_off": {
+   "0.01": {
+    "bets": [
+     0.02,
+     0.05,
+     0.1
+    ],
+    "switched_off": 0,
+    "orgs": [],
+    "switched_off_orgs_with_designed_risk_le_alpha": 0,
+    "risk_pooled_designed": 0.00175,
+    "risk_pooled_small": 0.00175,
+    "risk_org_ci_small": [
+     0.00057,
+     0.00375
+    ],
+    "closed_tps_designed": 270,
+    "closed_tps_small": 270,
+    "closed_designed": 154326,
+    "closed_small": 154326
+   },
+   "0.05": {
+    "bets": [
+     0.02,
+     0.05,
+     0.1
+    ],
+    "switched_off": 1,
+    "orgs": [
+     {
+      "org": 85,
+      "on_day": 5.0,
+      "off_day": 11.0,
+      "closed_designed": 718,
+      "closed_small": 718,
+      "risk_designed": 0.1476,
+      "risk_small": 0.1476,
+      "closed_tps_designed": 106,
+      "closed_tps_small": 106
+     }
+    ],
+    "switched_off_orgs_with_designed_risk_le_alpha": 0,
+    "risk_pooled_designed": 0.0016,
+    "risk_pooled_small": 0.0016,
+    "risk_org_ci_small": [
+     0.00057,
+     0.00332
+    ],
+    "closed_tps_designed": 247,
+    "closed_tps_small": 247,
+    "closed_designed": 154107,
+    "closed_small": 154107
+   }
+  }
+ },
+ "0.05": {
+  "who_switches_on": {
+   "switched_on": {
+    "orgs": 260,
+    "tp_share_median": 0.00742,
+    "tp_share_q25_q75": [
+     0.0,
+     0.05622
+    ],
+    "tp_share_pooled": 0.06496
+   },
+   "not_switched_on": {
+    "orgs": 90,
+    "tp_share_median": 0.65696,
+    "tp_share_q25_q75": [
+     0.32697,
+     0.92074
+    ],
+    "tp_share_pooled": 0.76533
+   }
+  },
+  "tp_loss_after_switch_on": {
+   "post_switch_incidents": 317583,
+   "post_switch_tps": 17158,
+   "closed_tps": 1606,
+   "tp_loss_share": 0.0936
+  },
+  "worst_org": {
+   "org": 11,
+   "incidents": 25670,
+   "closed": 22837,
+   "closed_tps": 292,
+   "share_of_all_closed_tps": 0.1818,
+   "on_day": 3.0,
+   "daily": [
+    {
+     "day": -1,
+     "n": 3,
+     "tp": 3,
+     "closed": 0,
+     "closed_tp": 0
+    },
+    {
+     "day": 1,
+     "n": 43,
+     "tp": 1,
+     "closed": 0,
+     "closed_tp": 0
+    },
+    {
+     "day": 2,
+     "n": 2494,
+     "tp": 96,
+     "closed": 0,
+     "closed_tp": 0
+    },
+    {
+     "day": 3,
+     "n": 2202,
+     "tp": 61,
+     "closed": 2129,
+     "closed_tp": 40
+    },
+    {
+     "day": 4,
+     "n": 2571,
+     "tp": 103,
+     "closed": 2518,
+     "closed_tp": 66
+    },
+    {
+     "day": 5,
+     "n": 2149,
+     "tp": 69,
+     "closed": 2099,
+     "closed_tp": 49
+    },
+    {
+     "day": 6,
+     "n": 2378,
+     "tp": 51,
+     "closed": 2339,
+     "closed_tp": 30
+    },
+    {
+     "day": 7,
+     "n": 185,
+     "tp": 1,
+     "closed": 184,
+     "closed_tp": 0
+    },
+    {
+     "day": 8,
+     "n": 197,
+     "tp": 8,
+     "closed": 192,
+     "closed_tp": 3
+    },
+    {
+     "day": 9,
+     "n": 1324,
+     "tp": 26,
+     "closed": 1309,
+     "closed_tp": 17
+    },
+    {
+     "day": 10,
+     "n": 1425,
+     "tp": 14,
+     "closed": 1412,
+     "closed_tp": 9
+    },
+    {
+     "day": 11,
+     "n": 2441,
+     "tp": 22,
+     "closed": 2431,
+     "closed_tp": 19
+    },
+    {
+     "day": 12,
+     "n": 6056,
+     "tp": 58,
+     "closed": 6032,
+     "closed_tp": 48
+    },
+    {
+     "day": 13,
+     "n": 1380,
+     "tp": 16,
+     "closed": 1371,
+     "closed_tp": 8
+    },
+    {
+     "day": 14,
+     "n": 352,
+     "tp": 3,
+     "closed": 352,
+     "closed_tp": 3
+    },
+    {
+     "day": 15,
+     "n": 232,
+     "tp": 0,
+     "closed": 231,
+     "closed_tp": 0
+    },
+    {
+     "day": 16,
+     "n": 238,
+     "tp": 0,
+     "closed": 238,
+     "closed_tp": 0
+    }
+   ],
+   "top_closed_tp_detector_sets": [
+    {
+     "sig": 60,
+     "closed_tps": 192,
+     "pre_switch_incidents": 2047,
+     "pre_switch_tps": 45,
+     "first_tp_day": 2
+    },
+    {
+     "sig": 71,
+     "closed_tps": 100,
+     "pre_switch_incidents": 458,
+     "pre_switch_tps": 22,
+     "first_tp_day": 2
+    }
+   ]
+  },
+  "closed_loop_mechanism": {
+   "closed_only_in_closed_loop": {
+    "incidents": 1601,
+    "tps": 745,
+    "after_a_hidden_tp_same_key": 0.9856,
+    "tps_after_a_hidden_tp_same_key": 737
+   },
+   "closed_in_both": {
+    "incidents": 290019,
+    "tps": 1553,
+    "after_a_hidden_tp_same_key": 0.158,
+    "tps_after_a_hidden_tp_same_key": 637
+   },
+   "closed_only_in_open_loop": {
+    "incidents": 1121,
+    "tps": 53,
+    "after_a_hidden_tp_same_key": 0.1668,
+    "tps_after_a_hidden_tp_same_key": 15
+   }
+  },
+  "small_bet_switch_off": {
+   "0.01": {
+    "bets": [
+     0.02,
+     0.05,
+     0.1
+    ],
+    "switched_off": 1,
+    "orgs": [
+     {
+      "org": 220,
+      "on_day": 5.0,
+      "off_day": 11.0,
+      "closed_designed": 608,
+      "closed_small": 300,
+      "risk_designed": 0.0181,
+      "risk_small": 0.03,
+      "closed_tps_designed": 11,
+      "closed_tps_small": 9
+     }
+    ],
+    "switched_off_orgs_with_designed_risk_le_alpha": 1,
+    "risk_pooled_designed": 0.00774,
+    "risk_pooled_small": 0.00775,
+    "risk_org_ci_small": [
+     0.00508,
+     0.01099
+    ],
+    "closed_tps_designed": 2258,
+    "closed_tps_small": 2256,
+    "closed_designed": 291575,
+    "closed_small": 291267
+   },
+   "0.05": {
+    "bets": [
+     0.02,
+     0.05,
+     0.1
+    ],
+    "switched_off": 1,
+    "orgs": [
+     {
+      "org": 85,
+      "on_day": 4.0,
+      "off_day": 11.0,
+      "closed_designed": 1197,
+      "closed_small": 922,
+      "risk_designed": 0.1145,
+      "risk_small": 0.115,
+      "closed_tps_designed": 137,
+      "closed_tps_small": 106
+     }
+    ],
+    "switched_off_orgs_with_designed_risk_le_alpha": 0,
+    "risk_pooled_designed": 0.00651,
+    "risk_pooled_small": 0.00641,
+    "risk_org_ci_small": [
+     0.00438,
+     0.00848
+    ],
+    "closed_tps_designed": 1895,
+    "closed_tps_small": 1864,
+    "closed_designed": 291237,
+    "closed_small": 290962
+   }
+  }
+ },
+ "seconds": 267.9
+}

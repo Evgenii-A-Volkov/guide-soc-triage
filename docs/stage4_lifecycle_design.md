@@ -166,3 +166,90 @@ post-switch periods are short; the guarantee is per organization; the primary po
 later days and never starves (closed loop for the target only); multi-day incidents carry later alerts into their
 first-day score; train-only streams are thinner than the real ones (34% of alert components span train and test);
 the grade is the analyst's, not ground truth; the realized readout is an oracle that a deployed SOC would not have.
+
+## 9. Iteration 2 (specified on development data after iteration 1 and its failure analysis, before any v2 run)
+
+Provenance. Iteration 1 = sections 1-8 (pre-specified, run, claim-checked). Failure analysis = the post-hoc readouts
+(a)-(e) of `python -m src.lifecycle posthoc` (results/lifecycle_posthoc.json), run after iteration 1 and labelled so.
+Iteration 2 = this section, fixed before any of its runs and reviewed independently. A registered run on the official
+test streams follows (C); it supersedes the sentence "no test column is planned" of the header (decision of
+2026-12-03: the work is written as a paper).
+
+What iteration 1 left open. (1) The switch-on result was read inside GUIDE's 17-day window; the number of labels does
+not depend on the window, days follow from an organization's volume. (2) The worst failure at 1% (one organization,
+half of the closed TPs) is an organization-wide grade flip after switch-on: about 980 incidents with no TP on days 2-8,
+then 3 TPs on day 9 and 103 of 206 on day 10 across four detector sets. After switch-on the organization closes 100%
+of its incidents, so only audits see its labels, and the earliest reaction of a daily label-based monitor is the day
+after onset. Its score gives no warning (day-10 medians: TP 8.7e-7, non-TP 8.8e-7); whether label-free features do
+(alerts and evidence rows per incident roughly doubled on the precursor day, one organization, exploratory) is open.
+(3) The test controls the TP share among closed incidents, but what a SOC loses is missed TPs: 222 of the 1,370 TPs
+among post-switch incidents of switched-on organizations were auto-closed (16.2%; 9.1% without that organization).
+(4) Closed-loop memory starvation is confirmed: 96-99% of the incidents closed only in the closed loop follow a hidden
+TP of the same (organization, detector set).
+
+A. Switch-on law and forecast (dataset-free law; forecast checked on the data).
+- Law: labels needed by the betting test, N(r; alpha, delta, c), as a function of the TP share r among would-be-closed
+  incidents: median and quartiles of the first crossing on Bernoulli streams, r / alpha = 0, 0.1, ..., 0.9 (closed form
+  at r = 0); days = N(r) / (would-be-closed labels per day).
+- Forecast for a new customer: from its first d = 3 days of labels (r with its upper 95% bound, the would-be-closed
+  daily rate), predict the switch-on day with a prediction interval (Bernoulli streams at the estimated rate and
+  r drawn over its interval); readout = coverage of the interval and the error of the point forecast on the
+  organizations that switch on in the window, and the share of non-switching organizations whose forecast lies beyond
+  the window.
+- Projection for every organization (>= 300 incidents): days to switch-on under a stationary continuation of its
+  stream, with r at its upper 95% bound; "not reachable under this rule" when that bound is >= alpha; horizon capped at
+  365 days; every projected point labelled "projection under stationarity". Stationarity check: first-half vs
+  second-half test of r and of the daily rate (share of organizations that fail). Limits stated: the would-be-closed
+  rate is endogenous (own memory lowers p_TP over time), real TPs cluster (more spread than Bernoulli).
+- Figure: days to switch-on vs would-be-closed incidents per day (log-log), law curves for r / alpha = 0, 0.25, 0.5,
+  organizations observed to switch on, projected organizations, GUIDE's window shaded.
+
+B. Keeping auto-closing safe after switch-on (development, train streams, closed loop).
+- Monitoring law (data-free, fixed before any development run): expected log-growth of the switch-off wealth per closed
+  incident at TP share r' and audit rate eps for a constant bet g: eps r' ln(1 + g (1/eps - alpha)) + (1 - eps r')
+  ln(1 - g alpha); closed incidents to switch-off vs (r', eps, g); the switch-off bet grid is chosen from it (the mixture
+  of constant bets that covers r' from 2 alpha to 50% at eps 1-20%), replacing the designed {0.5, 1, 2, 5}.
+- Burst injection (main evidence for the organization-wide flip): organizations that switch on in iteration 1 and whose
+  realized post-switch TP share is <= alpha; keep their real volumes, scores, label days and audit draws; from a random
+  day after switch-on, relabel incidents as TP with probability r' in {2 alpha, 5 alpha, 20%, 50%} in the organization's
+  top detector set or in all its sets, for 1 or 3 days; repeated injections (seeded). Readouts: detection delay (days
+  from onset to switch-off), missed TPs per event (closed, never audited), share of events never detected in the
+  window; false switch-off on non-injected organizations. The floor is stated: with labels visible the day after an
+  incident's last day (an assumption of the simulation: GUIDE has no grading times), every TP closed before the first
+  audited label of the burst is missed whatever the monitor.
+- Configurations: eps in {1, 5, 20}% x scope rule m in {0, 1} (m = 1: close only detector sets with at least one graded
+  label before switch-on; covers failures in unseen sets) with the law-chosen bet grid; anchors on the same streams:
+  grade everything, iteration-1 betting with eps 0, global threshold from day one.
+- Selection rule (fixed here): audit budget <= 50 audits per 1,000 closed incidents (eps <= 5%); among the
+  configurations within the budget, the one with the fewest missed TPs (injected events plus real development streams,
+  pooled per 1,000 incidents); secondary: organizations significantly over alpha (per-organization exact bound with
+  Holm correction over the organizations that close). Selection optimism: select on four organization folds, read the
+  fifth, rotating. eps 20% is reported on the frontier, not selectable.
+- Headline metrics, every configuration: TP share among closed (org-cluster interval), missed-TP share (closed and
+  never audited TPs / TPs among post-switch incidents), workload (graded + audited per 1,000 incidents), with and
+  without the organization carrying the most missed TPs.
+- Label-free change detector (readout, not a switch-off): per organization and day, shifts in alerts per incident,
+  evidence rows per incident, the share of new alert titles and the category mix against the organization's pre-switch
+  days; its false-alarm rate on safe switched-on organizations and its hits on injected events (label-free features of
+  injected events are unchanged by construction - reported as such) and on the real failing organizations. If it
+  separates, one arm uses it as a trigger for extra audits (audit probability raised for that day, IPW with the known
+  probability).
+- Dropped with reasons: re-switch-on after a switch-off (a second test doubles delta per organization and cannot reach
+  the 255-label floor after day 11 in this window); a cap on the closed share (random = audits; by score rank = not
+  IPW-able and the failing organization has no score signal).
+
+C. Registered run on the official TEST streams (robustness, run once). What it is: the same organizations and days as
+development, with new incidents (an incident-level split): it re-samples the same events (the failing organization's
+burst is present in the test split on the same day), so it tests robustness to incident re-sampling and to streams
+about a third as thick, not a fix on new events. Stream = an organization's test incidents; own memory = its earlier
+test labels only (unit test: every reference row of a test-stream own-memory count is a test row of the same
+organization); other customers = the train-proper pool of the other folds (primary) and the past-only pool (arm);
+thresholds and grids from development. Organizations never in train (346, at most 5 test incidents each) are excluded
+(they cannot switch on). The pre-registration (committed and pushed before the run) contains: frozen commit hash,
+lambda grids per fold, primary configuration and alpha, primary metrics with intervals and the multiplicity rule,
+comparators, seeds, inclusion by test volume band, a minimum number of switched-on organizations below which the 1%
+readout is declared underpowered and 5% becomes primary, numeric expectations scaled to the thinner streams, a "known
+development events" stratum (organizations 85, 174, 43, 18, 92, 11 and any development organization with a burst)
+reported apart and the headline with and without it, the prior uses of the test set (stage 3 per-organization
+readouts, F3 test column) and what the reviewer read (test daily TP counts of organizations 85 and 174, test TP shares
+of 85, 174, 43, 11, 18, 92, 220), and "one run, no re-runs".
