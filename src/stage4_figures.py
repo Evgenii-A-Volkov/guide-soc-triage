@@ -1,0 +1,189 @@
+"""Stage 4 figures, drawn from the saved result files only.
+
+Usage (from the repository root, after src.group_close, src.cluster_close and src.few_labels):
+    python -m src.stage4_figures
+
+Output: results/figures/stage4_group_depth.png, stage4_group_tradeoff.png, stage4_few_labels_epita.png,
+stage4_few_labels_closing.png (+ stage4_few_labels_org.png when results/few_labels_org.json exists).
+"""
+import json
+
+import matplotlib
+import numpy as np
+
+from src.config import RESULTS_DIR
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+
+PALETTE = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac"]     # fixed categorical order
+INK, INK2, GRID = "#191919", "#666666", "#e5e5e5"
+FIG = RESULTS_DIR / "figures"
+DEPTH = ["0", "1-4", "5-49", "50+"]
+
+
+def style(ax):
+    for side in ["top", "right"]:
+        ax.spines[side].set_visible(False)
+    for side in ["left", "bottom"]:
+        ax.spines[side].set_color(INK2)
+    ax.tick_params(colors=INK2, labelsize=8)
+    ax.grid(axis="y", color=GRID, linewidth=0.6)
+    ax.set_axisbelow(True)
+
+
+def load(name):
+    p = RESULTS_DIR / name
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+
+
+def depth_panel(ax, title, series, alpha):
+    """series: {label: [TP share among closed per depth group or None (not closed)]}."""
+    x = np.arange(len(DEPTH))
+    ax.axhline(100 * alpha, color=INK2, linewidth=0.8, linestyle=(0, (4, 3)))
+    ax.text(len(DEPTH) - 0.5, 100 * alpha, f"alpha {100 * alpha:g}%", color=INK2, fontsize=7, va="bottom", ha="right")
+    off = np.linspace(-0.18, 0.18, len(series))
+    for (label, vals), dx, col in zip(series.items(), off, PALETTE):
+        for xi, v in zip(x, vals):
+            if v is None or v == 0:
+                ax.plot(xi + dx, 0.06, "x", color=col, markersize=7, markeredgewidth=2)
+            else:
+                ax.plot(xi + dx, 100 * v, "o", color=col, markersize=7, markeredgecolor="white", markeredgewidth=1.5)
+        ax.plot([], [], "o", color=col, label=label)
+    ax.text(3.45, 0.075, "x = group not closed", color=INK2, fontsize=7, ha="right", va="bottom")
+    ax.set_yscale("log")
+    ax.set_ylim(0.04, 30)
+    ax.set_xticks(x, [f"{d}\nrefs" for d in DEPTH])
+    ax.set_xlabel("(org, detector set) graded references", color=INK2, fontsize=8)
+    ax.set_title(title, fontsize=9, color=INK, loc="left")
+    style(ax)
+
+
+def fig_depth():
+    r = load("group_close_redraws.json")
+    c = load("cluster_close_redraws.json")
+    ph = load("group_close_posthoc.json")
+    a = "0.01"
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4), sharey=True)
+    dev = {"global threshold (stage 3)": [r["incident"]["global s3"][a]["depth"][g]["mean_realized"] for g in DEPTH],
+           "per-group thresholds (F1)": [r["incident"]["depth groups"][a]["depth"][g]["mean_realized"] for g in DEPTH],
+           "per-group, cluster-adjusted (F2)": [c["incident"]["depth groups deff"][a]["depth"][g]["mean_realized"] for g in DEPTH]}
+    depth_panel(axes[0], "Development: train OOF re-draws by incident (mean of 300)", dev, 0.01)
+    t = ph["alphas"][a]
+    test = {"global threshold (stage 3)": [t["global s3 (frozen)"]["groups"]["depth"][g].get("realized_risk") for g in DEPTH],
+            "per-group thresholds (F1)": [t["depth groups"]["groups"]["depth"][g].get("realized_risk") for g in DEPTH],
+            "per-group, cluster-adjusted (F2)": [t["depth groups deff"]["groups"]["depth"][g].get("realized_risk") for g in DEPTH]}
+    depth_panel(axes[1], "Official test, post hoc (thresholds from the calibration slice)", test, 0.01)
+    axes[0].set_ylabel("TP share among auto-closed incidents, % (log)", color=INK2, fontsize=8)
+    axes[1].legend(frameon=False, fontsize=7, loc="upper right")
+    fig.suptitle("Auto-closing at alpha 1%: where the TPs among closed incidents come from", fontsize=10, color=INK, x=0.01, ha="left")
+    fig.tight_layout()
+    fig.savefig(FIG / "stage4_group_depth.png", dpi=150)
+    plt.close(fig)
+
+
+def fig_tradeoff():
+    r = load("group_close_redraws.json")
+    c = load("cluster_close_redraws.json")
+    pols = [("global s3", r, "global (stage 3)"), ("depth groups", r, "per-group (F1)"),
+            ("deep only 50", r, "deep memory only (>= 50)"), ("global deff", c, "global, cluster-adj."),
+            ("depth groups deff", c, "per-group, cluster-adj. (F2)")]
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4), sharey=True)
+    for ax, kind, title in [(axes[0], "incident", "Re-draws by incident"), (axes[1], "org", "Re-draws by organization")]:
+        ax.axhline(10, color=INK2, linewidth=0.8, linestyle=(0, (4, 3)))
+        ax.text(0.99, 10, "delta 10% (per-group policies: 5% per partition)", color=INK2, fontsize=7, va="bottom", ha="right", transform=ax.get_yaxis_transform())
+        for (p, src, label), col in zip(pols, PALETTE):
+            s = src[kind][p]
+            xs = [100 * s[a]["mean_closed_share"] for a in ["0.001", "0.005", "0.01"]]
+            ys = [100 * s[a]["depth"]["any_group_violation_rate"] for a in ["0.001", "0.005", "0.01"]]
+            ax.plot(xs, ys, "-", color=col, linewidth=2, alpha=0.6)
+            ax.plot(xs, ys, "o", color=col, markersize=7, markeredgecolor="white", markeredgewidth=1.5, label=label)
+            ax.annotate("1%", (xs[-1], ys[-1]), textcoords="offset points", xytext=(5, -3), fontsize=6, color=INK2)
+        ax.set_xlabel("closed share of incidents, % (alpha 0.1 -> 0.5 -> 1%)", color=INK2, fontsize=8)
+        ax.set_title(title, fontsize=9, color=INK, loc="left")
+        ax.set_xlim(0, 80)
+        ax.set_ylim(-3, 103)
+        style(ax)
+    axes[0].set_ylabel("draws with some depth group over alpha, %", color=INK2, fontsize=8)
+    axes[1].legend(frameon=False, fontsize=7, loc="upper left")
+    fig.suptitle("Work removed vs how often the per-group promise is broken (train OOF, 300 draws each)",
+                 fontsize=10, color=INK, x=0.01, ha="left")
+    fig.tight_layout()
+    fig.savefig(FIG / "stage4_group_tradeoff.png", dpi=150)
+    plt.close(fig)
+
+
+METHOD_LABELS = {"support majority": "support majority", "own lookup": "own-label lookup",
+                 "org-free chain + k": "org-free chain + k labels", "lgbm + k": "LightGBM + k labels",
+                 "lgbm episodic + k": "LightGBM episodic + k"}
+
+
+def fig_epita():
+    d = load("few_labels_epita.json")
+    if d is None:
+        return
+    ks = [0, 5, 10, 20, 50]
+    fig, ax = plt.subplots(figsize=(7, 4.2))
+    for (m, label), col in zip(METHOD_LABELS.items(), PALETTE):
+        if m not in d["methods"]:
+            continue
+        ys = [100 * d["methods"][m][str(k)]["macro_f1"] for k in ks]
+        ax.plot(ks, ys, "-", color=col, linewidth=2)
+        ax.plot(ks, ys, "o", color=col, markersize=6, markeredgecolor="white", markeredgewidth=1.5, label=label)
+    ax.plot(ks, d["external"]["EpiTA k=0/5/10/20/50"], "D", color=INK, markersize=6, label="EpiTA (reported)")
+    ax.axhline(100 * d["first_half_majority"]["macro_f1"], color=INK2, linewidth=0.8, linestyle=(0, (4, 3)))
+    ax.text(35, 89.5, "dashed: org majority of the whole first half (~75 labels)",
+            color=INK2, fontsize=7, ha="center", va="bottom")
+    ax.set_xticks(ks)
+    ax.set_xlabel("own labels per new organization (k)", color=INK2, fontsize=8)
+    ax.set_ylabel("pooled macro-F1, % (79,480 query incidents)", color=INK2, fontsize=8)
+    ax.set_ylim(15, 95)
+    ax.legend(frameon=False, fontsize=7, loc="lower right")
+    ax.set_title("EpiTA's locked protocol (313 new organizations), reproduced", fontsize=10, color=INK, loc="left")
+    style(ax)
+    fig.tight_layout()
+    fig.savefig(FIG / "stage4_few_labels_epita.png", dpi=150)
+    plt.close(fig)
+
+
+def fig_closing():
+    d = load("few_labels_epita.json")
+    if d is None:
+        return
+    ks = [0, 5, 10, 20, 50]
+    fig, ax = plt.subplots(figsize=(7, 4))
+    ax.axhline(1, color=INK2, linewidth=0.8, linestyle=(0, (4, 3)))
+    ax.text(50, 1, "alpha 1%", color=INK2, fontsize=7, ha="right", va="bottom")
+    for (m, label), col in zip([("lgbm + k", "LightGBM + k labels"), ("lgbm episodic + k", "LightGBM episodic + k")],
+                               [PALETTE[3], PALETTE[4]]):
+        r = [d["closing"][str(k)][m]["0.01"] for k in ks]
+        ys = np.array([100 * x.get("realized_risk", 0) for x in r])
+        lo = np.array([100 * (x.get("org_ci") or [0, 0])[0] for x in r])
+        hi = np.array([100 * (x.get("org_ci") or [0, 0])[1] for x in r])
+        ax.errorbar(ks, ys, yerr=[ys - lo, hi - ys], color=col, linewidth=2, marker="o", markersize=6, capsize=3, label=label)
+        for k, x, y in zip(ks, r, ys):
+            ax.annotate(f"{100 * x['closed_share']:.0f}% closed", (k, y), textcoords="offset points", xytext=(6, 4),
+                        fontsize=6, color=INK2)
+    ax.set_xticks(ks)
+    ax.set_yscale("log")
+    ax.set_xlabel("own labels per new organization (k)", color=INK2, fontsize=8)
+    ax.set_ylabel("TP share among auto-closed, % (org-cluster 95% CI)", color=INK2, fontsize=8)
+    ax.legend(frameon=False, fontsize=7)
+    ax.set_title("The stage-3 threshold (alpha 1%) applied unchanged to new organizations", fontsize=10, color=INK, loc="left")
+    style(ax)
+    fig.tight_layout()
+    fig.savefig(FIG / "stage4_few_labels_closing.png", dpi=150)
+    plt.close(fig)
+
+
+def main():
+    FIG.mkdir(exist_ok=True)
+    fig_depth()
+    fig_tradeoff()
+    fig_epita()
+    fig_closing()
+    print("figures written to", FIG)
+
+
+if __name__ == "__main__":
+    main()

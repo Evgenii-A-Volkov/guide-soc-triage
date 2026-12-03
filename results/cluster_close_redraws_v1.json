@@ -1,0 +1,1370 @@
+{
+ "design": {
+  "deff_min_tp": 30,
+  "deff_boot": 200,
+  "policies": [
+   "global dev",
+   "global deff",
+   "depth groups",
+   "depth groups deff"
+  ],
+  "n_draws": 300
+ },
+ "org": {
+  "global dev": {
+   "0.001": {
+    "draws": 300,
+    "mean_closed_share": 0.3557,
+    "mean_tp_loss_share": 0.00262,
+    "violation_rate": 0.48,
+    "mean_realized": 0.00143,
+    "depth": {
+     "0": {
+      "violation_rate": 0.49,
+      "mean_closed_share": 0.0248,
+      "mean_realized": 0.00406,
+      "share_of_draws_closing": 0.7
+     },
+     "1-4": {
+      "violation_rate": 0.6,
+      "mean_closed_share": 0.044,
+      "mean_realized": 0.00366,
+      "share_of_draws_closing": 0.7
+     },
+     "5-49": {
+      "violation_rate": 0.67,
+      "mean_closed_share": 0.1865,
+      "mean_realized": 0.00527,
+      "share_of_draws_closing": 0.7
+     },
+     "50+": {
+      "violation_rate": 0.3633,
+      "mean_closed_share": 0.4462,
+      "mean_realized": 0.001,
+      "share_of_draws_closing": 0.7
+     },
+     "any_group_violation_rate": 0.6867
+    },
+    "size": {
+     "< 200": {
+      "violation_rate": 0.5867,
+      "mean_closed_share": 0.1376,
+      "mean_realized": 0.00406,
+      "share_of_draws_closing": 0.7
+     },
+     "200-1,999": {
+      "violation_rate": 0.59,
+      "mean_closed_share": 0.382,
+      "mean_realized": 0.00181,
+      "share_of_draws_closing": 0.7
+     },
+     ">= 2,000": {
+      "violation_rate": 0.08,
+      "mean_closed_share": 0.4416,
+      "mean_realized": 0.0006,
+      "share_of_draws_closing": 0.7
+     },
+     "any_group_violation_rate": 0.6467
+    }
+   },
+   "0.005": {
+    "draws": 300,
+    "mean_closed_share": 0.48,
+    "mean_tp_loss_share": 0.01644,
+    "violation_rate": 0.46,
+    "mean_realized": 0.00704,
+    "depth": {
+     "0": {
+      "violation_rate": 0.6767,
+      "mean_closed_share": 0.1376,
+      "mean_realized": 0.09834,
+      "share_of_draws_closing": 0.6767
+     },
+     "1-4": {
+      "violation_rate": 0.6767,
+      "mean_closed_share": 0.3595,
+      "mean_realized": 0.01791,
+      "share_of_draws_closing": 0.6767
+     },
+     "5-49": {
+      "violation_rate": 0.6767,
+      "mean_closed_share": 0.4627,
+      "mean_realized": 0.01312,
+      "share_of_draws_closing": 0.6767
+     },
+     "50+": {
+      "violation_rate": 0.05,
+      "mean_closed_share": 0.516,
+      "mean_realized": 0.00303,
+      "share_of_draws_closing": 0.6767
+     },
+     "any_group_violation_rate": 0.6767
+    },
+    "size": {
+     "< 200": {
+      "violation_rate": 0.67,
+      "mean_closed_share": 0.3749,
+      "mean_realized": 0.02105,
+      "share_of_draws_closing": 0.6767
+     },
+     "200-1,999": {
+      "violation_rate": 0.4533,
+      "mean_closed_share": 0.5138,
+      "mean_realized": 0.0058,
+      "share_of_draws_closing": 0.6767
+     },
+     ">= 2,000": {
+      "violation_rate": 0.0467,
+      "mean_closed_share": 0.4988,
+      "mean_realized": 0.00261,
+      "share_of_draws_closing": 0.6767
+     },
+     "any_group_violation_rate": 0.67
+    }
+   },
+   "0.01": {
+    "draws": 300,
+    "mean_closed_share": 0.5224,
+    "mean_tp_loss_share": 0.03298,
+    "violation_rate": 0.53,
+    "mean_realized": 0.01304,
+    "depth": {
+     "0": {
+      "violation_rate": 0.69,
+      "mean_closed_share": 0.3111,
+      "mean_realized": 0.12805,
+      "share_of_draws_closing": 0.69
+     },
+     "1-4": {
+      "violation_rate": 0.69,
+      "mean_closed_share": 0.4817,
+      "mean_realized": 0.03189,
+      "share_of_draws_closing": 0.69
+     },
+     "5-49": {
+      "violation_rate": 0.6867,
+      "mean_closed_share": 0.5107,
+      "mean_realized": 0.019,
+      "share_of_draws_closing": 0.69
+     },
+     "50+": {
+      "violation_rate": 0.0267,
+      "mean_closed_share": 0.5421,
+      "mean_realized": 0.00565,
+      "share_of_draws_closing": 0.69
+     },
+     "any_group_violation_rate": 0.69
+    },
+    "size": {
+     "< 200": {
+      "violation_rate": 0.6867,
+      "mean_closed_share": 0.4576,
+      "mean_realized": 0.03577,
+      "share_of_draws_closing": 0.69
+     },
+     "200-1,999": {
+      "violation_rate": 0.3133,
+      "mean_closed_share": 0.5512,
+      "mean_realized": 0.0105,
+      "share_of_draws_closing": 0.69
+     },
+     ">= 2,000": {
+      "violation_rate": 0.0233,
+      "mean_closed_share": 0.5252,
+      "mean_realized": 0.00518,
+      "share_of_draws_closing": 0.69
+     },
+     "any_group_violation_rate": 0.6867
+    }
+   }
+  },
+  "global deff": {
+   "0.001": {
+    "draws": 300,
+    "mean_closed_share": 0.0423,
+    "mean_tp_loss_share": 0.00037,
+    "violation_rate": 0.0767,
+    "mean_realized": 0.00172,
+    "depth": {
+     "0": {
+      "violation_rate": 0.0667,
+      "mean_closed_share": 0.0029,
+      "mean_realized": 0.00493,
+      "share_of_draws_closing": 0.0833
+     },
+     "1-4": {
+      "violation_rate": 0.0767,
+      "mean_closed_share": 0.0047,
+      "mean_realized": 0.00339,
+      "share_of_draws_closing": 0.0833
+     },
+     "5-49": {
+      "violation_rate": 0.0833,
+      "mean_closed_share": 0.0221,
+      "mean_realized": 0.00571,
+      "share_of_draws_closing": 0.0833
+     },
+     "50+": {
+      "violation_rate": 0.0667,
+      "mean_closed_share": 0.0534,
+      "mean_realized": 0.00129,
+      "share_of_draws_closing": 0.0833
+     },
+     "any_group_violation_rate": 0.0833
+    },
+    "size": {
+     "< 200": {
+      "violation_rate": 0.08,
+      "mean_closed_share": 0.0163,
+      "mean_realized": 0.00456,
+      "share_of_draws_closing": 0.0833
+     },
+     "200-1,999": {
+      "violation_rate": 0.08,
+      "mean_closed_share": 0.0459,
+      "mean_realized": 0.00222,
+      "share_of_draws_closing": 0.0833
+     },
+     ">= 2,000": {
+      "violation_rate": 0.01,
+      "mean_closed_share": 0.0526,
+      "mean_realized": 0.00073,
+      "share_of_draws_closing": 0.0833
+     },
+     "any_group_violation_rate": 0.08
+    }
+   },
+   "0.005": {
+    "draws": 300,
+    "mean_closed_share": 0.3546,
+    "mean_tp_loss_share": 0.00741,
+    "violation_rate": 0.1433,
+    "mean_realized": 0.00421,
+    "depth": {
+     "0": {
+      "violation_rate": 0.4967,
+      "mean_closed_share": 0.056,
+      "mean_realized": 0.03333,
+      "share_of_draws_closing": 0.54
+     },
+     "1-4": {
+      "violation_rate": 0.47,
+      "mean_closed_share": 0.1808,
+      "mean_realized": 0.01099,
+      "share_of_draws_closing": 0.54
+     },
+     "5-49": {
+      "violation_rate": 0.5067,
+      "mean_closed_share": 0.3186,
+      "mean_realized": 0.0107,
+      "share_of_draws_closing": 0.54
+     },
+     "50+": {
+      "violation_rate": 0.0067,
+      "mean_closed_share": 0.3971,
+      "mean_realized": 0.00204,
+      "share_of_draws_closing": 0.54
+     },
+     "any_group_violation_rate": 0.52
+    },
+    "size": {
+     "< 200": {
+      "violation_rate": 0.4833,
+      "mean_closed_share": 0.2411,
+      "mean_realized": 0.01244,
+      "share_of_draws_closing": 0.54
+     },
+     "200-1,999": {
+      "violation_rate": 0.13,
+      "mean_closed_share": 0.3852,
+      "mean_realized": 0.0039,
+      "share_of_draws_closing": 0.54
+     },
+     ">= 2,000": {
+      "violation_rate": 0.0067,
+      "mean_closed_share": 0.3816,
+      "mean_realized": 0.00159,
+      "share_of_draws_closing": 0.54
+     },
+     "any_group_violation_rate": 0.4833
+    }
+   },
+   "0.01": {
+    "draws": 300,
+    "mean_closed_share": 0.5183,
+    "mean_tp_loss_share": 0.02068,
+    "violation_rate": 0.2467,
+    "mean_realized": 0.0081,
+    "depth": {
+     "0": {
+      "violation_rate": 0.6933,
+      "mean_closed_share": 0.1755,
+      "mean_realized": 0.11483,
+      "share_of_draws_closing": 0.7267
+     },
+     "1-4": {
+      "violation_rate": 0.66,
+      "mean_closed_share": 0.3946,
+      "mean_realized": 0.01981,
+      "share_of_draws_closing": 0.7267
+     },
+     "5-49": {
+      "violation_rate": 0.6,
+      "mean_closed_share": 0.4976,
+      "mean_realized": 0.01363,
+      "share_of_draws_closing": 0.7267
+     },
+     "50+": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.556,
+      "mean_realized": 0.00334,
+      "share_of_draws_closing": 0.7267
+     },
+     "any_group_violation_rate": 0.6967
+    },
+    "size": {
+     "< 200": {
+      "violation_rate": 0.6167,
+      "mean_closed_share": 0.4103,
+      "mean_realized": 0.02471,
+      "share_of_draws_closing": 0.7267
+     },
+     "200-1,999": {
+      "violation_rate": 0.0533,
+      "mean_closed_share": 0.5541,
+      "mean_realized": 0.00633,
+      "share_of_draws_closing": 0.7267
+     },
+     ">= 2,000": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.5372,
+      "mean_realized": 0.00291,
+      "share_of_draws_closing": 0.7267
+     },
+     "any_group_violation_rate": 0.6167
+    }
+   }
+  },
+  "depth groups": {
+   "0.001": {
+    "draws": 300,
+    "mean_closed_share": 0.3019,
+    "mean_tp_loss_share": 0.00202,
+    "violation_rate": 0.4067,
+    "mean_realized": 0.00131,
+    "depth": {
+     "0": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.0,
+      "mean_realized": null,
+      "share_of_draws_closing": 0.0
+     },
+     "1-4": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.0,
+      "mean_realized": null,
+      "share_of_draws_closing": 0.0
+     },
+     "5-49": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.0,
+      "mean_realized": null,
+      "share_of_draws_closing": 0.0
+     },
+     "50+": {
+      "violation_rate": 0.4067,
+      "mean_closed_share": 0.4247,
+      "mean_realized": 0.00131,
+      "share_of_draws_closing": 0.6433
+     },
+     "any_group_violation_rate": 0.4067
+    },
+    "size": {
+     "< 200": {
+      "violation_rate": 0.2233,
+      "mean_closed_share": 0.0602,
+      "mean_realized": 0.00098,
+      "share_of_draws_closing": 0.6433
+     },
+     "200-1,999": {
+      "violation_rate": 0.5333,
+      "mean_closed_share": 0.3278,
+      "mean_realized": 0.00198,
+      "share_of_draws_closing": 0.6433
+     },
+     ">= 2,000": {
+      "violation_rate": 0.1467,
+      "mean_closed_share": 0.4009,
+      "mean_realized": 0.00074,
+      "share_of_draws_closing": 0.6433
+     },
+     "any_group_violation_rate": 0.5333
+    }
+   },
+   "0.005": {
+    "draws": 300,
+    "mean_closed_share": 0.3998,
+    "mean_tp_loss_share": 0.01448,
+    "violation_rate": 0.4733,
+    "mean_realized": 0.00733,
+    "depth": {
+     "0": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.0,
+      "mean_realized": null,
+      "share_of_draws_closing": 0.0
+     },
+     "1-4": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.0,
+      "mean_realized": null,
+      "share_of_draws_closing": 0.0
+     },
+     "5-49": {
+      "violation_rate": 0.1567,
+      "mean_closed_share": 0.0924,
+      "mean_realized": 0.00631,
+      "share_of_draws_closing": 0.2233
+     },
+     "50+": {
+      "violation_rate": 0.4267,
+      "mean_closed_share": 0.5374,
+      "mean_realized": 0.0075,
+      "share_of_draws_closing": 0.68
+     },
+     "any_group_violation_rate": 0.5
+    },
+    "size": {
+     "< 200": {
+      "violation_rate": 0.6633,
+      "mean_closed_share": 0.1338,
+      "mean_realized": 0.01136,
+      "share_of_draws_closing": 0.74
+     },
+     "200-1,999": {
+      "violation_rate": 0.57,
+      "mean_closed_share": 0.4449,
+      "mean_realized": 0.0081,
+      "share_of_draws_closing": 0.74
+     },
+     ">= 2,000": {
+      "violation_rate": 0.2833,
+      "mean_closed_share": 0.4906,
+      "mean_realized": 0.00578,
+      "share_of_draws_closing": 0.74
+     },
+     "any_group_violation_rate": 0.6867
+    }
+   },
+   "0.01": {
+    "draws": 300,
+    "mean_closed_share": 0.4514,
+    "mean_tp_loss_share": 0.03546,
+    "violation_rate": 0.6167,
+    "mean_realized": 0.01542,
+    "depth": {
+     "0": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.0,
+      "mean_realized": null,
+      "share_of_draws_closing": 0.0
+     },
+     "1-4": {
+      "violation_rate": 0.0033,
+      "mean_closed_share": 0.0038,
+      "mean_realized": 0.00934,
+      "share_of_draws_closing": 0.0167
+     },
+     "5-49": {
+      "violation_rate": 0.45,
+      "mean_closed_share": 0.3709,
+      "mean_realized": 0.01222,
+      "share_of_draws_closing": 0.5667
+     },
+     "50+": {
+      "violation_rate": 0.4567,
+      "mean_closed_share": 0.5372,
+      "mean_realized": 0.01701,
+      "share_of_draws_closing": 0.6633
+     },
+     "any_group_violation_rate": 0.69
+    },
+    "size": {
+     "< 200": {
+      "violation_rate": 0.8233,
+      "mean_closed_share": 0.2657,
+      "mean_realized": 0.02182,
+      "share_of_draws_closing": 0.8567
+     },
+     "200-1,999": {
+      "violation_rate": 0.62,
+      "mean_closed_share": 0.4923,
+      "mean_realized": 0.01581,
+      "share_of_draws_closing": 0.8567
+     },
+     ">= 2,000": {
+      "violation_rate": 0.3333,
+      "mean_closed_share": 0.5046,
+      "mean_realized": 0.01274,
+      "share_of_draws_closing": 0.8567
+     },
+     "any_group_violation_rate": 0.8367
+    }
+   }
+  },
+  "depth groups deff": {
+   "0.001": {
+    "draws": 300,
+    "mean_closed_share": 0.0128,
+    "mean_tp_loss_share": 0.00011,
+    "violation_rate": 0.0267,
+    "mean_realized": 0.00186,
+    "depth": {
+     "0": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.0,
+      "mean_realized": null,
+      "share_of_draws_closing": 0.0
+     },
+     "1-4": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.0,
+      "mean_realized": null,
+      "share_of_draws_closing": 0.0
+     },
+     "5-49": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.0,
+      "mean_realized": null,
+      "share_of_draws_closing": 0.0
+     },
+     "50+": {
+      "violation_rate": 0.0267,
+      "mean_closed_share": 0.0183,
+      "mean_realized": 0.00186,
+      "share_of_draws_closing": 0.0267
+     },
+     "any_group_violation_rate": 0.0267
+    },
+    "size": {
+     "< 200": {
+      "violation_rate": 0.01,
+      "mean_closed_share": 0.0029,
+      "mean_realized": 0.00111,
+      "share_of_draws_closing": 0.0267
+     },
+     "200-1,999": {
+      "violation_rate": 0.0267,
+      "mean_closed_share": 0.0147,
+      "mean_realized": 0.0027,
+      "share_of_draws_closing": 0.0267
+     },
+     ">= 2,000": {
+      "violation_rate": 0.01,
+      "mean_closed_share": 0.0165,
+      "mean_realized": 0.001,
+      "share_of_draws_closing": 0.0267
+     },
+     "any_group_violation_rate": 0.0267
+    }
+   },
+   "0.005": {
+    "draws": 300,
+    "mean_closed_share": 0.1477,
+    "mean_tp_loss_share": 0.00247,
+    "violation_rate": 0.0533,
+    "mean_realized": 0.0035,
+    "depth": {
+     "0": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.0,
+      "mean_realized": null,
+      "share_of_draws_closing": 0.0
+     },
+     "1-4": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.0,
+      "mean_realized": null,
+      "share_of_draws_closing": 0.0
+     },
+     "5-49": {
+      "violation_rate": 0.0233,
+      "mean_closed_share": 0.0099,
+      "mean_realized": 0.00742,
+      "share_of_draws_closing": 0.0233
+     },
+     "50+": {
+      "violation_rate": 0.0433,
+      "mean_closed_share": 0.2041,
+      "mean_realized": 0.0033,
+      "share_of_draws_closing": 0.27
+     },
+     "any_group_violation_rate": 0.0633
+    },
+    "size": {
+     "< 200": {
+      "violation_rate": 0.0833,
+      "mean_closed_share": 0.0391,
+      "mean_realized": 0.00458,
+      "share_of_draws_closing": 0.28
+     },
+     "200-1,999": {
+      "violation_rate": 0.0767,
+      "mean_closed_share": 0.1634,
+      "mean_realized": 0.00439,
+      "share_of_draws_closing": 0.28
+     },
+     ">= 2,000": {
+      "violation_rate": 0.0333,
+      "mean_closed_share": 0.1864,
+      "mean_realized": 0.00238,
+      "share_of_draws_closing": 0.28
+     },
+     "any_group_violation_rate": 0.1
+    }
+   },
+   "0.01": {
+    "draws": 300,
+    "mean_closed_share": 0.2234,
+    "mean_tp_loss_share": 0.00673,
+    "violation_rate": 0.1367,
+    "mean_realized": 0.00706,
+    "depth": {
+     "0": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.0,
+      "mean_realized": null,
+      "share_of_draws_closing": 0.0
+     },
+     "1-4": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.0,
+      "mean_realized": null,
+      "share_of_draws_closing": 0.0
+     },
+     "5-49": {
+      "violation_rate": 0.1367,
+      "mean_closed_share": 0.0972,
+      "mean_realized": 0.01212,
+      "share_of_draws_closing": 0.1567
+     },
+     "50+": {
+      "violation_rate": 0.04,
+      "mean_closed_share": 0.2876,
+      "mean_realized": 0.00552,
+      "share_of_draws_closing": 0.3733
+     },
+     "any_group_violation_rate": 0.1667
+    },
+    "size": {
+     "< 200": {
+      "violation_rate": 0.2067,
+      "mean_closed_share": 0.0938,
+      "mean_realized": 0.01025,
+      "share_of_draws_closing": 0.48
+     },
+     "200-1,999": {
+      "violation_rate": 0.08,
+      "mean_closed_share": 0.2464,
+      "mean_realized": 0.0069,
+      "share_of_draws_closing": 0.48
+     },
+     ">= 2,000": {
+      "violation_rate": 0.0467,
+      "mean_closed_share": 0.2654,
+      "mean_realized": 0.005,
+      "share_of_draws_closing": 0.48
+     },
+     "any_group_violation_rate": 0.2067
+    }
+   }
+  },
+  "deff_median_by_policy": {
+   "global deff 0.001": 14.68,
+   "global deff 0.005": 36.43,
+   "global deff 0.01": 54.43,
+   "depth groups deff 0.001": 4.23,
+   "depth groups deff 0.005": 4.59,
+   "depth groups deff 0.01": 5.0
+  }
+ },
+ "incident": {
+  "global dev": {
+   "0.001": {
+    "draws": 300,
+    "mean_closed_share": 0.3678,
+    "mean_tp_loss_share": 0.0014,
+    "violation_rate": 0.1067,
+    "mean_realized": 0.00077,
+    "depth": {
+     "0": {
+      "violation_rate": 0.17,
+      "mean_closed_share": 0.0185,
+      "mean_realized": 0.00068,
+      "share_of_draws_closing": 0.9133
+     },
+     "1-4": {
+      "violation_rate": 0.6167,
+      "mean_closed_share": 0.0126,
+      "mean_realized": 0.00223,
+      "share_of_draws_closing": 0.9133
+     },
+     "5-49": {
+      "violation_rate": 0.9133,
+      "mean_closed_share": 0.061,
+      "mean_realized": 0.00581,
+      "share_of_draws_closing": 0.9133
+     },
+     "50+": {
+      "violation_rate": 0.0133,
+      "mean_closed_share": 0.4984,
+      "mean_realized": 0.00063,
+      "share_of_draws_closing": 0.9133
+     },
+     "any_group_violation_rate": 0.9133
+    },
+    "size": {
+     "< 200": {
+      "violation_rate": 0.9133,
+      "mean_closed_share": 0.0601,
+      "mean_realized": 0.00334,
+      "share_of_draws_closing": 0.9133
+     },
+     "200-1,999": {
+      "violation_rate": 0.74,
+      "mean_closed_share": 0.3665,
+      "mean_realized": 0.00123,
+      "share_of_draws_closing": 0.9133
+     },
+     ">= 2,000": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.5294,
+      "mean_realized": 0.0003,
+      "share_of_draws_closing": 0.9133
+     },
+     "any_group_violation_rate": 0.9133
+    }
+   },
+   "0.005": {
+    "draws": 300,
+    "mean_closed_share": 0.6839,
+    "mean_tp_loss_share": 0.01499,
+    "violation_rate": 0.0233,
+    "mean_realized": 0.00451,
+    "depth": {
+     "0": {
+      "violation_rate": 0.9933,
+      "mean_closed_share": 0.1101,
+      "mean_realized": 0.02503,
+      "share_of_draws_closing": 0.9933
+     },
+     "1-4": {
+      "violation_rate": 0.9933,
+      "mean_closed_share": 0.4399,
+      "mean_realized": 0.01407,
+      "share_of_draws_closing": 0.9933
+     },
+     "5-49": {
+      "violation_rate": 0.9933,
+      "mean_closed_share": 0.6528,
+      "mean_realized": 0.01146,
+      "share_of_draws_closing": 0.9933
+     },
+     "50+": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.7484,
+      "mean_realized": 0.00229,
+      "share_of_draws_closing": 0.9933
+     },
+     "any_group_violation_rate": 0.9933
+    },
+    "size": {
+     "< 200": {
+      "violation_rate": 0.9933,
+      "mean_closed_share": 0.5024,
+      "mean_realized": 0.01166,
+      "share_of_draws_closing": 0.9933
+     },
+     "200-1,999": {
+      "violation_rate": 0.0667,
+      "mean_closed_share": 0.7369,
+      "mean_realized": 0.00461,
+      "share_of_draws_closing": 0.9933
+     },
+     ">= 2,000": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.7239,
+      "mean_realized": 0.00182,
+      "share_of_draws_closing": 0.9933
+     },
+     "any_group_violation_rate": 0.9933
+    }
+   },
+   "0.01": {
+    "draws": 300,
+    "mean_closed_share": 0.7329,
+    "mean_tp_loss_share": 0.0331,
+    "violation_rate": 0.06,
+    "mean_realized": 0.0093,
+    "depth": {
+     "0": {
+      "violation_rate": 0.9933,
+      "mean_closed_share": 0.3015,
+      "mean_realized": 0.13621,
+      "share_of_draws_closing": 0.9933
+     },
+     "1-4": {
+      "violation_rate": 0.9933,
+      "mean_closed_share": 0.6395,
+      "mean_realized": 0.02377,
+      "share_of_draws_closing": 0.9933
+     },
+     "5-49": {
+      "violation_rate": 0.9933,
+      "mean_closed_share": 0.7128,
+      "mean_realized": 0.01475,
+      "share_of_draws_closing": 0.9933
+     },
+     "50+": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.7733,
+      "mean_realized": 0.00386,
+      "share_of_draws_closing": 0.9933
+     },
+     "any_group_violation_rate": 0.9933
+    },
+    "size": {
+     "< 200": {
+      "violation_rate": 0.9933,
+      "mean_closed_share": 0.6108,
+      "mean_realized": 0.02835,
+      "share_of_draws_closing": 0.9933
+     },
+     "200-1,999": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.776,
+      "mean_realized": 0.00726,
+      "share_of_draws_closing": 0.9933
+     },
+     ">= 2,000": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.752,
+      "mean_realized": 0.00339,
+      "share_of_draws_closing": 0.9933
+     },
+     "any_group_violation_rate": 0.9933
+    }
+   }
+  },
+  "global deff": {
+   "0.001": {
+    "draws": 300,
+    "mean_closed_share": 0.1999,
+    "mean_tp_loss_share": 0.0004,
+    "violation_rate": 0.0,
+    "mean_realized": 0.0004,
+    "depth": {
+     "0": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.0079,
+      "mean_realized": 0.0,
+      "share_of_draws_closing": 0.5967
+     },
+     "1-4": {
+      "violation_rate": 0.34,
+      "mean_closed_share": 0.0038,
+      "mean_realized": 0.00378,
+      "share_of_draws_closing": 0.5967
+     },
+     "5-49": {
+      "violation_rate": 0.5433,
+      "mean_closed_share": 0.0144,
+      "mean_realized": 0.00495,
+      "share_of_draws_closing": 0.5967
+     },
+     "50+": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.2762,
+      "mean_realized": 0.00033,
+      "share_of_draws_closing": 0.5967
+     },
+     "any_group_violation_rate": 0.5467
+    },
+    "size": {
+     "< 200": {
+      "violation_rate": 0.5033,
+      "mean_closed_share": 0.0195,
+      "mean_realized": 0.00241,
+      "share_of_draws_closing": 0.5967
+     },
+     "200-1,999": {
+      "violation_rate": 0.0867,
+      "mean_closed_share": 0.1802,
+      "mean_realized": 0.00068,
+      "share_of_draws_closing": 0.5967
+     },
+     ">= 2,000": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.3141,
+      "mean_realized": 0.00016,
+      "share_of_draws_closing": 0.5967
+     },
+     "any_group_violation_rate": 0.5033
+    }
+   },
+   "0.005": {
+    "draws": 300,
+    "mean_closed_share": 0.6655,
+    "mean_tp_loss_share": 0.01146,
+    "violation_rate": 0.0,
+    "mean_realized": 0.00354,
+    "depth": {
+     "0": {
+      "violation_rate": 1.0,
+      "mean_closed_share": 0.0844,
+      "mean_realized": 0.01525,
+      "share_of_draws_closing": 1.0
+     },
+     "1-4": {
+      "violation_rate": 1.0,
+      "mean_closed_share": 0.3316,
+      "mean_realized": 0.01022,
+      "share_of_draws_closing": 1.0
+     },
+     "5-49": {
+      "violation_rate": 1.0,
+      "mean_closed_share": 0.6164,
+      "mean_realized": 0.01008,
+      "share_of_draws_closing": 1.0
+     },
+     "50+": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.7423,
+      "mean_realized": 0.0018,
+      "share_of_draws_closing": 1.0
+     },
+     "any_group_violation_rate": 1.0
+    },
+    "size": {
+     "< 200": {
+      "violation_rate": 1.0,
+      "mean_closed_share": 0.4575,
+      "mean_realized": 0.01003,
+      "share_of_draws_closing": 1.0
+     },
+     "200-1,999": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.7219,
+      "mean_realized": 0.00357,
+      "share_of_draws_closing": 1.0
+     },
+     ">= 2,000": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.7157,
+      "mean_realized": 0.00135,
+      "share_of_draws_closing": 1.0
+     },
+     "any_group_violation_rate": 1.0
+    }
+   },
+   "0.01": {
+    "draws": 300,
+    "mean_closed_share": 0.6966,
+    "mean_tp_loss_share": 0.01728,
+    "violation_rate": 0.0,
+    "mean_realized": 0.0051,
+    "depth": {
+     "0": {
+      "violation_rate": 1.0,
+      "mean_closed_share": 0.1302,
+      "mean_realized": 0.05467,
+      "share_of_draws_closing": 1.0
+     },
+     "1-4": {
+      "violation_rate": 1.0,
+      "mean_closed_share": 0.475,
+      "mean_realized": 0.01484,
+      "share_of_draws_closing": 1.0
+     },
+     "5-49": {
+      "violation_rate": 1.0,
+      "mean_closed_share": 0.6676,
+      "mean_realized": 0.01184,
+      "share_of_draws_closing": 1.0
+     },
+     "50+": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.7583,
+      "mean_realized": 0.00249,
+      "share_of_draws_closing": 1.0
+     },
+     "any_group_violation_rate": 1.0
+    },
+    "size": {
+     "< 200": {
+      "violation_rate": 1.0,
+      "mean_closed_share": 0.5212,
+      "mean_realized": 0.01388,
+      "share_of_draws_closing": 1.0
+     },
+     "200-1,999": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.7476,
+      "mean_realized": 0.00492,
+      "share_of_draws_closing": 1.0
+     },
+     ">= 2,000": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.7355,
+      "mean_realized": 0.00205,
+      "share_of_draws_closing": 1.0
+     },
+     "any_group_violation_rate": 1.0
+    }
+   }
+  },
+  "depth groups": {
+   "0.001": {
+    "draws": 300,
+    "mean_closed_share": 0.3415,
+    "mean_tp_loss_share": 0.00102,
+    "violation_rate": 0.01,
+    "mean_realized": 0.00061,
+    "depth": {
+     "0": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.0,
+      "mean_realized": null,
+      "share_of_draws_closing": 0.0
+     },
+     "1-4": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.0,
+      "mean_realized": null,
+      "share_of_draws_closing": 0.0
+     },
+     "5-49": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.0,
+      "mean_realized": null,
+      "share_of_draws_closing": 0.0
+     },
+     "50+": {
+      "violation_rate": 0.01,
+      "mean_closed_share": 0.4796,
+      "mean_realized": 0.00061,
+      "share_of_draws_closing": 0.89
+     },
+     "any_group_violation_rate": 0.01
+    },
+    "size": {
+     "< 200": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.0355,
+      "mean_realized": 0.0,
+      "share_of_draws_closing": 0.89
+     },
+     "200-1,999": {
+      "violation_rate": 0.5733,
+      "mean_closed_share": 0.3361,
+      "mean_realized": 0.00111,
+      "share_of_draws_closing": 0.89
+     },
+     ">= 2,000": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.5065,
+      "mean_realized": 0.00028,
+      "share_of_draws_closing": 0.89
+     },
+     "any_group_violation_rate": 0.5733
+    }
+   },
+   "0.005": {
+    "draws": 300,
+    "mean_closed_share": 0.55,
+    "mean_tp_loss_share": 0.01087,
+    "violation_rate": 0.0033,
+    "mean_realized": 0.00407,
+    "depth": {
+     "0": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.0,
+      "mean_realized": null,
+      "share_of_draws_closing": 0.0
+     },
+     "1-4": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.0,
+      "mean_realized": null,
+      "share_of_draws_closing": 0.0
+     },
+     "5-49": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.0,
+      "mean_realized": null,
+      "share_of_draws_closing": 0.0
+     },
+     "50+": {
+      "violation_rate": 0.0033,
+      "mean_closed_share": 0.7724,
+      "mean_realized": 0.00407,
+      "share_of_draws_closing": 0.99
+     },
+     "any_group_violation_rate": 0.0033
+    },
+    "size": {
+     "< 200": {
+      "violation_rate": 0.85,
+      "mean_closed_share": 0.1359,
+      "mean_realized": 0.00589,
+      "share_of_draws_closing": 0.99
+     },
+     "200-1,999": {
+      "violation_rate": 0.5133,
+      "mean_closed_share": 0.6125,
+      "mean_realized": 0.00501,
+      "share_of_draws_closing": 0.99
+     },
+     ">= 2,000": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.7014,
+      "mean_realized": 0.00304,
+      "share_of_draws_closing": 0.99
+     },
+     "any_group_violation_rate": 0.85
+    }
+   },
+   "0.01": {
+    "draws": 300,
+    "mean_closed_share": 0.652,
+    "mean_tp_loss_share": 0.02614,
+    "violation_rate": 0.0,
+    "mean_realized": 0.00824,
+    "depth": {
+     "0": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.0,
+      "mean_realized": null,
+      "share_of_draws_closing": 0.0
+     },
+     "1-4": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.0,
+      "mean_realized": null,
+      "share_of_draws_closing": 0.0
+     },
+     "5-49": {
+      "violation_rate": 0.02,
+      "mean_closed_share": 0.4716,
+      "mean_realized": 0.00738,
+      "share_of_draws_closing": 0.92
+     },
+     "50+": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.7929,
+      "mean_realized": 0.00837,
+      "share_of_draws_closing": 0.9933
+     },
+     "any_group_violation_rate": 0.02
+    },
+    "size": {
+     "< 200": {
+      "violation_rate": 0.95,
+      "mean_closed_share": 0.3425,
+      "mean_realized": 0.01255,
+      "share_of_draws_closing": 1.0
+     },
+     "200-1,999": {
+      "violation_rate": 0.38,
+      "mean_closed_share": 0.7167,
+      "mean_realized": 0.00972,
+      "share_of_draws_closing": 1.0
+     },
+     ">= 2,000": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.7466,
+      "mean_realized": 0.00575,
+      "share_of_draws_closing": 1.0
+     },
+     "any_group_violation_rate": 0.95
+    }
+   }
+  },
+  "depth groups deff": {
+   "0.001": {
+    "draws": 300,
+    "mean_closed_share": 0.0029,
+    "mean_tp_loss_share": 0.0,
+    "violation_rate": 0.0,
+    "mean_realized": 0.00023,
+    "depth": {
+     "0": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.0,
+      "mean_realized": null,
+      "share_of_draws_closing": 0.0
+     },
+     "1-4": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.0,
+      "mean_realized": null,
+      "share_of_draws_closing": 0.0
+     },
+     "5-49": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.0,
+      "mean_realized": null,
+      "share_of_draws_closing": 0.0
+     },
+     "50+": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.0041,
+      "mean_realized": 0.00023,
+      "share_of_draws_closing": 0.01
+     },
+     "any_group_violation_rate": 0.0
+    },
+    "size": {
+     "< 200": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.0002,
+      "mean_realized": 0.0,
+      "share_of_draws_closing": 0.01
+     },
+     "200-1,999": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.0024,
+      "mean_realized": 0.00043,
+      "share_of_draws_closing": 0.01
+     },
+     ">= 2,000": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.0049,
+      "mean_realized": 0.00013,
+      "share_of_draws_closing": 0.01
+     },
+     "any_group_violation_rate": 0.0
+    }
+   },
+   "0.005": {
+    "draws": 300,
+    "mean_closed_share": 0.5373,
+    "mean_tp_loss_share": 0.00609,
+    "violation_rate": 0.0,
+    "mean_realized": 0.00233,
+    "depth": {
+     "0": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.0,
+      "mean_realized": null,
+      "share_of_draws_closing": 0.0
+     },
+     "1-4": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.0,
+      "mean_realized": null,
+      "share_of_draws_closing": 0.0
+     },
+     "5-49": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.0,
+      "mean_realized": null,
+      "share_of_draws_closing": 0.0
+     },
+     "50+": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.7546,
+      "mean_realized": 0.00233,
+      "share_of_draws_closing": 1.0
+     },
+     "any_group_violation_rate": 0.0
+    },
+    "size": {
+     "< 200": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.1307,
+      "mean_realized": 0.00282,
+      "share_of_draws_closing": 1.0
+     },
+     "200-1,999": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.5996,
+      "mean_realized": 0.00326,
+      "share_of_draws_closing": 1.0
+     },
+     ">= 2,000": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.685,
+      "mean_realized": 0.00144,
+      "share_of_draws_closing": 1.0
+     },
+     "any_group_violation_rate": 0.0
+    }
+   },
+   "0.01": {
+    "draws": 300,
+    "mean_closed_share": 0.5695,
+    "mean_tp_loss_share": 0.01226,
+    "violation_rate": 0.0,
+    "mean_realized": 0.00443,
+    "depth": {
+     "0": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.0,
+      "mean_realized": null,
+      "share_of_draws_closing": 0.0
+     },
+     "1-4": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.0,
+      "mean_realized": null,
+      "share_of_draws_closing": 0.0
+     },
+     "5-49": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.0655,
+      "mean_realized": 0.00569,
+      "share_of_draws_closing": 0.15
+     },
+     "50+": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.7827,
+      "mean_realized": 0.0044,
+      "share_of_draws_closing": 1.0
+     },
+     "any_group_violation_rate": 0.0
+    },
+    "size": {
+     "< 200": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.1646,
+      "mean_realized": 0.00652,
+      "share_of_draws_closing": 1.0
+     },
+     "200-1,999": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.6332,
+      "mean_realized": 0.00533,
+      "share_of_draws_closing": 1.0
+     },
+     ">= 2,000": {
+      "violation_rate": 0.0,
+      "mean_closed_share": 0.7149,
+      "mean_realized": 0.00335,
+      "share_of_draws_closing": 1.0
+     },
+     "any_group_violation_rate": 0.0
+    }
+   }
+  },
+  "deff_median_by_policy": {
+   "global deff 0.001": 5.13,
+   "global deff 0.005": 10.15,
+   "global deff 0.01": 54.77,
+   "depth groups deff 0.001": 4.52,
+   "depth groups deff 0.005": 6.06,
+   "depth groups deff 0.01": 5.91
+  }
+ },
+ "seconds": 603.3
+}

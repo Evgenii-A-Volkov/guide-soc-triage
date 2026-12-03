@@ -74,6 +74,16 @@ STEPS = [
     ("auto_close_prereg", [sys.executable, "-m", "src.auto_close", "prereg"]),
     ("auto_close_test", [sys.executable, "-m", "src.auto_close", "test"]),
     ("auto_close_posthoc", [sys.executable, "-m", "src.auto_close", "posthoc"]),
+    # stage 4, F1: auto-closing with a guarantee per memory-depth / organization-size group
+    ("group_close_design", [sys.executable, "-m", "src.group_close", "design"]),
+    ("group_close_redraws", [sys.executable, "-m", "src.group_close", "redraws"]),
+    ("group_close_certify", [sys.executable, "-m", "src.group_close", "certify"]),
+    # stage 4, F2: the same with a design-effect binomial for organization clustering (before the post hoc readout,
+    # which reads both certificate files)
+    ("cluster_close_redraws", [sys.executable, "-m", "src.cluster_close", "redraws"]),
+    ("cluster_close_certify", [sys.executable, "-m", "src.cluster_close", "certify"]),
+    ("group_close_posthoc", [sys.executable, "-m", "src.group_close", "posthoc"]),
+    ("stage4_figures", [sys.executable, "-m", "src.stage4_figures"]),
     ("tests", [sys.executable, "-m", "pytest", "-q"]),
     ("eda_notebook", [sys.executable, "-m", "jupyter", "nbconvert", "--to", "notebook", "--execute", "--inplace",
                       "--ExecutePreprocessor.timeout=3600", "notebooks/01_eda.ipynb"]),
