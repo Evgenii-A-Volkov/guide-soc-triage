@@ -253,3 +253,16 @@ development events" stratum (organizations 85, 174, 43, 18, 92, 11 and any devel
 reported apart and the headline with and without it, the prior uses of the test set (stage 3 per-organization
 readouts, F3 test column) and what the reviewer read (test daily TP counts of organizations 85 and 174, test TP shares
 of 85, 174, 43, 11, 18, 92, 220), and "one run, no re-runs".
+
+A2 (added after the A forecast run, before its own run). The forecast showed that most organizations that do not
+switch on at 1% are volume-limited, not unsafe: of 231 in the >= 300 band, 207 have no TP among their would-be-closed
+incidents at lambda_1 but fewer than 255 of them in the window (median 25), because the fixed sequence gates switch-on
+on the strictest threshold, whose stream is the thinnest. Switch-on variants, all valid per organization at delta:
+(i) fixed sequence strict to loose (iteration 1); (ii) one test at lambda_3 only; (iii) Bonferroni over the three
+thresholds (each test at delta / 3, the loosest certified threshold is used). Open loop, eps 0, seed 0, both alphas.
+Readouts as iteration 1 (switched on, labels to switch-on, closed share, TP share among closed with org-cluster
+intervals, organizations significantly over alpha, missed-TP share). Rule fixed here: the switch-on variant of the
+registered test run stays (i) unless another variant switches on at least 1.5 times as many organizations of the
+>= 300 band with the org-cluster upper bound of its pooled TP share among closed <= alpha; then that variant.
+Forecast note (A): the projection uses r drawn from its posterior and the whole-window rate, not r's upper 95% bound
+(with no TP that bound exceeds 1% below 299 labels and labels every thin stream unreachable).

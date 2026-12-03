@@ -11,6 +11,8 @@ Usage (from the repository root, after python -m src.org_protocol):
     python -m src.lifecycle simulate       # every policy run (data/processed/lifecycle/runs/)
     python -m src.lifecycle readout        # results/lifecycle.json from the saved runs
     python -m src.lifecycle posthoc        # post-hoc readouts after the claim check (results/lifecycle_posthoc.json)
+    python -m src.lifecycle law            # iteration 2: switch-on and monitoring laws, data-free (results/lifecycle_law.json)
+    python -m src.lifecycle forecast       # iteration 2: switch-on forecast from 3 days, projections (results/lifecycle_forecast.json)
 
 Setting (see the design note): organization folds (fold_org seed 0) as in src.few_labels; the organizations of a fold
 are new customers, memory of other customers = the other folds' train-proper incidents (the org-free chain levels of
@@ -309,7 +311,7 @@ def exact_ok(k, n, alpha, level):
 # ---------------------------------------------------------------- simulation
 
 
-def simulate(F, p_open, grid, alpha, rule, eps, loop, seed, c=0.9, lam_global=None, off_bets=None):
+def simulate(F, p_open, grid, alpha, rule, eps, loop, seed, c=0.9, lam_global=None, off_bets=None, seq="fixed"):
     """One policy on one fold. rule: betting / peeking / bonferroni / fixed / global. Returns per-row closed and audit
     flags, the TP scores used, and per-organization records."""
     rng = np.random.default_rng(seed)
@@ -347,7 +349,7 @@ def simulate(F, p_open, grid, alpha, rule, eps, loop, seed, c=0.9, lam_global=No
     vd_sorted = F.vday[order_all]
     ptr = 0
     zt = F.y == TP
-    log_thr = np.log(1 / DELTA)
+    log_thr = np.log(1 / DELTA) if seq == "fixed" else np.log(J / DELTA)     # "bonferroni": each test at delta / J
     for day in range(FIRST_DAY, LAST_DAY + 1):
         today = np.flatnonzero(F.dday == day)
         if loop == "closed" and hidden.any() and len(today):
@@ -390,7 +392,10 @@ def simulate(F, p_open, grid, alpha, rule, eps, loop, seed, c=0.9, lam_global=No
                             crossed[o, j] = True
         # end of day: decisions for the next day
         pre = np.flatnonzero(status == 0)
-        if rule == "betting":
+        if rule == "betting" and seq == "bonferroni":
+            cr = crossed[pre]
+            cert = np.where(cr.any(axis=1), J - np.argmax(cr[:, ::-1], axis=1), 0)     # loosest crossed threshold
+        elif rule == "betting":
             cert = np.cumprod(crossed[pre], axis=1).sum(axis=1)
         elif rule in ("peeking", "bonferroni"):
             level = DELTA if rule == "peeking" else DELTA / LOOKS
@@ -898,6 +903,251 @@ def posthoc_main():
     print(json.dumps(out, indent=1, default=float))
 
 
+# ---------------------------------------------------------------- iteration 2: laws (data-free)
+
+LAW_R = [round(0.1 * i, 1) for i in range(10)]      # r / alpha
+MON_R = {"2alpha": None, "5alpha": None, "0.2": 0.2, "0.5": 0.5}
+MON_EPS = [0.01, 0.05, 0.2]
+GRID_RATIO = 3.0
+
+
+def switch_on_law(alpha, c, n_streams=4000, cap=20000, seed=0):
+    """Labels until the betting test switches on, for Bernoulli(r) would-be-closed labels: quartiles of the first
+    crossing and the share of streams crossing within `cap` labels, r / alpha in LAW_R."""
+    rng = np.random.default_rng(seed)
+    out = {}
+    for f in LAW_R:
+        r = f * alpha
+        n, mu = np.ones(n_streams), np.full(n_streams, alpha / 2)
+        ss, logk = np.full(n_streams, (alpha / 2) * (1 - alpha / 2)), np.zeros(n_streams)
+        first = np.full(n_streams, np.nan)
+        for t in range(cap):
+            live = np.isnan(first)
+            if not live.any():
+                break
+            x = (rng.random(n_streams) < r).astype(float)
+            bet_vec(x, alpha, c, n, mu, ss, logk)
+            new = live & (logk >= np.log(1 / DELTA))
+            first[new] = t + 1
+        ok = ~np.isnan(first)
+        q = np.percentile(np.where(ok, first, np.inf), [25, 50, 75], method="higher")   # not crossed = infinity
+        out[str(f)] = {"r": r, "crossed_share": round(float(ok.mean()), 4),
+                       "labels_q25_q50_q75": [None if np.isinf(v) else float(v) for v in q],
+                       "cap": cap}
+    out["zero_tp_closed_form"] = float(np.ceil(np.log(1 / DELTA) / np.log1p(c * alpha / (1 - alpha))))
+    return out
+
+
+def off_growth(g, r, eps, alpha):
+    """Expected log-growth per closed incident of the switch-off wealth with a constant bet g (IPW, W = A Z / eps)."""
+    return eps * r * np.log1p(g * (1 / eps - alpha)) + (1 - eps * r) * np.log1p(-g * alpha)
+
+
+def monitoring_law(alpha):
+    """Per (burst TP share r', eps): the best constant bet g*, its growth, closed incidents to reach log(1/delta)
+    alone; then the geometric bet grid covering every g* within a factor GRID_RATIO ** 0.5, and the closed incidents
+    the grid's mixture needs (the best component must reach K / delta)."""
+    gs = np.exp(np.linspace(np.log(1e-4), np.log(0.999 / alpha), 4000))
+    cells = {}
+    for name, r in MON_R.items():
+        r = {"2alpha": 2 * alpha, "5alpha": 5 * alpha}.get(name, r)
+        for eps in MON_EPS:
+            gr = off_growth(gs, r, eps, alpha)
+            k = int(np.argmax(gr))
+            cells[(name, eps)] = {"r": r, "eps": eps, "g_opt": float(gs[k]), "growth_opt": float(gr[k]),
+                                  "n_opt": float(np.log(1 / DELTA) / gr[k]) if gr[k] > 0 else None}
+    lo = min(v["g_opt"] for v in cells.values())
+    hi = max(v["g_opt"] for v in cells.values())
+    m = int(np.ceil(np.log(hi / lo) / np.log(GRID_RATIO))) + 1
+    grid = [float(lo * GRID_RATIO ** i) for i in range(m)]
+    grid = [g for g in grid if g * alpha < 1]
+    K = len(grid)
+    for v in cells.values():
+        gr = np.array([off_growth(g, v["r"], v["eps"], alpha) for g in grid])
+        best = float(gr.max())
+        v["n_grid"] = float(np.log(K / DELTA) / best) if best > 0 else None
+        v["n_designed_grid"] = (lambda b: float(np.log(len(OFF_BETS) / DELTA) / b) if b > 0 else None)(
+            max(off_growth(g, v["r"], v["eps"], alpha) for g in OFF_BETS if g * alpha < 1))
+    null = max(off_growth(g, alpha, e, alpha) for g in grid for e in MON_EPS)
+    return {"grid": grid, "grid_ratio": GRID_RATIO, "max_growth_at_null_r_equals_alpha": float(null),
+            "cells": {f"r {n} eps {e}": v for (n, e), v in cells.items()}}
+
+
+def law_main():
+    t0 = time.time()
+    out = {"note": "iteration 2, data-free; the switch-off bet grid of iteration 2 is fixed here before any data run",
+           "switch_on": {}, "monitoring": {}}
+    for a in ALPHAS:
+        out["switch_on"][str(a)] = switch_on_law(a, C_BET[a])
+        out["monitoring"][str(a)] = monitoring_law(a)
+        print(a, json.dumps(out["switch_on"][str(a)]), flush=True)
+        print(a, "grid", [round(g, 4) for g in out["monitoring"][str(a)]["grid"]], flush=True)
+        for k, v in out["monitoring"][str(a)]["cells"].items():
+            print("  ", k, {x: (round(y, 4) if isinstance(y, float) else y) for x, y in v.items()}, flush=True)
+    out["seconds"] = round(time.time() - t0, 1)
+    (RESULTS_DIR / "lifecycle_law.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+
+
+# ---------------------------------------------------------------- iteration 2: switch-on forecast and projection
+
+FORECAST_DAYS = 3
+HORIZON = 365
+FORECAST_SIMS = 400
+
+
+def sim_switch_on_days(rate, r_draws, alpha, c, horizon, rng, cap=20000):
+    """Day (1-based, after the start) at which the betting test on Bernoulli(r) would-be-closed labels arriving as
+    Poisson(rate) per day first crosses 1 / delta; inf if not within `horizon` days. r_draws: (S,) TP shares.
+    Simulated in labels (first crossing label L), then mapped to days through cumulative Poisson arrivals."""
+    S = len(r_draws)
+    counts = np.cumsum(rng.poisson(rate, size=(horizon, S)), axis=0)
+    total = int(min(counts[-1].max(), cap))
+    n, mu = np.ones(S), np.full(S, alpha / 2)
+    ss, logk = np.full(S, (alpha / 2) * (1 - alpha / 2)), np.zeros(S)
+    first = np.full(S, np.inf)
+    for t in range(total):
+        live = np.isinf(first)
+        if not live.any():
+            break
+        x = (rng.random(S) < r_draws).astype(float)
+        bet_vec(x, alpha, c, n, mu, ss, logk)
+        first[live & (logk >= np.log(1 / DELTA))] = t + 1
+    day = np.full(S, np.inf)
+    ok = np.isfinite(first)
+    for s_ in np.flatnonzero(ok):
+        k = int(np.searchsorted(counts[:, s_], first[s_]))
+        if k < horizon:
+            day[s_] = k + 1
+    return day
+
+
+def org_streams(R, p_tp, grids):
+    """Per organization (>= BIG incidents): first active day, window days, would-be-closed labels at lambda_1 with
+    their label day and grade."""
+    df = R.df.assign(p=p_tp)
+    lam1 = df["fold"].map({f: g[0] for f, g in grids.items()}).to_numpy()
+    df["wb"] = df["p"].to_numpy() <= lam1
+    big = R.size.index[R.size >= BIG]
+    df = df[df["org"].isin(big)]
+    start = df.groupby("org")["dday"].min().clip(lower=0)
+    return df, start
+
+
+def forecast_main(seed=0):
+    """Forecast of the switch-on day from an organization's first FORECAST_DAYS active days, its coverage on the
+    organizations that switch on later than that, projections under stationarity, and a stationarity check."""
+    from scipy.stats import beta as B, fisher_exact, poisson
+    t0 = time.time()
+    rng = np.random.default_rng(seed)
+    D, folds = load_folds()
+    R = Rows(folds)
+    p_open = np.concatenate([np.load(OUT_DIR / f"open_fold{F.f}.npz")["p"][:, TP] for F in folds])
+    g = json.loads((OUT_DIR / "grids.json").read_text(encoding="utf-8"))
+    out = {"forecast_days": FORECAST_DAYS, "horizon": HORIZON, "sims": FORECAST_SIMS, "alpha": {}}
+    for a in ALPHAS:
+        c = C_BET[a]
+        grids = {int(k): v for k, v in g[str(a)]["grids"].items()}
+        _, recs = load_run(run_key(a, "betting", 0.0, "open", 0, c, "open"))
+        on_day = recs.set_index("org")["on_day"]
+        df, start = org_streams(R, p_open, grids)
+        rows = []
+        for o, x in df.groupby("org"):
+            s0 = int(start[o])
+            span = LAST_DAY + 1 - s0                                   # days of the organization in the window
+            wb = x[x["wb"]]
+            # early data: labels visible by the start of day s0 + FORECAST_DAYS
+            early = wb[wb["vday"] <= s0 + FORECAST_DAYS]
+            n_e, k_e = len(early), int(early["tp"].sum())
+            rate_e = len(wb[wb["dday"] < s0 + FORECAST_DAYS]) / FORECAST_DAYS
+            # second forecast (added after the first failed: the would-be-closed rate ramps up after onboarding, own
+            # memory lowers p_TP): the rate of the last early day
+            rate_last = len(wb[wb["dday"] == s0 + FORECAST_DAYS - 1])
+            n_w, k_w = len(wb), int(wb["tp"].sum())
+            rate_w = n_w / max(span, 1)
+            obs = on_day.get(o, np.nan)
+            obs_rel = obs - s0 if not np.isnan(obs) else np.nan
+            rec = {"org": int(o), "n": int(R.size[o]), "start": s0, "span": span, "n_wb": n_w, "k_wb": k_w,
+                   "rate_wb": rate_w, "n_early": n_e, "k_early": k_e, "rate_early": rate_e, "on_rel": obs_rel}
+            # forecast from the early data (Jeffreys posterior for r, Poisson arrivals at the early rate)
+            if rate_e > 0:
+                r_draws = B.rvs(k_e + 0.5, n_e - k_e + 0.5, size=FORECAST_SIMS, random_state=rng) if n_e else \
+                    B.rvs(0.5, 0.5, size=FORECAST_SIMS, random_state=rng)
+                d = sim_switch_on_days(rate_e, r_draws, a, c, HORIZON, rng)
+                rec.update(fc_q10=float(np.quantile(d, 0.1, method="higher")), fc_q50=float(np.quantile(d, 0.5, method="higher")),
+                           fc_q90=float(np.quantile(d, 0.9, method="higher")), fc_reach=float(np.isfinite(d).mean()))
+                if rate_last > 0:
+                    d2 = sim_switch_on_days(rate_last, r_draws, a, c, HORIZON, rng)
+                    rec.update(fc2_q10=float(np.quantile(d2, 0.1, method="higher")),
+                               fc2_q50=float(np.quantile(d2, 0.5, method="higher")),
+                               fc2_q90=float(np.quantile(d2, 0.9, method="higher")))
+            # projection from the whole window: r at its upper 95% bound, stationarity assumed
+            r_up = float(B.ppf(0.95, k_w + 1, max(n_w - k_w, 1))) if n_w else 1.0
+            rec["r_up"] = r_up
+            rec["r_up90"] = float(B.ppf(1 - DELTA, k_w + 1, max(n_w - k_w, 1))) if n_w else 1.0
+            rec["r_hat"] = k_w / n_w if n_w else np.nan
+            # projection (changed from "r at its upper 95% bound", which with zero TPs is >= 1% below 299 labels and
+            # labels every thin stream unreachable): r drawn from its Jeffreys posterior given the whole window, labels
+            # arriving at the organization's whole-window rate (the last days of the data are partial, so a late-days
+            # rate is biased low; the rate ramps up after onboarding, so this is conservative), horizon HORIZON
+            rate_late = rate_w
+            if rate_late == 0:
+                rec["proj_days"], rec["proj_reach"] = np.inf, 0.0
+            else:
+                r_post = B.rvs(k_w + 0.5, n_w - k_w + 0.5, size=FORECAST_SIMS // 4, random_state=rng)
+                d = sim_switch_on_days(rate_late, r_post, a, c, HORIZON, rng)
+                rec["proj_days"] = float(np.quantile(d, 0.5, method="higher"))
+                rec["proj_reach"] = float(np.isfinite(d).mean())
+            rec["rate_late"] = rate_late
+            # stationarity: first vs second half of the organization's days
+            mid = s0 + span / 2
+            h1, h2 = wb[wb["dday"] < mid], wb[wb["dday"] >= mid]
+            if len(h1) and len(h2):
+                rec["p_r"] = float(fisher_exact([[h1["tp"].sum(), len(h1) - h1["tp"].sum()],
+                                                 [h2["tp"].sum(), len(h2) - h2["tp"].sum()]])[1])
+                nt = len(h1) + len(h2)
+                rec["p_rate"] = float(min(1, 2 * min(poisson.cdf(len(h1), nt / 2), poisson.sf(len(h1) - 1, nt / 2))))
+            rows.append(rec)
+        t = pd.DataFrame(rows)
+        sw = t[t["on_rel"].notna() & (t["on_rel"] > FORECAST_DAYS) & t["fc_q50"].notna()]
+        cover = ((sw["on_rel"] >= sw["fc_q10"]) & (sw["on_rel"] <= sw["fc_q90"])).mean() if len(sw) else None
+        sw2 = sw[sw["fc2_q50"].notna()] if "fc2_q50" in sw else sw.iloc[:0]
+        ns = t[t["on_rel"].isna()]
+        extra = {"forecast_early_share_below_q10": round(float((sw["on_rel"] < sw["fc_q10"]).mean()), 4) if len(sw) else None,
+                 "forecast_late_share_above_q90": round(float((sw["on_rel"] > sw["fc_q90"]).mean()), 4) if len(sw) else None,
+                 "rate_ratio_window_over_early_median": float((sw["rate_wb"] / sw["rate_early"]).median()) if len(sw) else None,
+                 "forecast2_last_day_rate": {"orgs_scored": int(len(sw2)),
+                                             "coverage_q10_q90": round(float(((sw2["on_rel"] >= sw2["fc2_q10"])
+                                                                              & (sw2["on_rel"] <= sw2["fc2_q90"])).mean()), 4) if len(sw2) else None,
+                                             "below_q10": round(float((sw2["on_rel"] < sw2["fc2_q10"]).mean()), 4) if len(sw2) else None,
+                                             "median_abs_error_days": float((sw2["on_rel"] - sw2["fc2_q50"]).abs().median()) if len(sw2) else None},
+                 "not_switched": {"orgs": int(len(ns)), "r_hat_ge_alpha": int((ns["r_hat"] >= a).sum()),
+                                  "upper90_ge_alpha": int((ns["r_up90"] >= a).sum()),
+                                  "upper95_ge_alpha": int((ns["r_up"] >= a).sum())}}
+        nsw = t[t["on_rel"].isna() & t["fc_q50"].notna()]
+        fin = t["proj_days"].replace(np.inf, np.nan)
+        out["alpha"][str(a)] = {
+            "orgs": int(len(t)), "switched_on": int(t["on_rel"].notna().sum()),
+            "forecast": {"orgs_scored": int(len(sw)), "coverage_q10_q90": round(float(cover), 4) if cover is not None else None,
+                         "median_abs_error_days": float((sw["on_rel"] - sw["fc_q50"]).abs().median()) if len(sw) else None,
+                         "already_on_by_forecast_day": int((t["on_rel"] <= FORECAST_DAYS).sum()),
+                         "not_switched_forecast_beyond_window": round(float((nsw["fc_q50"] > nsw["span"]).mean()), 4)
+                         if len(nsw) else None},
+            "projection": {"note": "under stationarity: r from its posterior, the whole-window would-be-closed rate, from day 0 of the stream",
+                           "not_switched_orgs": int(t["on_rel"].isna().sum()),
+                           "not_switched_projected_within_30_90_365_days": [
+                               int(((t["proj_days"] <= h) & t["on_rel"].isna()).sum()) for h in (30, 90, 365)],
+                           "not_switched_not_within_365": int((~np.isfinite(t["proj_days"]) & t["on_rel"].isna()).sum()),
+                           "median_days_not_switched_reachable": float(fin[t["on_rel"].isna()].median())
+                           if fin[t["on_rel"].isna()].notna().any() else None},
+            "details": extra,
+            "stationarity": {"orgs_tested": int(t["p_r"].notna().sum()),
+                             "share_r_differs_p05": round(float((t["p_r"] < 0.05).mean()), 4),
+                             "share_rate_differs_p05": round(float((t["p_rate"] < 0.05).mean()), 4)}}
+        t.to_parquet(OUT_DIR / f"forecast_a{a}.parquet")
+        print(a, json.dumps(out["alpha"][str(a)]), f"{time.time() - t0:.0f} s", flush=True)
+    (RESULTS_DIR / "lifecycle_forecast.json").write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1:]
     if cmd == ["check"]:
@@ -916,5 +1166,9 @@ if __name__ == "__main__":
         readout_main()
     elif cmd == ["posthoc"]:
         posthoc_main()
+    elif cmd == ["law"]:
+        law_main()
+    elif cmd == ["forecast"]:
+        forecast_main()
     else:
         raise SystemExit(__doc__)
