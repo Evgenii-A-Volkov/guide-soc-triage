@@ -83,6 +83,12 @@ STEPS = [
     ("cluster_close_redraws", [sys.executable, "-m", "src.cluster_close", "redraws"]),
     ("cluster_close_certify", [sys.executable, "-m", "src.cluster_close", "certify"]),
     ("group_close_posthoc", [sys.executable, "-m", "src.group_close", "posthoc"]),
+    # stage 4, F3: own labels for new organizations (EpiTA's locked protocol; our organization folds; the
+    # organization-protocol test column, registered in docs/stage4_f3_preregistration.md)
+    ("few_labels_epita", [sys.executable, "-m", "src.few_labels", "epita"]),
+    ("few_labels_org", [sys.executable, "-m", "src.few_labels", "org"]),
+    ("few_labels_certify_org", [sys.executable, "-m", "src.few_labels", "certify_org"]),
+    ("few_labels_test_column", [sys.executable, "-m", "src.few_labels", "test_column"]),
     ("stage4_figures", [sys.executable, "-m", "src.stage4_figures"]),
     ("tests", [sys.executable, "-m", "pytest", "-q"]),
     ("eda_notebook", [sys.executable, "-m", "jupyter", "nbconvert", "--to", "notebook", "--execute", "--inplace",

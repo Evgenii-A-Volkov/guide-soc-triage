@@ -1,0 +1,159 @@
+{
+ "pool": 540287,
+ "orgs": 1338,
+ "n_draws": 300,
+ "k": {
+  "0": {
+   "plain 0.001": {
+    "violation_rate": 0.0,
+    "mean_closed_share": 0.0,
+    "share_of_draws_closing": 0.0,
+    "mean_realized_when_closing": null
+   },
+   "plain 0.005": {
+    "violation_rate": 0.0267,
+    "mean_closed_share": 0.0014,
+    "share_of_draws_closing": 0.0267,
+    "mean_realized_when_closing": 0.23165
+   },
+   "plain 0.01": {
+    "violation_rate": 0.0767,
+    "mean_closed_share": 0.0094,
+    "share_of_draws_closing": 0.0767,
+    "mean_realized_when_closing": 0.14377
+   },
+   "deff 0.001": {
+    "violation_rate": 0.0,
+    "mean_closed_share": 0.0,
+    "share_of_draws_closing": 0.0,
+    "mean_realized_when_closing": null
+   },
+   "deff 0.005": {
+    "violation_rate": 0.0,
+    "mean_closed_share": 0.0,
+    "share_of_draws_closing": 0.0,
+    "mean_realized_when_closing": null
+   },
+   "deff 0.01": {
+    "violation_rate": 0.0,
+    "mean_closed_share": 0.0,
+    "share_of_draws_closing": 0.0,
+    "mean_realized_when_closing": null
+   }
+  },
+  "5": {
+   "plain 0.001": {
+    "violation_rate": 0.04,
+    "mean_closed_share": 0.004,
+    "share_of_draws_closing": 0.04,
+    "mean_realized_when_closing": 0.00406
+   },
+   "plain 0.005": {
+    "violation_rate": 0.4833,
+    "mean_closed_share": 0.1425,
+    "share_of_draws_closing": 0.5733,
+    "mean_realized_when_closing": 0.00973
+   },
+   "plain 0.01": {
+    "violation_rate": 0.4367,
+    "mean_closed_share": 0.2157,
+    "share_of_draws_closing": 0.5967,
+    "mean_realized_when_closing": 0.01592
+   },
+   "deff 0.001": {
+    "violation_rate": 0.0,
+    "mean_closed_share": 0.0,
+    "share_of_draws_closing": 0.0,
+    "mean_realized_when_closing": null
+   },
+   "deff 0.005": {
+    "violation_rate": 0.0,
+    "mean_closed_share": 0.0004,
+    "share_of_draws_closing": 0.0033,
+    "mean_realized_when_closing": 0.00409
+   },
+   "deff 0.01": {
+    "violation_rate": 0.0,
+    "mean_closed_share": 0.0019,
+    "share_of_draws_closing": 0.0133,
+    "mean_realized_when_closing": 0.00513
+   }
+  },
+  "10": {
+   "plain 0.001": {
+    "violation_rate": 0.1267,
+    "mean_closed_share": 0.0179,
+    "share_of_draws_closing": 0.1267,
+    "mean_realized_when_closing": 0.00409
+   },
+   "plain 0.005": {
+    "violation_rate": 0.4133,
+    "mean_closed_share": 0.1779,
+    "share_of_draws_closing": 0.5233,
+    "mean_realized_when_closing": 0.00896
+   },
+   "plain 0.01": {
+    "violation_rate": 0.4,
+    "mean_closed_share": 0.2655,
+    "share_of_draws_closing": 0.5767,
+    "mean_realized_when_closing": 0.01648
+   },
+   "deff 0.001": {
+    "violation_rate": 0.0,
+    "mean_closed_share": 0.0,
+    "share_of_draws_closing": 0.0,
+    "mean_realized_when_closing": null
+   },
+   "deff 0.005": {
+    "violation_rate": 0.0033,
+    "mean_closed_share": 0.003,
+    "share_of_draws_closing": 0.0167,
+    "mean_realized_when_closing": 0.00376
+   },
+   "deff 0.01": {
+    "violation_rate": 0.0,
+    "mean_closed_share": 0.0166,
+    "share_of_draws_closing": 0.09,
+    "mean_realized_when_closing": 0.00417
+   }
+  },
+  "25": {
+   "plain 0.001": {
+    "violation_rate": 0.0933,
+    "mean_closed_share": 0.0183,
+    "share_of_draws_closing": 0.0933,
+    "mean_realized_when_closing": 0.00398
+   },
+   "plain 0.005": {
+    "violation_rate": 0.4067,
+    "mean_closed_share": 0.2458,
+    "share_of_draws_closing": 0.5467,
+    "mean_realized_when_closing": 0.00818
+   },
+   "plain 0.01": {
+    "violation_rate": 0.4233,
+    "mean_closed_share": 0.339,
+    "share_of_draws_closing": 0.6133,
+    "mean_realized_when_closing": 0.01496
+   },
+   "deff 0.001": {
+    "violation_rate": 0.0,
+    "mean_closed_share": 0.0,
+    "share_of_draws_closing": 0.0,
+    "mean_realized_when_closing": null
+   },
+   "deff 0.005": {
+    "violation_rate": 0.0,
+    "mean_closed_share": 0.001,
+    "share_of_draws_closing": 0.0033,
+    "mean_realized_when_closing": 0.00388
+   },
+   "deff 0.01": {
+    "violation_rate": 0.0,
+    "mean_closed_share": 0.0125,
+    "share_of_draws_closing": 0.0433,
+    "mean_realized_when_closing": 0.00435
+   }
+  }
+ }
+}

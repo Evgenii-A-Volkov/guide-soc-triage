@@ -16,7 +16,7 @@ from src.config import RESULTS_DIR
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
-PALETTE = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac"]     # fixed categorical order
+PALETTE = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17"]     # fixed categorical order
 INK, INK2, GRID = "#191919", "#666666", "#e5e5e5"
 FIG = RESULTS_DIR / "figures"
 DEPTH = ["0", "1-4", "5-49", "50+"]
@@ -115,7 +115,7 @@ def fig_tradeoff():
 
 METHOD_LABELS = {"support majority": "support majority", "own lookup": "own-label lookup",
                  "org-free chain + k": "org-free chain + k labels", "lgbm + k": "LightGBM + k labels",
-                 "lgbm episodic + k": "LightGBM episodic + k"}
+                 "lgbm episodic + k": "LightGBM episodic + k", "lgbm episodic + org": "LightGBM episodic + org block"}
 
 
 def fig_epita():
@@ -154,8 +154,9 @@ def fig_closing():
     fig, ax = plt.subplots(figsize=(7, 4))
     ax.axhline(1, color=INK2, linewidth=0.8, linestyle=(0, (4, 3)))
     ax.text(50, 1, "alpha 1%", color=INK2, fontsize=7, ha="right", va="bottom")
-    for (m, label), col in zip([("lgbm + k", "LightGBM + k labels"), ("lgbm episodic + k", "LightGBM episodic + k")],
-                               [PALETTE[3], PALETTE[4]]):
+    for (m, label), col in zip([("lgbm + k", "LightGBM + k labels"), ("lgbm episodic + k", "LightGBM episodic + k"),
+                                ("lgbm episodic + org", "LightGBM episodic + org block")],
+                               [PALETTE[3], PALETTE[4], PALETTE[5]]):
         r = [d["closing"][str(k)][m]["0.01"] for k in ks]
         ys = np.array([100 * x.get("realized_risk", 0) for x in r])
         lo = np.array([100 * (x.get("org_ci") or [0, 0])[0] for x in r])
@@ -176,12 +177,38 @@ def fig_closing():
     plt.close(fig)
 
 
+def fig_org():
+    d = load("few_labels_org.json")
+    if d is None:
+        return
+    ks = d["k"]
+    fig, ax = plt.subplots(figsize=(7, 4.2))
+    for (m, label), col in zip(METHOD_LABELS.items(), PALETTE):
+        if m not in d["methods"]:
+            continue
+        ys = [100 * d["methods"][m][str(k)]["macro_f1"] for k in ks]
+        ax.plot(ks, ys, "-", color=col, linewidth=2)
+        ax.plot(ks, ys, "o", color=col, markersize=6, markeredgecolor="white", markeredgewidth=1.5, label=label)
+    ax.set_xticks(ks)
+    ax.set_xlabel("own labels per new organization (k, earliest by day)", color=INK2, fontsize=8)
+    ax.set_ylabel(f"pooled macro-F1, % ({d['n_query']:,} query incidents)", color=INK2, fontsize=8)
+    ax.set_ylim(15, 95)
+    ax.legend(frameon=False, fontsize=7, loc="lower right")
+    ax.set_title(f"Organization folds: {d['orgs']:,} new organizations, query after the support day (development)",
+                 fontsize=10, color=INK, loc="left")
+    style(ax)
+    fig.tight_layout()
+    fig.savefig(FIG / "stage4_few_labels_org.png", dpi=150)
+    plt.close(fig)
+
+
 def main():
     FIG.mkdir(exist_ok=True)
     fig_depth()
     fig_tradeoff()
     fig_epita()
     fig_closing()
+    fig_org()
     print("figures written to", FIG)
 
 
