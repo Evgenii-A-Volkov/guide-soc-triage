@@ -93,3 +93,24 @@ chain + k 49.1 / 80.6 / 80.9 / 82.4 / 87.3; lgbm + k 51.0 / 74.1 / 77.4 / 78.8 /
 No "guarantee for new customers"; certificates calibrated on other new organizations are "organization-calibrated"
 with the design effect as an approximation. EpiTA comparison: only the EpiTA-protocol rows are comparable to their
 84.14; our protocol (day granularity, query after the support day, all remaining incidents) is not.
+
+## 7. Scoring after the run (added 2026-12-03; sections 1-6 unchanged)
+
+Run: `python -m src.few_labels test_column` once, after the push of 1639e54 (no `-O`; the refit-equals-development
+assertion of section 3 passed in all five folds). 257,570 test query incidents of 1,337 organizations
+(`results/few_labels_org_test.json`).
+- PRIMARY: RIGHT. k = 10, lgbm episodic + org - org-free chain + k = +0.0012 [-0.0149, +0.0182], inside [-0.03, +0.03].
+- T1: RIGHT on the registered point ordering (chain - own lookup is only +0.003 [-0.004, 0.013] at k = 5 and
+  +0.004 [-0.003, 0.011] at k = 10: no claim that the chain beats the lookup); lgbm + k - chain -0.0702 [-0.0996,
+  -0.0418] (k = 5), -0.0579 [-0.0797, -0.0382] (k = 10).
+- T2: RIGHT (0.5023 -> 0.8202). T3: RIGHT (+0.0465 [0.0251, 0.0704]).
+- T4: RIGHT (8.56 / 3.93 / 3.39 / 2.49% TP among closed at k = 0 / 5 / 10 / 25; org-cluster lower bounds 5.52 / 2.76 /
+  2.35 / 1.75%).
+- T5: RIGHT (design effect at most 3.53% closed; plain at most 21.46%, at most 2 of 5 folds). Plain is nominally over
+  alpha in 2 of the 6 cells where it closes (k = 10, 1%: 1.16% [0.50, 2.32]; k = 25, 0.5%: 0.98%).
+- T6: WRONG at the point estimate only (lgbm + k 0.628 on the 519 incidents of organizations with no train-proper
+  incident; no interval, per-row predictions not saved; 30 BP incidents, 79% FP; a constant FP prediction gives 0.30).
+- The test column is a second incident sample of the SAME organizations, supports and models (every cell within
+  0.0023 of development): it checks incident-level, not organization-level, generalization. The organization block and
+  the episodic variant were chosen after development runs on these organizations; the test column cannot guard
+  against that choice.
