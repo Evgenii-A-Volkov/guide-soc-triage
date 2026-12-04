@@ -69,6 +69,9 @@ STEPS = [
     ("combiner_official_nocontent", [sys.executable, "-m", "src.combiner", "official", "--drop", "content"]),
     ("combiner_org", [sys.executable, "-m", "src.combiner", "org"]),
     ("combiner_org_shares", [sys.executable, "-m", "src.combiner", "org", "--shares"]),
+    ("combiner_org_s1_shares", [sys.executable, "-m", "src.combiner", "org_s1", "--shares"]),
+    ("combiner_org_s2_shares", [sys.executable, "-m", "src.combiner", "org_s2", "--shares"]),
+    ("comparator", [sys.executable, "-m", "src.comparator"]),   # docs/stage4_comparator_design.md
     ("temporal_calibration", [sys.executable, "-m", "src.temporal", "calibration"]),
     ("stage2_summary", [sys.executable, "-m", "src.stage2_summary"]),
     ("auto_close_prereg", [sys.executable, "-m", "src.auto_close", "prereg"]),

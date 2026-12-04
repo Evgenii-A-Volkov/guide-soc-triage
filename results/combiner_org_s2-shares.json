@@ -1,0 +1,153 @@
+{
+ "protocol": "org_s2",
+ "dropped_levels": [],
+ "encoding": "shares + log1p(n)",
+ "levels": [
+  "sig",
+  "xorg_account",
+  "xorg_cloud_app",
+  "xorg_device",
+  "xorg_file",
+  "xorg_ip",
+  "xorg_mail",
+  "xorg_registry",
+  "xorg_url"
+ ],
+ "n_inputs": 27,
+ "folds": [
+  {
+   "fold": 0,
+   "n_inputs": 36,
+   "macro_f1": 0.621,
+   "log_loss": 0.8487,
+   "count_seconds": 12.1,
+   "fit_seconds": 32.1
+  },
+  {
+   "fold": 1,
+   "n_inputs": 36,
+   "macro_f1": 0.392,
+   "log_loss": 1.1834,
+   "count_seconds": 12.2,
+   "fit_seconds": 27.7
+  },
+  {
+   "fold": 2,
+   "n_inputs": 36,
+   "macro_f1": 0.4866,
+   "log_loss": 1.0442,
+   "count_seconds": 14.2,
+   "fit_seconds": 31.1
+  },
+  {
+   "fold": 3,
+   "n_inputs": 36,
+   "macro_f1": 0.5875,
+   "log_loss": 0.8001,
+   "count_seconds": 14.5,
+   "fit_seconds": 31.0
+  },
+  {
+   "fold": 4,
+   "n_inputs": 36,
+   "macro_f1": 0.5591,
+   "log_loss": 0.8068,
+   "count_seconds": 15.1,
+   "fit_seconds": 30.4
+  }
+ ],
+ "combiner_macro_f1": 0.543,
+ "combiner_log_loss": 0.9085,
+ "others_macro_f1": {
+  "org-free_chain": 0.5173,
+  "lgbm memory": 0.5363,
+  "lgbm base+memory": 0.5607
+ },
+ "pairs": [
+  {
+   "a": "combiner",
+   "b": "org-free_chain",
+   "diff": 0.0257,
+   "ci_org": [
+    -0.0094,
+    0.075
+   ]
+  },
+  {
+   "a": "combiner",
+   "b": "lgbm memory",
+   "diff": 0.0067,
+   "ci_org": [
+    -0.0151,
+    0.0306
+   ]
+  },
+  {
+   "a": "combiner",
+   "b": "lgbm base+memory",
+   "diff": -0.0177,
+   "ci_org": [
+    -0.0627,
+    0.0168
+   ]
+  },
+  {
+   "a": "combiner (LOFO class weights)",
+   "b": "lgbm memory (LOFO class weights)",
+   "diff": 0.032,
+   "ci_org": [
+    0.0052,
+    0.0671
+   ]
+  },
+  {
+   "a": "combiner (LOFO class weights)",
+   "b": "org-free chain (LOFO class weights)",
+   "diff": 0.0163,
+   "ci_org": [
+    -0.0056,
+    0.0355
+   ]
+  }
+ ],
+ "vs_lgbm_memory_trim5": {
+  "diff": -0.005,
+  "ci_org": [
+   -0.0132,
+   0.0025
+  ],
+  "most_negative_orgs": [
+   {
+    "OrgId": 48,
+    "n": 8775,
+    "contribution": -0.003
+   },
+   {
+    "OrgId": 51,
+    "n": 3024,
+    "contribution": -0.0021
+   },
+   {
+    "OrgId": 11,
+    "n": 25670,
+    "contribution": -0.002
+   },
+   {
+    "OrgId": 175,
+    "n": 1611,
+    "contribution": -0.0017
+   },
+   {
+    "OrgId": 123,
+    "n": 1094,
+    "contribution": -0.0016
+   }
+  ]
+ },
+ "lofo_macro_f1": {
+  "combiner": 0.5492,
+  "lgbm memory": 0.5172,
+  "org-free chain": 0.5328
+ },
+ "seconds": 246.6
+}

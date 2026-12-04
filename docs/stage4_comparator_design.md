@@ -128,3 +128,70 @@ With the new rule as the organization-free comparator:
   likelihood-ratio chain equals smooth(sig, pi, alpha); a level with N = 0 leaves p unchanged; a key with the population
   mix leaves p unchanged; a pure key moves it; extreme counts (N = 1e5, alpha = 1) give finite rows summing to 1; the
   sensitivity with X = infinity reproduces the current levels exactly.
+
+## 8. Result (appended after the run; sections 1-7 above are unchanged)
+
+Run once at this design (`python -m src.comparator`, results/comparator.json; step 0:
+results/combiner_org_s1-shares.json and _s2). The current chain was rebuilt and matched the saved one in every fold
+draw (largest difference 3e-8).
+
+Organization-free comparator. The counting chain lets any level with about 30 or more references override the levels
+before it, so a few cross-organization values shared by hundreds of organizations decide many grades. We
+pre-registered a likelihood-ratio chain that combines the same counts as evidence relative to the population grade mix
+(one smoothing alpha per fold draw, chosen by out-of-fold macro-F1) and a rule for switching to it.
+
+Three-draw argmax macro-F1:
+
+| rule | mean +- sd |
+|---|---|
+| likelihood-ratio chain | 0.541 +- 0.011 |
+| counting chain | 0.522 +- 0.021 |
+| difference | +0.018 |
+
+The likelihood-ratio chain is higher in 3 of 3 draws. In draw 1 the margin is only +0.002 [-0.023, 0.026], which the
+rule allows. The organization-cluster CI excludes 0 in 1 of 3 draws. Under the rule the likelihood-ratio chain
+replaces the counting chain as the headline organization-free baseline.
+
+The gain is in the decision rather than in the ranking:
+- With class weights chosen leave-one-fold-out, the gain shrinks to +0.010.
+- TP-vs-rest ROC-AUC is unchanged: 0.629-0.650 vs 0.637-0.648.
+- Log-loss is higher: 1.02-1.11 vs 0.96-1.01. The log-loss alpha sits at the grid edge (100) in every draw, so this is
+  not calibration evidence. It is consistent with treating correlated levels as independent; cause unread.
+
+The likelihood-ratio chain moves three large, almost all-TruePositive organizations (OrgId 62, 121, 243) from 0-1%
+predicted TruePositive, where the counting chain grades them BenignPositive, toward their true grade. In draw 0 this is
+only partial (31-44%). How much of the gain they carry was not measured.
+
+Against the likelihood-ratio chain, LightGBM base+memory leads by:
+- +0.017 macro-F1 at argmax (per draw +0.027 / +0.012 / +0.014; the interval includes 0 in every draw);
+- +0.023 with class weights (interval above 0 in 1 of 3 draws).
+
+Against the counting chain the leads were +0.036 / +0.033.
+
+A LightGBM combiner given only the same counts ties the likelihood-ratio chain at argmax (+0.005 / +0.004 / -0.004),
+but is better with class weights (+0.013 / +0.019 / +0.006) and better calibrated (log-loss 0.90-0.91). Over the
+counting chain the combiner is ahead in 3 of 3 draws (+0.029 / +0.005 / +0.026; every interval includes 0), as outcome
+5(c) anticipated. Against the new headline the model's gap therefore splits into two parts:
+- a weighting part (combiner minus likelihood-ratio chain) of about 0 at argmax and +0.012 with class weights;
+- a detail part (model minus combiner) of +0.016 at argmax and +0.011 with class weights.
+
+The model's clearest edge is TP ranking: TP-AUC 0.718-0.722, vs 0.633-0.642 for the likelihood-ratio chain at its
+log-loss alpha. No paired interval has been computed for this yet.
+
+The baseline is the better of two rules, chosen together with its alpha on the same rows. That favours the baseline.
+
+Sensitivity: dropping cross-organization keys carried by more than 10 or 100 reference organizations lowers the
+counting chain's macro-F1 by 0.007-0.025 (0.498 and 0.516). The widely shared values carry information; the
+likelihood-ratio form weights it instead of letting it override.
+
+Notes:
+- In draw 0 the F1-chosen alpha (1) ties alpha 3 at four decimals. The rule keeps the smaller one, and the log-loss
+  quoted for draw 0 is the alpha-1 value (1.106; 1.054 at alpha 3).
+- The run log shows numerical warnings. They come from calibration and test rows, which have no reference prior on
+  this protocol. These rows are never scored here, and no reported number is affected.
+
+Pending (section 6): the reruns with the likelihood-ratio chain as the organization-free comparator. These cover the
+organization-protocol rows and summary, the stage-2 table's organization row, the TYPOLOGY organization-protocol
+readouts and the auto_close organization-free row. The F3 and LIFECYCLE development readouts need their own addendum
+first, because "likelihood-ratio chain plus the organization's own labels" is a new rule. Those readouts use P(TP)
+ranking, where the likelihood-ratio chain is not better, so both rules will be reported there.

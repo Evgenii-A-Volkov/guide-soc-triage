@@ -1,0 +1,860 @@
+{
+ "note": "docs/stage4_comparator_design.md; organization protocol, 3 fold draws, train-proper; no test.",
+ "draws": {
+  "0": {
+   "alpha_current": 3,
+   "reproduction_max_abs_diff": 2.9801570433640734e-08,
+   "lr_alpha_grid": {
+    "1": {
+     "macro_f1": 0.528,
+     "log_loss": 1.1057
+    },
+    "3": {
+     "macro_f1": 0.528,
+     "log_loss": 1.0535
+    },
+    "10": {
+     "macro_f1": 0.5237,
+     "log_loss": 1.0091
+    },
+    "30": {
+     "macro_f1": 0.5135,
+     "log_loss": 0.979
+    },
+    "100": {
+     "macro_f1": 0.495,
+     "log_loss": 0.9571
+    }
+   },
+   "lr_alpha": 1,
+   "lr_alpha_log_loss": 100,
+   "lr_log_loss_alpha_at_grid_edge": true,
+   "rows": {
+    "current chain": {
+     "rule": "current chain",
+     "macro_f1": 0.5044,
+     "macro_f1_lofo_weights": 0.5094,
+     "log_loss": 0.9927,
+     "tp_auc": 0.644
+    },
+    "LR chain": {
+     "rule": "LR chain",
+     "macro_f1": 0.528,
+     "macro_f1_lofo_weights": 0.5251,
+     "log_loss": 1.1057,
+     "tp_auc": 0.6286
+    },
+    "current chain without keys of > 10 orgs": {
+     "rule": "current chain without keys of > 10 orgs",
+     "macro_f1": 0.5002,
+     "macro_f1_lofo_weights": 0.505,
+     "log_loss": 0.9762,
+     "tp_auc": 0.6163
+    },
+    "current chain without keys of > 100 orgs": {
+     "rule": "current chain without keys of > 100 orgs",
+     "macro_f1": 0.5171,
+     "macro_f1_lofo_weights": 0.5104,
+     "log_loss": 1.0056,
+     "tp_auc": 0.6344
+    },
+    "combiner (learned, shares)": {
+     "rule": "combiner (learned, shares)",
+     "macro_f1": 0.5329,
+     "macro_f1_lofo_weights": 0.5376,
+     "log_loss": 0.9039,
+     "tp_auc": 0.6723
+    },
+    "lgbm base+memory": {
+     "rule": "lgbm base+memory",
+     "macro_f1": 0.5548,
+     "macro_f1_lofo_weights": 0.55,
+     "log_loss": 0.9068,
+     "tp_auc": 0.7202
+    },
+    "LR chain (alpha by log-loss, ranking)": {
+     "tp_auc": 0.633,
+     "log_loss": 0.9571
+    }
+   },
+   "sensitivity_alpha": {
+    "10": 3,
+    "100": 3
+   },
+   "pairs": {
+    "lgbm base+memory - current chain": {
+     "argmax": {
+      "diff": 0.0504,
+      "ci_org": [
+       -0.0056,
+       0.1128
+      ]
+     },
+     "lofo": {
+      "diff": 0.0406,
+      "ci_org": [
+       -0.0064,
+       0.0857
+      ]
+     }
+    },
+    "lgbm base+memory - LR chain": {
+     "argmax": {
+      "diff": 0.0269,
+      "ci_org": [
+       -0.0249,
+       0.0819
+      ]
+     },
+     "lofo": {
+      "diff": 0.0248,
+      "ci_org": [
+       -0.0135,
+       0.0566
+      ]
+     }
+    },
+    "lgbm base+memory - current chain without keys of > 10 orgs": {
+     "argmax": {
+      "diff": 0.0546,
+      "ci_org": [
+       0.001,
+       0.1102
+      ]
+     },
+     "lofo": {
+      "diff": 0.045,
+      "ci_org": [
+       0.0042,
+       0.0784
+      ]
+     }
+    },
+    "lgbm base+memory - current chain without keys of > 100 orgs": {
+     "argmax": {
+      "diff": 0.0378,
+      "ci_org": [
+       -0.0158,
+       0.0953
+      ]
+     },
+     "lofo": {
+      "diff": 0.0395,
+      "ci_org": [
+       -0.0012,
+       0.0755
+      ]
+     }
+    },
+    "lgbm base+memory - combiner (learned, shares)": {
+     "argmax": {
+      "diff": 0.0219,
+      "ci_org": [
+       -0.0229,
+       0.0694
+      ]
+     },
+     "lofo": {
+      "diff": 0.0123,
+      "ci_org": [
+       -0.0209,
+       0.0352
+      ]
+     }
+    },
+    "LR chain - current chain": {
+     "argmax": {
+      "diff": 0.0236,
+      "ci_org": [
+       0.0038,
+       0.0468
+      ]
+     },
+     "lofo": {
+      "diff": 0.0158,
+      "ci_org": [
+       -0.0011,
+       0.034
+      ]
+     }
+    },
+    "combiner (learned, shares) - current chain": {
+     "argmax": {
+      "diff": 0.0285,
+      "ci_org": [
+       -0.001,
+       0.0637
+      ]
+     },
+     "lofo": {
+      "diff": 0.0283,
+      "ci_org": [
+       -0.0037,
+       0.0657
+      ]
+     }
+    },
+    "combiner (learned, shares) - LR chain": {
+     "argmax": {
+      "diff": 0.0049,
+      "ci_org": [
+       -0.016,
+       0.0254
+      ]
+     },
+     "lofo": {
+      "diff": 0.0125,
+      "ci_org": [
+       -0.0101,
+       0.0375
+      ]
+     }
+    }
+   },
+   "named_orgs": {
+    "62": {
+     "current chain": {
+      "BP": 1.0,
+      "FP": 0.0,
+      "TP": 0.0
+     },
+     "LR chain": {
+      "BP": 0.55,
+      "FP": 0.025,
+      "TP": 0.425
+     },
+     "lgbm base+memory": {
+      "BP": 0.181,
+      "FP": 0.034,
+      "TP": 0.785
+     }
+    },
+    "121": {
+     "current chain": {
+      "BP": 0.986,
+      "FP": 0.004,
+      "TP": 0.01
+     },
+     "LR chain": {
+      "BP": 0.685,
+      "FP": 0.009,
+      "TP": 0.305
+     },
+     "lgbm base+memory": {
+      "BP": 0.222,
+      "FP": 0.023,
+      "TP": 0.755
+     }
+    },
+    "243": {
+     "current chain": {
+      "BP": 0.955,
+      "FP": 0.04,
+      "TP": 0.005
+     },
+     "LR chain": {
+      "BP": 0.392,
+      "FP": 0.166,
+      "TP": 0.442
+     },
+     "lgbm base+memory": {
+      "BP": 0.123,
+      "FP": 0.093,
+      "TP": 0.784
+     }
+    }
+   }
+  },
+  "1": {
+   "alpha_current": 10,
+   "reproduction_max_abs_diff": 2.9801329404222088e-08,
+   "lr_alpha_grid": {
+    "1": {
+     "macro_f1": 0.5455,
+     "log_loss": 1.1269
+    },
+    "3": {
+     "macro_f1": 0.5463,
+     "log_loss": 1.0688
+    },
+    "10": {
+     "macro_f1": 0.5473,
+     "log_loss": 1.0207
+    },
+    "30": {
+     "macro_f1": 0.5453,
+     "log_loss": 0.9883
+    },
+    "100": {
+     "macro_f1": 0.5412,
+     "log_loss": 0.9645
+    }
+   },
+   "lr_alpha": 10,
+   "lr_alpha_log_loss": 100,
+   "lr_log_loss_alpha_at_grid_edge": true,
+   "rows": {
+    "current chain": {
+     "rule": "current chain",
+     "macro_f1": 0.5456,
+     "macro_f1_lofo_weights": 0.5352,
+     "log_loss": 0.9595,
+     "tp_auc": 0.637
+    },
+    "LR chain": {
+     "rule": "LR chain",
+     "macro_f1": 0.5473,
+     "macro_f1_lofo_weights": 0.5377,
+     "log_loss": 1.0207,
+     "tp_auc": 0.6477
+    },
+    "current chain without keys of > 10 orgs": {
+     "rule": "current chain without keys of > 10 orgs",
+     "macro_f1": 0.496,
+     "macro_f1_lofo_weights": 0.5132,
+     "log_loss": 1.0097,
+     "tp_auc": 0.6198
+    },
+    "current chain without keys of > 100 orgs": {
+     "rule": "current chain without keys of > 100 orgs",
+     "macro_f1": 0.5166,
+     "macro_f1_lofo_weights": 0.5308,
+     "log_loss": 0.9656,
+     "tp_auc": 0.6425
+    },
+    "combiner (learned, shares)": {
+     "rule": "combiner (learned, shares)",
+     "macro_f1": 0.5508,
+     "macro_f1_lofo_weights": 0.5566,
+     "log_loss": 0.9085,
+     "tp_auc": 0.6826
+    },
+    "lgbm base+memory": {
+     "rule": "lgbm base+memory",
+     "macro_f1": 0.5589,
+     "macro_f1_lofo_weights": 0.5657,
+     "log_loss": 0.9014,
+     "tp_auc": 0.7223
+    },
+    "LR chain (alpha by log-loss, ranking)": {
+     "tp_auc": 0.6388,
+     "log_loss": 0.9645
+    }
+   },
+   "sensitivity_alpha": {
+    "10": 3,
+    "100": 10
+   },
+   "pairs": {
+    "lgbm base+memory - current chain": {
+     "argmax": {
+      "diff": 0.0133,
+      "ci_org": [
+       -0.0071,
+       0.0345
+      ]
+     },
+     "lofo": {
+      "diff": 0.0305,
+      "ci_org": [
+       0.0118,
+       0.0497
+      ]
+     }
+    },
+    "lgbm base+memory - LR chain": {
+     "argmax": {
+      "diff": 0.0117,
+      "ci_org": [
+       -0.0151,
+       0.0419
+      ]
+     },
+     "lofo": {
+      "diff": 0.028,
+      "ci_org": [
+       0.0077,
+       0.0485
+      ]
+     }
+    },
+    "lgbm base+memory - current chain without keys of > 10 orgs": {
+     "argmax": {
+      "diff": 0.0629,
+      "ci_org": [
+       0.0327,
+       0.0926
+      ]
+     },
+     "lofo": {
+      "diff": 0.0525,
+      "ci_org": [
+       0.0233,
+       0.078
+      ]
+     }
+    },
+    "lgbm base+memory - current chain without keys of > 100 orgs": {
+     "argmax": {
+      "diff": 0.0423,
+      "ci_org": [
+       0.0125,
+       0.071
+      ]
+     },
+     "lofo": {
+      "diff": 0.0349,
+      "ci_org": [
+       0.0093,
+       0.0596
+      ]
+     }
+    },
+    "lgbm base+memory - combiner (learned, shares)": {
+     "argmax": {
+      "diff": 0.0081,
+      "ci_org": [
+       -0.0104,
+       0.0271
+      ]
+     },
+     "lofo": {
+      "diff": 0.0092,
+      "ci_org": [
+       -0.005,
+       0.0237
+      ]
+     }
+    },
+    "LR chain - current chain": {
+     "argmax": {
+      "diff": 0.0016,
+      "ci_org": [
+       -0.0228,
+       0.0256
+      ]
+     },
+     "lofo": {
+      "diff": 0.0024,
+      "ci_org": [
+       -0.0222,
+       0.0248
+      ]
+     }
+    },
+    "combiner (learned, shares) - current chain": {
+     "argmax": {
+      "diff": 0.0052,
+      "ci_org": [
+       -0.0096,
+       0.0199
+      ]
+     },
+     "lofo": {
+      "diff": 0.0213,
+      "ci_org": [
+       0.005,
+       0.0371
+      ]
+     }
+    },
+    "combiner (learned, shares) - LR chain": {
+     "argmax": {
+      "diff": 0.0035,
+      "ci_org": [
+       -0.0203,
+       0.0293
+      ]
+     },
+     "lofo": {
+      "diff": 0.0189,
+      "ci_org": [
+       -0.0038,
+       0.0434
+      ]
+     }
+    }
+   },
+   "named_orgs": {
+    "62": {
+     "current chain": {
+      "BP": 0.085,
+      "FP": 0.0,
+      "TP": 0.915
+     },
+     "LR chain": {
+      "BP": 0.077,
+      "FP": 0.0,
+      "TP": 0.922
+     },
+     "lgbm base+memory": {
+      "BP": 0.077,
+      "FP": 0.034,
+      "TP": 0.889
+     }
+    },
+    "121": {
+     "current chain": {
+      "BP": 0.096,
+      "FP": 0.004,
+      "TP": 0.9
+     },
+     "LR chain": {
+      "BP": 0.086,
+      "FP": 0.002,
+      "TP": 0.912
+     },
+     "lgbm base+memory": {
+      "BP": 0.11,
+      "FP": 0.037,
+      "TP": 0.853
+     }
+    },
+    "243": {
+     "current chain": {
+      "BP": 0.95,
+      "FP": 0.037,
+      "TP": 0.013
+     },
+     "LR chain": {
+      "BP": 0.076,
+      "FP": 0.038,
+      "TP": 0.886
+     },
+     "lgbm base+memory": {
+      "BP": 0.25,
+      "FP": 0.18,
+      "TP": 0.571
+     }
+    }
+   }
+  },
+  "2": {
+   "alpha_current": 3,
+   "reproduction_max_abs_diff": 2.9802194934092086e-08,
+   "lr_alpha_grid": {
+    "1": {
+     "macro_f1": 0.5458,
+     "log_loss": 1.1401
+    },
+    "3": {
+     "macro_f1": 0.5471,
+     "log_loss": 1.0845
+    },
+    "10": {
+     "macro_f1": 0.547,
+     "log_loss": 1.0361
+    },
+    "30": {
+     "macro_f1": 0.5447,
+     "log_loss": 1.0024
+    },
+    "100": {
+     "macro_f1": 0.5397,
+     "log_loss": 0.9775
+    }
+   },
+   "lr_alpha": 3,
+   "lr_alpha_log_loss": 100,
+   "lr_log_loss_alpha_at_grid_edge": true,
+   "rows": {
+    "current chain": {
+     "rule": "current chain",
+     "macro_f1": 0.5173,
+     "macro_f1_lofo_weights": 0.5328,
+     "log_loss": 1.0134,
+     "tp_auc": 0.6475
+    },
+    "LR chain": {
+     "rule": "LR chain",
+     "macro_f1": 0.5471,
+     "macro_f1_lofo_weights": 0.5437,
+     "log_loss": 1.0845,
+     "tp_auc": 0.6495
+    },
+    "current chain without keys of > 10 orgs": {
+     "rule": "current chain without keys of > 10 orgs",
+     "macro_f1": 0.4975,
+     "macro_f1_lofo_weights": 0.5188,
+     "log_loss": 1.0004,
+     "tp_auc": 0.6293
+    },
+    "current chain without keys of > 100 orgs": {
+     "rule": "current chain without keys of > 100 orgs",
+     "macro_f1": 0.5141,
+     "macro_f1_lofo_weights": 0.5268,
+     "log_loss": 1.0292,
+     "tp_auc": 0.6451
+    },
+    "combiner (learned, shares)": {
+     "rule": "combiner (learned, shares)",
+     "macro_f1": 0.543,
+     "macro_f1_lofo_weights": 0.5492,
+     "log_loss": 0.9085,
+     "tp_auc": 0.6483
+    },
+    "lgbm base+memory": {
+     "rule": "lgbm base+memory",
+     "macro_f1": 0.5607,
+     "macro_f1_lofo_weights": 0.5601,
+     "log_loss": 0.8976,
+     "tp_auc": 0.7179
+    },
+    "LR chain (alpha by log-loss, ranking)": {
+     "tp_auc": 0.6416,
+     "log_loss": 0.9775
+    }
+   },
+   "sensitivity_alpha": {
+    "10": 3,
+    "100": 3
+   },
+   "pairs": {
+    "lgbm base+memory - current chain": {
+     "argmax": {
+      "diff": 0.0434,
+      "ci_org": [
+       -0.0021,
+       0.0999
+      ]
+     },
+     "lofo": {
+      "diff": 0.0273,
+      "ci_org": [
+       0.0109,
+       0.0447
+      ]
+     }
+    },
+    "lgbm base+memory - LR chain": {
+     "argmax": {
+      "diff": 0.0137,
+      "ci_org": [
+       -0.0201,
+       0.0551
+      ]
+     },
+     "lofo": {
+      "diff": 0.0165,
+      "ci_org": [
+       -0.0029,
+       0.0408
+      ]
+     }
+    },
+    "lgbm base+memory - current chain without keys of > 10 orgs": {
+     "argmax": {
+      "diff": 0.0632,
+      "ci_org": [
+       0.0252,
+       0.1018
+      ]
+     },
+     "lofo": {
+      "diff": 0.0413,
+      "ci_org": [
+       0.0138,
+       0.0662
+      ]
+     }
+    },
+    "lgbm base+memory - current chain without keys of > 100 orgs": {
+     "argmax": {
+      "diff": 0.0466,
+      "ci_org": [
+       0.0098,
+       0.0898
+      ]
+     },
+     "lofo": {
+      "diff": 0.0334,
+      "ci_org": [
+       0.0055,
+       0.0591
+      ]
+     }
+    },
+    "lgbm base+memory - combiner (learned, shares)": {
+     "argmax": {
+      "diff": 0.0177,
+      "ci_org": [
+       -0.0168,
+       0.0627
+      ]
+     },
+     "lofo": {
+      "diff": 0.011,
+      "ci_org": [
+       -0.0071,
+       0.0317
+      ]
+     }
+    },
+    "LR chain - current chain": {
+     "argmax": {
+      "diff": 0.0298,
+      "ci_org": [
+       -0.0012,
+       0.0687
+      ]
+     },
+     "lofo": {
+      "diff": 0.0108,
+      "ci_org": [
+       -0.0091,
+       0.0295
+      ]
+     }
+    },
+    "combiner (learned, shares) - current chain": {
+     "argmax": {
+      "diff": 0.0257,
+      "ci_org": [
+       -0.0094,
+       0.075
+      ]
+     },
+     "lofo": {
+      "diff": 0.0163,
+      "ci_org": [
+       -0.0056,
+       0.0355
+      ]
+     }
+    },
+    "combiner (learned, shares) - LR chain": {
+     "argmax": {
+      "diff": -0.0041,
+      "ci_org": [
+       -0.0272,
+       0.0217
+      ]
+     },
+     "lofo": {
+      "diff": 0.0055,
+      "ci_org": [
+       -0.0184,
+       0.0317
+      ]
+     }
+    }
+   },
+   "named_orgs": {
+    "62": {
+     "current chain": {
+      "BP": 1.0,
+      "FP": 0.0,
+      "TP": 0.0
+     },
+     "LR chain": {
+      "BP": 0.132,
+      "FP": 0.0,
+      "TP": 0.868
+     },
+     "lgbm base+memory": {
+      "BP": 0.131,
+      "FP": 0.002,
+      "TP": 0.867
+     }
+    },
+    "121": {
+     "current chain": {
+      "BP": 0.094,
+      "FP": 0.003,
+      "TP": 0.903
+     },
+     "LR chain": {
+      "BP": 0.092,
+      "FP": 0.002,
+      "TP": 0.906
+     },
+     "lgbm base+memory": {
+      "BP": 0.095,
+      "FP": 0.005,
+      "TP": 0.9
+     }
+    },
+    "243": {
+     "current chain": {
+      "BP": 0.947,
+      "FP": 0.04,
+      "TP": 0.012
+     },
+     "LR chain": {
+      "BP": 0.083,
+      "FP": 0.039,
+      "TP": 0.878
+     },
+     "lgbm base+memory": {
+      "BP": 0.28,
+      "FP": 0.038,
+      "TP": 0.682
+     }
+    }
+   }
+  }
+ },
+ "three_draw": {
+  "current chain": {
+   "mean": 0.5224,
+   "sd": 0.0211,
+   "draws": [
+    0.5044,
+    0.5456,
+    0.5173
+   ]
+  },
+  "LR chain": {
+   "mean": 0.5408,
+   "sd": 0.0111,
+   "draws": [
+    0.528,
+    0.5473,
+    0.5471
+   ]
+  },
+  "combiner (learned, shares)": {
+   "mean": 0.5422,
+   "sd": 0.009,
+   "draws": [
+    0.5329,
+    0.5508,
+    0.543
+   ]
+  },
+  "lgbm base+memory": {
+   "mean": 0.5581,
+   "sd": 0.003,
+   "draws": [
+    0.5548,
+    0.5589,
+    0.5607
+   ]
+  },
+  "current chain without keys of > 10 orgs": {
+   "mean": 0.4979,
+   "sd": 0.0021,
+   "draws": [
+    0.5002,
+    0.496,
+    0.4975
+   ]
+  },
+  "current chain without keys of > 100 orgs": {
+   "mean": 0.5159,
+   "sd": 0.0016,
+   "draws": [
+    0.5171,
+    0.5166,
+    0.5141
+   ]
+  }
+ },
+ "selection": {
+  "lr_minus_current_mean": 0.0184,
+  "lr_higher_in_draws": 3,
+  "headline_switches_to_lr_chain": true,
+  "headline_rule": "LR chain"
+ },
+ "seconds": 1204.0
+}
