@@ -60,7 +60,7 @@ import pandas as pd
 
 from scipy.stats import binom, spearmanr
 
-from src.auto_close import TP, certify, official_scores
+from src.auto_close import TP, certify, official_scores, ratio_ci
 from src.baselines import codes
 from pathlib import Path
 
@@ -445,9 +445,216 @@ def gates():
     print("stop rule fires:", res["stop_rule_fires"], "| done", res["seconds"], "s")
 
 
+def loto_feasibility():
+    """Before any LOTO run (descriptive, label-free except the TP share column): for each MITRE technique column and
+    each alert category, the train-proper incidents carrying it (any alert) and how many of them would still look
+    familiar once every incident carrying it is removed from training and memory: the detector set seen in another
+    incident (any org), the (org, detector set) seen, every single detector seen. If almost none stay familiar, the
+    trivial rule "unseen detector set -> analyst" catches the held-out group whole and LOTO is degenerate for it."""
+    sp, y, base_cols = load_common()
+    proper = np.flatnonzero(sp["fold_official"].to_numpy() >= 0)
+    groups_ = [c for c in base_cols if c.startswith("tech_") or c.startswith("cat_")]
+    f = pd.read_parquet(PROCESSED_DIR / "features.parquet", columns=groups_ + ["signature"]).iloc[proper]
+    sig = f["signature"].astype(str).to_numpy()
+    org = sp["OrgId"].to_numpy()[proper]
+    tp = (y == TP)[proper]
+    sig_code = codes(sig)
+    orgsig_code = codes(org, sig)
+    det = pd.DataFrame({"row": np.arange(len(sig)), "d": pd.Series(sig).str.split(";")}).explode("d")
+    det_code = codes(det["d"].to_numpy())
+    det_row = det["row"].to_numpy()
+    rows = []
+    for g in groups_:
+        m = f[g].to_numpy() > 0
+        if not m.any():
+            continue
+        rest = ~m
+        sig_rest = np.bincount(sig_code[rest], minlength=sig_code.max() + 1) > 0
+        os_rest = np.bincount(orgsig_code[rest], minlength=orgsig_code.max() + 1) > 0
+        det_rest = np.bincount(det_code[rest[det_row]], minlength=det_code.max() + 1) > 0
+        unseen_det = np.bincount(det_row, weights=(~det_rest[det_code]).astype(float), minlength=len(sig)) > 0
+        rows.append({"group": g, "incidents": int(m.sum()), "tp_share": round(float(tp[m].mean()), 4),
+                     "tps": int(tp[m].sum()), "orgs": int(len(np.unique(org[m]))),
+                     "detector_sets": int(len(np.unique(sig_code[m]))),
+                     "set_seen": round(float(sig_rest[sig_code[m]].mean()), 4),
+                     "org_set_seen": round(float(os_rest[orgsig_code[m]].mean()), 4),
+                     "every_detector_seen": round(float((~unseen_det[m]).mean()), 4),
+                     "tps_with_set_seen": int((tp[m] & sig_rest[sig_code[m]]).sum())})
+    out = {"note": "Descriptive feasibility table for leave-one-technique / category-out (train-proper incidents; "
+                   "a group = incidents with the technique / category on any alert; *_seen = share of the group's "
+                   "incidents that still look familiar after the whole group is removed).",
+           "n_pool": int(len(sig)), "groups": rows}
+    (RESULTS_DIR / "novelty_loto_feasibility.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+    print(pd.DataFrame(rows).to_string())
+
+
+LOTO_GROUPS = ["tech_T1566", "cat_SuspiciousActivity", "tech_T1204"]      # docs/stage4_f4_design.md section 6
+
+
+def tag_columns(base_cols):
+    return [c for c in base_cols if c.startswith("tech_") or c.startswith("cat_")]
+
+
+def loto_scores(group, folds=range(5), cache=True):
+    """Out-of-fold P(TP) of every train-proper incident in a world without the group: for fold k, lgbm_tuned is fit on
+    the train-proper incidents of the other folds that do not carry the group, with memory whose references exclude the
+    group's incidents and fold k (the group's incidents and fold k are apply-only). group None = nothing removed (the
+    null check: must reproduce the official OOF). Returns (N_proper, 2): P(TP), detector set unseen in that memory."""
+    from src.memory import incident_index as _idx
+    from src.memory_sets import all_links, build, load_inc
+    from src.models import feature_columns, make_model
+    path = OUT_DIR / f"loto_{group}.npy"
+    sp, y, base_cols = load_common()
+    fold = sp["fold_official"].to_numpy()
+    proper = np.flatnonzero(fold >= 0)
+    inputs = [PROCESSED_DIR / "features.parquet", PROCESSED_DIR / "splits.parquet", RESULTS_DIR / "tune_lgbm.json"]
+    if cache and path.exists():
+        meta = json.loads((OUT_DIR / f"loto_{group}.json").read_text(encoding="utf-8"))
+        check_stamp(meta["inputs"], inputs, path.name)
+        return np.load(path), meta
+    base = pd.read_parquet(PROCESSED_DIR / "features.parquet", columns=base_cols).astype("float32")
+    in_g = base[group].to_numpy() > 0 if group else np.zeros(len(sp), bool)
+    _, sig = load_inc()
+    links = all_links(_idx(), sig)
+    p = np.full(len(sp), np.nan)
+    detset_unseen = np.zeros(len(sp), bool)
+    info = []
+    for k in folds:
+        t = time.time()
+        f = fold.copy()
+        f[f == k] = -1
+        f[in_g] = -1                                      # the group never serves as a reference
+        mem = build(sp, links, f)
+        cols = [c for c in feature_columns("base+memory", base_cols, list(mem.columns))
+                if c in base_cols or mem[c].notna().any()]
+        X = pd.concat([base, mem.reset_index(drop=True)], axis=1)[cols].to_numpy(dtype=np.float32)
+        tr = proper[(fold[proper] != k) & ~in_g[proper]]
+        ev = proper[fold[proper] == k]
+        model = make_model("lgbm_tuned").fit(X[tr], y[tr])
+        p[ev] = model.predict_proba(X[ev])[:, TP]
+        detset_unseen[ev] = mem["m_detset_n_log"].to_numpy()[ev] < 1e-6
+        info.append({"fold": int(k), "n_train": int(len(tr)), "n_inputs": len(cols),
+                     "seconds": round(time.time() - t, 1)})
+        print(group, info[-1], flush=True)
+        del X, mem
+    out = np.stack([p[proper], detset_unseen[proper]], 1).astype(np.float32)
+    meta = {"fits": info, "inputs": input_stamp(inputs)}
+    if cache:
+        OUT_DIR.mkdir(parents=True, exist_ok=True)
+        np.save(path, out)
+        (OUT_DIR / f"loto_{group}.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
+    return out, meta
+
+
+def loto_null():
+    """Null check of the refit pipeline: fold 0 with nothing removed must reproduce the official OOF P(TP)."""
+    sp, _, _ = load_common()
+    fold = sp["fold_official"].to_numpy()
+    f0 = fold[fold >= 0] == 0
+    arr, meta = loto_scores(None, folds=[0], cache=False)
+    off = np.load(SCORE)[:, TP]
+    d = np.abs(arr[f0, 0].astype(float) - off[f0])
+    out = {"fold": 0, "n": int(f0.sum()), "max_abs_diff": float(d.max()), "mean_abs_diff": float(d.mean()),
+           "fits": meta["fits"]}
+    (RESULTS_DIR / "novelty_loto_null.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+    print(out)
+
+
+def tag_unseen(feats, tags, fold, in_g):
+    """Per incident: some tech_ / cat_ tag of it has no reference among the other folds' incidents outside the group."""
+    v = feats[tags].to_numpy() > 0
+    out = np.zeros(len(fold), bool)
+    for k in range(5):
+        ref = (fold != k) & ~in_g
+        present = v[ref].any(axis=0)
+        ev = fold == k
+        out[ev] = (v[ev] & ~present).any(axis=1)
+    return out
+
+
+def rule_cost(flag, closed, tp, outside):
+    """What a routing rule sends to analysts among the incidents outside the held-out group."""
+    c = closed & outside
+    return {"flags_share_of_outside": round(float(flag[outside].mean()), 4),
+            "flags_share_of_outside_closed": round(float(flag[c].mean()), 4) if c.any() else None,
+            "outside_closed_flagged": int((flag & c).sum()), "outside_closed_tps_flagged": int((flag & c & tp).sum())}
+
+
+def loto():
+    """LOTO descriptive readout (section 6 of the design note): per held-out group, at the development operating point
+    certified on the incidents outside the group under the same score, how much of the group the model closes, with
+    the paired seen control (official OOF); the routing rules (detector set unseen, tag unseen, either) - what they
+    catch in the group and what they cost outside it."""
+    t0 = time.time()
+    sp, y, base_cols = load_common()
+    fold_all = sp["fold_official"].to_numpy()
+    proper = np.flatnonzero(fold_all >= 0)
+    fold = fold_all[proper]
+    tp = (y == TP)[proper]
+    org = sp["OrgId"].to_numpy()[proper]
+    oc = codes(org)
+    s_off = np.load(SCORE)[:, TP]
+    tags = tag_columns(base_cols)
+    feats = pd.read_parquet(PROCESSED_DIR / "features.parquet", columns=tags).iloc[proper].reset_index(drop=True)
+    res = {"note": "Descriptive (docs/stage4_f4_design.md section 6). Closed = P(TP) <= lambda, lambda certified "
+                   "(LTT, pool as calibration) on the incidents outside the group under the same score; 'seen' = the "
+                   "official OOF score (the group's other incidents were in training and memory); 'held out' = the "
+                   "LOTO score (the group out of training rows AND memory; the two are not separated). Rules use the "
+                   "LOTO references (other folds, group removed): detset = detector set unseen; tag = some tech_/cat_ "
+                   "column unseen (41 technique + 20 category columns of the feature vocabulary); either = detset or "
+                   "tag. The tag rule catches every group incident by construction, so the residual after 'either' is "
+                   "empty and cannot motivate a learned gate; the detset-only residual is descriptive. Org-cluster CIs.",
+           "groups": {}}
+    for g in LOTO_GROUPS:
+        arr, meta = loto_scores(g)
+        s_loto, det_unseen = arr[:, 0].astype(float), arr[:, 1] > 0.5
+        m = feats[g].to_numpy() > 0
+        t_unseen = tag_unseen(feats, tags, fold, m)
+        rules = {"detset": det_unseen, "tag": t_unseen, "either": det_unseen | t_unseen}
+        r = {"incidents": int(m.sum()), "tps": int(tp[m].sum()), "orgs": int(len(np.unique(org[m]))),
+             "rule_catches_in_group": {k: round(float(v[m].mean()), 4) for k, v in rules.items()},
+             "fits": meta["fits"],
+             "score_agreement_outside_group": round(float(np.corrcoef(s_loto[~m], s_off[~m])[0, 1]), 4)}
+        for a in BAR_ALPHAS:
+            ra, closed_by = {}, {}
+            for name, s in [("seen", s_off), ("held_out", s_loto)]:
+                lam = certify(s[~m], tp[~m], s[~m], a)["threshold"]
+                all_closed = s <= lam if lam is not None else np.zeros(len(s), bool)
+                closed = all_closed & m
+                closed_by[name] = closed
+                kept = closed & ~det_unseen
+                ra[name] = {"lambda": lam, "closed_share_of_group": round(float(closed.sum() / m.sum()), 4),
+                            "tp_closed": int((closed & tp).sum()),
+                            "tp_loss_share": round(float((closed & tp).sum() / max(tp[m].sum(), 1)), 4),
+                            "tp_share_closed": round(float((closed & tp).sum() / max(closed.sum(), 1)), 5),
+                            "tp_share_closed_org_ci": ratio_ci(closed, tp, org) if closed.sum() > 0 else None,
+                            "after_detset_rule_closed": int(kept.sum()),
+                            "after_detset_rule_tp_closed": int((kept & tp).sum()),
+                            "after_either_rule_closed": int((closed & ~rules["either"]).sum()),
+                            "outside_closed_share": round(float(all_closed[~m].mean()), 4)}
+                if name == "held_out":
+                    ra["rule_cost_outside"] = {k: rule_cost(v, all_closed, tp, ~m) for k, v in rules.items()}
+            obs, bt = org_boot(oc, [closed_by["held_out"] & tp, closed_by["seen"] & tp])
+            ra["closed_tp_diff_held_out_minus_seen"] = int(obs[0] - obs[1])
+            ra["closed_tp_diff_org_ci"] = [round(float(v), 1) for v in np.percentile(bt[:, 0] - bt[:, 1], [2.5, 97.5])]
+            r[str(a)] = ra
+        res["groups"][g] = r
+        print(g, {a: (r[str(a)]["seen"]["tp_closed"], r[str(a)]["held_out"]["tp_closed"],
+                      r[str(a)]["held_out"]["after_detset_rule_tp_closed"]) for a in BAR_ALPHAS}, flush=True)
+    res["seconds"] = round(time.time() - t0, 1)
+    (RESULTS_DIR / "novelty_loto.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
+    print("done", res["seconds"], "s")
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
-    if cmd == "gates":
+    if cmd == "loto":
+        loto()
+    elif cmd == "loto_null":
+        loto_null()
+    elif cmd == "loto_feasibility":
+        loto_feasibility()
+    elif cmd == "gates":
         gates()
     elif cmd == "bar":
         bar()

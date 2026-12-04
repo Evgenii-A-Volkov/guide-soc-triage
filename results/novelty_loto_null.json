@@ -1,0 +1,14 @@
+{
+ "fold": 0,
+ "n": 127281,
+ "max_abs_diff": 0.0,
+ "mean_abs_diff": 0.0,
+ "fits": [
+  {
+   "fold": 0,
+   "n_train": 509116,
+   "n_inputs": 412,
+   "seconds": 153.9
+  }
+ ]
+}

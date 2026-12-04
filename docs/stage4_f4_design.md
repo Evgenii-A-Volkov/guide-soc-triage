@@ -121,3 +121,49 @@ saw is a separate question (LOTO, a descriptive readout; no gate is run there un
 
 Consequences (section 2 stop rule): no autoencoder, no Isolation Forest variants, no novelty gate in F4b; F4b keeps
 only the dynamic-scope arm.
+
+## 6. Addendum (b): leave one technique / category out (LOTO) - written after the feasibility table, before the run
+
+Feasibility (`python -m src.novelty loto_feasibility`, results/novelty_loto_feasibility.json, descriptive). A group =
+the train-proper incidents with a MITRE technique column (41 in the feature vocabulary) or an alert category (20) on
+any alert. If a group is removed, how many of its incidents keep a detector set that another incident (any org, any
+fold) has? For most groups, under 3% (T1078 0.05%, T1566 0.2%, InitialAccess 0.5%, Exfiltration 0.03%).
+
+In GUIDE a technique is close to a detector, nearly by definition. Detector -> category is one-to-one for 7,799 of
+7,813 detectors. A group keeps a seen detector set almost only through three "umbrella" detectors (3, 36, 44) that
+carry 13-15 categories each. Among the still-seen incidents, detector 3, 36 or 44 is present in 99.9%
+(SuspiciousActivity), 98.8% (Discovery), 100% (UnwantedSoftware), 99.9% (Malware) and 100% (Ransomware) of them. So
+those groups are one scenario, not independent techniques: an umbrella detector the model was trained on, emitting a
+category it never saw. T1204 is the only group with a residual on ordinary detectors (inconsistent technique tagging).
+The table counts references in any fold; the run's rules use the other folds only, so in the run they flag somewhat
+more than the table suggests.
+
+A held-out technique or category is itself a visible, label-free tag. The rule "a tag with no graded reference ->
+analyst" catches every held-out incident by construction. LOTO by a visible tag therefore cannot motivate a learned
+gate, and the stop rule of section 2 already ruled one out. What the run adds is one descriptive row on SOC value: how
+much of a never-seen group the auto-closer alone closes, and what a routing rule costs on everything else.
+
+What runs (no gate):
+- Groups: tech_T1566 (phishing; the degenerate case, 23,437 TPs, 28% TP), cat_SuspiciousActivity (the
+  umbrella-detector case, 8,030 TPs with a still-seen set), tech_T1204 (the tag-inconsistency case, 120). Other
+  groups are not run: Discovery / UnwantedSoftware / Malware / Ransomware repeat the umbrella case with few TPs;
+  InitialAccess removes 42% of the pool and overlaps T1566; T1078 is degenerate like T1566.
+- Score per group ("held out"): out of fold over the official folds. For fold k, lgbm_tuned (results/tune_lgbm.json
+  settings) is fit on the train-proper incidents of the other folds that do not carry the group. Memory is rebuilt with
+  the group's incidents and fold k apply-only, so the group is never a reference for training rows or scored rows.
+  The group's own tech_ / cat_ column is all-zero in training, and so are the columns of detectors used only by the
+  group; the trees cannot use them. Detectors the group shares (e.g. the umbrella detectors) stay in training.
+- Checks before the run: the memory rebuild reproduces memory_nested<k> exactly with nothing removed (max difference
+  0); the full refit with nothing removed reproduces the official OOF P(TP) of fold 0 (results/novelty_loto_null.json).
+- Paired control ("seen"): the same incidents under the official OOF score. "Held out" removes the group from training
+  rows AND memory; the two are not separated.
+- Operating point: for each score, the LTT threshold certified with the pool OUTSIDE the group as calibration, at alpha
+  1% and 5% (the development operating point of section 1), applied to the group.
+- Readouts per group and alpha: closed share of the group, closed TPs, TP loss share, TP share among the group's closed
+  incidents with an organization-cluster interval; held-out minus seen closed TPs with a paired organization-cluster
+  interval. Routing rules from the LOTO references: detset (detector set unseen), tag (some tech_ / cat_ column
+  unseen), either. For each: the share of the group it catches, and its COST outside the group (share of the other
+  incidents and of their closed set it flags, and the TPs among those). Residual after "either" = empty by
+  construction (reported as a check). Residual after "detset" alone = descriptive only.
+- Development data only. No test column.
+- Cost: about 15-20 min per group at BelowNormal.

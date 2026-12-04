@@ -121,6 +121,9 @@ STEPS = [
     ("novelty_bar", [sys.executable, "-m", "src.novelty", "bar"]),
     ("novelty_deciles", [sys.executable, "-m", "src.novelty", "deciles"]),
     ("novelty_gates", [sys.executable, "-m", "src.novelty", "gates"]),   # F4a, run once at the committed design
+    ("novelty_loto_feasibility", [sys.executable, "-m", "src.novelty", "loto_feasibility"]),
+    ("novelty_loto_null", [sys.executable, "-m", "src.novelty", "loto_null"]),   # refit pipeline check
+    ("novelty_loto", [sys.executable, "-m", "src.novelty", "loto"]),   # about 1 h (3 groups x 5 refits)
     ("tests", [sys.executable, "-m", "pytest", "-q"]),
     ("eda_notebook", [sys.executable, "-m", "jupyter", "nbconvert", "--to", "notebook", "--execute", "--inplace",
                       "--ExecutePreprocessor.timeout=3600", "notebooks/01_eda.ipynb"]),

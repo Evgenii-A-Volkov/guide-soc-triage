@@ -60,3 +60,21 @@ def test_tail_counts_the_largest_org_and_orgs_over_alpha():
     t = tail(closed, tp, oc, org, 0.01)
     assert t["t1_org"] == 7 and t["t1_closed_tps"] == 30 and t["t1_closed"] == 100
     assert t["t2_orgs_tested"] == 2 and t["t2_orgs_over_alpha_bh"] == 1
+
+
+def test_tag_rule_catches_every_held_out_incident_and_only_unseen_tags_outside():
+    import pandas as pd
+    from src.novelty import tag_unseen
+    rng = np.random.default_rng(1)
+    n = 500
+    fold = rng.integers(0, 5, n)
+    feats = pd.DataFrame({"tech_A": (rng.random(n) < 0.3).astype(float), "cat_B": (rng.random(n) < 0.5).astype(float),
+                          "cat_rare": np.zeros(n)})
+    feats.loc[7, "cat_rare"] = 1.0                 # one incident with a tag no other incident has
+    in_g = feats["tech_A"].to_numpy() > 0
+    u = tag_unseen(feats, list(feats.columns), fold, in_g)
+    assert u[in_g].all()                           # the held-out tag is never a reference
+    assert u[7]
+    outside = ~in_g
+    outside[7] = False
+    assert not u[outside].any()                    # every other tag is seen in some other fold
