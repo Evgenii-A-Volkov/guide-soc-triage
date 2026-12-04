@@ -110,6 +110,9 @@ STEPS = [
     ("lifecycle_detector", [sys.executable, "-m", "src.lifecycle", "detector"]),
     ("lifecycle_trigger_posthoc", [sys.executable, "-m", "src.lifecycle", "trigger_posthoc"]),
     ("lifecycle_c_devcheck", [sys.executable, "-m", "src.lifecycle", "c_devcheck"]),
+    ("lifecycle_c_devcheck_thin", [sys.executable, "-m", "src.lifecycle", "c_devcheck_thin"]),
+    ("lifecycle_c_smoke", [sys.executable, "-m", "src.lifecycle", "c_smoke"]),   # synthetic test labels
+    # the registered test run (once): python -m src.lifecycle test_run
     ("tests", [sys.executable, "-m", "pytest", "-q"]),
     ("eda_notebook", [sys.executable, "-m", "jupyter", "nbconvert", "--to", "notebook", "--execute", "--inplace",
                       "--ExecutePreprocessor.timeout=3600", "notebooks/01_eda.ipynb"]),

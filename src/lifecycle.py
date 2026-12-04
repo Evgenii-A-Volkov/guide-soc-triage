@@ -1642,8 +1642,8 @@ def trigger_main():
 KNOWN_DEV_EVENTS = [11, 18, 33, 43, 85, 92, 174, 201, 220]
 C_MIN_ON_1PCT = 30          # fewer switched-on organizations (>= 300 test incidents) at 1% -> 1% underpowered, 5% primary
 C_BANDS = [(0, 100), (100, 300), (300, 10 ** 9), (0, 10 ** 9)]
-THIN = 0.48                 # test incidents of fold organizations / development stream incidents (302,793 / 636,397)
-C_MODES = {"test": "lifecycle_test.json", "test_smoke": "lifecycle_c_smoke.json",
+THIN = 0.48                 # test incidents of fold organizations / development stream incidents (302,701 / 636,397)
+C_MODES = {"test": "lifecycle_test.json", "test_smoke": "lifecycle_c_smoke.json",  # per-org tables: same stem + _orgs.csv.gz
            "train": "lifecycle_c_devcheck.json", "train_thin": "lifecycle_c_devcheck_thin.json"}
 
 
@@ -1703,6 +1703,7 @@ def c_main(mode="test"):
     from src.few_labels import Data
     head, dirty = git_state()
     if mode == "test":
+        assert head, "git commit hash not found"
         assert not dirty, f"tracked files modified: {dirty}"
     loud = mode != "test"
     D = Data()
@@ -1710,11 +1711,21 @@ def c_main(mode="test"):
         is_test = (D.sp["split"] == "test").to_numpy()
         dev = D.y[D.proper]
         D.y = D.y.copy()
-        D.y[is_test] = np.random.default_rng(11).choice(3, size=int(is_test.sum()), p=np.bincount(dev, minlength=3) / len(dev))
+        # TP share 0.1%, the rest BP / FP in the development ratio: organizations switch on, the post-switch code runs
+        sh = np.bincount(dev, minlength=3) / len(dev)
+        q = np.zeros(3)
+        q[TP] = 0.001
+        rest = [k for k in range(3) if k != TP]
+        q[rest] = 0.999 * sh[rest] / sh[rest].sum()
+        D.y[is_test] = np.random.default_rng(11).choice(3, size=int(is_test.sum()), p=q)
     folds_dev = [types.SimpleNamespace(f=k) for k in range(5)]
     opn_dev = {F.f: np.load(OUT_DIR / f"open_fold{F.f}.npz") for F in folds_dev}
     out = {"prereg": "docs/stage4_lifecycle_test_preregistration.md", "mode": mode, "git_head": head,
            "tracked_files_modified": dirty, "known_dev_events": KNOWN_DEV_EVENTS, "alpha": {}, "arms": {}, "grids": {}}
+    det = json.loads((RESULTS_DIR / "lifecycle_detector.json").read_text(encoding="utf-8"))["alpha"]
+    dev_burst = {a: [int(o) for o in det[str(a)]["burst_days_by_org"]] for a in ALPHAS}
+    out["dev_burst_orgs"] = {str(a): v for a, v in dev_burst.items()}
+    org_tabs = []
     for a in ALPHAS:
         g, gl = fold_grids(folds_dev, opn_dev, a)
         out["grids"][str(a)] = {"grids": {str(k): v for k, v in g.items()}, "global": {str(k): v for k, v in gl.items()}}
@@ -1749,12 +1760,17 @@ def c_main(mode="test"):
                 recs = pd.concat([v["orgs"].assign(fold=F.f) for F, v in zip(folds, res)])
                 t = org_table(R, run, recs, kw["eps"])
                 store[name] = t
+                org_tabs.append(t[["org", "n", "on_day", "off_day", "cert_j", "labels_at_on", "elig_at_on", "closed", "tpc",
+                                   "tp_hidden", "audited", "hidden"]].assign(arm=arm, alpha=a, run=name))
                 bands = {}
                 for lo, hi in C_BANDS:
-                    for strat, keep in [("all", None), ("without known dev events", False)]:
+                    for strat, keep in [("all", None), ("without known dev events", False),
+                                        ("without known dev events and dev burst orgs", "burst")]:
                         b = t[(t["n"] >= lo) & (t["n"] < hi)]
                         if keep is False:
                             b = b[~b["org"].isin(KNOWN_DEV_EVENTS)]
+                        elif keep == "burst":
+                            b = b[~b["org"].isin(KNOWN_DEV_EVENTS + dev_burst[a])]
                         on = b[b["on"]]
                         post_tp = int(sum(((R.df["org"] == o) & (R.df["dday"] >= d) & R.df["tp"]).sum()
                                           for o, d in zip(on["org"], on["on_day"]))) if len(on) else 0
@@ -1780,9 +1796,11 @@ def c_main(mode="test"):
             # PRIMARY: selected monitor minus iteration-1 closed loop, missed TPs per 1,000 incidents (org-cluster)
             t1, t2 = store["betting closed eps0 m0 (iteration 1)"], store["betting closed eps5 m1 law (selected)"]
             A["PRIMARY paired selected minus iteration-1 missed per 1000"] = {
-                "all": paired_missed(t1, t2), "without known dev events": paired_missed(t1, t2, KNOWN_DEV_EVENTS)}
+                "all": paired_missed(t1, t2), "without known dev events": paired_missed(t1, t2, KNOWN_DEV_EVENTS),
+                "without known dev events and dev burst orgs": paired_missed(t1, t2, KNOWN_DEV_EVENTS + dev_burst[a])}
     out["seconds"] = round(time.time() - t0, 1)
     (RESULTS_DIR / C_MODES[mode]).write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
+    pd.concat(org_tabs).to_csv(RESULTS_DIR / C_MODES[mode].replace(".json", "_orgs.csv.gz"), index=False)
     print("done", mode, out["seconds"], "s, written", C_MODES[mode])
 
 if __name__ == "__main__":

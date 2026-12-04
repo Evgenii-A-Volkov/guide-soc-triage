@@ -3,8 +3,8 @@
 Written on 2026-12-03 after the development work of iterations 1 and 2 (docs/stage4_lifecycle_design.md sections 1-9)
 and BEFORE any lifecycle quantity was computed on a test label. The commit that adds this file is pushed before
 `python -m src.lifecycle test_run` is run once. One run, no re-runs; any later readout is post hoc. The run refuses to
-start with modified tracked files and writes the git commit hash into results/lifecycle_test.json; it prints nothing
-before the result file is written.
+start with modified tracked files or without a commit hash, writes the hash into results/lifecycle_test.json, prints
+nothing before the result files are written, and is run without `python -O` (its guards are asserts).
 
 ## 1. What this run is
 
@@ -21,11 +21,14 @@ iteration 2 (development).
   iteration 2 (lifecycle_law, _forecast, _forecast_split, _a2, _detector, _trigger_posthoc, _b.json), dry runs of this
   run's code on the development streams (lifecycle_c_devcheck.json: reproduces development exactly) and on development
   streams thinned to the test volume (lifecycle_c_devcheck_thin.json: the basis of the expectations in section 5).
-- A smoke test of the test path with every test label replaced by a draw from the development class shares
-  (lifecycle_c_smoke.json): it read test incidents' structure (rows, days, links, features, volumes: 190 organizations
-  with >= 300 test incidents) but no test label.
-- Official test, earlier registered uses: stage 3 (auto-closing readouts on the official test, incl. per organization)
-  and F3 (organization-protocol test column). No lifecycle quantity has been computed on a test label.
+- Smoke tests of the test path with every test label replaced by a synthetic draw (no test label read; they read the
+  test incidents' structure: rows, days, links, features, volumes - 190 organizations with >= 300 test incidents).
+  The first (development class shares, ~21% TP) switched on no organization, so it exercised only the code before
+  switch-on; the second (TP share 0.1%, results/lifecycle_c_smoke.json and _orgs.csv.gz) switches organizations on
+  and runs the closed loop, audits, scope rule, switch-off test and the primary metric on the test structure.
+- Official test, earlier uses: stages 1-2 final models scored once (`python -m src.final test`, results/final_test.json),
+  stage 3 registered auto-closing readouts (incl. per organization), the F1 / F2 post-hoc readout
+  (results/group_close_posthoc.json), and the F3 organization-protocol test column. No lifecycle quantity has been computed on a test label.
 - The independent reviewer, during the iteration-2 plan review, read test-split daily TP counts of organizations 85
   and 174 and test TP shares of organizations 85, 174, 43, 11, 18, 92 and 220 (recorded in the notes).
 
@@ -56,7 +59,13 @@ iteration 2 (development).
 - Known development events stratum (reported apart, every headline also without it): the organizations whose test
   numbers the reviewer read (85, 174, 43, 11, 18, 92, 220), those significantly over alpha in any development
   configuration (43, 85, 92, 174), the top-3 missed-TP organizations per alpha (85, 18, 92; 11, 174, 43), and those over
-  1% in development (33, 201): {11, 18, 33, 43, 85, 92, 174, 201, 220}.
+  1% in development (33, 201): {11, 18, 33, 43, 85, 92, 174, 201, 220}. Secondary readout (design note section 9 C:
+  "any development organization with a burst"): also without the organizations with development burst days in the
+  version-2 detector readout (results/lifecycle_detector.json, burst_days_by_org: 8 organizations at 1%, 62 at 5%).
+- Output: results/lifecycle_test.json and the per-organization table of every run and arm
+  (results/lifecycle_test_orgs.csv.gz: organization, incidents, switch-on / switch-off day, certified threshold, labels
+  at switch-on, closed, closed TPs, missed TPs, audits), so that every clause is scored and any later readout needs no
+  second run.
 
 ## 4. Primary metric and rules
 
@@ -70,7 +79,8 @@ missed-TP share among post-switch TPs is not compared across policies whose swit
 
 ## 5. Expectations (scored after the run; numbers from the thinned development run in brackets)
 
-T1. Betting, alpha 1%, >= 300 test band: 20-40% switch on [30%, 58 of 193]; none before the 255-label floor.
+T1. Betting, alpha 1%, >= 300 test band: 20-40% switch on [30%, 58 of 193]; none with fewer than 255 would-be-closed
+    labels at lambda_1 at switch-on (elig_at_on in the per-organization table).
 T2. Betting, pooled TP share among closed (>= 300 band, open loop) <= 1% with the org-cluster upper bound <= 1.5%, with
     and without the stratum [0.16%, 0.03-0.43%].
 T3. Global from day one, all organizations, open loop: more organizations significantly over 1% (Holm) than betting
@@ -81,8 +91,9 @@ T4. PRIMARY: selected minus iteration-1 closed loop < 0 with the interval's uppe
 T5. alpha 1%: peeking switches on at least as many organizations as betting; Bonferroni-daily and fixed-n fewer
     [64 / 58 / 40 / 43].
 T6. Past-only pool arm: betting switched-on share within 3 points of the primary pool at 1% [61 vs 58 of 193].
-T7. alpha 5%: betting switches on > 50% of the >= 300 band [77%]; its pooled TP share among closed <= 5%; global
-    closed loop, all organizations, has a pooled TP share among closed above betting's [5.8% vs 0.36%].
+T7. alpha 5%: betting (open loop) switches on > 50% of the >= 300 band [77%]; its pooled TP share among closed <= 5%
+    [0.43%]; global closed loop, all organizations, has a pooled TP share among closed above that of the selected
+    monitor (all organizations) [5.8% vs 0.36%].
 T8. Organization 85 (descriptive, the re-sampled burst): under the selected monitor at 1% it switches on before its
     burst day and the burst's closed TPs are mostly missed (the label-delay floor) [thinned: on day 6, not switched
     off, 64 missed]; its numbers are reported.

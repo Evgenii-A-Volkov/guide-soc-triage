@@ -241,7 +241,7 @@ B. Keeping auto-closing safe after switch-on (development, train streams, closed
 C. Registered run on the official TEST streams (robustness, run once). What it is: the same organizations and days as
 development, with new incidents (an incident-level split): it re-samples the same events (the failing organization's
 burst is present in the test split on the same day), so it tests robustness to incident re-sampling and to streams
-about a third as thick, not a fix on new events. Stream = an organization's test incidents; own memory = its earlier
+about half as thick (0.48), not a fix on new events. Stream = an organization's test incidents; own memory = its earlier
 test labels only (unit test: every reference row of a test-stream own-memory count is a test row of the same
 organization); other customers = the train-proper pool of the other folds (primary) and the past-only pool (arm);
 thresholds and grids from development. Organizations never in train (346, at most 5 test incidents each) are excluded
@@ -270,8 +270,9 @@ Forecast note (A): the projection uses r drawn from its posterior and the whole-
 Corrections and post-hoc analyses after the iteration-2 claim check (recorded before the registered test run):
 the label-free detector of iteration 2 had a flawed baseline (unweighted per-day means over all pre-switch days,
 one-incident days included) and its negative reading is retracted; version 2 (pre-switch days with >= 20 incidents,
-median / MAD, one-sided z) finds a strong precursor for the largest failure but no general separation (ROC-AUC 0.57 at
-1%, 8 organizations with bursts; 0.52 at 5%, 62), so no trigger arm is registered. A post-hoc what-if (suspend closing
-after an alarm) shows the binding constraint is feature latency: GUIDE's first-24-hour summaries arrive too late for a
-one-day burst. The pessimism of the switch-on forecast is split into the post-onboarding rate ramp (main) and the
+median / MAD, one-sided z; specified after organization 85's precursor was known, so its z of 21.9 there is not an
+independent test) shows no general separation (ROC-AUC 0.57 at 1%, 8 organizations with bursts; 0.52 at 5%, 62), so no
+trigger arm is registered. Post hoc, for the one organization with a precursor (85): suspending closing the day after a
+z > 5 alarm cuts its missed TPs from 95 to 3 if the features were available within the day (L = 1), and not at all at
+next-day availability (L = 2), which is what GUIDE's first-24-hour summaries allow; at 5%, 1,129 -> 1,070 / 1,113. The pessimism of the switch-on forecast is split into the post-onboarding rate ramp (main) and the
 prior on r (secondary); the projection reported is law-conditional under a stationary rate.
