@@ -2,7 +2,7 @@
 
 Usage (from the repository root, after python -m src.entity_lookup and python -m src.org_protocol):
     python -m src.combiner official [--drop content]
-    python -m src.combiner org [--shares]
+    python -m src.combiner org[_s1|_s2] [--shares]   # organization fold draw 0 / 1 / 2
 
 Output: results/combiner_<protocol>[-<dropped levels>].json, data/processed/combiner/<protocol>[-<dropped>].npy (OOF probabilities, train-proper rows
 in iid order).
@@ -83,12 +83,13 @@ def main():
         links.pop("org_sig_check")
         chain_npz, chain_names = PROCESSED_DIR / "lookups" / "train_OOF.npz", ["smoothed c+e", "smoothed all"]
         memory_oof = PROCESSED_DIR / "oof" / "lgbm__memory.npy"
-    elif protocol == "org":
-        fold = sp["fold_org"].to_numpy()
+    elif protocol in ("org", "org_s1", "org_s2"):
+        suffix = protocol[3:]                    # "", "_s1", "_s2": the organization fold draws of src.org_protocol
+        fold = sp[f"fold_org{suffix}"].to_numpy()
         keys = {"sig": codes(sig)}
         links = {f"xorg_{f}": build_links("entity", idx, cols) for f, cols in FAMILIES.items()}
-        chain_npz, chain_names = PROCESSED_DIR / "lookups" / "org_oof.npz", ["org-free_chain"]
-        memory_oof = PROCESSED_DIR / "oof_org" / "lgbm__memory.npy"
+        chain_npz, chain_names = PROCESSED_DIR / "lookups" / f"org{suffix}_oof.npz", ["org-free_chain"]
+        memory_oof = PROCESSED_DIR / f"oof_org{suffix}" / "lgbm__memory.npy"
     else:
         raise ValueError(protocol)
     for d in drop:
@@ -145,7 +146,7 @@ def main():
             r[f"ci_{cn}"] = [round(d["ci_low"], 4), round(d["ci_high"], 4)]
         res["pairs"].append(r)
         print(r, flush=True)
-    if protocol == "org":
+    if protocol.startswith("org"):
         # is the gap to LightGBM memory carried by a few orgs? leave-one-org-out contributions, two-sided trim
         # (top-5 gainers and losers removed; chosen on the same data: a robustness reading, not a test)
         org_p, oid = clusters["org"], sp["OrgId"].to_numpy()[proper]
@@ -160,7 +161,7 @@ def main():
             "most_negative_orgs": [{"OrgId": int(oid[org_p == o][0]), "n": int((org_p == o).sum()),
                                     "contribution": round(float(contrib[o]), 4)} for o in order[::-1][:5]]}
         print(res["vs_lgbm_memory_trim5"], flush=True)
-    if protocol == "org":                            # class weights chosen on the other folds (new-org class mix)
+    if protocol.startswith("org"):                            # class weights chosen on the other folds (new-org class mix)
         wa, _ = lofo_weights(yp, p, fp)
         ref = {"lgbm memory": np.load(memory_oof), "org-free chain": z["proba__org-free_chain"].astype(float)}
         res["lofo_macro_f1"] = {"combiner": round(macro_f1(yp, wa), 4)}
@@ -176,7 +177,7 @@ def main():
     if shares and counts_path.exists():              # the encoding effect itself: shares minus counts, same rows
         pc = np.load(counts_path).astype(float)
         enc = {"argmax": (a, pc.argmax(1))}
-        if protocol == "org":
+        if protocol.startswith("org"):
             enc["LOFO class weights"] = (wa, lofo_weights(yp, pc, fp)[0])
         for rule_name, (sa, ca) in enc.items():
             d = paired_bootstrap(yp, sa, ca, clusters=clusters["org"], n_boot=N_BOOT)
