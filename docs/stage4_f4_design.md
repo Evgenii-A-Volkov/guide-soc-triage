@@ -369,8 +369,10 @@ group the scores no longer rank: within-group AUC is 0.98 seen and 0.59 held out
 T1204 0.91 vs 0.82).
 
 The level given to the memory-less state comes from training incidents without an (organization, detector set)
-reference. In the held-out world's training rows these are TP-richer than the rest: 30.0% vs 18.9% of 23,251
-incidents, and 27.2% without the organization behind the alert-component artifact. Across development, the TP share
+reference. In the held-out world's training rows these are TP-richer than the rest: 30.0% TP among these 23,251
+incidents vs 18.9% among the rest, and 27.2% without organization 84, the one behind the alert-component artifact.
+Training rows without a detector-set reference are TP-richer only because of that organization (27.4% vs 19.3%; 20.0%
+vs 19.3% without it); the largest memory contributions come from the (organization, detector set) columns. Across development, the TP share
 falls with memory depth, from 31% at depth 0 to about 19% at 50+ (results/group_close_design.json).
 
 This level is not the group's own rate. Held-out mean P(TP) against the realized TP share:
