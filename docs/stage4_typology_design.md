@@ -124,3 +124,83 @@ R5. Within-type grading of shared detectors, LABEL-FREE types only (the gate for
 test: conformity excludes the organization's own incidents. Assert: the by_slice reproduction above. run_all step and
 README row. Minutes on CPU; saved predictions only; no new test read (all test and temporal labels used here were
 read in stage 2).
+
+## 6. Result (appended after the run; sections 1-5 above are unchanged)
+
+Run once at this design (`python -m src.typology`, results/typology.json). The block "posthoc" in that file and the
+fields marked posthoc_ were added after the claim check.
+
+Deviations from the note:
+- Stability subsamples use 10 k-means restarts (the full fits use 20).
+- The Gaussian mixture uses 3 initializations.
+- R5 cells need >= 5 incidents.
+- The purity groups of the incremental test are quantiles over all scored organizations.
+- Detector sets used by a single organization are reported as such in R0 (no "agreeing / disagreeing" split).
+- No figure was drawn.
+- The chosen LABEL-FREE partition (k = 10) contains two single-organization types and one of 3 organizations.
+
+### Organization protocol
+
+17 distinct organizations decide the gap between LightGBM and the organization-free chain: the five largest
+leave-one-organization-out contributions on each side, in each of three fold draws. 12 of them have one grade on at
+least 90% of their incidents.
+
+The chain gives almost all of an organization's incidents one grade. For 11 of the 17 that grade is the global
+majority grade, BenignPositive: the chain agrees with an all-BenignPositive rule on 89-100% of their incidents (post
+hoc). The chain reaches BenignPositive in one of two ways:
+- through the BenignPositive plurality of the two shared detector sets "5" and "9" (OrgId 18, 62, 121, 243);
+- through the global prior, when no other organization uses the organization's detector sets (OrgId 16 on sets "24"
+  and "55", 52, 54, 79).
+
+The model spreads its predictions over grades (OrgId 18: 29-42% BenignPositive, 56-71% FalsePositive). So:
+- single-grade organizations whose grade is not BenignPositive are the model's largest gains (18 FalsePositive; 62,
+  121, 243 TruePositive);
+- single-grade BenignPositive organizations are its largest losses (16, 52, 246).
+
+In fold draw 0 the two sets used only by OrgId 16 carry a net of -9,744 incidents, against +20,335 on sets "5" and
+"9" (total +11,655).
+
+The fold draw matters where a cross-organization entity level overrides the detector-set level. OrgId 62 (97.5%
+TruePositive) is a top gainer in draws 0 and 2, where the chain calls it all BenignPositive. It is a top loser in draw
+1, where the chain predicts TruePositive for 91.5% of its incidents and agrees with the detector-set rule on 8.5% of
+them (post hoc). Which entity level decides, and why the model spreads its predictions, were not read.
+
+The pre-registered explanation D (conflicting conventions on shared detector sets) therefore accounts for the gaining
+side. The common cause on both sides is a comparator that assigns a single-grade organization one grade, mostly the
+majority grade.
+
+### Types
+
+Clustering 1,162 organizations (at least 50 labeled training incidents) gave no partition that meets the
+pre-registered criterion at the chosen k. This holds for grading habits, for label-free alert mix and for both
+together: k-means vs Gaussian-mixture agreement is ARI 0.44 / 0.27 / 0.15, against a threshold of 0.6.
+- For alert mix and for the combined features, no k from 2 to 10 reaches 0.6.
+- For grading habits, partitions with k = 2-7 do meet the criterion (post hoc). The selection rule chose k = 9
+  because the stability of the Gaussian null falls with k. Beating that null reflects bounded, often-zero features
+  rather than separated groups. The coarse grading partitions are the corners of the grade simplex, that is the
+  single-grade organizations above.
+
+Alert-mix types do not explain where the model gains and loses across protocols, so explanation T is not supported:
+
+| setting | organizations | permutation p (within error-rate quintiles / incremental) |
+|---|---|---|
+| official test, same memory visibility for model and rule | 142 | 0.0002 / 0.0005 |
+| official test, both blinded | 208 | 0.84 / 0.83 |
+| official test, incident-weighted | 142 | 0.059 / 0.050 |
+| temporal d = 7 | 80 | 0.45 / 0.32 |
+| temporal d = 0 | 36 | 0.77 / 0.72 |
+
+The official same-visibility result survives dropping the type that holds OrgId 18, 24, 61 and 62 (p 0.011 / 0.009,
+125 organizations; post hoc).
+
+Across organizations, the share of changed incidents the model wins rises with the rule's error rate (official +0.086
+per standard deviation, d = 7 +0.254). This is expected by construction, since gains are possible only where the rule
+errs. It rises weakly with organization size (+0.057, CI 0.013-0.106; d = 7 +0.051, 0.006-0.117).
+
+The d = 7 concentration stays organization-specific. Its largest single loss (-175 incidents) is OrgId 88, on a
+detector set only it uses. Sets "5" and "9" carry +47 and +4 of a net +41.
+
+Alert-mix types hold 4.9% of the between-organization variance of the TruePositive rate on 40 shared detector sets
+(permutation p 0.73). Post hoc, for the BenignPositive and FalsePositive rates the shares are 6.6% (p 0.04) and 6.3%
+(p 0.07). A cold-start prior built on these types is not pursued. A nearest-neighbour or continuous similarity prior,
+as in EpiTA, was not tested.

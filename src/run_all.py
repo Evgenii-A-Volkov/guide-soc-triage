@@ -126,6 +126,8 @@ STEPS = [
     ("novelty_loto", [sys.executable, "-m", "src.novelty", "loto"]),   # about 1 h (3 groups x 5 refits)
     ("novelty_loto_cause", [sys.executable, "-m", "src.novelty", "loto_cause"]),   # post hoc, two fold-0 refits
     ("novelty_f4b", [sys.executable, "-m", "src.novelty", "f4b"]),   # needs the lifecycle steps (open-loop runs, b)
+    # stage 4, TYPOLOGY (design in docs/stage4_typology_design.md); saved predictions only
+    ("typology", [sys.executable, "-m", "src.typology"]),
     ("tests", [sys.executable, "-m", "pytest", "-q"]),
     ("eda_notebook", [sys.executable, "-m", "jupyter", "nbconvert", "--to", "notebook", "--execute", "--inplace",
                       "--ExecutePreprocessor.timeout=3600", "notebooks/01_eda.ipynb"]),
