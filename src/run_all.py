@@ -98,7 +98,6 @@ STEPS = [
     ("lifecycle_semisynthetic", [sys.executable, "-m", "src.lifecycle", "semisynthetic"]),
     ("lifecycle_simulate", [sys.executable, "-m", "src.lifecycle", "simulate"]),
     ("lifecycle_readout", [sys.executable, "-m", "src.lifecycle", "readout"]),
-    ("lifecycle_figures", [sys.executable, "-m", "src.stage4_figures", "lifecycle"]),
     ("lifecycle_posthoc", [sys.executable, "-m", "src.lifecycle", "posthoc"]),   # failure analysis after iteration 1
     ("lifecycle_law", [sys.executable, "-m", "src.lifecycle", "law"]),
     ("lifecycle_forecast", [sys.executable, "-m", "src.lifecycle", "forecast"]),
@@ -112,6 +111,7 @@ STEPS = [
     ("lifecycle_c_devcheck", [sys.executable, "-m", "src.lifecycle", "c_devcheck"]),
     ("lifecycle_c_devcheck_thin", [sys.executable, "-m", "src.lifecycle", "c_devcheck_thin"]),
     ("lifecycle_c_smoke", [sys.executable, "-m", "src.lifecycle", "c_smoke"]),   # synthetic test labels
+    ("lifecycle_figures", [sys.executable, "-m", "src.stage4_figures", "lifecycle"]),   # test panel reads the committed lifecycle_test.json
     # the registered test run (once): python -m src.lifecycle test_run
     ("tests", [sys.executable, "-m", "pytest", "-q"]),
     ("eda_notebook", [sys.executable, "-m", "jupyter", "nbconvert", "--to", "notebook", "--execute", "--inplace",

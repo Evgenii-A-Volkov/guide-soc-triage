@@ -5,7 +5,8 @@ Usage (from the repository root, after src.group_close, src.cluster_close and sr
 
 Output: results/figures/stage4_group_depth.png, stage4_group_tradeoff.png, stage4_few_labels_epita.png,
 stage4_few_labels_closing.png (+ stage4_few_labels_org.png when results/few_labels_org.json exists;
-stage4_lifecycle.png when results/lifecycle.json exists; `python -m src.stage4_figures lifecycle` draws only it).
+the lifecycle figures stage4_lifecycle.png, stage4_lifecycle_law.png, stage4_lifecycle_monitor.png and
+stage4_lifecycle_test.png, each when its result files exist; `python -m src.stage4_figures lifecycle` draws only those).
 """
 import json
 
@@ -307,6 +308,300 @@ def fig_lifecycle():
     plt.close(fig)
 
 
+GRAY = "#9c9c9c"                                     # de-emphasis (development points next to the test run)
+BLUE_ORD = ["#84b9f3", "#257de0", "#0f4a96"]         # ordinal blue ramp (audit rate 1 -> 5 -> 20%)
+WINDOW_DAYS = 17
+
+
+def fig_lifecycle_law():
+    """Iteration-2 switch-on law (results/lifecycle_law.json, data-free) and where the development organizations sit
+    on it (data/processed/lifecycle/forecast_a*.parquet): (left) graded would-be-closed labels the betting test needs
+    vs the true TP share r / alpha (median + quartiles of i.i.d. Bernoulli streams, cap 20,000); (right) days to
+    switch-on vs would-be-closed labels per day, law curves days = labels / rate under a stationary rate."""
+    import pandas as pd
+    from src.config import PROCESSED_DIR
+    law = load("lifecycle_law.json")
+    if law is None:
+        return
+    fig, axes = plt.subplots(2, 2, figsize=(12, 11), gridspec_kw={"width_ratios": [1, 1.25]})
+    for row, a in enumerate(["0.01", "0.05"]):
+        L = law["switch_on"][a]
+        ks = sorted(k for k in L if k[0].isdigit())
+        ax = axes[row, 0]
+        x = np.array([float(k) for k in ks])
+        q = np.array([[np.inf if v is None else v for v in L[k]["labels_q25_q50_q75"]] for k in ks])
+        fin = np.isfinite(q[:, 1])
+        lo, hi = q[:, 0].copy(), np.where(np.isfinite(q[:, 2]), q[:, 2], 4e4)
+        okb = np.isfinite(lo)
+        ax.fill_between(x[okb], lo[okb], hi[okb], color=PALETTE[0], alpha=0.12, linewidth=0)
+        ax.plot(x[fin], q[fin, 1], "-", color=PALETTE[0], linewidth=2)
+        ax.plot(x[fin], q[fin, 1], "o", color=PALETTE[0], markersize=7, markeredgecolor="white", markeredgewidth=1.5)
+        for xi, k, f in zip(x, ks, fin):
+            cs = L[k]["crossed_share"]
+            if cs < 0.995:
+                yv = q[list(ks).index(k), 1] if f else 2.8e4
+                ax.annotate(f"{100 * cs:.0f}%", (xi, yv), textcoords="offset points",
+                            xytext=(0, 8 if f else 0), ha="center", fontsize=7, color=INK2)
+        ax.axhline(20000, color=GRID, linewidth=1)
+        ax.text(0, 20000, "cap 20,000 labels; % = streams on within the cap",
+                fontsize=7, color=INK2, va="top")
+        ax.set_yscale("log")
+        ax.set_ylim(50, 4e4)
+        ax.set_xlim(-0.05, 0.95)
+        ax.set_xticks(x, [f"{v:g}" for v in x])
+        ax.set_xlabel("true TP share among would-be-closed incidents, as a multiple of alpha (r / alpha)",
+                      color=INK2, fontsize=8)
+        ax.set_ylabel("would-be-closed graded labels to switch-on (log; median, quartile band)", color=INK2, fontsize=8)
+        c = {"0.01": 0.9, "0.05": 0.5}[a]
+        ax.set_title(f"alpha {100 * float(a):g}% (bet c = {c}): the switch-on law, data-free (i.i.d. Bernoulli)\n"
+                     f"floor = {L['zero_tp_closed_form']:.0f} labels with no TP; one TP costs a share c of the wealth",
+                     fontsize=8.5, color=INK, loc="left")
+        style(ax)
+
+        ax = axes[row, 1]
+        p = PROCESSED_DIR / "lifecycle" / f"forecast_a{float(a)}.parquet"
+        if not p.exists():
+            continue
+        t = pd.read_parquet(p)
+        ax.axhspan(0.8, WINDOW_DAYS, color=PALETTE[0], alpha=0.06, linewidth=0)
+        ax.text(1.1e3, WINDOW_DAYS, "GUIDE window (17 days)", fontsize=7, color=INK2, ha="right", va="bottom")
+        rates = np.logspace(-1, 3.2, 200)
+        for k, shade in [("0.0", INK), ("0.3", INK2), ("0.5", GRAY)]:
+            n = L[k]["labels_q25_q50_q75"][1]
+            ax.plot(rates, n / rates, "-", color=shade, linewidth=1.2,
+                    label=f"law: r = {float(k):g} alpha, median {n:,.0f} labels")
+        on = t[t["on_rel"].notna() & (t["rate_wb"] > 0)]
+        ax.plot(on["rate_wb"], on["on_rel"].clip(lower=1), "o", color=PALETTE[0], markersize=5, alpha=0.8,
+                markeredgecolor="white", markeredgewidth=0.8, label=f"switched on in the window ({len(on)}; day observed)")
+        ns = t[t["on_rel"].isna() & (t["k_wb"] == 0) & (t["rate_wb"] > 0)]
+        n0 = L["0.0"]["labels_q25_q50_q75"][1]
+        ax.plot(ns["rate_wb"], (n0 / ns["rate_wb"]).clip(upper=900), "o", markerfacecolor="none",
+                markeredgecolor=PALETTE[1], markersize=5, markeredgewidth=1.2,
+                label=f"not switched on, no TP seen ({len(ns)}; projected,\non the r = 0 line by construction)")
+        n_zero = int((t["on_rel"].isna() & (t["k_wb"] == 0) & (t["rate_wb"] == 0)).sum())
+        n_tp = int((t["on_rel"].isna() & (t["k_wb"] > 0)).sum())
+        n_d0 = int((on["on_rel"] == 0).sum())
+        ax.set_xscale("log")
+        ax.set_yscale("log")
+        ax.set_xlim(0.1, 1.5e3)
+        ax.set_ylim(0.8, 1000)
+        ax.set_yticks([1, 3, 10, 30, 100, 365, 1000], ["1", "3", "10", "30", "100", "365", "1,000"])
+        ax.set_xlabel("would-be-closed graded incidents per day at the strictest threshold (whole window; log)",
+                      color=INK2, fontsize=8)
+        ax.set_ylabel("days from the organization's first day to switch-on (log)", color=INK2, fontsize=8)
+        ax.legend(frameon=False, fontsize=7, loc="upper left", bbox_to_anchor=(0, -0.13), ncol=2)
+        ax.set_title(f"alpha {100 * float(a):g}%: {len(t)} organizations with >= 300 incidents (development). "
+                     "Lines: days = labels / rate;\nprojections under a stationary rate (not observed). Day-0 switch-ons "
+                     f"drawn at day 1: {n_d0}.\nNot drawn: {n_zero} with no would-be-closed incident, {n_tp} not "
+                     "switched on with a TP among would-be-closed", fontsize=8.5, color=INK, loc="left")
+        style(ax)
+    fig.suptitle("Why organizations are not switched on (most, at alpha 1%): too few labels, not an observed TP; "
+                 "their TP share is unknown (iteration 2, development)",
+                 fontsize=10, color=INK, x=0.01, ha="left")
+    fig.text(0.01, 0.005, "Right panels: law lines have no label-delay day (observed switch-on days include one). "
+             "Projections over 900 days are drawn at 900. Organizations active before the window are measured from "
+             "the window's day 0 (left-truncated).", fontsize=7, color=INK2, ha="left", va="bottom")
+    fig.tight_layout(rect=(0, 0.02, 1, 1))
+    fig.savefig(FIG / "stage4_lifecycle_law.png", dpi=150)
+    plt.close(fig)
+
+
+MON_CELLS = [f"r {r} | {s} | {d}" for r in ["0.5", "0.2", "5alpha", "2alpha"] for s in ["all sets", "top set"]
+             for d in ["3 d", "1 d"]]
+MON_CELL_LABELS = {"0.5": "50%", "0.2": "20%", "5alpha": "5 alpha", "2alpha": "2 alpha"}
+
+
+def fig_lifecycle_monitor():
+    """Iteration-2 monitoring (results/lifecycle_b.json, anchors from results/lifecycle.json; development, closed
+    loop): (left) missed TPs per 1,000 incidents vs analyst workload per 1,000 incidents for every configuration
+    (audit rate eps x scope rule m) and the anchors; (right) share of injected bursts detected, by burst cell."""
+    b, d = load("lifecycle_b.json"), load("lifecycle.json")
+    if b is None or d is None:
+        return
+    fig, axes = plt.subplots(2, 2, figsize=(12, 9.5), gridspec_kw={"width_ratios": [1.2, 1]})
+    for row, a in enumerate(["0.01", "0.05"]):
+        B = b["alpha"][a]
+        cfg = B["configs"]
+        c = d["c_bet"][a] if a in d["c_bet"] else d["c_bet"][str(float(a))]
+        ax = axes[row, 0]
+        for m, col, lab in [("m0", PALETTE[1], "all detector sets (m = 0)"),
+                            ("m1", PALETTE[0], "only sets graded before switch-on (m = 1)")]:
+            ks = [f"eps{e} {m} law" for e in ["0.0", "0.01", "0.05", "0.2"]]
+            xs = [cfg[k]["real"]["workload_per_1000"] for k in ks]
+            ys = [cfg[k]["real"]["missed_per_1000"] for k in ks]
+            ax.plot(xs, ys, "-", color=col, linewidth=2, alpha=0.7)
+            ax.plot(xs, ys, "o", color=col, markersize=8, markeredgecolor="white", markeredgewidth=1.5, label=lab)
+            for k, xi, yi in zip(ks, xs, ys):
+                e = float(k.split()[0][3:])
+                ax.annotate(f"{100 * e:g}%", (xi, yi), textcoords="offset points", xytext=(6, 3 if m == "m1" else -9),
+                            fontsize=6.5, color=INK2)
+        it1 = cfg["eps0.0 m0 law"]["real"]
+        ax.annotate(f"iteration 1 (closed loop, eps 0, m = 0;\n{it1['missed_tps']:,} missed TPs)",
+                    (it1["workload_per_1000"], it1["missed_per_1000"]), textcoords="offset points", xytext=(12, 10),
+                    fontsize=6.5, color=INK)
+        sel = B["selected"]
+        sx, sy = cfg[sel]["real"]["workload_per_1000"], cfg[sel]["real"]["missed_per_1000"]
+        ax.plot(sx, sy, "o", markersize=15, markerfacecolor="none", markeredgecolor=INK, markeredgewidth=1.2)
+        ax.annotate("selected (rule fixed before the run:\naudits <= 50 per 1,000 closed;\n"
+                    f"{cfg[sel]['real']['missed_tps']:,} missed TPs)", (sx, sy),
+                    textcoords="offset points", xytext=(-12, -12), ha="right", va="top", fontsize=6.5, color=INK)
+        anchors = []
+        for key, lab in [(f"a{a}_global_eps0.0_open_s0_c{c}", "global threshold from day one, open loop"),
+                         (f"a{a}_global_eps0.0_closed_s0_c{c}", "global threshold from day one, closed loop")]:
+            r = d["runs"][key]["n 0+"]
+            anchors.append(f"{lab}: workload {1000 * (1 - r['closed_share_all']):.0f}, "
+                           f"missed {1000 * r['tp_closed_never_audited'] / r['incidents']:.2f} per 1,000")
+        anchors.append("grade everything: workload 1,000, missed 0")
+        ax.text(0.02, 0.98, "Anchors off this scale:\n" + "\n".join(anchors), transform=ax.transAxes, fontsize=6.5,
+                color=INK2, ha="left", va="top")
+        allx = [cfg[k]["real"]["workload_per_1000"] for k in cfg]
+        ally = [cfg[k]["real"]["missed_per_1000"] for k in cfg]
+        ax.set_xlim(min(allx) - 0.25 * (max(allx) - min(allx)), max(allx) + 0.12 * (max(allx) - min(allx)))
+        ax.set_ylim(0, max(ally) * 1.45)
+        ax.set_xlabel("analyst workload: incidents graded or audited per 1,000 incidents", color=INK2, fontsize=8)
+        ax.set_ylabel("TPs closed and never audited per 1,000 incidents", color=INK2, fontsize=8)
+        ax.legend(frameon=False, fontsize=7, loc="lower left")
+        ax.set_title(f"alpha {100 * float(a):g}%: work vs missed TPs, real development streams (all 5,232 "
+                     "organizations)\npoints along a line: audit rate eps 0 -> 1 -> 5 -> 20%", fontsize=8.5,
+                     color=INK, loc="left")
+        style(ax)
+        ax.grid(axis="x", color=GRID, linewidth=0.6)
+
+        ax = axes[row, 1]
+        y = np.arange(len(MON_CELLS))[::-1]
+        for (e, col), dy in zip([("0.01", BLUE_ORD[0]), ("0.05", BLUE_ORD[1]), ("0.2", BLUE_ORD[2])], [-0.22, 0, 0.22]):
+            cells = cfg[f"eps{e} m1 law"]["injected"]["cells"]
+            vals = [100 * cells[k]["detected"] if k in cells else np.nan for k in MON_CELLS]
+            ax.plot(vals, y + dy, "o", color=col, markersize=6, markeredgecolor="white", markeredgewidth=1,
+                    label=f"eps {100 * float(e):g}%" + (" (selected)" if f"eps{e} m1 law" == sel else ""))
+        cs = cfg[sel]["injected"]["cells"]
+        labels = []
+        for k in MON_CELLS:
+            r, s, du = [p.strip() for p in k[2:].split("|")]
+            labels.append(f"{MON_CELL_LABELS[r]} TP, {s}, {du}  (n {cs[k]['events']})" if k in cs else k)
+        ax.set_yticks(y, labels, fontsize=7)
+        for yi in [3.5, 7.5, 11.5]:
+            ax.axhline(yi, color=GRID, linewidth=0.8)
+        ax.set_xlim(-3, 103)
+        ax.set_xlabel("injected bursts detected (switched off before the window ends), %", color=INK2, fontsize=8)
+        ax.legend(frameon=False, fontsize=7, loc="lower right", title="m = 1, audit rate", title_fontsize=7)
+        ax.set_title(f"alpha {100 * float(a):g}%: injected bursts (5 repetitions; n = events)\nburst TP share, "
+                     "detector sets hit, duration", fontsize=8.5, color=INK, loc="left")
+        style(ax)
+        ax.grid(axis="y", visible=False)
+        ax.grid(axis="x", color=GRID, linewidth=0.6)
+    fig.suptitle("Fewer missed TPs after switch-on: the scope rule does most of it, 5% audits + switch-off test add "
+                 "the rest\n(iteration 2, designed on development data after org 85's failure; oracle readout)", fontsize=10, color=INK, x=0.01, ha="left")
+    fig.tight_layout()
+    fig.savefig(FIG / "stage4_lifecycle_monitor.png", dpi=150)
+    plt.close(fig)
+
+
+LC_ARMS = {"open": "betting open eps0", "it1": "betting closed eps0 m0 (iteration 1)",
+           "sel": "betting closed eps5 m1 law (selected)"}
+
+
+def fig_lifecycle_test():
+    """Registered test run next to its development basis: full development streams (results/lifecycle_c_devcheck.json),
+    development thinned to the test volume (lifecycle_c_devcheck_thin.json; the pre-registered expectations were set
+    from it) and the official test streams (lifecycle_test.json, run once). Per alpha: share of organizations with
+    >= 300 incidents switched on, TP share among closed after switch-on (betting, open loop), and the PRIMARY paired
+    difference selected monitor minus the iteration-1 closed loop in missed TPs per 1,000 incidents."""
+    src = [("lifecycle_c_devcheck.json", "development, full\n(636,397 incidents)"),
+           ("lifecycle_c_devcheck_thin.json", "development thinned x0.48\n(basis of the prereg)"),
+           ("lifecycle_test.json", "official test, registered\nrun once (302,701)")]
+    runs = [(load(f), lab) for f, lab in src]
+    if any(r is None for r, _ in runs):
+        return
+    fig, axes = plt.subplots(2, 3, figsize=(13.5, 7.6), sharey=True)
+    y = np.arange(len(runs))[::-1].astype(float)
+    for row, a in enumerate(["0.01", "0.05"]):
+        lo_pr = 0.0
+        for i, ((d, lab), yi) in enumerate(zip(runs, y)):
+            p = d["alpha"][a]["primary pool"]
+            col = PALETTE[0] if i == 2 else GRAY
+            b = p[LC_ARMS["open"]]["bands"]["n 300+"]
+            ax = axes[row, 0]
+            ax.plot(100 * b["share_on"], yi, "o", color=col, markersize=9, markeredgecolor="white", markeredgewidth=1.5)
+            ax.annotate(f"{b['switched_on']} / {b['orgs']}", (100 * b["share_on"], yi), textcoords="offset points",
+                        xytext=(0, 8), ha="center", fontsize=7, color=INK2)
+            ax = axes[row, 1]
+            r, ci = 100 * b["tp_share_closed"], [100 * v for v in b["tp_share_closed_org_ci"]]
+            ax.plot(ci, [yi, yi], color=col, linewidth=2, solid_capstyle="round")
+            ax.plot(r, yi, "o", color=col, markersize=9, markeredgecolor="white", markeredgewidth=1.5)
+            ax.annotate(f"{r:.2f}%", (r, yi), textcoords="offset points", xytext=(0, 8), ha="center", fontsize=7,
+                        color=INK2)
+            ax = axes[row, 2]
+            pk = next(k for k in p if "paired" in k)
+            pr = p[pk]["all"] if isinstance(p[pk], dict) else p[pk]          # [estimate, low, high]
+            lo_pr = min(lo_pr, pr[1])
+            ax.plot(pr[1:], [yi, yi], color=col, linewidth=2, solid_capstyle="round")
+            ax.plot(pr[0], yi, "o", color=col, markersize=9, markeredgecolor="white", markeredgewidth=1.5)
+            w_sel = p[LC_ARMS["sel"]]["bands"]["n 0+"].get("workload_per_1000")
+            w_it1 = p[LC_ARMS["it1"]]["bands"]["n 0+"].get("workload_per_1000")
+            extra = f"; workload +{w_sel - w_it1:.1f}" if w_sel and w_it1 else ""
+            m_sel = p[LC_ARMS["sel"]]["bands"]["n 0+"]["missed_tps"]
+            m_it1 = p[LC_ARMS["it1"]]["bands"]["n 0+"]["missed_tps"]
+            ax.annotate(f"{pr[0]:.2f} ({m_it1:,} -> {m_sel:,} missed{extra})", (pr[0], yi), textcoords="offset points",
+                        xytext=(0, 8), ha="center", fontsize=7, color=INK2)
+        al = 100 * float(a)
+        axes[row, 0].set_xlim(0, 100)
+        axes[row, 1].axvline(al, color=INK2, linewidth=0.8, linestyle=(0, (4, 3)))
+        axes[row, 1].text(al, -0.45, f" alpha {al:g}%", color=INK2, fontsize=7, va="bottom")
+        axes[row, 1].set_xlim(0, al * 1.15)
+        axes[row, 2].axvline(0, color=INK2, linewidth=0.8)
+        axes[row, 2].set_xlim(lo_pr * 1.2, -lo_pr * 0.45)
+        for j, (t_, xl) in enumerate([("switched on (>= 300 incidents)", "organizations switched on, %"),
+                                      ("TP share among closed (oracle)",
+                                       "after switch-on, % (org-cluster 95% CI; open loop)"),
+                                      ("PRIMARY: selected minus iteration 1",
+                                       "missed TPs per 1,000 incidents (paired org-cluster 95% CI)")]):
+            ax = axes[row, j]
+            ax.set_title(f"alpha {al:g}%: {t_}", fontsize=8.5, color=INK, loc="left")
+            ax.set_xlabel(xl, color=INK2, fontsize=8)
+            style(ax)
+            ax.grid(axis="y", visible=False)
+            ax.grid(axis="x", color=GRID, linewidth=0.6)
+            ax.set_ylim(-0.6, len(runs) - 0.3)
+        axes[row, 0].set_yticks(y, [lab for _, lab in runs], fontsize=7.5)
+    notes = []
+    po = RESULTS_DIR / "lifecycle_test_orgs.csv.gz"
+    if po.exists():
+        import pandas as pd
+        t = pd.read_csv(po)
+        t = t[t["arm"] == "primary pool"]
+        parts = []
+        for a in [0.01, 0.05]:
+            x = t[t["alpha"] == a].pivot_table(index="org", columns="run", values="tp_hidden", aggfunc="sum").fillna(0)
+            dd = x[LC_ARMS["sel"]] - x[LC_ARMS["it1"]]
+            top = dd.idxmin()
+            top85 = 85 if 85 in x.index else top
+            parts.append(f"alpha {100 * a:g}%: the cut comes from {int((dd != 0).sum())} organizations, "
+                         f"{int((dd > 0).sum())} got worse; largest cut org {top}: {int(x.loc[top, LC_ARMS['it1']])} -> "
+                         f"{int(x.loc[top, LC_ARMS['sel']])} missed; org {top85} carries "
+                         f"{int(x.loc[top85, LC_ARMS['sel']])} of the selected monitor's {int(x[LC_ARMS['sel']].sum())} "
+                         "missed")
+        notes.append("PRIMARY (test): sign nearly built in (the selected monitor closes almost a subset of iteration 1's "
+                     "closes), so read it as a size and a price.")
+        notes += [p_ + "." for p_ in parts]
+    notes.append("Development, full = the seed-0 dry run (c_devcheck); the monitoring study B (seeds 10+, other "
+                 "within-day order) gives iteration 1 295 / 2,307 and the selected monitor 178 / 1,212 missed.")
+    fig.text(0.01, 0.005, "\n".join(notes), fontsize=7, color=INK2, ha="left", va="bottom")
+    fig.suptitle("The registered run on the official test streams vs its development basis (incidents re-sampled "
+                 "from the same organizations, days and events:\nrobustness to incident re-sampling, not to new events; "
+                 "oracle readout)", fontsize=10, color=INK, x=0.01, ha="left")
+    fig.tight_layout(rect=(0, 0.09, 1, 1))
+    fig.savefig(FIG / "stage4_lifecycle_test.png", dpi=150)
+    plt.close(fig)
+
+
+def lifecycle_figures():
+    fig_lifecycle()
+    fig_lifecycle_law()
+    fig_lifecycle_monitor()
+    fig_lifecycle_test()
+
+
 def main():
     FIG.mkdir(exist_ok=True)
     fig_depth()
@@ -314,7 +609,7 @@ def main():
     fig_epita()
     fig_closing()
     fig_org()
-    fig_lifecycle()
+    lifecycle_figures()
     print("figures written to", FIG)
 
 
@@ -322,6 +617,6 @@ if __name__ == "__main__":
     import sys
     if sys.argv[1:] == ["lifecycle"]:
         FIG.mkdir(exist_ok=True)
-        fig_lifecycle()
+        lifecycle_figures()
     else:
         main()
