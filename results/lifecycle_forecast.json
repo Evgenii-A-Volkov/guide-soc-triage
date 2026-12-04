@@ -1,0 +1,95 @@
+{
+ "forecast_days": 3,
+ "horizon": 365,
+ "sims": 400,
+ "alpha": {
+  "0.01": {
+   "orgs": 350,
+   "switched_on": 119,
+   "forecast": {
+    "orgs_scored": 61,
+    "coverage_q10_q90": 0.2131,
+    "median_abs_error_days": 42.0,
+    "already_on_by_forecast_day": 20,
+    "not_switched_forecast_beyond_window": 0.9836
+   },
+   "projection": {
+    "note": "under stationarity: r from its posterior, the whole-window would-be-closed rate, from day 0 of the stream",
+    "not_switched_orgs": 231,
+    "not_switched_projected_within_30_90_365_days": [
+     41,
+     65,
+     86
+    ],
+    "not_switched_not_within_365": 145,
+    "median_days_not_switched_reachable": 32.5
+   },
+   "details": {
+    "forecast_early_share_below_q10": 0.7869,
+    "forecast_late_share_above_q90": 0.0,
+    "rate_ratio_window_over_early_median": 2.831460674157303,
+    "forecast2_last_day_rate": {
+     "orgs_scored": 57,
+     "coverage_q10_q90": 0.5088,
+     "below_q10": 0.4912,
+     "median_abs_error_days": 81.0
+    },
+    "not_switched": {
+     "orgs": 231,
+     "r_hat_ge_alpha": 13,
+     "upper90_ge_alpha": 225,
+     "upper95_ge_alpha": 231
+    }
+   },
+   "stationarity": {
+    "orgs_tested": 238,
+    "share_r_differs_p05": 0.0114,
+    "share_rate_differs_p05": 0.4714
+   }
+  },
+  "0.05": {
+   "orgs": 350,
+   "switched_on": 260,
+   "forecast": {
+    "orgs_scored": 131,
+    "coverage_q10_q90": 0.4122,
+    "median_abs_error_days": 8.0,
+    "already_on_by_forecast_day": 89,
+    "not_switched_forecast_beyond_window": 0.9737
+   },
+   "projection": {
+    "note": "under stationarity: r from its posterior, the whole-window would-be-closed rate, from day 0 of the stream",
+    "not_switched_orgs": 90,
+    "not_switched_projected_within_30_90_365_days": [
+     14,
+     26,
+     33
+    ],
+    "not_switched_not_within_365": 57,
+    "median_days_not_switched_reachable": 46.0
+   },
+   "details": {
+    "forecast_early_share_below_q10": 0.5878,
+    "forecast_late_share_above_q90": 0.0,
+    "rate_ratio_window_over_early_median": 2.26171875,
+    "forecast2_last_day_rate": {
+     "orgs_scored": 127,
+     "coverage_q10_q90": 0.5433,
+     "below_q10": 0.4016,
+     "median_abs_error_days": 3.0
+    },
+    "not_switched": {
+     "orgs": 90,
+     "r_hat_ge_alpha": 16,
+     "upper90_ge_alpha": 75,
+     "upper95_ge_alpha": 80
+    }
+   },
+   "stationarity": {
+    "orgs_tested": 302,
+    "share_r_differs_p05": 0.0857,
+    "share_rate_differs_p05": 0.5371
+   }
+  }
+ }
+}

@@ -1,0 +1,354 @@
+{
+ "note": "iteration 2, A2: switch-on variants (design note section 9 A2)",
+ "alpha": {
+  "0.01": {
+   "fixed sequence": {
+    "n 300+": {
+     "orgs": 350,
+     "switched_on": 119,
+     "share_on": 0.34,
+     "labels_to_on_median": 614.0,
+     "day_on_median": 8.0,
+     "closed_share_all": 0.3076,
+     "closed_share_after_on": 0.9586,
+     "risk_pooled": 0.00144,
+     "risk_org_ci": [
+      0.00048,
+      0.00328
+     ],
+     "orgs_closing": 118,
+     "orgs_over_alpha": 4,
+     "orgs_sig_over_alpha": 2
+    },
+    "n 100-299": {
+     "orgs": 430,
+     "switched_on": 1,
+     "share_on": 0.0023,
+     "labels_to_on_median": 277.0,
+     "day_on_median": 14.0,
+     "closed_share_all": 0.0001,
+     "closed_share_after_on": 1.0,
+     "risk_pooled": 0.0,
+     "risk_org_ci": [
+      0.0,
+      0.0
+     ],
+     "orgs_closing": 1,
+     "orgs_over_alpha": 0,
+     "orgs_sig_over_alpha": 0
+    },
+    "n 0+": {
+     "orgs": 5232,
+     "switched_on": 120,
+     "share_on": 0.0229,
+     "labels_to_on_median": 604.0,
+     "day_on_median": 8.0,
+     "closed_share_all": 0.242,
+     "closed_share_after_on": 0.9586,
+     "risk_pooled": 0.00144,
+     "risk_org_ci": [
+      0.00047,
+      0.00327
+     ],
+     "orgs_closing": 119,
+     "orgs_over_alpha": 4,
+     "orgs_sig_over_alpha": 2
+    },
+    "missed": {
+     "post_switch_tps": 1370,
+     "missed_tps": 222,
+     "missed_share": 0.162
+    }
+   },
+   "single lambda_3": {
+    "n 300+": {
+     "orgs": 350,
+     "switched_on": 164,
+     "share_on": 0.4686,
+     "labels_to_on_median": 417.0,
+     "day_on_median": 7.0,
+     "closed_share_all": 0.3762,
+     "closed_share_after_on": 0.9223,
+     "risk_pooled": 0.00156,
+     "risk_org_ci": [
+      0.0007,
+      0.00305
+     ],
+     "orgs_closing": 161,
+     "orgs_over_alpha": 6,
+     "orgs_sig_over_alpha": 3
+    },
+    "n 100-299": {
+     "orgs": 430,
+     "switched_on": 1,
+     "share_on": 0.0023,
+     "labels_to_on_median": 277.0,
+     "day_on_median": 14.0,
+     "closed_share_all": 0.0001,
+     "closed_share_after_on": 1.0,
+     "risk_pooled": 0.0,
+     "risk_org_ci": [
+      0.0,
+      0.0
+     ],
+     "orgs_closing": 1,
+     "orgs_over_alpha": 0,
+     "orgs_sig_over_alpha": 0
+    },
+    "n 0+": {
+     "orgs": 5232,
+     "switched_on": 165,
+     "share_on": 0.0315,
+     "labels_to_on_median": 417.0,
+     "day_on_median": 7.0,
+     "closed_share_all": 0.2959,
+     "closed_share_after_on": 0.9223,
+     "risk_pooled": 0.00156,
+     "risk_org_ci": [
+      0.00069,
+      0.00306
+     ],
+     "orgs_closing": 162,
+     "orgs_over_alpha": 6,
+     "orgs_sig_over_alpha": 3
+    },
+    "missed": {
+     "post_switch_tps": 7016,
+     "missed_tps": 294,
+     "missed_share": 0.0419
+    }
+   },
+   "bonferroni over thresholds": {
+    "n 300+": {
+     "orgs": 350,
+     "switched_on": 150,
+     "share_on": 0.4286,
+     "labels_to_on_median": 600.0,
+     "day_on_median": 9.0,
+     "closed_share_all": 0.3478,
+     "closed_share_after_on": 0.9163,
+     "risk_pooled": 0.0015,
+     "risk_org_ci": [
+      0.0006,
+      0.00315
+     ],
+     "orgs_closing": 149,
+     "orgs_over_alpha": 3,
+     "orgs_sig_over_alpha": 2
+    },
+    "n 100-299": {
+     "orgs": 430,
+     "switched_on": 0,
+     "share_on": 0.0,
+     "labels_to_on_median": null,
+     "day_on_median": null,
+     "closed_share_all": 0.0,
+     "closed_share_after_on": null,
+     "risk_pooled": null,
+     "risk_org_ci": null,
+     "orgs_closing": 0,
+     "orgs_over_alpha": 0,
+     "orgs_sig_over_alpha": 0
+    },
+    "n 0+": {
+     "orgs": 5232,
+     "switched_on": 150,
+     "share_on": 0.0287,
+     "labels_to_on_median": 600.0,
+     "day_on_median": 9.0,
+     "closed_share_all": 0.2736,
+     "closed_share_after_on": 0.9163,
+     "risk_pooled": 0.0015,
+     "risk_org_ci": [
+      0.00061,
+      0.0031
+     ],
+     "orgs_closing": 149,
+     "orgs_over_alpha": 3,
+     "orgs_sig_over_alpha": 2
+    },
+    "missed": {
+     "post_switch_tps": 6381,
+     "missed_tps": 261,
+     "missed_share": 0.0409
+    }
+   }
+  },
+  "0.05": {
+   "fixed sequence": {
+    "n 300+": {
+     "orgs": 350,
+     "switched_on": 260,
+     "share_on": 0.7429,
+     "labels_to_on_median": 240.0,
+     "day_on_median": 5.0,
+     "closed_share_all": 0.5688,
+     "closed_share_after_on": 0.9156,
+     "risk_pooled": 0.00545,
+     "risk_org_ci": [
+      0.00354,
+      0.00775
+     ],
+     "orgs_closing": 259,
+     "orgs_over_alpha": 5,
+     "orgs_sig_over_alpha": 2
+    },
+    "n 100-299": {
+     "orgs": 430,
+     "switched_on": 158,
+     "share_on": 0.3674,
+     "labels_to_on_median": 125.0,
+     "day_on_median": 12.0,
+     "closed_share_all": 0.0879,
+     "closed_share_after_on": 0.9702,
+     "risk_pooled": 0.00831,
+     "risk_org_ci": [
+      0.00463,
+      0.01269
+     ],
+     "orgs_closing": 140,
+     "orgs_over_alpha": 10,
+     "orgs_sig_over_alpha": 1
+    },
+    "n 0+": {
+     "orgs": 5232,
+     "switched_on": 418,
+     "share_on": 0.0799,
+     "labels_to_on_median": 177.5,
+     "day_on_median": 7.0,
+     "closed_share_all": 0.4575,
+     "closed_share_after_on": 0.9167,
+     "risk_pooled": 0.00552,
+     "risk_org_ci": [
+      0.00367,
+      0.00733
+     ],
+     "orgs_closing": 399,
+     "orgs_over_alpha": 15,
+     "orgs_sig_over_alpha": 3
+    },
+    "missed": {
+     "post_switch_tps": 17158,
+     "missed_tps": 1606,
+     "missed_share": 0.0936
+    }
+   },
+   "single lambda_3": {
+    "n 300+": {
+     "orgs": 350,
+     "switched_on": 243,
+     "share_on": 0.6943,
+     "labels_to_on_median": 194.0,
+     "day_on_median": 5.0,
+     "closed_share_all": 0.5782,
+     "closed_share_after_on": 0.963,
+     "risk_pooled": 0.00597,
+     "risk_org_ci": [
+      0.00411,
+      0.00825
+     ],
+     "orgs_closing": 241,
+     "orgs_over_alpha": 8,
+     "orgs_sig_over_alpha": 4
+    },
+    "n 100-299": {
+     "orgs": 430,
+     "switched_on": 153,
+     "share_on": 0.3558,
+     "labels_to_on_median": 106.0,
+     "day_on_median": 11.0,
+     "closed_share_all": 0.1054,
+     "closed_share_after_on": 0.9912,
+     "risk_pooled": 0.00915,
+     "risk_org_ci": [
+      0.006,
+      0.01276
+     ],
+     "orgs_closing": 147,
+     "orgs_over_alpha": 9,
+     "orgs_sig_over_alpha": 0
+    },
+    "n 0+": {
+     "orgs": 5232,
+     "switched_on": 407,
+     "share_on": 0.0778,
+     "labels_to_on_median": 144.0,
+     "day_on_median": 6.0,
+     "closed_share_all": 0.467,
+     "closed_share_after_on": 0.9638,
+     "risk_pooled": 0.00605,
+     "risk_org_ci": [
+      0.00412,
+      0.008
+     ],
+     "orgs_closing": 394,
+     "orgs_over_alpha": 17,
+     "orgs_sig_over_alpha": 4
+    },
+    "missed": {
+     "post_switch_tps": 10543,
+     "missed_tps": 1799,
+     "missed_share": 0.1706
+    }
+   },
+   "bonferroni over thresholds": {
+    "n 300+": {
+     "orgs": 350,
+     "switched_on": 262,
+     "share_on": 0.7486,
+     "labels_to_on_median": 236.5,
+     "day_on_median": 5.0,
+     "closed_share_all": 0.5821,
+     "closed_share_after_on": 0.9364,
+     "risk_pooled": 0.00478,
+     "risk_org_ci": [
+      0.003,
+      0.00686
+     ],
+     "orgs_closing": 259,
+     "orgs_over_alpha": 7,
+     "orgs_sig_over_alpha": 1
+    },
+    "n 100-299": {
+     "orgs": 430,
+     "switched_on": 100,
+     "share_on": 0.2326,
+     "labels_to_on_median": 152.5,
+     "day_on_median": 12.0,
+     "closed_share_all": 0.0506,
+     "closed_share_after_on": 0.9707,
+     "risk_pooled": 0.00925,
+     "risk_org_ci": [
+      0.00385,
+      0.01576
+     ],
+     "orgs_closing": 92,
+     "orgs_over_alpha": 5,
+     "orgs_sig_over_alpha": 1
+    },
+    "n 0+": {
+     "orgs": 5232,
+     "switched_on": 362,
+     "share_on": 0.0692,
+     "labels_to_on_median": 201.0,
+     "day_on_median": 7.0,
+     "closed_share_all": 0.4637,
+     "closed_share_after_on": 0.9368,
+     "risk_pooled": 0.00484,
+     "risk_org_ci": [
+      0.00309,
+      0.00654
+     ],
+     "orgs_closing": 351,
+     "orgs_over_alpha": 12,
+     "orgs_sig_over_alpha": 2
+    },
+    "missed": {
+     "post_switch_tps": 14664,
+     "missed_tps": 1428,
+     "missed_share": 0.0974
+    }
+   }
+  }
+ }
+}

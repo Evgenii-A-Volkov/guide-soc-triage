@@ -13,6 +13,10 @@ Usage (from the repository root, after python -m src.org_protocol):
     python -m src.lifecycle posthoc        # post-hoc readouts after the claim check (results/lifecycle_posthoc.json)
     python -m src.lifecycle law            # iteration 2: switch-on and monitoring laws, data-free (results/lifecycle_law.json)
     python -m src.lifecycle forecast       # iteration 2: switch-on forecast from 3 days, projections (results/lifecycle_forecast.json)
+    python -m src.lifecycle a2             # iteration 2: switch-on variants (results/lifecycle_a2.json)
+    python -m src.lifecycle b [alpha]      # iteration 2: monitoring configurations, real and injected bursts
+    python -m src.lifecycle b_readout      # iteration 2: readouts and the selected configuration (results/lifecycle_b.json)
+    python -m src.lifecycle detector       # iteration 2: label-free change detector readout (results/lifecycle_detector.json)
 
 Setting (see the design note): organization folds (fold_org seed 0) as in src.few_labels; the organizations of a fold
 are new customers, memory of other customers = the other folds' train-proper incidents (the org-free chain levels of
@@ -36,6 +40,7 @@ Comparators: daily peeking (the exact binomial fixed-sample test re-run every da
 same test at delta / 18), fixed-n (one exact test when the strictest threshold has 2 x n_min would-be-closed labels),
 global threshold (certified on the other folds' pooled incidents, from day one).
 """
+import copy
 import json
 import sys
 import time
@@ -311,7 +316,7 @@ def exact_ok(k, n, alpha, level):
 # ---------------------------------------------------------------- simulation
 
 
-def simulate(F, p_open, grid, alpha, rule, eps, loop, seed, c=0.9, lam_global=None, off_bets=None, seq="fixed"):
+def simulate(F, p_open, grid, alpha, rule, eps, loop, seed, c=0.9, lam_global=None, off_bets=None, seq="fixed", scope_m=0):
     """One policy on one fold. rule: betting / peeking / bonferroni / fixed / global. Returns per-row closed and audit
     flags, the TP scores used, and per-organization records."""
     rng = np.random.default_rng(seed)
@@ -333,6 +338,7 @@ def simulate(F, p_open, grid, alpha, rule, eps, loop, seed, c=0.9, lam_global=No
     bets = {}
     crossed = np.zeros((n_org, J), bool)
     off = {}
+    seen = {}                                           # (org, detector set) -> graded labels before switch-on
     if rule == "global" and lam_global is not None:
         status[:] = 1
         lam_on[:] = lam_global
@@ -359,6 +365,10 @@ def simulate(F, p_open, grid, alpha, rule, eps, loop, seed, c=0.9, lam_global=No
                 p_used[t] = chain_scores(F, within_counts(F, ~hidden, t), t)
         on = status[org[today]] == 1
         c_today = on & (p_used[today, TP] <= lam_on[org[today]])
+        if scope_m > 0 and c_today.any():
+            cand = today[c_today]
+            ok = np.array([seen.get((org[i], F.sig[i]), 0) >= scope_m for i in cand], bool)
+            c_today[np.flatnonzero(c_today)[~ok]] = False
         closed[today] = c_today
         if eps > 0:
             audited[today] = c_today & (rng.random(len(today)) < eps)
@@ -378,6 +388,8 @@ def simulate(F, p_open, grid, alpha, rule, eps, loop, seed, c=0.9, lam_global=No
             graded_seen[o] += 1
             if status[o] != 0:
                 continue
+            if scope_m > 0:
+                seen[(o, F.sig[i])] = seen.get((o, F.sig[i]), 0) + 1
             pi = p_used[i, TP]
             for j in range(J):
                 if pi <= lam[j]:
@@ -1148,6 +1160,314 @@ def forecast_main(seed=0):
     (RESULTS_DIR / "lifecycle_forecast.json").write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
 
 
+# ---------------------------------------------------------------- iteration 2: switch-on variants (A2)
+
+
+def missed_share(R, run, recs):
+    """TPs closed and never audited / TPs among post-switch incidents of switched-on organizations."""
+    df = R.df
+    on = df["org"].map(recs.set_index("org")["on_day"]).to_numpy()
+    post = df["dday"].to_numpy() >= on
+    tp = df["tp"].to_numpy()
+    missed = run["closed"] & ~run["audited"] & tp
+    return {"post_switch_tps": int((post & tp).sum()), "missed_tps": int(missed.sum()),
+            "missed_share": round(float(missed.sum() / max((post & tp).sum(), 1)), 4)}
+
+
+def a2_main():
+    t0 = time.time()
+    D, folds = load_folds()
+    R = Rows(folds)
+    opn = {F.f: np.load(OUT_DIR / f"open_fold{F.f}.npz") for F in folds}
+    out = {"note": "iteration 2, A2: switch-on variants (design note section 9 A2)", "alpha": {}}
+    for a in ALPHAS:
+        c = C_BET[a]
+        grids, glob = fold_grids(folds, opn, a)
+        out["alpha"][str(a)] = {}
+        for name, kw in [("fixed sequence", {}), ("single lambda_3", {"single": True}),
+                         ("bonferroni over thresholds", {"seq": "bonferroni"})]:
+            res = []
+            for F in folds:
+                g = [grids[F.f][-1]] if kw.get("single") else grids[F.f]
+                res.append(simulate(F, opn[F.f]["p"].astype(float), g, a, "betting", 0.0, "open", 0, c, glob[F.f],
+                                    seq=kw.get("seq", "fixed")))
+            run = {k: np.concatenate([v[k] for v in res]) for k in ["closed", "audited", "p"]}
+            recs = pd.concat([v["orgs"] for v in res])
+            t = org_table(R, run, recs, 0.0)
+            bs = band_summary(t, a)
+            keep = ["orgs", "switched_on", "share_on", "labels_to_on_median", "day_on_median", "closed_share_all",
+                    "closed_share_after_on", "risk_pooled", "risk_org_ci", "orgs_closing", "orgs_over_alpha",
+                    "orgs_sig_over_alpha"]
+            out["alpha"][str(a)][name] = {"n 300+": {k: bs["n 300+"][k] for k in keep},
+                                          "n 100-299": {k: bs["n 100-299"][k] for k in keep},
+                                          "n 0+": {k: bs["n 0+"][k] for k in keep},
+                                          "missed": missed_share(R, run, recs)}
+            b = out["alpha"][str(a)][name]
+            print(a, name, b["n 300+"]["switched_on"], b["n 300+"]["risk_pooled"], b["n 300+"]["risk_org_ci"],
+                  b["n 0+"]["switched_on"], b["missed"], f"{time.time() - t0:.0f} s", flush=True)
+    (RESULTS_DIR / "lifecycle_a2.json").write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
+
+
+# ---------------------------------------------------------------- iteration 2: monitoring after switch-on (B)
+
+B_EPS = [0.01, 0.05, 0.2]
+B_SCOPE = [0, 1]
+B_REPS = 5
+INJ_R = {"2alpha": None, "5alpha": None, "0.2": 0.2, "0.5": 0.5}
+INJ_SCOPE = ["top set", "all sets"]
+INJ_DUR = [1, 3]
+INJ_LAST_ONSET = LAST_DAY - 2           # onset leaves at least three days of the window
+AUDIT_BUDGET_EPS = 0.05                 # <= 50 audits per 1,000 closed incidents (design note section 9 B)
+
+
+def law_grid(alpha):
+    return json.loads((RESULTS_DIR / "lifecycle_law.json").read_text(encoding="utf-8"))["monitoring"][str(alpha)]["grid"]
+
+
+def injection_plan(F, recs, base_t, alpha, rng):
+    """One injected event per eligible organization of the fold: switched on (iteration-1 betting, open loop), realized
+    post-switch TP share <= alpha, an active post-switch day <= INJ_LAST_ONSET. Returns (y with injected TPs, events)."""
+    y = F.y.copy()
+    rec = recs.set_index("org")
+    safe = base_t.set_index("org")
+    events = []
+    for o in np.unique(F.org):
+        if o not in rec.index or np.isnan(rec.loc[o, "on_day"]):
+            continue
+        if not (safe.loc[o, "closed"] > 0 and safe.loc[o, "risk"] <= alpha):
+            continue
+        m = F.org == o
+        od = rec.loc[o, "on_day"]
+        days = np.unique(F.dday[m & (F.dday >= od + 1) & (F.dday <= INJ_LAST_ONSET)])
+        if not len(days):
+            continue
+        onset = int(rng.choice(days))
+        rname = rng.choice(list(INJ_R))
+        r = {"2alpha": 2 * alpha, "5alpha": 5 * alpha}.get(rname, INJ_R[rname])
+        scope = rng.choice(INJ_SCOPE)
+        dur = int(rng.choice(INJ_DUR))
+        inwin = m & (F.dday >= onset) & (F.dday < onset + dur)
+        if scope == "top set":
+            pre = m & (F.dday < od)
+            top = pd.Series(F.sig[pre]).value_counts().index[0] if pre.any() else pd.Series(F.sig[m]).value_counts().index[0]
+            inwin &= F.sig == top
+        flip = inwin & (rng.random(len(y)) < r) & (y != TP)
+        y[flip] = TP
+        events.append({"org": o, "onset": onset, "dur": dur, "r": rname, "scope": str(scope),
+                       "incidents_in_scope": int(inwin.sum()), "injected_tps": int(flip.sum()), "idx": np.flatnonzero(flip)})
+    return y, events
+
+
+def simulate_scope(F, p_open, grid, alpha, eps, seed, c, glob, off_bets, scope_m, y=None):
+    """Closed-loop betting with the law bet grid and the scope rule m (close only detector sets with >= m graded
+    labels visible at switch-on). y: injected labels (None = real)."""
+    G = copy.copy(F)
+    if y is not None:
+        G.y = y
+    return simulate(G, p_open, grid, alpha, "betting", eps, "closed", seed, c, glob, off_bets=off_bets, scope_m=scope_m)
+
+
+def holm_over(tab, alpha):
+    """Organizations significantly over alpha with Holm's correction over the organizations that close (exact
+    binomial p-value of H0: TP share <= alpha)."""
+    from scipy.stats import binom as Bn
+    t = tab[tab["closed"] > 0]
+    if not len(t):
+        return 0
+    p = np.sort(Bn.sf(t["tpc"].to_numpy() - 1, t["closed"].to_numpy(), alpha))
+    k = len(p)
+    rej = 0
+    for i, pi in enumerate(p):
+        if pi <= 0.05 / (k - i):
+            rej += 1
+        else:
+            break
+    return rej
+
+
+def b_main(only_alpha=None):
+    """Monitoring configurations (eps x scope rule, law bet grid; plus eps 5% with the iteration-1 bets and eps 0):
+    baseline closed-loop runs on the real streams and B_REPS injection runs (one event per eligible organization)."""
+    t0 = time.time()
+    D, folds = load_folds()
+    R = Rows(folds)
+    opn = {F.f: np.load(OUT_DIR / f"open_fold{F.f}.npz") for F in folds}
+    out = {"note": "iteration 2 B (design note section 9 B)", "alpha": {}}
+    rows_ev, rows_org = [], []
+    for a in ALPHAS:
+        if only_alpha and str(a) != only_alpha:
+            continue
+        c = C_BET[a]
+        grids, glob = fold_grids(folds, opn, a)
+        base_run, base_recs = load_run(run_key(a, "betting", 0.0, "open", 0, c, "open"))
+        base_t = org_table(R, base_run, base_recs, 0.0)
+        configs = [(e, m, "law") for e in B_EPS for m in B_SCOPE] + [(0.05, 0, "designed"), (0.0, 0, "law"), (0.0, 1, "law")]
+        for e, m, bets in configs:
+            ob = law_grid(a) if bets == "law" else OFF_BETS
+            name = f"eps{e} m{m} {bets}"
+            for rep in range(-1, B_REPS):             # -1 = the real streams (no injection)
+                rng = np.random.default_rng(1000 + rep)
+                start = 0
+                for F in folds:
+                    sl = slice(start, start + len(F.rows))
+                    start += len(F.rows)
+                    bt = base_t[base_t["fold"] == F.f] if "fold" in base_t else base_t
+                    recs_f = base_recs[base_recs["fold"] == F.f]
+                    y, events = (None, []) if rep < 0 else injection_plan(F, recs_f, base_t, a, rng)
+                    res = simulate_scope(F, opn[F.f]["p"].astype(float), grids[F.f], a, e, 10 + max(rep, 0), c,
+                                         glob[F.f], ob, m, y)
+                    rec = res["orgs"].set_index("org")
+                    yy = F.y if y is None else y
+                    tp = yy == TP
+                    for ev in events:
+                        o = ev["org"]
+                        idx = ev["idx"]
+                        offd = rec.loc[o, "off_day"]
+                        missed = int((res["closed"][idx] & ~res["audited"][idx]).sum())
+                        rows_ev.append({"alpha": a, "config": name, "rep": rep, "fold": F.f, "org": int(o), "onset": ev["onset"],
+                                        "dur": ev["dur"], "r": ev["r"], "scope": ev["scope"],
+                                        "injected_tps": ev["injected_tps"], "missed_injected": missed,
+                                        "off_day": float(offd), "detected": bool(offd >= ev["onset"]) if not np.isnan(offd) else False,
+                                        "delay": float(offd - ev["onset"]) if (not np.isnan(offd) and offd >= ev["onset"]) else np.nan,
+                                        "off_before_onset": bool(offd < ev["onset"]) if not np.isnan(offd) else False})
+                    # per-organization totals of this run (real or injected labels)
+                    df = pd.DataFrame({"org": F.org, "tp": tp, "closed": res["closed"], "audited": res["audited"]})
+                    df["missed"] = df["closed"] & ~df["audited"] & df["tp"]
+                    df["work"] = ~df["closed"] | df["audited"]
+                    g = df.groupby("org").agg(n=("tp", "size"), closed=("closed", "sum"), tpc=("missed", "size"))
+                    g["tpc"] = df.assign(t=df["closed"] & df["tp"]).groupby("org")["t"].sum()
+                    g["missed"] = df.groupby("org")["missed"].sum()
+                    g["work"] = df.groupby("org")["work"].sum()
+                    g["audits"] = df.groupby("org")["audited"].sum()
+                    g = g.join(rec[["on_day", "off_day"]])
+                    for o, v in g.iterrows():
+                        rows_org.append({"alpha": a, "config": name, "rep": rep, "fold": F.f, "org": int(o), **v.to_dict()})
+                print(a, name, "rep", rep, f"{time.time() - t0:.0f} s", flush=True)
+    ev = pd.DataFrame(rows_ev)
+    og = pd.DataFrame(rows_org)
+    tag = "" if not only_alpha else f"_a{only_alpha}"
+    ev.to_parquet(OUT_DIR / f"b_events{tag}.parquet")
+    og.to_parquet(OUT_DIR / f"b_orgs{tag}.parquet")
+    print("done", round(time.time() - t0), "s")
+
+
+def b_readout():
+    """Readouts and the selection of the operating configuration (design note section 9 B)."""
+    ev = pd.concat([pd.read_parquet(p) for p in sorted(OUT_DIR.glob("b_events*.parquet"))])
+    og = pd.concat([pd.read_parquet(p) for p in sorted(OUT_DIR.glob("b_orgs*.parquet"))])
+    out = {"note": "iteration 2 B; injected events = one per eligible organization per repetition", "alpha": {}}
+    for a in sorted(og["alpha"].unique()):
+        A = out["alpha"][str(a)] = {"configs": {}}
+        for name in og.loc[og["alpha"] == a, "config"].unique():
+            e = ev[(ev["alpha"] == a) & (ev["config"] == name)]
+            real = og[(og["alpha"] == a) & (og["config"] == name) & (og["rep"] == -1)]
+            inj = og[(og["alpha"] == a) & (og["config"] == name) & (og["rep"] >= 0)]
+            nall = real["n"].sum()
+            tab = real.assign(risk=real["tpc"] / real["closed"].clip(lower=1))
+            # false switch-off on the real streams: switched off although the realized TP share among closed <= alpha
+            fso = real[real["off_day"].notna()]
+            cells = {}
+            for (rr, sc, du), x in e.groupby(["r", "scope", "dur"]):
+                cells[f"r {rr} | {sc} | {du} d"] = {"events": int(len(x)), "detected": round(float(x["detected"].mean()), 3),
+                                                   "delay_median": float(x["delay"].median()) if x["detected"].any() else None,
+                                                   "missed_per_event": round(float(x["missed_injected"].mean()), 2),
+                                                   "injected_per_event": round(float(x["injected_tps"].mean()), 2)}
+            A["configs"][name] = {
+                "real": {"orgs_switched_on": int(real["on_day"].notna().sum()), "switched_off": int(len(fso)),
+                         "switched_off_with_tp_share_le_alpha": int((fso["tpc"] <= a * fso["closed"]).sum()),
+                         "closed_share": round(float(real["closed"].sum() / nall), 4),
+                         "tp_share_closed": round(float(real["tpc"].sum() / max(real["closed"].sum(), 1)), 5),
+                         "tp_share_closed_org_ci": ratio_ci(real["tpc"].to_numpy(float), real["closed"].to_numpy(float)),
+                         "missed_tps": int(real["missed"].sum()), "missed_per_1000": round(float(1000 * real["missed"].sum() / nall), 3),
+                         "workload_per_1000": round(float(1000 * real["work"].sum() / nall), 1),
+                         "audits_per_1000_closed": round(float(1000 * real["audits"].sum() / max(real["closed"].sum(), 1)), 1),
+                         "orgs_over_alpha_holm": holm_over(tab, a),
+                         "missed_without_top_org": int(real["missed"].sum() - real["missed"].max())},
+                "injected": {"events": int(len(e)), "detected": round(float(e["detected"].mean()), 4) if len(e) else None,
+                             "delay_median": float(e["delay"].median()) if e["detected"].any() else None,
+                             "injected_tps": int(e["injected_tps"].sum()), "missed_injected": int(e["missed_injected"].sum()),
+                             "missed_injected_share": round(float(e["missed_injected"].sum() / max(e["injected_tps"].sum(), 1)), 4),
+                             "off_before_onset": int(e["off_before_onset"].sum()),
+                             "cells": cells},
+                "selection_score_missed_per_1000": round(float(1000 * (real["missed"].sum()
+                                                                      + e["missed_injected"].sum() / B_REPS) / nall), 3)}
+        # selection: within the audit budget, fewest missed TPs (real + injected per repetition) per 1,000 incidents
+        cand = {k: v for k, v in A["configs"].items() if k.endswith(" law") and 0 < float(k.split()[0][3:]) <= AUDIT_BUDGET_EPS}
+        best = min(cand, key=lambda k: (cand[k]["selection_score_missed_per_1000"], -cand[k]["real"]["closed_share"]))
+        A["selected"] = best
+        # selection optimism by fold rotation
+        rot = []
+        for f in sorted(og["fold"].unique()):
+            def score(k, folds_):
+                r_ = og[(og["alpha"] == a) & (og["config"] == k) & (og["rep"] == -1) & og["fold"].isin(folds_)]
+                e_ = ev[(ev["alpha"] == a) & (ev["config"] == k) & ev["fold"].isin(folds_)]
+                return 1000 * (r_["missed"].sum() + e_["missed_injected"].sum() / B_REPS) / max(r_["n"].sum(), 1)
+            others = [x for x in og["fold"].unique() if x != f]
+            pick = min(cand, key=lambda k: score(k, others))
+            oracle = min(cand, key=lambda k: score(k, [f]))
+            rot.append({"held_out_fold": int(f), "picked": pick, "picked_score_held_out": round(score(pick, [f]), 3),
+                        "best_on_held_out": oracle, "best_score_held_out": round(score(oracle, [f]), 3)})
+        A["fold_rotation"] = rot
+    (RESULTS_DIR / "lifecycle_b.json").write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
+    for a, A in out["alpha"].items():
+        print("alpha", a, "selected", A["selected"])
+        for k, v in A["configs"].items():
+            print(" ", k, "real missed/1000", v["real"]["missed_per_1000"], "work/1000", v["real"]["workload_per_1000"],
+                  "TP share", v["real"]["tp_share_closed"], "holm", v["real"]["orgs_over_alpha_holm"],
+                  "| inj detected", v["injected"]["detected"], "delay", v["injected"]["delay_median"],
+                  "missed share", v["injected"]["missed_injected_share"], "score", v["selection_score_missed_per_1000"])
+
+
+# ---------------------------------------------------------------- iteration 2: label-free change detector (readout)
+
+DET_FEATURES = ["n_alerts_24h", "n_evidence_24h", "n_titles", "n_categories"]
+
+
+def detector_main():
+    """Per switched-on organization and post-switch day: |z| of the day's mean of each label-free feature against the
+    organization's pre-switch days (mean and SD over days); score = max |z|. Burst day (oracle) = the day's TP share
+    among the organization's incidents >= 10% with >= 3 TPs; quiet day = no TP. Readouts: ROC-AUC, alarm rates at
+    |z| > 3, and the real failing organizations. Features summarize the incident's first 24 h, so they are available
+    within a day of its first alert, not at its first alert (a look-ahead inside the day)."""
+    from sklearn.metrics import roc_auc_score
+    D, folds = load_folds()
+    R = Rows(folds)
+    rows = np.concatenate([F.rows for F in folds])
+    feat = pd.read_parquet(PROCESSED_DIR / "features.parquet", columns=DET_FEATURES).iloc[rows].reset_index(drop=True)
+    out = {"features": DET_FEATURES, "alpha": {}}
+    for a in ALPHAS:
+        _, recs = load_run(run_key(a, "betting", 0.0, "open", 0, C_BET[a], "open"))
+        on = recs.set_index("org")["on_day"].dropna()
+        df = pd.concat([R.df[["org", "dday", "tp"]], feat], axis=1)
+        df = df[df["org"].isin(on.index)]
+        day = df.groupby(["org", "dday"]).agg(n=("tp", "size"), tps=("tp", "sum"),
+                                              **{f: (f, "mean") for f in DET_FEATURES}).reset_index()
+        day["on_day"] = day["org"].map(on)
+        rec = []
+        for o, x in day.groupby("org"):
+            pre, post = x[x["dday"] < x["on_day"]], x[x["dday"] >= x["on_day"]]
+            if len(pre) < 2 or not len(post):
+                continue
+            z = np.max(np.abs((post[DET_FEATURES].to_numpy() - pre[DET_FEATURES].mean().to_numpy())
+                              / pre[DET_FEATURES].std(ddof=1).replace(0, np.nan).fillna(1e-9).to_numpy()), axis=1)
+            for (_, r_), zz in zip(post.iterrows(), z):
+                rec.append({"org": int(o), "day": int(r_["dday"]), "n": int(r_["n"]), "tps": int(r_["tps"]),
+                            "share": r_["tps"] / r_["n"], "z": float(min(zz, 1e6))})
+        t = pd.DataFrame(rec)
+        burst = (t["share"] >= 0.10) & (t["tps"] >= 3)
+        quiet = t["tps"] == 0
+        sub = t[burst | quiet]
+        auc = roc_auc_score(burst[burst | quiet], sub["z"]) if burst.any() and quiet.any() else None
+        out["alpha"][str(a)] = {"org_days": int(len(t)), "burst_days": int(burst.sum()), "quiet_days": int(quiet.sum()),
+                                "auc_burst_vs_quiet": round(float(auc), 4) if auc is not None else None,
+                                "alarm_rate_quiet_z3": round(float((t.loc[quiet, "z"] > 3).mean()), 4),
+                                "alarm_rate_burst_z3": round(float((t.loc[burst, "z"] > 3).mean()), 4) if burst.any() else None,
+                                "burst_days_list": t[burst].sort_values("tps", ascending=False).head(10).round(3).to_dict("records")}
+        print(a, json.dumps({k: v for k, v in out["alpha"][str(a)].items() if k != "burst_days_list"}), flush=True)
+        print("  ", out["alpha"][str(a)]["burst_days_list"], flush=True)
+    (RESULTS_DIR / "lifecycle_detector.json").write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1:]
     if cmd == ["check"]:
@@ -1170,5 +1490,13 @@ if __name__ == "__main__":
         law_main()
     elif cmd == ["forecast"]:
         forecast_main()
+    elif cmd == ["a2"]:
+        a2_main()
+    elif cmd[:1] == ["b"]:
+        b_main(cmd[1] if len(cmd) > 1 else None)
+    elif cmd == ["b_readout"]:
+        b_readout()
+    elif cmd == ["detector"]:
+        detector_main()
     else:
         raise SystemExit(__doc__)

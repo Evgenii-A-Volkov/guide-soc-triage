@@ -1,0 +1,2663 @@
+{
+ "note": "iteration 2 B; injected events = one per eligible organization per repetition",
+ "alpha": {
+  "0.01": {
+   "configs": {
+    "eps0.01 m0 law": {
+     "real": {
+      "orgs_switched_on": 119,
+      "switched_off": 1,
+      "switched_off_with_tp_share_le_alpha": 0,
+      "closed_share": 0.2423,
+      "tp_share_closed": 0.00171,
+      "tp_share_closed_org_ci": [
+       0.00062,
+       0.0034
+      ],
+      "missed_tps": 261,
+      "missed_per_1000": 0.41,
+      "workload_per_1000": 760.1,
+      "audits_per_1000_closed": 9.9,
+      "orgs_over_alpha_holm": 2,
+      "missed_without_top_org": 157
+     },
+     "injected": {
+      "events": 510,
+      "detected": 0.0569,
+      "delay_median": 1.0,
+      "injected_tps": 22653,
+      "missed_injected": 18183,
+      "missed_injected_share": 0.8027,
+      "off_before_onset": 0,
+      "cells": {
+       "r 0.2 | all sets | 1 d": {
+        "events": 39,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 27.46,
+        "injected_per_event": 28.21
+       },
+       "r 0.2 | all sets | 3 d": {
+        "events": 32,
+        "detected": 0.062,
+        "delay_median": 3.0,
+        "missed_per_event": 76.91,
+        "injected_per_event": 80.28
+       },
+       "r 0.2 | top set | 1 d": {
+        "events": 25,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 19.32,
+        "injected_per_event": 19.48
+       },
+       "r 0.2 | top set | 3 d": {
+        "events": 29,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 43.1,
+        "injected_per_event": 44.0
+       },
+       "r 0.5 | all sets | 1 d": {
+        "events": 24,
+        "detected": 0.042,
+        "delay_median": 1.0,
+        "missed_per_event": 60.88,
+        "injected_per_event": 62.62
+       },
+       "r 0.5 | all sets | 3 d": {
+        "events": 34,
+        "detected": 0.382,
+        "delay_median": 1.0,
+        "missed_per_event": 124.76,
+        "injected_per_event": 223.35
+       },
+       "r 0.5 | top set | 1 d": {
+        "events": 36,
+        "detected": 0.083,
+        "delay_median": 1.0,
+        "missed_per_event": 35.72,
+        "injected_per_event": 36.11
+       },
+       "r 0.5 | top set | 3 d": {
+        "events": 36,
+        "detected": 0.222,
+        "delay_median": 1.5,
+        "missed_per_event": 108.08,
+        "injected_per_event": 130.17
+       },
+       "r 2alpha | all sets | 1 d": {
+        "events": 32,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 4.47,
+        "injected_per_event": 4.59
+       },
+       "r 2alpha | all sets | 3 d": {
+        "events": 36,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 6.89,
+        "injected_per_event": 7.25
+       },
+       "r 2alpha | top set | 1 d": {
+        "events": 24,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 1.75,
+        "injected_per_event": 1.75
+       },
+       "r 2alpha | top set | 3 d": {
+        "events": 31,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 7.16,
+        "injected_per_event": 7.23
+       },
+       "r 5alpha | all sets | 1 d": {
+        "events": 31,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 6.9,
+        "injected_per_event": 7.35
+       },
+       "r 5alpha | all sets | 3 d": {
+        "events": 35,
+        "detected": 0.057,
+        "delay_median": 1.5,
+        "missed_per_event": 20.11,
+        "injected_per_event": 21.77
+       },
+       "r 5alpha | top set | 1 d": {
+        "events": 40,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 5.22,
+        "injected_per_event": 5.3
+       },
+       "r 5alpha | top set | 3 d": {
+        "events": 26,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 9.85,
+        "injected_per_event": 10.08
+       }
+      }
+     },
+     "selection_score_missed_per_1000": 6.124
+    },
+    "eps0.01 m1 law": {
+     "real": {
+      "orgs_switched_on": 119,
+      "switched_off": 1,
+      "switched_off_with_tp_share_le_alpha": 0,
+      "closed_share": 0.2261,
+      "tp_share_closed": 0.00129,
+      "tp_share_closed_org_ci": [
+       0.0003,
+       0.00312
+      ],
+      "missed_tps": 184,
+      "missed_per_1000": 0.289,
+      "workload_per_1000": 776.1,
+      "audits_per_1000_closed": 9.8,
+      "orgs_over_alpha_holm": 2,
+      "missed_without_top_org": 83
+     },
+     "injected": {
+      "events": 510,
+      "detected": 0.0529,
+      "delay_median": 1.0,
+      "injected_tps": 22653,
+      "missed_injected": 17671,
+      "missed_injected_share": 0.7801,
+      "off_before_onset": 0,
+      "cells": {
+       "r 0.2 | all sets | 1 d": {
+        "events": 39,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 26.59,
+        "injected_per_event": 28.21
+       },
+       "r 0.2 | all sets | 3 d": {
+        "events": 32,
+        "detected": 0.062,
+        "delay_median": 3.0,
+        "missed_per_event": 75.66,
+        "injected_per_event": 80.28
+       },
+       "r 0.2 | top set | 1 d": {
+        "events": 25,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 19.32,
+        "injected_per_event": 19.48
+       },
+       "r 0.2 | top set | 3 d": {
+        "events": 29,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 43.1,
+        "injected_per_event": 44.0
+       },
+       "r 0.5 | all sets | 1 d": {
+        "events": 24,
+        "detected": 0.042,
+        "delay_median": 1.0,
+        "missed_per_event": 60.5,
+        "injected_per_event": 62.62
+       },
+       "r 0.5 | all sets | 3 d": {
+        "events": 34,
+        "detected": 0.324,
+        "delay_median": 1.0,
+        "missed_per_event": 113.97,
+        "injected_per_event": 223.35
+       },
+       "r 0.5 | top set | 1 d": {
+        "events": 36,
+        "detected": 0.083,
+        "delay_median": 1.0,
+        "missed_per_event": 35.72,
+        "injected_per_event": 36.11
+       },
+       "r 0.5 | top set | 3 d": {
+        "events": 36,
+        "detected": 0.222,
+        "delay_median": 1.5,
+        "missed_per_event": 108.08,
+        "injected_per_event": 130.17
+       },
+       "r 2alpha | all sets | 1 d": {
+        "events": 32,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 4.41,
+        "injected_per_event": 4.59
+       },
+       "r 2alpha | all sets | 3 d": {
+        "events": 36,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 6.36,
+        "injected_per_event": 7.25
+       },
+       "r 2alpha | top set | 1 d": {
+        "events": 24,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 1.75,
+        "injected_per_event": 1.75
+       },
+       "r 2alpha | top set | 3 d": {
+        "events": 31,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 7.16,
+        "injected_per_event": 7.23
+       },
+       "r 5alpha | all sets | 1 d": {
+        "events": 31,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 6.39,
+        "injected_per_event": 7.35
+       },
+       "r 5alpha | all sets | 3 d": {
+        "events": 35,
+        "detected": 0.057,
+        "delay_median": 1.5,
+        "missed_per_event": 19.4,
+        "injected_per_event": 21.77
+       },
+       "r 5alpha | top set | 1 d": {
+        "events": 40,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 5.22,
+        "injected_per_event": 5.3
+       },
+       "r 5alpha | top set | 3 d": {
+        "events": 26,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 9.85,
+        "injected_per_event": 10.08
+       }
+      }
+     },
+     "selection_score_missed_per_1000": 5.843
+    },
+    "eps0.05 m0 law": {
+     "real": {
+      "orgs_switched_on": 119,
+      "switched_off": 1,
+      "switched_off_with_tp_share_le_alpha": 0,
+      "closed_share": 0.2423,
+      "tp_share_closed": 0.00169,
+      "tp_share_closed_org_ci": [
+       0.00062,
+       0.00339
+      ],
+      "missed_tps": 251,
+      "missed_per_1000": 0.394,
+      "workload_per_1000": 769.8,
+      "audits_per_1000_closed": 50.1,
+      "orgs_over_alpha_holm": 2,
+      "missed_without_top_org": 149
+     },
+     "injected": {
+      "events": 510,
+      "detected": 0.149,
+      "delay_median": 1.0,
+      "injected_tps": 22653,
+      "missed_injected": 13887,
+      "missed_injected_share": 0.613,
+      "off_before_onset": 0,
+      "cells": {
+       "r 0.2 | all sets | 1 d": {
+        "events": 39,
+        "detected": 0.103,
+        "delay_median": 1.0,
+        "missed_per_event": 26.51,
+        "injected_per_event": 28.21
+       },
+       "r 0.2 | all sets | 3 d": {
+        "events": 32,
+        "detected": 0.281,
+        "delay_median": 1.0,
+        "missed_per_event": 42.53,
+        "injected_per_event": 80.28
+       },
+       "r 0.2 | top set | 1 d": {
+        "events": 25,
+        "detected": 0.12,
+        "delay_median": 1.0,
+        "missed_per_event": 18.48,
+        "injected_per_event": 19.48
+       },
+       "r 0.2 | top set | 3 d": {
+        "events": 29,
+        "detected": 0.103,
+        "delay_median": 2.0,
+        "missed_per_event": 29.55,
+        "injected_per_event": 44.0
+       },
+       "r 0.5 | all sets | 1 d": {
+        "events": 24,
+        "detected": 0.375,
+        "delay_median": 1.0,
+        "missed_per_event": 57.79,
+        "injected_per_event": 62.62
+       },
+       "r 0.5 | all sets | 3 d": {
+        "events": 34,
+        "detected": 0.676,
+        "delay_median": 1.0,
+        "missed_per_event": 87.53,
+        "injected_per_event": 223.35
+       },
+       "r 0.5 | top set | 1 d": {
+        "events": 36,
+        "detected": 0.111,
+        "delay_median": 1.0,
+        "missed_per_event": 34.39,
+        "injected_per_event": 36.11
+       },
+       "r 0.5 | top set | 3 d": {
+        "events": 36,
+        "detected": 0.528,
+        "delay_median": 1.0,
+        "missed_per_event": 73.17,
+        "injected_per_event": 130.17
+       },
+       "r 2alpha | all sets | 1 d": {
+        "events": 32,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 4.31,
+        "injected_per_event": 4.59
+       },
+       "r 2alpha | all sets | 3 d": {
+        "events": 36,
+        "detected": 0.028,
+        "delay_median": 2.0,
+        "missed_per_event": 6.36,
+        "injected_per_event": 7.25
+       },
+       "r 2alpha | top set | 1 d": {
+        "events": 24,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 1.62,
+        "injected_per_event": 1.75
+       },
+       "r 2alpha | top set | 3 d": {
+        "events": 31,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 7.0,
+        "injected_per_event": 7.23
+       },
+       "r 5alpha | all sets | 1 d": {
+        "events": 31,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 6.68,
+        "injected_per_event": 7.35
+       },
+       "r 5alpha | all sets | 3 d": {
+        "events": 35,
+        "detected": 0.029,
+        "delay_median": 1.0,
+        "missed_per_event": 19.0,
+        "injected_per_event": 21.77
+       },
+       "r 5alpha | top set | 1 d": {
+        "events": 40,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 5.0,
+        "injected_per_event": 5.3
+       },
+       "r 5alpha | top set | 3 d": {
+        "events": 26,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 9.35,
+        "injected_per_event": 10.08
+       }
+      }
+     },
+     "selection_score_missed_per_1000": 4.759
+    },
+    "eps0.05 m1 law": {
+     "real": {
+      "orgs_switched_on": 119,
+      "switched_off": 1,
+      "switched_off_with_tp_share_le_alpha": 0,
+      "closed_share": 0.2261,
+      "tp_share_closed": 0.00129,
+      "tp_share_closed_org_ci": [
+       0.0003,
+       0.00312
+      ],
+      "missed_tps": 178,
+      "missed_per_1000": 0.28,
+      "workload_per_1000": 785.2,
+      "audits_per_1000_closed": 50.1,
+      "orgs_over_alpha_holm": 2,
+      "missed_without_top_org": 79
+     },
+     "injected": {
+      "events": 510,
+      "detected": 0.1431,
+      "delay_median": 1.0,
+      "injected_tps": 22653,
+      "missed_injected": 13440,
+      "missed_injected_share": 0.5933,
+      "off_before_onset": 0,
+      "cells": {
+       "r 0.2 | all sets | 1 d": {
+        "events": 39,
+        "detected": 0.103,
+        "delay_median": 1.0,
+        "missed_per_event": 25.67,
+        "injected_per_event": 28.21
+       },
+       "r 0.2 | all sets | 3 d": {
+        "events": 32,
+        "detected": 0.25,
+        "delay_median": 1.5,
+        "missed_per_event": 41.84,
+        "injected_per_event": 80.28
+       },
+       "r 0.2 | top set | 1 d": {
+        "events": 25,
+        "detected": 0.12,
+        "delay_median": 1.0,
+        "missed_per_event": 18.48,
+        "injected_per_event": 19.48
+       },
+       "r 0.2 | top set | 3 d": {
+        "events": 29,
+        "detected": 0.103,
+        "delay_median": 2.0,
+        "missed_per_event": 29.55,
+        "injected_per_event": 44.0
+       },
+       "r 0.5 | all sets | 1 d": {
+        "events": 24,
+        "detected": 0.375,
+        "delay_median": 1.0,
+        "missed_per_event": 57.46,
+        "injected_per_event": 62.62
+       },
+       "r 0.5 | all sets | 3 d": {
+        "events": 34,
+        "detected": 0.618,
+        "delay_median": 1.0,
+        "missed_per_event": 78.0,
+        "injected_per_event": 223.35
+       },
+       "r 0.5 | top set | 1 d": {
+        "events": 36,
+        "detected": 0.111,
+        "delay_median": 1.0,
+        "missed_per_event": 34.39,
+        "injected_per_event": 36.11
+       },
+       "r 0.5 | top set | 3 d": {
+        "events": 36,
+        "detected": 0.528,
+        "delay_median": 1.0,
+        "missed_per_event": 73.17,
+        "injected_per_event": 130.17
+       },
+       "r 2alpha | all sets | 1 d": {
+        "events": 32,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 4.25,
+        "injected_per_event": 4.59
+       },
+       "r 2alpha | all sets | 3 d": {
+        "events": 36,
+        "detected": 0.028,
+        "delay_median": 2.0,
+        "missed_per_event": 5.86,
+        "injected_per_event": 7.25
+       },
+       "r 2alpha | top set | 1 d": {
+        "events": 24,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 1.62,
+        "injected_per_event": 1.75
+       },
+       "r 2alpha | top set | 3 d": {
+        "events": 31,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 7.0,
+        "injected_per_event": 7.23
+       },
+       "r 5alpha | all sets | 1 d": {
+        "events": 31,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 6.16,
+        "injected_per_event": 7.35
+       },
+       "r 5alpha | all sets | 3 d": {
+        "events": 35,
+        "detected": 0.029,
+        "delay_median": 1.0,
+        "missed_per_event": 18.31,
+        "injected_per_event": 21.77
+       },
+       "r 5alpha | top set | 1 d": {
+        "events": 40,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 5.0,
+        "injected_per_event": 5.3
+       },
+       "r 5alpha | top set | 3 d": {
+        "events": 26,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 9.35,
+        "injected_per_event": 10.08
+       }
+      }
+     },
+     "selection_score_missed_per_1000": 4.503
+    },
+    "eps0.2 m0 law": {
+     "real": {
+      "orgs_switched_on": 119,
+      "switched_off": 2,
+      "switched_off_with_tp_share_le_alpha": 0,
+      "closed_share": 0.2422,
+      "tp_share_closed": 0.00163,
+      "tp_share_closed_org_ci": [
+       0.00061,
+       0.00334
+      ],
+      "missed_tps": 207,
+      "missed_per_1000": 0.325,
+      "workload_per_1000": 806.3,
+      "audits_per_1000_closed": 200.3,
+      "orgs_over_alpha_holm": 2,
+      "missed_without_top_org": 121
+     },
+     "injected": {
+      "events": 510,
+      "detected": 0.2451,
+      "delay_median": 1.0,
+      "injected_tps": 22653,
+      "missed_injected": 10600,
+      "missed_injected_share": 0.4679,
+      "off_before_onset": 0,
+      "cells": {
+       "r 0.2 | all sets | 1 d": {
+        "events": 39,
+        "detected": 0.256,
+        "delay_median": 1.0,
+        "missed_per_event": 22.54,
+        "injected_per_event": 28.21
+       },
+       "r 0.2 | all sets | 3 d": {
+        "events": 32,
+        "detected": 0.5,
+        "delay_median": 1.0,
+        "missed_per_event": 28.88,
+        "injected_per_event": 80.28
+       },
+       "r 0.2 | top set | 1 d": {
+        "events": 25,
+        "detected": 0.28,
+        "delay_median": 1.0,
+        "missed_per_event": 15.68,
+        "injected_per_event": 19.48
+       },
+       "r 0.2 | top set | 3 d": {
+        "events": 29,
+        "detected": 0.207,
+        "delay_median": 2.0,
+        "missed_per_event": 13.76,
+        "injected_per_event": 44.0
+       },
+       "r 0.5 | all sets | 1 d": {
+        "events": 24,
+        "detected": 0.542,
+        "delay_median": 1.0,
+        "missed_per_event": 48.79,
+        "injected_per_event": 62.62
+       },
+       "r 0.5 | all sets | 3 d": {
+        "events": 34,
+        "detected": 0.735,
+        "delay_median": 1.0,
+        "missed_per_event": 69.74,
+        "injected_per_event": 223.35
+       },
+       "r 0.5 | top set | 1 d": {
+        "events": 36,
+        "detected": 0.472,
+        "delay_median": 1.0,
+        "missed_per_event": 28.58,
+        "injected_per_event": 36.11
+       },
+       "r 0.5 | top set | 3 d": {
+        "events": 36,
+        "detected": 0.639,
+        "delay_median": 1.0,
+        "missed_per_event": 54.19,
+        "injected_per_event": 130.17
+       },
+       "r 2alpha | all sets | 1 d": {
+        "events": 32,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 3.72,
+        "injected_per_event": 4.59
+       },
+       "r 2alpha | all sets | 3 d": {
+        "events": 36,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 5.06,
+        "injected_per_event": 7.25
+       },
+       "r 2alpha | top set | 1 d": {
+        "events": 24,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 1.25,
+        "injected_per_event": 1.75
+       },
+       "r 2alpha | top set | 3 d": {
+        "events": 31,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 4.97,
+        "injected_per_event": 7.23
+       },
+       "r 5alpha | all sets | 1 d": {
+        "events": 31,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 5.32,
+        "injected_per_event": 7.35
+       },
+       "r 5alpha | all sets | 3 d": {
+        "events": 35,
+        "detected": 0.171,
+        "delay_median": 2.0,
+        "missed_per_event": 14.14,
+        "injected_per_event": 21.77
+       },
+       "r 5alpha | top set | 1 d": {
+        "events": 40,
+        "detected": 0.025,
+        "delay_median": 1.0,
+        "missed_per_event": 4.1,
+        "injected_per_event": 5.3
+       },
+       "r 5alpha | top set | 3 d": {
+        "events": 26,
+        "detected": 0.038,
+        "delay_median": 2.0,
+        "missed_per_event": 6.73,
+        "injected_per_event": 10.08
+       }
+      }
+     },
+     "selection_score_missed_per_1000": 3.657
+    },
+    "eps0.2 m1 law": {
+     "real": {
+      "orgs_switched_on": 119,
+      "switched_off": 2,
+      "switched_off_with_tp_share_le_alpha": 0,
+      "closed_share": 0.226,
+      "tp_share_closed": 0.00128,
+      "tp_share_closed_org_ci": [
+       0.00029,
+       0.00311
+      ],
+      "missed_tps": 149,
+      "missed_per_1000": 0.234,
+      "workload_per_1000": 819.1,
+      "audits_per_1000_closed": 199.9,
+      "orgs_over_alpha_holm": 2,
+      "missed_without_top_org": 66
+     },
+     "injected": {
+      "events": 510,
+      "detected": 0.2431,
+      "delay_median": 1.0,
+      "injected_tps": 22653,
+      "missed_injected": 10234,
+      "missed_injected_share": 0.4518,
+      "off_before_onset": 0,
+      "cells": {
+       "r 0.2 | all sets | 1 d": {
+        "events": 39,
+        "detected": 0.282,
+        "delay_median": 1.0,
+        "missed_per_event": 21.79,
+        "injected_per_event": 28.21
+       },
+       "r 0.2 | all sets | 3 d": {
+        "events": 32,
+        "detected": 0.5,
+        "delay_median": 1.0,
+        "missed_per_event": 28.06,
+        "injected_per_event": 80.28
+       },
+       "r 0.2 | top set | 1 d": {
+        "events": 25,
+        "detected": 0.28,
+        "delay_median": 1.0,
+        "missed_per_event": 15.68,
+        "injected_per_event": 19.48
+       },
+       "r 0.2 | top set | 3 d": {
+        "events": 29,
+        "detected": 0.207,
+        "delay_median": 2.0,
+        "missed_per_event": 13.76,
+        "injected_per_event": 44.0
+       },
+       "r 0.5 | all sets | 1 d": {
+        "events": 24,
+        "detected": 0.542,
+        "delay_median": 1.0,
+        "missed_per_event": 48.5,
+        "injected_per_event": 62.62
+       },
+       "r 0.5 | all sets | 3 d": {
+        "events": 34,
+        "detected": 0.676,
+        "delay_median": 1.0,
+        "missed_per_event": 62.29,
+        "injected_per_event": 223.35
+       },
+       "r 0.5 | top set | 1 d": {
+        "events": 36,
+        "detected": 0.472,
+        "delay_median": 1.0,
+        "missed_per_event": 28.58,
+        "injected_per_event": 36.11
+       },
+       "r 0.5 | top set | 3 d": {
+        "events": 36,
+        "detected": 0.639,
+        "delay_median": 1.0,
+        "missed_per_event": 54.19,
+        "injected_per_event": 130.17
+       },
+       "r 2alpha | all sets | 1 d": {
+        "events": 32,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 3.66,
+        "injected_per_event": 4.59
+       },
+       "r 2alpha | all sets | 3 d": {
+        "events": 36,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 4.58,
+        "injected_per_event": 7.25
+       },
+       "r 2alpha | top set | 1 d": {
+        "events": 24,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 1.25,
+        "injected_per_event": 1.75
+       },
+       "r 2alpha | top set | 3 d": {
+        "events": 31,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 4.97,
+        "injected_per_event": 7.23
+       },
+       "r 5alpha | all sets | 1 d": {
+        "events": 31,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 4.97,
+        "injected_per_event": 7.35
+       },
+       "r 5alpha | all sets | 3 d": {
+        "events": 35,
+        "detected": 0.171,
+        "delay_median": 2.0,
+        "missed_per_event": 13.54,
+        "injected_per_event": 21.77
+       },
+       "r 5alpha | top set | 1 d": {
+        "events": 40,
+        "detected": 0.025,
+        "delay_median": 1.0,
+        "missed_per_event": 4.1,
+        "injected_per_event": 5.3
+       },
+       "r 5alpha | top set | 3 d": {
+        "events": 26,
+        "detected": 0.038,
+        "delay_median": 2.0,
+        "missed_per_event": 6.73,
+        "injected_per_event": 10.08
+       }
+      }
+     },
+     "selection_score_missed_per_1000": 3.45
+    },
+    "eps0.05 m0 designed": {
+     "real": {
+      "orgs_switched_on": 119,
+      "switched_off": 1,
+      "switched_off_with_tp_share_le_alpha": 0,
+      "closed_share": 0.2423,
+      "tp_share_closed": 0.00169,
+      "tp_share_closed_org_ci": [
+       0.00062,
+       0.00339
+      ],
+      "missed_tps": 251,
+      "missed_per_1000": 0.394,
+      "workload_per_1000": 769.8,
+      "audits_per_1000_closed": 50.1,
+      "orgs_over_alpha_holm": 2,
+      "missed_without_top_org": 149
+     },
+     "injected": {
+      "events": 510,
+      "detected": 0.1529,
+      "delay_median": 1.0,
+      "injected_tps": 22653,
+      "missed_injected": 13876,
+      "missed_injected_share": 0.6125,
+      "off_before_onset": 0,
+      "cells": {
+       "r 0.2 | all sets | 1 d": {
+        "events": 39,
+        "detected": 0.103,
+        "delay_median": 1.0,
+        "missed_per_event": 26.51,
+        "injected_per_event": 28.21
+       },
+       "r 0.2 | all sets | 3 d": {
+        "events": 32,
+        "detected": 0.281,
+        "delay_median": 2.0,
+        "missed_per_event": 43.31,
+        "injected_per_event": 80.28
+       },
+       "r 0.2 | top set | 1 d": {
+        "events": 25,
+        "detected": 0.12,
+        "delay_median": 1.0,
+        "missed_per_event": 18.48,
+        "injected_per_event": 19.48
+       },
+       "r 0.2 | top set | 3 d": {
+        "events": 29,
+        "detected": 0.103,
+        "delay_median": 3.0,
+        "missed_per_event": 30.03,
+        "injected_per_event": 44.0
+       },
+       "r 0.5 | all sets | 1 d": {
+        "events": 24,
+        "detected": 0.417,
+        "delay_median": 1.0,
+        "missed_per_event": 57.79,
+        "injected_per_event": 62.62
+       },
+       "r 0.5 | all sets | 3 d": {
+        "events": 34,
+        "detected": 0.706,
+        "delay_median": 1.0,
+        "missed_per_event": 86.65,
+        "injected_per_event": 223.35
+       },
+       "r 0.5 | top set | 1 d": {
+        "events": 36,
+        "detected": 0.139,
+        "delay_median": 1.0,
+        "missed_per_event": 34.39,
+        "injected_per_event": 36.11
+       },
+       "r 0.5 | top set | 3 d": {
+        "events": 36,
+        "detected": 0.5,
+        "delay_median": 1.0,
+        "missed_per_event": 72.61,
+        "injected_per_event": 130.17
+       },
+       "r 2alpha | all sets | 1 d": {
+        "events": 32,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 4.31,
+        "injected_per_event": 4.59
+       },
+       "r 2alpha | all sets | 3 d": {
+        "events": 36,
+        "detected": 0.028,
+        "delay_median": 2.0,
+        "missed_per_event": 6.36,
+        "injected_per_event": 7.25
+       },
+       "r 2alpha | top set | 1 d": {
+        "events": 24,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 1.62,
+        "injected_per_event": 1.75
+       },
+       "r 2alpha | top set | 3 d": {
+        "events": 31,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 7.0,
+        "injected_per_event": 7.23
+       },
+       "r 5alpha | all sets | 1 d": {
+        "events": 31,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 6.68,
+        "injected_per_event": 7.35
+       },
+       "r 5alpha | all sets | 3 d": {
+        "events": 35,
+        "detected": 0.029,
+        "delay_median": 1.0,
+        "missed_per_event": 19.0,
+        "injected_per_event": 21.77
+       },
+       "r 5alpha | top set | 1 d": {
+        "events": 40,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 5.0,
+        "injected_per_event": 5.3
+       },
+       "r 5alpha | top set | 3 d": {
+        "events": 26,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 9.35,
+        "injected_per_event": 10.08
+       }
+      }
+     },
+     "selection_score_missed_per_1000": 4.755
+    },
+    "eps0.0 m0 law": {
+     "real": {
+      "orgs_switched_on": 119,
+      "switched_off": 0,
+      "switched_off_with_tp_share_le_alpha": 0,
+      "closed_share": 0.2427,
+      "tp_share_closed": 0.00191,
+      "tp_share_closed_org_ci": [
+       0.00062,
+       0.00408
+      ],
+      "missed_tps": 295,
+      "missed_per_1000": 0.464,
+      "workload_per_1000": 757.3,
+      "audits_per_1000_closed": 0.0,
+      "orgs_over_alpha_holm": 2,
+      "missed_without_top_org": 157
+     },
+     "injected": {
+      "events": 510,
+      "detected": 0.0,
+      "delay_median": null,
+      "injected_tps": 22653,
+      "missed_injected": 21877,
+      "missed_injected_share": 0.9657,
+      "off_before_onset": 0,
+      "cells": {
+       "r 0.2 | all sets | 1 d": {
+        "events": 39,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 27.69,
+        "injected_per_event": 28.21
+       },
+       "r 0.2 | all sets | 3 d": {
+        "events": 32,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 77.41,
+        "injected_per_event": 80.28
+       },
+       "r 0.2 | top set | 1 d": {
+        "events": 25,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 19.48,
+        "injected_per_event": 19.48
+       },
+       "r 0.2 | top set | 3 d": {
+        "events": 29,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 43.38,
+        "injected_per_event": 44.0
+       },
+       "r 0.5 | all sets | 1 d": {
+        "events": 24,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 61.25,
+        "injected_per_event": 62.62
+       },
+       "r 0.5 | all sets | 3 d": {
+        "events": 34,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 208.32,
+        "injected_per_event": 223.35
+       },
+       "r 0.5 | top set | 1 d": {
+        "events": 36,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 36.11,
+        "injected_per_event": 36.11
+       },
+       "r 0.5 | top set | 3 d": {
+        "events": 36,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 128.64,
+        "injected_per_event": 130.17
+       },
+       "r 2alpha | all sets | 1 d": {
+        "events": 32,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 4.53,
+        "injected_per_event": 4.59
+       },
+       "r 2alpha | all sets | 3 d": {
+        "events": 36,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 6.97,
+        "injected_per_event": 7.25
+       },
+       "r 2alpha | top set | 1 d": {
+        "events": 24,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 1.75,
+        "injected_per_event": 1.75
+       },
+       "r 2alpha | top set | 3 d": {
+        "events": 31,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 7.19,
+        "injected_per_event": 7.23
+       },
+       "r 5alpha | all sets | 1 d": {
+        "events": 31,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 6.97,
+        "injected_per_event": 7.35
+       },
+       "r 5alpha | all sets | 3 d": {
+        "events": 35,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 21.31,
+        "injected_per_event": 21.77
+       },
+       "r 5alpha | top set | 1 d": {
+        "events": 40,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 5.3,
+        "injected_per_event": 5.3
+       },
+       "r 5alpha | top set | 3 d": {
+        "events": 26,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 9.85,
+        "injected_per_event": 10.08
+       }
+      }
+     },
+     "selection_score_missed_per_1000": 7.339
+    },
+    "eps0.0 m1 law": {
+     "real": {
+      "orgs_switched_on": 119,
+      "switched_off": 0,
+      "switched_off_with_tp_share_le_alpha": 0,
+      "closed_share": 0.2265,
+      "tp_share_closed": 0.00151,
+      "tp_share_closed_org_ci": [
+       0.0003,
+       0.00389
+      ],
+      "missed_tps": 217,
+      "missed_per_1000": 0.341,
+      "workload_per_1000": 773.5,
+      "audits_per_1000_closed": 0.0,
+      "orgs_over_alpha_holm": 2,
+      "missed_without_top_org": 83
+     },
+     "injected": {
+      "events": 510,
+      "detected": 0.0,
+      "delay_median": null,
+      "injected_tps": 22653,
+      "missed_injected": 20719,
+      "missed_injected_share": 0.9146,
+      "off_before_onset": 0,
+      "cells": {
+       "r 0.2 | all sets | 1 d": {
+        "events": 39,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 26.82,
+        "injected_per_event": 28.21
+       },
+       "r 0.2 | all sets | 3 d": {
+        "events": 32,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 76.16,
+        "injected_per_event": 80.28
+       },
+       "r 0.2 | top set | 1 d": {
+        "events": 25,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 19.48,
+        "injected_per_event": 19.48
+       },
+       "r 0.2 | top set | 3 d": {
+        "events": 29,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 43.38,
+        "injected_per_event": 44.0
+       },
+       "r 0.5 | all sets | 1 d": {
+        "events": 24,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 60.88,
+        "injected_per_event": 62.62
+       },
+       "r 0.5 | all sets | 3 d": {
+        "events": 34,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 178.68,
+        "injected_per_event": 223.35
+       },
+       "r 0.5 | top set | 1 d": {
+        "events": 36,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 36.11,
+        "injected_per_event": 36.11
+       },
+       "r 0.5 | top set | 3 d": {
+        "events": 36,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 128.64,
+        "injected_per_event": 130.17
+       },
+       "r 2alpha | all sets | 1 d": {
+        "events": 32,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 4.47,
+        "injected_per_event": 4.59
+       },
+       "r 2alpha | all sets | 3 d": {
+        "events": 36,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 6.44,
+        "injected_per_event": 7.25
+       },
+       "r 2alpha | top set | 1 d": {
+        "events": 24,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 1.75,
+        "injected_per_event": 1.75
+       },
+       "r 2alpha | top set | 3 d": {
+        "events": 31,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 7.19,
+        "injected_per_event": 7.23
+       },
+       "r 5alpha | all sets | 1 d": {
+        "events": 31,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 6.45,
+        "injected_per_event": 7.35
+       },
+       "r 5alpha | all sets | 3 d": {
+        "events": 35,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 20.46,
+        "injected_per_event": 21.77
+       },
+       "r 5alpha | top set | 1 d": {
+        "events": 40,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 5.3,
+        "injected_per_event": 5.3
+       },
+       "r 5alpha | top set | 3 d": {
+        "events": 26,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 9.85,
+        "injected_per_event": 10.08
+       }
+      }
+     },
+     "selection_score_missed_per_1000": 6.852
+    }
+   },
+   "selected": "eps0.05 m1 law",
+   "fold_rotation": [
+    {
+     "held_out_fold": 0,
+     "picked": "eps0.05 m1 law",
+     "picked_score_held_out": 5.984,
+     "best_on_held_out": "eps0.05 m1 law",
+     "best_score_held_out": 5.984
+    },
+    {
+     "held_out_fold": 1,
+     "picked": "eps0.05 m1 law",
+     "picked_score_held_out": 4.637,
+     "best_on_held_out": "eps0.05 m1 law",
+     "best_score_held_out": 4.637
+    },
+    {
+     "held_out_fold": 2,
+     "picked": "eps0.05 m1 law",
+     "picked_score_held_out": 6.045,
+     "best_on_held_out": "eps0.05 m1 law",
+     "best_score_held_out": 6.045
+    },
+    {
+     "held_out_fold": 3,
+     "picked": "eps0.05 m1 law",
+     "picked_score_held_out": 2.676,
+     "best_on_held_out": "eps0.05 m1 law",
+     "best_score_held_out": 2.676
+    },
+    {
+     "held_out_fold": 4,
+     "picked": "eps0.05 m1 law",
+     "picked_score_held_out": 3.689,
+     "best_on_held_out": "eps0.05 m1 law",
+     "best_score_held_out": 3.689
+    }
+   ]
+  },
+  "0.05": {
+   "configs": {
+    "eps0.01 m0 law": {
+     "real": {
+      "orgs_switched_on": 420,
+      "switched_off": 2,
+      "switched_off_with_tp_share_le_alpha": 0,
+      "closed_share": 0.4578,
+      "tp_share_closed": 0.00721,
+      "tp_share_closed_org_ci": [
+       0.00479,
+       0.01002
+      ],
+      "missed_tps": 2072,
+      "missed_per_1000": 3.256,
+      "workload_per_1000": 546.6,
+      "audits_per_1000_closed": 9.7,
+      "orgs_over_alpha_holm": 3,
+      "missed_without_top_org": 1766
+     },
+     "injected": {
+      "events": 1740,
+      "detected": 0.0115,
+      "delay_median": 2.0,
+      "injected_tps": 51889,
+      "missed_injected": 47565,
+      "missed_injected_share": 0.9167,
+      "off_before_onset": 2,
+      "cells": {
+       "r 0.2 | all sets | 1 d": {
+        "events": 98,
+        "detected": 0.02,
+        "delay_median": 1.0,
+        "missed_per_event": 23.22,
+        "injected_per_event": 23.65
+       },
+       "r 0.2 | all sets | 3 d": {
+        "events": 128,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 45.46,
+        "injected_per_event": 46.42
+       },
+       "r 0.2 | top set | 1 d": {
+        "events": 87,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 7.08,
+        "injected_per_event": 7.15
+       },
+       "r 0.2 | top set | 3 d": {
+        "events": 102,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 36.56,
+        "injected_per_event": 39.71
+       },
+       "r 0.5 | all sets | 1 d": {
+        "events": 119,
+        "detected": 0.025,
+        "delay_median": 1.0,
+        "missed_per_event": 37.74,
+        "injected_per_event": 39.83
+       },
+       "r 0.5 | all sets | 3 d": {
+        "events": 112,
+        "detected": 0.08,
+        "delay_median": 2.0,
+        "missed_per_event": 76.72,
+        "injected_per_event": 94.91
+       },
+       "r 0.5 | top set | 1 d": {
+        "events": 101,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 21.55,
+        "injected_per_event": 24.43
+       },
+       "r 0.5 | top set | 3 d": {
+        "events": 112,
+        "detected": 0.036,
+        "delay_median": 2.0,
+        "missed_per_event": 32.29,
+        "injected_per_event": 35.67
+       },
+       "r 2alpha | all sets | 1 d": {
+        "events": 98,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 8.8,
+        "injected_per_event": 9.38
+       },
+       "r 2alpha | all sets | 3 d": {
+        "events": 103,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 17.86,
+        "injected_per_event": 18.66
+       },
+       "r 2alpha | top set | 1 d": {
+        "events": 117,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 5.24,
+        "injected_per_event": 5.32
+       },
+       "r 2alpha | top set | 3 d": {
+        "events": 131,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 9.84,
+        "injected_per_event": 10.01
+       },
+       "r 5alpha | all sets | 1 d": {
+        "events": 95,
+        "detected": 0.011,
+        "delay_median": 1.0,
+        "missed_per_event": 22.85,
+        "injected_per_event": 24.48
+       },
+       "r 5alpha | all sets | 3 d": {
+        "events": 104,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 63.33,
+        "injected_per_event": 65.55
+       },
+       "r 5alpha | top set | 1 d": {
+        "events": 116,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 7.15,
+        "injected_per_event": 7.28
+       },
+       "r 5alpha | top set | 3 d": {
+        "events": 117,
+        "detected": 0.009,
+        "delay_median": 2.0,
+        "missed_per_event": 17.59,
+        "injected_per_event": 20.2
+       }
+      }
+     },
+     "selection_score_missed_per_1000": 18.204
+    },
+    "eps0.01 m1 law": {
+     "real": {
+      "orgs_switched_on": 420,
+      "switched_off": 0,
+      "switched_off_with_tp_share_le_alpha": 0,
+      "closed_share": 0.412,
+      "tp_share_closed": 0.00473,
+      "tp_share_closed_org_ci": [
+       0.00257,
+       0.007
+      ],
+      "missed_tps": 1226,
+      "missed_per_1000": 1.926,
+      "workload_per_1000": 591.9,
+      "audits_per_1000_closed": 9.6,
+      "orgs_over_alpha_holm": 1,
+      "missed_without_top_org": 920
+     },
+     "injected": {
+      "events": 1740,
+      "detected": 0.0098,
+      "delay_median": 2.0,
+      "injected_tps": 51889,
+      "missed_injected": 45083,
+      "missed_injected_share": 0.8688,
+      "off_before_onset": 0,
+      "cells": {
+       "r 0.2 | all sets | 1 d": {
+        "events": 98,
+        "detected": 0.02,
+        "delay_median": 1.0,
+        "missed_per_event": 22.94,
+        "injected_per_event": 23.65
+       },
+       "r 0.2 | all sets | 3 d": {
+        "events": 128,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 42.45,
+        "injected_per_event": 46.42
+       },
+       "r 0.2 | top set | 1 d": {
+        "events": 87,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 7.08,
+        "injected_per_event": 7.15
+       },
+       "r 0.2 | top set | 3 d": {
+        "events": 102,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 36.56,
+        "injected_per_event": 39.71
+       },
+       "r 0.5 | all sets | 1 d": {
+        "events": 119,
+        "detected": 0.017,
+        "delay_median": 1.0,
+        "missed_per_event": 35.79,
+        "injected_per_event": 39.83
+       },
+       "r 0.5 | all sets | 3 d": {
+        "events": 112,
+        "detected": 0.062,
+        "delay_median": 2.0,
+        "missed_per_event": 71.14,
+        "injected_per_event": 94.91
+       },
+       "r 0.5 | top set | 1 d": {
+        "events": 101,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 21.55,
+        "injected_per_event": 24.43
+       },
+       "r 0.5 | top set | 3 d": {
+        "events": 112,
+        "detected": 0.036,
+        "delay_median": 2.0,
+        "missed_per_event": 32.29,
+        "injected_per_event": 35.67
+       },
+       "r 2alpha | all sets | 1 d": {
+        "events": 98,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 8.03,
+        "injected_per_event": 9.38
+       },
+       "r 2alpha | all sets | 3 d": {
+        "events": 103,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 13.47,
+        "injected_per_event": 18.66
+       },
+       "r 2alpha | top set | 1 d": {
+        "events": 117,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 5.24,
+        "injected_per_event": 5.32
+       },
+       "r 2alpha | top set | 3 d": {
+        "events": 131,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 9.86,
+        "injected_per_event": 10.01
+       },
+       "r 5alpha | all sets | 1 d": {
+        "events": 95,
+        "detected": 0.011,
+        "delay_median": 1.0,
+        "missed_per_event": 21.22,
+        "injected_per_event": 24.48
+       },
+       "r 5alpha | all sets | 3 d": {
+        "events": 104,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 58.21,
+        "injected_per_event": 65.55
+       },
+       "r 5alpha | top set | 1 d": {
+        "events": 116,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 7.15,
+        "injected_per_event": 7.28
+       },
+       "r 5alpha | top set | 3 d": {
+        "events": 117,
+        "detected": 0.009,
+        "delay_median": 2.0,
+        "missed_per_event": 17.59,
+        "injected_per_event": 20.2
+       }
+      }
+     },
+     "selection_score_missed_per_1000": 16.095
+    },
+    "eps0.05 m0 law": {
+     "real": {
+      "orgs_switched_on": 420,
+      "switched_off": 1,
+      "switched_off_with_tp_share_le_alpha": 0,
+      "closed_share": 0.4579,
+      "tp_share_closed": 0.00666,
+      "tp_share_closed_org_ci": [
+       0.00434,
+       0.00902
+      ],
+      "missed_tps": 1860,
+      "missed_per_1000": 2.923,
+      "workload_per_1000": 565.0,
+      "audits_per_1000_closed": 49.9,
+      "orgs_over_alpha_holm": 2,
+      "missed_without_top_org": 1565
+     },
+     "injected": {
+      "events": 1740,
+      "detected": 0.0431,
+      "delay_median": 2.0,
+      "injected_tps": 51889,
+      "missed_injected": 43995,
+      "missed_injected_share": 0.8479,
+      "off_before_onset": 3,
+      "cells": {
+       "r 0.2 | all sets | 1 d": {
+        "events": 98,
+        "detected": 0.02,
+        "delay_median": 1.0,
+        "missed_per_event": 22.47,
+        "injected_per_event": 23.65
+       },
+       "r 0.2 | all sets | 3 d": {
+        "events": 128,
+        "detected": 0.062,
+        "delay_median": 2.5,
+        "missed_per_event": 42.73,
+        "injected_per_event": 46.42
+       },
+       "r 0.2 | top set | 1 d": {
+        "events": 87,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 6.85,
+        "injected_per_event": 7.15
+       },
+       "r 0.2 | top set | 3 d": {
+        "events": 102,
+        "detected": 0.029,
+        "delay_median": 2.0,
+        "missed_per_event": 32.22,
+        "injected_per_event": 39.71
+       },
+       "r 0.5 | all sets | 1 d": {
+        "events": 119,
+        "detected": 0.059,
+        "delay_median": 1.0,
+        "missed_per_event": 36.33,
+        "injected_per_event": 39.83
+       },
+       "r 0.5 | all sets | 3 d": {
+        "events": 112,
+        "detected": 0.268,
+        "delay_median": 2.0,
+        "missed_per_event": 65.95,
+        "injected_per_event": 94.91
+       },
+       "r 0.5 | top set | 1 d": {
+        "events": 101,
+        "detected": 0.05,
+        "delay_median": 1.0,
+        "missed_per_event": 20.59,
+        "injected_per_event": 24.43
+       },
+       "r 0.5 | top set | 3 d": {
+        "events": 112,
+        "detected": 0.08,
+        "delay_median": 2.0,
+        "missed_per_event": 29.03,
+        "injected_per_event": 35.67
+       },
+       "r 2alpha | all sets | 1 d": {
+        "events": 98,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 8.4,
+        "injected_per_event": 9.38
+       },
+       "r 2alpha | all sets | 3 d": {
+        "events": 103,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 17.14,
+        "injected_per_event": 18.66
+       },
+       "r 2alpha | top set | 1 d": {
+        "events": 117,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 4.99,
+        "injected_per_event": 5.32
+       },
+       "r 2alpha | top set | 3 d": {
+        "events": 131,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 9.49,
+        "injected_per_event": 10.01
+       },
+       "r 5alpha | all sets | 1 d": {
+        "events": 95,
+        "detected": 0.032,
+        "delay_median": 1.0,
+        "missed_per_event": 22.06,
+        "injected_per_event": 24.48
+       },
+       "r 5alpha | all sets | 3 d": {
+        "events": 104,
+        "detected": 0.077,
+        "delay_median": 2.5,
+        "missed_per_event": 59.22,
+        "injected_per_event": 65.55
+       },
+       "r 5alpha | top set | 1 d": {
+        "events": 116,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 6.91,
+        "injected_per_event": 7.28
+       },
+       "r 5alpha | top set | 3 d": {
+        "events": 117,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 16.49,
+        "injected_per_event": 20.2
+       }
+      }
+     },
+     "selection_score_missed_per_1000": 16.749
+    },
+    "eps0.05 m1 law": {
+     "real": {
+      "orgs_switched_on": 420,
+      "switched_off": 0,
+      "switched_off_with_tp_share_le_alpha": 0,
+      "closed_share": 0.4122,
+      "tp_share_closed": 0.0048,
+      "tp_share_closed_org_ci": [
+       0.00262,
+       0.00707
+      ],
+      "missed_tps": 1212,
+      "missed_per_1000": 1.904,
+      "workload_per_1000": 608.3,
+      "audits_per_1000_closed": 49.8,
+      "orgs_over_alpha_holm": 1,
+      "missed_without_top_org": 917
+     },
+     "injected": {
+      "events": 1740,
+      "detected": 0.0414,
+      "delay_median": 2.0,
+      "injected_tps": 51889,
+      "missed_injected": 41668,
+      "missed_injected_share": 0.803,
+      "off_before_onset": 1,
+      "cells": {
+       "r 0.2 | all sets | 1 d": {
+        "events": 98,
+        "detected": 0.01,
+        "delay_median": 1.0,
+        "missed_per_event": 22.2,
+        "injected_per_event": 23.65
+       },
+       "r 0.2 | all sets | 3 d": {
+        "events": 128,
+        "detected": 0.055,
+        "delay_median": 2.0,
+        "missed_per_event": 39.54,
+        "injected_per_event": 46.42
+       },
+       "r 0.2 | top set | 1 d": {
+        "events": 87,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 6.85,
+        "injected_per_event": 7.15
+       },
+       "r 0.2 | top set | 3 d": {
+        "events": 102,
+        "detected": 0.029,
+        "delay_median": 2.0,
+        "missed_per_event": 32.22,
+        "injected_per_event": 39.71
+       },
+       "r 0.5 | all sets | 1 d": {
+        "events": 119,
+        "detected": 0.067,
+        "delay_median": 1.0,
+        "missed_per_event": 34.45,
+        "injected_per_event": 39.83
+       },
+       "r 0.5 | all sets | 3 d": {
+        "events": 112,
+        "detected": 0.241,
+        "delay_median": 2.0,
+        "missed_per_event": 61.42,
+        "injected_per_event": 94.91
+       },
+       "r 0.5 | top set | 1 d": {
+        "events": 101,
+        "detected": 0.05,
+        "delay_median": 1.0,
+        "missed_per_event": 20.59,
+        "injected_per_event": 24.43
+       },
+       "r 0.5 | top set | 3 d": {
+        "events": 112,
+        "detected": 0.089,
+        "delay_median": 2.5,
+        "missed_per_event": 29.03,
+        "injected_per_event": 35.67
+       },
+       "r 2alpha | all sets | 1 d": {
+        "events": 98,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 7.66,
+        "injected_per_event": 9.38
+       },
+       "r 2alpha | all sets | 3 d": {
+        "events": 103,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 12.93,
+        "injected_per_event": 18.66
+       },
+       "r 2alpha | top set | 1 d": {
+        "events": 117,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 4.99,
+        "injected_per_event": 5.32
+       },
+       "r 2alpha | top set | 3 d": {
+        "events": 131,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 9.49,
+        "injected_per_event": 10.01
+       },
+       "r 5alpha | all sets | 1 d": {
+        "events": 95,
+        "detected": 0.032,
+        "delay_median": 1.0,
+        "missed_per_event": 20.52,
+        "injected_per_event": 24.48
+       },
+       "r 5alpha | all sets | 3 d": {
+        "events": 104,
+        "detected": 0.077,
+        "delay_median": 2.5,
+        "missed_per_event": 54.33,
+        "injected_per_event": 65.55
+       },
+       "r 5alpha | top set | 1 d": {
+        "events": 116,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 6.91,
+        "injected_per_event": 7.28
+       },
+       "r 5alpha | top set | 3 d": {
+        "events": 117,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 16.49,
+        "injected_per_event": 20.2
+       }
+      }
+     },
+     "selection_score_missed_per_1000": 14.999
+    },
+    "eps0.2 m0 law": {
+     "real": {
+      "orgs_switched_on": 420,
+      "switched_off": 2,
+      "switched_off_with_tp_share_le_alpha": 0,
+      "closed_share": 0.4564,
+      "tp_share_closed": 0.00607,
+      "tp_share_closed_org_ci": [
+       0.00403,
+       0.00806
+      ],
+      "missed_tps": 1446,
+      "missed_per_1000": 2.272,
+      "workload_per_1000": 635.0,
+      "audits_per_1000_closed": 200.1,
+      "orgs_over_alpha_holm": 1,
+      "missed_without_top_org": 1204
+     },
+     "injected": {
+      "events": 1740,
+      "detected": 0.1034,
+      "delay_median": 2.0,
+      "injected_tps": 51889,
+      "missed_injected": 34587,
+      "missed_injected_share": 0.6666,
+      "off_before_onset": 4,
+      "cells": {
+       "r 0.2 | all sets | 1 d": {
+        "events": 98,
+        "detected": 0.041,
+        "delay_median": 1.0,
+        "missed_per_event": 18.34,
+        "injected_per_event": 23.65
+       },
+       "r 0.2 | all sets | 3 d": {
+        "events": 128,
+        "detected": 0.164,
+        "delay_median": 2.0,
+        "missed_per_event": 34.71,
+        "injected_per_event": 46.42
+       },
+       "r 0.2 | top set | 1 d": {
+        "events": 87,
+        "detected": 0.011,
+        "delay_median": 1.0,
+        "missed_per_event": 5.7,
+        "injected_per_event": 7.15
+       },
+       "r 0.2 | top set | 3 d": {
+        "events": 102,
+        "detected": 0.049,
+        "delay_median": 2.0,
+        "missed_per_event": 26.45,
+        "injected_per_event": 39.71
+       },
+       "r 0.5 | all sets | 1 d": {
+        "events": 119,
+        "detected": 0.193,
+        "delay_median": 1.0,
+        "missed_per_event": 30.76,
+        "injected_per_event": 39.83
+       },
+       "r 0.5 | all sets | 3 d": {
+        "events": 112,
+        "detected": 0.464,
+        "delay_median": 2.0,
+        "missed_per_event": 42.8,
+        "injected_per_event": 94.91
+       },
+       "r 0.5 | top set | 1 d": {
+        "events": 101,
+        "detected": 0.079,
+        "delay_median": 1.0,
+        "missed_per_event": 17.0,
+        "injected_per_event": 24.43
+       },
+       "r 0.5 | top set | 3 d": {
+        "events": 112,
+        "detected": 0.214,
+        "delay_median": 2.0,
+        "missed_per_event": 21.17,
+        "injected_per_event": 35.67
+       },
+       "r 2alpha | all sets | 1 d": {
+        "events": 98,
+        "detected": 0.01,
+        "delay_median": 1.0,
+        "missed_per_event": 6.93,
+        "injected_per_event": 9.38
+       },
+       "r 2alpha | all sets | 3 d": {
+        "events": 103,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 14.4,
+        "injected_per_event": 18.66
+       },
+       "r 2alpha | top set | 1 d": {
+        "events": 117,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 4.05,
+        "injected_per_event": 5.32
+       },
+       "r 2alpha | top set | 3 d": {
+        "events": 131,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 7.99,
+        "injected_per_event": 10.01
+       },
+       "r 5alpha | all sets | 1 d": {
+        "events": 95,
+        "detected": 0.053,
+        "delay_median": 1.0,
+        "missed_per_event": 18.74,
+        "injected_per_event": 24.48
+       },
+       "r 5alpha | all sets | 3 d": {
+        "events": 104,
+        "detected": 0.26,
+        "delay_median": 2.0,
+        "missed_per_event": 47.41,
+        "injected_per_event": 65.55
+       },
+       "r 5alpha | top set | 1 d": {
+        "events": 116,
+        "detected": 0.009,
+        "delay_median": 5.0,
+        "missed_per_event": 5.72,
+        "injected_per_event": 7.28
+       },
+       "r 5alpha | top set | 3 d": {
+        "events": 117,
+        "detected": 0.068,
+        "delay_median": 2.5,
+        "missed_per_event": 13.26,
+        "injected_per_event": 20.2
+       }
+      }
+     },
+     "selection_score_missed_per_1000": 13.142
+    },
+    "eps0.2 m1 law": {
+     "real": {
+      "orgs_switched_on": 420,
+      "switched_off": 1,
+      "switched_off_with_tp_share_le_alpha": 0,
+      "closed_share": 0.4109,
+      "tp_share_closed": 0.00441,
+      "tp_share_closed_org_ci": [
+       0.00246,
+       0.00655
+      ],
+      "missed_tps": 955,
+      "missed_per_1000": 1.501,
+      "workload_per_1000": 671.2,
+      "audits_per_1000_closed": 199.9,
+      "orgs_over_alpha_holm": 1,
+      "missed_without_top_org": 713
+     },
+     "injected": {
+      "events": 1740,
+      "detected": 0.092,
+      "delay_median": 2.0,
+      "injected_tps": 51889,
+      "missed_injected": 32880,
+      "missed_injected_share": 0.6337,
+      "off_before_onset": 0,
+      "cells": {
+       "r 0.2 | all sets | 1 d": {
+        "events": 98,
+        "detected": 0.031,
+        "delay_median": 1.0,
+        "missed_per_event": 18.15,
+        "injected_per_event": 23.65
+       },
+       "r 0.2 | all sets | 3 d": {
+        "events": 128,
+        "detected": 0.148,
+        "delay_median": 3.0,
+        "missed_per_event": 32.7,
+        "injected_per_event": 46.42
+       },
+       "r 0.2 | top set | 1 d": {
+        "events": 87,
+        "detected": 0.011,
+        "delay_median": 1.0,
+        "missed_per_event": 5.7,
+        "injected_per_event": 7.15
+       },
+       "r 0.2 | top set | 3 d": {
+        "events": 102,
+        "detected": 0.049,
+        "delay_median": 2.0,
+        "missed_per_event": 26.45,
+        "injected_per_event": 39.71
+       },
+       "r 0.5 | all sets | 1 d": {
+        "events": 119,
+        "detected": 0.151,
+        "delay_median": 1.0,
+        "missed_per_event": 29.14,
+        "injected_per_event": 39.83
+       },
+       "r 0.5 | all sets | 3 d": {
+        "events": 112,
+        "detected": 0.42,
+        "delay_median": 2.0,
+        "missed_per_event": 39.92,
+        "injected_per_event": 94.91
+       },
+       "r 0.5 | top set | 1 d": {
+        "events": 101,
+        "detected": 0.069,
+        "delay_median": 1.0,
+        "missed_per_event": 17.05,
+        "injected_per_event": 24.43
+       },
+       "r 0.5 | top set | 3 d": {
+        "events": 112,
+        "detected": 0.214,
+        "delay_median": 2.0,
+        "missed_per_event": 21.18,
+        "injected_per_event": 35.67
+       },
+       "r 2alpha | all sets | 1 d": {
+        "events": 98,
+        "detected": 0.01,
+        "delay_median": 1.0,
+        "missed_per_event": 6.38,
+        "injected_per_event": 9.38
+       },
+       "r 2alpha | all sets | 3 d": {
+        "events": 103,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 10.91,
+        "injected_per_event": 18.66
+       },
+       "r 2alpha | top set | 1 d": {
+        "events": 117,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 4.05,
+        "injected_per_event": 5.32
+       },
+       "r 2alpha | top set | 3 d": {
+        "events": 131,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 8.01,
+        "injected_per_event": 10.01
+       },
+       "r 5alpha | all sets | 1 d": {
+        "events": 95,
+        "detected": 0.053,
+        "delay_median": 1.0,
+        "missed_per_event": 17.33,
+        "injected_per_event": 24.48
+       },
+       "r 5alpha | all sets | 3 d": {
+        "events": 104,
+        "detected": 0.221,
+        "delay_median": 2.0,
+        "missed_per_event": 43.8,
+        "injected_per_event": 65.55
+       },
+       "r 5alpha | top set | 1 d": {
+        "events": 116,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 5.72,
+        "injected_per_event": 7.28
+       },
+       "r 5alpha | top set | 3 d": {
+        "events": 117,
+        "detected": 0.06,
+        "delay_median": 2.0,
+        "missed_per_event": 13.26,
+        "injected_per_event": 20.2
+       }
+      }
+     },
+     "selection_score_missed_per_1000": 11.834
+    },
+    "eps0.05 m0 designed": {
+     "real": {
+      "orgs_switched_on": 420,
+      "switched_off": 3,
+      "switched_off_with_tp_share_le_alpha": 0,
+      "closed_share": 0.4578,
+      "tp_share_closed": 0.00666,
+      "tp_share_closed_org_ci": [
+       0.00434,
+       0.00902
+      ],
+      "missed_tps": 1859,
+      "missed_per_1000": 2.921,
+      "workload_per_1000": 565.0,
+      "audits_per_1000_closed": 49.9,
+      "orgs_over_alpha_holm": 2,
+      "missed_without_top_org": 1564
+     },
+     "injected": {
+      "events": 1740,
+      "detected": 0.0241,
+      "delay_median": 2.0,
+      "injected_tps": 51889,
+      "missed_injected": 45387,
+      "missed_injected_share": 0.8747,
+      "off_before_onset": 3,
+      "cells": {
+       "r 0.2 | all sets | 1 d": {
+        "events": 98,
+        "detected": 0.01,
+        "delay_median": 1.0,
+        "missed_per_event": 22.47,
+        "injected_per_event": 23.65
+       },
+       "r 0.2 | all sets | 3 d": {
+        "events": 128,
+        "detected": 0.023,
+        "delay_median": 2.0,
+        "missed_per_event": 42.87,
+        "injected_per_event": 46.42
+       },
+       "r 0.2 | top set | 1 d": {
+        "events": 87,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 6.85,
+        "injected_per_event": 7.15
+       },
+       "r 0.2 | top set | 3 d": {
+        "events": 102,
+        "detected": 0.01,
+        "delay_median": 2.0,
+        "missed_per_event": 34.23,
+        "injected_per_event": 39.71
+       },
+       "r 0.5 | all sets | 1 d": {
+        "events": 119,
+        "detected": 0.042,
+        "delay_median": 1.0,
+        "missed_per_event": 36.33,
+        "injected_per_event": 39.83
+       },
+       "r 0.5 | all sets | 3 d": {
+        "events": 112,
+        "detected": 0.17,
+        "delay_median": 2.0,
+        "missed_per_event": 74.05,
+        "injected_per_event": 94.91
+       },
+       "r 0.5 | top set | 1 d": {
+        "events": 101,
+        "detected": 0.01,
+        "delay_median": 1.0,
+        "missed_per_event": 20.59,
+        "injected_per_event": 24.43
+       },
+       "r 0.5 | top set | 3 d": {
+        "events": 112,
+        "detected": 0.036,
+        "delay_median": 2.5,
+        "missed_per_event": 31.38,
+        "injected_per_event": 35.67
+       },
+       "r 2alpha | all sets | 1 d": {
+        "events": 98,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 8.4,
+        "injected_per_event": 9.38
+       },
+       "r 2alpha | all sets | 3 d": {
+        "events": 103,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 17.14,
+        "injected_per_event": 18.66
+       },
+       "r 2alpha | top set | 1 d": {
+        "events": 117,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 4.99,
+        "injected_per_event": 5.32
+       },
+       "r 2alpha | top set | 3 d": {
+        "events": 131,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 9.49,
+        "injected_per_event": 10.01
+       },
+       "r 5alpha | all sets | 1 d": {
+        "events": 95,
+        "detected": 0.021,
+        "delay_median": 1.0,
+        "missed_per_event": 22.06,
+        "injected_per_event": 24.48
+       },
+       "r 5alpha | all sets | 3 d": {
+        "events": 104,
+        "detected": 0.058,
+        "delay_median": 1.5,
+        "missed_per_event": 59.2,
+        "injected_per_event": 65.55
+       },
+       "r 5alpha | top set | 1 d": {
+        "events": 116,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 6.91,
+        "injected_per_event": 7.28
+       },
+       "r 5alpha | top set | 3 d": {
+        "events": 117,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 16.49,
+        "injected_per_event": 20.2
+       }
+      }
+     },
+     "selection_score_missed_per_1000": 17.185
+    },
+    "eps0.0 m0 law": {
+     "real": {
+      "orgs_switched_on": 420,
+      "switched_off": 0,
+      "switched_off_with_tp_share_le_alpha": 0,
+      "closed_share": 0.4584,
+      "tp_share_closed": 0.00791,
+      "tp_share_closed_org_ci": [
+       0.00517,
+       0.01117
+      ],
+      "missed_tps": 2307,
+      "missed_per_1000": 3.625,
+      "workload_per_1000": 541.6,
+      "audits_per_1000_closed": 0.0,
+      "orgs_over_alpha_holm": 3,
+      "missed_without_top_org": 1993
+     },
+     "injected": {
+      "events": 1740,
+      "detected": 0.0,
+      "delay_median": null,
+      "injected_tps": 51889,
+      "missed_injected": 49553,
+      "missed_injected_share": 0.955,
+      "off_before_onset": 0,
+      "cells": {
+       "r 0.2 | all sets | 1 d": {
+        "events": 98,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 23.47,
+        "injected_per_event": 23.65
+       },
+       "r 0.2 | all sets | 3 d": {
+        "events": 128,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 45.95,
+        "injected_per_event": 46.42
+       },
+       "r 0.2 | top set | 1 d": {
+        "events": 87,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 7.15,
+        "injected_per_event": 7.15
+       },
+       "r 0.2 | top set | 3 d": {
+        "events": 102,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 37.06,
+        "injected_per_event": 39.71
+       },
+       "r 0.5 | all sets | 1 d": {
+        "events": 119,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 37.96,
+        "injected_per_event": 39.83
+       },
+       "r 0.5 | all sets | 3 d": {
+        "events": 112,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 88.14,
+        "injected_per_event": 94.91
+       },
+       "r 0.5 | top set | 1 d": {
+        "events": 101,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 21.79,
+        "injected_per_event": 24.43
+       },
+       "r 0.5 | top set | 3 d": {
+        "events": 112,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 35.31,
+        "injected_per_event": 35.67
+       },
+       "r 2alpha | all sets | 1 d": {
+        "events": 98,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 8.88,
+        "injected_per_event": 9.38
+       },
+       "r 2alpha | all sets | 3 d": {
+        "events": 103,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 18.05,
+        "injected_per_event": 18.66
+       },
+       "r 2alpha | top set | 1 d": {
+        "events": 117,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 5.28,
+        "injected_per_event": 5.32
+       },
+       "r 2alpha | top set | 3 d": {
+        "events": 131,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 10.01,
+        "injected_per_event": 10.01
+       },
+       "r 5alpha | all sets | 1 d": {
+        "events": 95,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 23.07,
+        "injected_per_event": 24.48
+       },
+       "r 5alpha | all sets | 3 d": {
+        "events": 104,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 64.03,
+        "injected_per_event": 65.55
+       },
+       "r 5alpha | top set | 1 d": {
+        "events": 116,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 7.19,
+        "injected_per_event": 7.28
+       },
+       "r 5alpha | top set | 3 d": {
+        "events": 117,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 17.79,
+        "injected_per_event": 20.2
+       }
+      }
+     },
+     "selection_score_missed_per_1000": 19.198
+    },
+    "eps0.0 m1 law": {
+     "real": {
+      "orgs_switched_on": 420,
+      "switched_off": 0,
+      "switched_off_with_tp_share_le_alpha": 0,
+      "closed_share": 0.4121,
+      "tp_share_closed": 0.00474,
+      "tp_share_closed_org_ci": [
+       0.00258,
+       0.00704
+      ],
+      "missed_tps": 1244,
+      "missed_per_1000": 1.955,
+      "workload_per_1000": 587.9,
+      "audits_per_1000_closed": 0.0,
+      "orgs_over_alpha_holm": 1,
+      "missed_without_top_org": 930
+     },
+     "injected": {
+      "events": 1740,
+      "detected": 0.0,
+      "delay_median": null,
+      "injected_tps": 51889,
+      "missed_injected": 46981,
+      "missed_injected_share": 0.9054,
+      "off_before_onset": 0,
+      "cells": {
+       "r 0.2 | all sets | 1 d": {
+        "events": 98,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 23.18,
+        "injected_per_event": 23.65
+       },
+       "r 0.2 | all sets | 3 d": {
+        "events": 128,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 42.88,
+        "injected_per_event": 46.42
+       },
+       "r 0.2 | top set | 1 d": {
+        "events": 87,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 7.15,
+        "injected_per_event": 7.15
+       },
+       "r 0.2 | top set | 3 d": {
+        "events": 102,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 37.06,
+        "injected_per_event": 39.71
+       },
+       "r 0.5 | all sets | 1 d": {
+        "events": 119,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 36.01,
+        "injected_per_event": 39.83
+       },
+       "r 0.5 | all sets | 3 d": {
+        "events": 112,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 81.98,
+        "injected_per_event": 94.91
+       },
+       "r 0.5 | top set | 1 d": {
+        "events": 101,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 21.79,
+        "injected_per_event": 24.43
+       },
+       "r 0.5 | top set | 3 d": {
+        "events": 112,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 35.31,
+        "injected_per_event": 35.67
+       },
+       "r 2alpha | all sets | 1 d": {
+        "events": 98,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 8.09,
+        "injected_per_event": 9.38
+       },
+       "r 2alpha | all sets | 3 d": {
+        "events": 103,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 13.61,
+        "injected_per_event": 18.66
+       },
+       "r 2alpha | top set | 1 d": {
+        "events": 117,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 5.28,
+        "injected_per_event": 5.32
+       },
+       "r 2alpha | top set | 3 d": {
+        "events": 131,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 10.01,
+        "injected_per_event": 10.01
+       },
+       "r 5alpha | all sets | 1 d": {
+        "events": 95,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 21.43,
+        "injected_per_event": 24.48
+       },
+       "r 5alpha | all sets | 3 d": {
+        "events": 104,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 58.85,
+        "injected_per_event": 65.55
+       },
+       "r 5alpha | top set | 1 d": {
+        "events": 116,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 7.19,
+        "injected_per_event": 7.28
+       },
+       "r 5alpha | top set | 3 d": {
+        "events": 117,
+        "detected": 0.0,
+        "delay_median": null,
+        "missed_per_event": 17.79,
+        "injected_per_event": 20.2
+       }
+      }
+     },
+     "selection_score_missed_per_1000": 16.719
+    }
+   },
+   "selected": "eps0.05 m1 law",
+   "fold_rotation": [
+    {
+     "held_out_fold": 0,
+     "picked": "eps0.05 m1 law",
+     "picked_score_held_out": 11.981,
+     "best_on_held_out": "eps0.05 m1 law",
+     "best_score_held_out": 11.981
+    },
+    {
+     "held_out_fold": 1,
+     "picked": "eps0.05 m1 law",
+     "picked_score_held_out": 12.309,
+     "best_on_held_out": "eps0.05 m1 law",
+     "best_score_held_out": 12.309
+    },
+    {
+     "held_out_fold": 2,
+     "picked": "eps0.05 m1 law",
+     "picked_score_held_out": 15.468,
+     "best_on_held_out": "eps0.05 m1 law",
+     "best_score_held_out": 15.468
+    },
+    {
+     "held_out_fold": 3,
+     "picked": "eps0.05 m1 law",
+     "picked_score_held_out": 20.012,
+     "best_on_held_out": "eps0.05 m1 law",
+     "best_score_held_out": 20.012
+    },
+    {
+     "held_out_fold": 4,
+     "picked": "eps0.05 m1 law",
+     "picked_score_held_out": 14.348,
+     "best_on_held_out": "eps0.05 m1 law",
+     "best_score_held_out": 14.348
+    }
+   ]
+  }
+ }
+}

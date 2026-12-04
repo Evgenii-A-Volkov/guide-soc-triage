@@ -136,3 +136,42 @@ def test_bonferroni_waits_longer_than_peeking():
     rec = fx["orgs"].set_index("org")
     # fixed-n: one test at 460 labels (end of day 1: 600 >= 460) -> on day 2; org B fails once and never switches on
     assert rec.loc[0, "on_day"] == 2 and bool(rec.loc[1, "fixed_failed"])
+
+
+def test_off_test_with_the_law_grid_is_valid_at_the_null():
+    # iteration-2 bet grid (results/lifecycle_law.json, alpha 1%): false switch-off <= delta at r = alpha, eps 1% / 5%
+    grid = [0.01, 0.03, 0.09, 0.2699, 0.8097, 2.4292, 7.2876, 21.8627]
+    rng = np.random.default_rng(4)
+    for eps in [0.01, 0.05]:
+        hits = 0
+        for _ in range(400):
+            t = OffTest(0.01, grid)
+            for _ in range(5000):
+                audited = rng.random() < eps
+                t.step((float(rng.random() < 0.01) / eps) if audited else 0.0)
+                if t.crossed():
+                    hits += 1
+                    break
+        assert hits / 400 <= DELTA + 0.04
+
+
+def test_injection_flips_only_inside_the_window_and_scope():
+    from src.lifecycle import injection_plan
+    F = ToyFold()
+    F.sig = np.arange(len(F.rows)) % 3
+    F.y = np.zeros(len(F.rows), int)                         # both organizations safe
+    recs = pd.DataFrame({"org": [0, 1], "on_day": [1.0, 1.0]})
+    base_t = pd.DataFrame({"org": [0, 1], "closed": [100, 100], "risk": [0.0, 0.0]})
+    rng = np.random.default_rng(0)
+    y, events = injection_plan(F, recs, base_t, 0.01, rng)
+    assert len(events) == 2
+    for ev in events:
+        idx = ev["idx"]
+        assert (F.org[idx] == ev["org"]).all()
+        assert ((F.dday[idx] >= ev["onset"]) & (F.dday[idx] < ev["onset"] + ev["dur"])).all()
+        assert ev["onset"] >= 2
+        if ev["scope"] == "top set":
+            assert len(np.unique(F.sig[idx])) <= 1
+        assert (y[idx] == TP).all()
+    flipped = np.concatenate([ev["idx"] for ev in events])
+    assert (y[np.setdiff1d(np.arange(len(y)), flipped)] == 0).all()
