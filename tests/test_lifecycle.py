@@ -228,3 +228,22 @@ def test_dynamic_scope_is_nested_in_the_frozen_rule():
     assert d3["closed"][s3 & (F.dday >= 5)].all()             # dynamic m = 3 keeps what frozen m = 1 closes
     assert (d3["closed"] >= fz1["closed"]).all()
     assert d3["closed_pre_seen"][s3 & (F.dday >= 5)].all()
+
+
+def test_chain_scores_without_own_labels_is_the_org_free_chain():
+    """No own label visible: the organization factor and the within levels leave p unchanged, for both org-free rules
+    (the lifecycle_lr assert against proba__LR_chain rests on this)."""
+    import types
+
+    from src.few_labels import ALPHA_LR, ALPHA_ORGFREE, WITHIN_CHAIN
+    from src.lifecycle import chain_scores
+    from src.org_protocol import XORG_CHAIN, chain, lr_chain
+    rng = np.random.default_rng(0)
+    n = 6
+    lv = {k: rng.integers(0, 40, size=(n, 3)).astype(float) for k in ["sig"] + XORG_CHAIN}
+    prior = np.array([0.45, 0.35, 0.20])
+    F = types.SimpleNamespace(lv=lv, prior=prior)
+    wl = {k: np.zeros((n, 3)) for k in ["org"] + WITHIN_CHAIN}
+    t = np.arange(n)
+    assert np.allclose(chain_scores(F, wl, t), chain(lv, prior, ALPHA_ORGFREE))
+    assert np.allclose(chain_scores(F, wl, t, lr=True), lr_chain(lv, prior, ALPHA_LR))

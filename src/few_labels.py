@@ -6,9 +6,11 @@ Usage (from the repository root, after python -m src.auto_close test and python 
     python -m src.few_labels certify_org       # organization-level certification re-draws (train only)
     python -m src.few_labels certify_lofo_dev  # the test column's certificate design on development queries
     python -m src.few_labels test_column       # the registered official-test column, run once
+    python -m src.few_labels test_column_lr    # post hoc: + LR chain + k on the same test queries (cached predictions)
     (figures: python -m src.stage4_figures)
 
-Output: results/few_labels_{epita,org,org_certify,org_certify_lofo,org_test}.json, data/processed/few_labels/.
+Output: results/few_labels_{epita,org,org_certify,org_certify_lofo,org_test,org_test_lr}.json, data/processed/few_labels/.
+The development commands and test_column_lr add "LR chain + k" (docs/stage4_comparator_design.md section 9).
 
 Settings
     epita   Yang, Luo, Tan, EpiTA (Zenodo 24560767, github.com/yangguizheng/EpiTA): the 313 "locked" organizations of
@@ -85,6 +87,12 @@ ALPHA_WITHIN = 1           # src.entity_lookup: smoothed c+e alpha by out-of-fol
 WITHIN_CHAIN = ["org_ip", "org_account", "org_sig", "orgsig_ip", "orgsig_account", "content"]
 METHODS = ["support majority", "own lookup", "org-free chain + k", "lgbm + k", "lgbm episodic + k",
            "lgbm episodic + org"]
+# development only (docs/stage4_comparator_design.md section 9.2): the likelihood-ratio chain as the org-free part,
+# alpha = its draw-0 alpha by out-of-fold macro-F1 (results/comparator.json); never in the registered test column
+LR_METHOD = "LR chain + k"
+ALPHA_LR = 1
+LR_PAIRS = [(LR_METHOD, "org-free chain + k"), ("lgbm episodic + org", LR_METHOD), ("lgbm episodic + k", LR_METHOD),
+            (LR_METHOD, "own lookup"), ("lgbm + k", LR_METHOD)]
 
 
 # ---------------------------------------------------------------- data
@@ -222,11 +230,13 @@ def orgfree_levels(D, S):
     return lv, prior, within
 
 
-def orgfree_chain_k(D, S, lv, prior, within, support, rows):
-    """org-free chain x support org mix, then within-org c+e levels counted on the support only."""
+def orgfree_chain_k(D, S, lv, prior, within, support, rows, lr=False):
+    """org-free chain x support org mix, then within-org c+e levels counted on the support only. lr: the org-free
+    part is the likelihood-ratio chain (alpha ALPHA_LR) instead of the counting chain."""
     from src.entity_lookup import counted_levels
-    from src.org_protocol import chain
-    p = chain({k: v[rows] for k, v in lv.items()}, prior, ALPHA_ORGFREE)
+    from src.org_protocol import chain, lr_chain
+    lvr = {k: v[rows] for k, v in lv.items()}
+    p = lr_chain(lvr, prior, ALPHA_LR) if lr else chain(lvr, prior, ALPHA_ORGFREE)
     if len(support) == 0:
         return p
     ref = np.zeros(len(D.sp), bool)
@@ -363,12 +373,14 @@ def frozen_thresholds():
     return json.loads((RESULTS_DIR / "auto_close_registered.json").read_text(encoding="utf-8"))["official"]["ltt model blind"]
 
 
-def run_setting(D, S, ks, lv, prior, within, extra_rows=None):
+def run_setting(D, S, ks, lv, prior, within, extra_rows=None, lr=False):
     """Predictions of every method for every k on the setting's target rows (query and, for k-specific curves,
-    extra rows). Returns {method: {k: proba or labels over S["targets"]}}."""
+    extra rows). Returns {method: {k: proba or labels over S["targets"]}}. lr: also LR_METHOD (development only)."""
     rows = S["targets"]
-    preds = {m: {} for m in METHODS}
+    preds = {m: {} for m in METHODS + ([LR_METHOD] if lr else [])}
     probs = {"org-free chain + k": {}, "lgbm + k": {}, "lgbm episodic + k": {}, "lgbm episodic + org": {}}
+    if lr:
+        probs[LR_METHOD] = {}
     lg = lgbm_k(D, S, ks, rows, S["name"].replace(" ", "_"))
     le = lgbm_episodic(D, S, ks, rows, S["name"].replace(" ", "_"))
     lo = lgbm_episodic(D, S, ks, rows, S["name"].replace(" ", "_"), org_block=True)
@@ -380,6 +392,10 @@ def run_setting(D, S, ks, lv, prior, within, extra_rows=None):
         p = orgfree_chain_k(D, S, lv, prior, within, sup, rows)
         probs["org-free chain + k"][k] = p
         preds["org-free chain + k"][k] = p.argmax(1)
+        if lr:
+            p = orgfree_chain_k(D, S, lv, prior, within, sup, rows, lr=True)
+            probs[LR_METHOD][k] = p
+            preds[LR_METHOD][k] = p.argmax(1)
         probs["lgbm + k"][k] = lg[k]
         preds["lgbm + k"][k] = lg[k].argmax(1)
         probs["lgbm episodic + k"][k] = le[k]
@@ -395,7 +411,7 @@ def epita_main():
     S = epita_setting(D)
     print("epita setting", S["n_query"], "query incidents,", S["orgs"], "orgs", flush=True)
     lv, prior, within = orgfree_levels(D, S)
-    preds, probs = run_setting(D, S, K_EPITA, lv, prior, within)
+    preds, probs = run_setting(D, S, K_EPITA, lv, prior, within, lr=True)
     pos = pd.Series(np.arange(len(S["targets"])), index=S["targets"])
     q = pos[S["query"]].to_numpy()
     y, org = D.y[S["query"]], D.org[S["query"]]
@@ -410,7 +426,7 @@ def epita_main():
     r = support_rules(D, S, S["first_half"], S["targets"])["support majority"][q]
     out["first_half_majority"] = scores(y, r, org)
     th = frozen_thresholds()
-    for m in METHODS:
+    for m in METHODS + [LR_METHOD]:
         out["methods"][m] = {str(k): scores(y, preds[m][k][q], org) for k in K_EPITA}
     for k in K_EPITA:
         out["pairs"][str(k)] = {}
@@ -418,16 +434,35 @@ def epita_main():
                      ("org-free chain + k", "support majority"), ("own lookup", "support majority"),
                      ("lgbm episodic + k", "lgbm + k"), ("lgbm episodic + k", "org-free chain + k"),
                      ("lgbm episodic + k", "own lookup"), ("lgbm episodic + org", "lgbm episodic + k"),
-                     ("lgbm episodic + org", "org-free chain + k")]:
+                     ("lgbm episodic + org", "org-free chain + k")] + LR_PAIRS:
             d = paired_bootstrap(y, preds[a][k][q], preds[b][k][q], clusters=org, n_boot=N_BOOT)
             out["pairs"][str(k)][f"{a} - {b}"] = [round(d["estimate"], 4), round(d["ci_low"], 4), round(d["ci_high"], 4)]
         out["closing"][str(k)] = {m: closing(probs[m][k][q, TP], y, org, th)
                                   for m in ["lgbm + k", "lgbm episodic + k", "lgbm episodic + org"]}
     out["seconds"] = round(time.time() - start, 1)
+    same_as_committed(RESULTS_DIR / "few_labels_epita.json", out)
     (RESULTS_DIR / "few_labels_epita.json").write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
-    for m in METHODS:
+    for m in METHODS + [LR_METHOD]:
         print(m, [out["methods"][m][str(k)]["macro_f1"] for k in K_EPITA])
     print("first-half majority", out["first_half_majority"]["macro_f1"], "done", out["seconds"], "s")
+
+
+def same_as_committed(path, out):
+    """Every number of the saved result that the new run also writes must be unchanged (section 9.2 of
+    docs/stage4_comparator_design.md: adding the LR row may not move an existing row)."""
+    if not path.exists():
+        return
+    old = json.loads(path.read_text(encoding="utf-8"))
+
+    def check(a, b, where):
+        if isinstance(a, dict):
+            for key, v in a.items():
+                if key != "seconds":
+                    assert key in b, f"{where}/{key} missing in the new run"
+                    check(v, b[key], f"{where}/{key}")
+        else:
+            assert json.loads(json.dumps(b, default=float)) == a, f"{where}: {a} -> {b}"
+    check(old, out, path.name)
 
 
 def shares_alert_with(D, rows, support):
@@ -443,21 +478,23 @@ def org_main(seed=0):
     settings = org_fold_settings(D, seed)
     th = frozen_thresholds()
     ks = K_ORG
-    pooled = {m: {k: [] for k in ks} for m in METHODS}
+    methods = METHODS + [LR_METHOD]
+    pooled = {m: {k: [] for k in ks} for m in methods}
     LG = ["lgbm + k", "lgbm episodic + k", "lgbm episodic + org"]
     p_tp = {m: {k: [] for k in ks} for m in LG}
     ys, orgs, noshare = [], [], {k: [] for k in ks}
-    kspec = {m: {k: {"y": [], "p": [], "o": []} for k in ks} for m in METHODS}
+    kspec = {m: {k: {"y": [], "p": [], "o": []} for k in ks} for m in methods}
     folds = []
     for S in settings:
         print(S["name"], S["orgs"], "orgs in the fixed set,", S["n_query"], "query incidents", flush=True)
         lv, prior, within = orgfree_levels(D, S)
-        preds, probs = run_setting(D, S, ks, lv, prior, within)
+        preds, probs = run_setting(D, S, ks, lv, prior, within, lr=True)
         pos = pd.Series(np.arange(len(S["targets"])), index=S["targets"])
         if seed == 0:   # k = 0 reproduces the org-free chain of src.org_protocol (same references: the other folds)
             z = np.load(PROCESSED_DIR / "lookups" / "org_oof.npz")
             ref = pd.Series(np.arange(len(z["rows"])), index=z["rows"])[S["targets"]].to_numpy()
             assert np.allclose(probs["org-free chain + k"][0], z["proba__org-free_chain"][ref], atol=1e-5)
+            assert np.allclose(probs[LR_METHOD][0], z["proba__LR_chain"][ref], atol=1e-5)
         q = pos[S["query"]].to_numpy()
         ys.append(D.y[S["query"]])
         orgs.append(D.org[S["query"]])
@@ -465,11 +502,11 @@ def org_main(seed=0):
             noshare[k].append(~shares_alert_with(D, S["query"], S["support"][k]))
             for m in LG:
                 p_tp[m][k].append(probs[m][k][q, TP])
-            for m in METHODS:
+            for m in methods:
                 pooled[m][k].append(preds[m][k][q])
             # k-specific curve: same predictions (the support is the earliest k of every org of the fold)
             qq = pos[S["kspec"][k]["query"]].to_numpy()
-            for m in METHODS:
+            for m in methods:
                 kspec[m][k]["y"].append(D.y[S["kspec"][k]["query"]])
                 kspec[m][k]["p"].append(preds[m][k][qq])
                 kspec[m][k]["o"].append(D.org[S["kspec"][k]["query"]])
@@ -481,7 +518,7 @@ def org_main(seed=0):
     out = {"setting": f"org folds seed {seed}", "k": ks, "min_query": MIN_QUERY, "folds": folds,
            "n_query": int(len(y)), "orgs": int(len(np.unique(org))), "methods": {}, "methods_no_alert_sharing": {},
            "pairs": {}, "closing": {}, "closing_no_alert_sharing": {}, "k_specific": {}}
-    for m in METHODS:
+    for m in methods:
         out["methods"][m] = {str(k): scores(y, np.concatenate(pooled[m][k]), org) for k in ks}
         out["methods_no_alert_sharing"][m] = {}
         for k in ks:
@@ -497,7 +534,7 @@ def org_main(seed=0):
         for a, b in [("lgbm + k", "org-free chain + k"), ("lgbm + k", "own lookup"), ("lgbm + k", "support majority"),
                      ("org-free chain + k", "own lookup"), ("lgbm episodic + k", "lgbm + k"),
                      ("lgbm episodic + k", "org-free chain + k"), ("lgbm episodic + k", "own lookup"),
-                     ("lgbm episodic + org", "lgbm episodic + k"), ("lgbm episodic + org", "org-free chain + k")]:
+                     ("lgbm episodic + org", "lgbm episodic + k"), ("lgbm episodic + org", "org-free chain + k")] + LR_PAIRS:
             d = paired_bootstrap(y, np.concatenate(pooled[a][k]), np.concatenate(pooled[b][k]), clusters=org, n_boot=N_BOOT)
             out["pairs"][str(k)][f"{a} - {b}"] = [round(d["estimate"], 4), round(d["ci_low"], 4), round(d["ci_high"], 4)]
         ns = np.concatenate(noshare[k])
@@ -513,9 +550,10 @@ def org_main(seed=0):
                         **{f"ptp_{ {'lgbm + k': 'plain', 'lgbm episodic + k': 'episodic', 'lgbm episodic + org': 'episodic_org'}[m]}_k{k}": np.concatenate(p_tp[m][k])
                            for m in LG for k in ks},
                         **{f"noshare_k{k}": np.concatenate(noshare[k]) for k in ks})
-    (RESULTS_DIR / f"few_labels_org{'' if seed == 0 else f'_s{seed}'}.json").write_text(
-        json.dumps(out, indent=1, default=float), encoding="utf-8")
-    for m in METHODS:
+    path = RESULTS_DIR / f"few_labels_org{'' if seed == 0 else f'_s{seed}'}.json"
+    same_as_committed(path, out)
+    path.write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
+    for m in methods:
         print(m, [out["methods"][m][str(k)]["macro_f1"] for k in ks])
     print("done", out["seconds"], "s")
 
@@ -623,8 +661,12 @@ def certify_lofo_dev(seed=0):
         print(key, r["closed_share"], r.get("realized_risk"), r.get("org_ci"), r["folds_certified"])
 
 
-def test_column(seed=0):
-    """The organization-protocol TEST column (run once, after docs/stage4_f3_preregistration.md is committed):
+def test_column(seed=0, lr=False):
+    """lr=True: the post-hoc secondary of docs/stage4_comparator_design.md section 9.2 (LR chain + k on the same test
+    queries from the cached test predictions; every registered number must be reproduced; written to
+    few_labels_org_test_lr.json, the registered file is not rewritten).
+
+    The organization-protocol TEST column (run once, after docs/stage4_f3_preregistration.md is committed):
     official-test incidents of the organizations held out in each fold_org fold, with the same support (the org's
     earliest k TRAIN incidents) and the same pool and models as the development run; query = test incidents of the
     development fixed-set organizations starting after the day of their 25th support incident. Plus the test
@@ -643,7 +685,8 @@ def test_column(seed=0):
     dev_fold = dev_fold_of(D, z)
     dev_org = codes(z["org"])
     LG = ["lgbm + k", "lgbm episodic + k", "lgbm episodic + org"]
-    pooled = {m: {k: [] for k in ks} for m in METHODS}
+    methods = METHODS + ([LR_METHOD] if lr else [])
+    pooled = {m: {k: [] for k in ks} for m in methods}
     ptp = {m: {k: [] for k in ks} for m in LG}
     ys, orgs, noshare, certs = [], [], {k: [] for k in ks}, []
     never_pred = None
@@ -658,7 +701,7 @@ def test_column(seed=0):
         targets = np.concatenate([S["query"], rows_t] + ([never] if f == 0 else []))
         T = {**S, "name": f"testcol fold {f}", "targets": targets}
         lv, prior, within = orgfree_levels(D, S)
-        preds, probs = run_setting(D, T, ks, lv, prior, within)
+        preds, probs = run_setting(D, T, ks, lv, prior, within, lr=lr)
         pos = pd.Series(np.arange(len(targets)), index=targets)
         # the refit models must reproduce the development predictions on the fold's development queries
         qd = pos[S["query"]].to_numpy()
@@ -668,13 +711,13 @@ def test_column(seed=0):
         q = pos[q_t].to_numpy()
         if f == 0:
             qn = pos[never].to_numpy()
-            never_pred = {m: preds[m][0][qn] for m in METHODS}
+            never_pred = {m: preds[m][0][qn] for m in methods}
             never_ptp = probs["lgbm + k"][0][qn, TP]
         ys.append(D.y[q_t])
         orgs.append(D.org[q_t])
         for k in ks:
             noshare[k].append(~shares_alert_with(D, q_t, S["support"][k]))
-            for m in METHODS:
+            for m in methods:
                 pooled[m][k].append(preds[m][k][q])
             for m in LG:
                 ptp[m][k].append(probs[m][k][q, TP])
@@ -686,14 +729,17 @@ def test_column(seed=0):
     out = {"setting": f"org folds seed {seed}, official TEST column", "n_query": int(len(y)),
            "orgs": int(len(np.unique(org))), "methods": {}, "methods_no_alert_sharing": {}, "pairs": {},
            "closing_frozen": {}, "closing_certified": {}}
-    for m in METHODS:
+    if lr:
+        out["note"] = ("POST HOC secondary (docs/stage4_comparator_design.md section 9.2): LR chain + k added on the "
+                       "registered test queries; rule and alpha from development, nothing selected on this file")
+    for m in methods:
         out["methods"][m] = {str(k): scores(y, np.concatenate(pooled[m][k]), org) for k in ks}
         out["methods_no_alert_sharing"][m] = {
             str(k): scores(y[np.concatenate(noshare[k])], np.concatenate(pooled[m][k])[np.concatenate(noshare[k])],
                            org[np.concatenate(noshare[k])]) for k in ks}
     for k in ks:
         out["pairs"][str(k)] = {}
-        for a, b in REGISTERED_PAIRS:
+        for a, b in REGISTERED_PAIRS + (LR_PAIRS if lr else []):
             d = paired_bootstrap(y, np.concatenate(pooled[a][k]), np.concatenate(pooled[b][k]), clusters=org, n_boot=N_BOOT)
             out["pairs"][str(k)][f"{a} - {b}"] = [round(d["estimate"], 4), round(d["ci_low"], 4), round(d["ci_high"], 4)]
         out["closing_frozen"][str(k)] = {m: closing(np.concatenate(ptp[m][k]), y, org, th) for m in LG}
@@ -705,11 +751,15 @@ def test_column(seed=0):
     out["never_seen_orgs"] = {"n": int(len(never)), "orgs": int(len(np.unique(D.org[never]))),
                               "grades": {CLASSES[c]: int((yn == c).sum()) for c in range(3)},
                               "k0": {m: {"macro_f1": round(macro_f1(yn, never_pred[m]), 4),
-                                         "accuracy": round(float((yn == never_pred[m]).mean()), 4)} for m in METHODS},
+                                         "accuracy": round(float((yn == never_pred[m]).mean()), 4)} for m in methods},
                               "closing_frozen_k0": closing(never_ptp, yn, D.org[never], th)}
     out["seconds"] = round(time.time() - start, 1)
-    (RESULTS_DIR / "few_labels_org_test.json").write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
-    for m in METHODS:
+    path = RESULTS_DIR / "few_labels_org_test.json"
+    if lr:
+        same_as_committed(path, out)
+        path = RESULTS_DIR / "few_labels_org_test_lr.json"
+    path.write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
+    for m in methods:
         print(m, [out["methods"][m][str(k)]["macro_f1"] for k in ks])
     print("done", out["seconds"], "s")
 
@@ -728,6 +778,8 @@ if __name__ == "__main__":
         certify_lofo_dev()
     elif cmd == ["test_column"]:
         test_column()
+    elif cmd == ["test_column_lr"]:
+        test_column(lr=True)
     elif cmd[:1] == ["certify_org"]:
         certify_org(int(cmd[1]) if len(cmd) > 1 else 0)
     elif cmd[:1] == ["org"]:

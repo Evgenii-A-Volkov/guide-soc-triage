@@ -24,14 +24,14 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import roc_auc_score
 
-from src.baselines import ALPHAS, K, codes, level_counts, smooth
+from src.baselines import ALPHAS, K, codes, level_counts
 from src.config import PROCESSED_DIR, RESULTS_DIR
 from src.entity_lookup import counted_levels
 from src.memory import FAMILIES, build_links, incident_index
 from src.memory_sets import load_inc, org_fold_column
 from src.metrics import log_loss, macro_f1, paired_bootstrap
 from src.models import load_common
-from src.org_protocol import XORG_CHAIN, chain, lofo_weights
+from src.org_protocol import chain, lofo_weights, lr_chain  # noqa: F401 (lr_chain re-exported for tests)
 
 TP = 2
 SEEDS = [0, 1, 2]
@@ -39,17 +39,6 @@ X_SENS = [10, 100]
 NAMED_ORGS = [62, 121, 243]
 N_BOOT = 1000
 TIE_MARGIN = 0.005
-
-
-def lr_chain(lv, prior, alpha, order=XORG_CHAIN):
-    """Likelihood-ratio chain: p proportional to p_detset * prod over levels of (p_L / pi), each p_L shrunk toward pi."""
-    logp = np.log(smooth(lv["sig"], prior, alpha))
-    lpi = np.log(prior)
-    for name in order:
-        logp += np.log(smooth(lv[name], prior, alpha)) - lpi
-    logp -= logp.max(axis=1, keepdims=True)
-    p = np.exp(logp)
-    return p / p.sum(axis=1, keepdims=True)
 
 
 def fold_prior(y, proper, fold):

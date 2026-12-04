@@ -24,6 +24,8 @@ Usage (from the repository root, after python -m src.org_protocol):
     python -m src.lifecycle c_devcheck_thin  # the same on development streams thinned to the test volume (expectations)
     python -m src.lifecycle c_smoke        # the test path with synthetic labels (no test label read)
     python -m src.lifecycle test_run       # the registered run on the official TEST streams, run once
+    python -m src.lifecycle lr             # sensitivity: LR chain + k as the score, iteration-1 headline (results/lifecycle_lr.json)
+    python -m src.lifecycle c_devcheck_lr  # sensitivity: the registered configuration on development streams with that score
 
 Setting (see the design note): organization folds (fold_org seed 0) as in src.few_labels; the organizations of a fold
 are new customers, memory of other customers = the other folds' train-proper incidents (the org-free chain levels of
@@ -173,11 +175,13 @@ def within_counts(F, visible, targets):
     return out
 
 
-def chain_scores(F, wl, targets):
-    """(len(targets), 3) probabilities: org-free chain x organization grade mix, then the within-org levels."""
-    from src.few_labels import ALPHA_ORGFREE, ALPHA_WITHIN, WITHIN_CHAIN
-    from src.org_protocol import chain
-    p = chain({k: v[targets] for k, v in F.lv.items()}, F.prior, ALPHA_ORGFREE)
+def chain_scores(F, wl, targets, lr=False):
+    """(len(targets), 3) probabilities: org-free chain x organization grade mix, then the within-org levels.
+    lr: the org-free part is the likelihood-ratio chain (sensitivity arm, docs/stage4_comparator_design.md 9.3)."""
+    from src.few_labels import ALPHA_LR, ALPHA_ORGFREE, ALPHA_WITHIN, WITHIN_CHAIN
+    from src.org_protocol import chain, lr_chain
+    lvt = {k: v[targets] for k, v in F.lv.items()}
+    p = lr_chain(lvt, F.prior, ALPHA_LR) if lr else chain(lvt, F.prior, ALPHA_ORGFREE)
     h = smooth(wl["org"], F.prior, ALPHA_WITHIN)
     p = p * h / F.prior
     p /= p.sum(axis=1, keepdims=True)
@@ -325,13 +329,14 @@ def exact_ok(k, n, alpha, level):
 
 
 def simulate(F, p_open, grid, alpha, rule, eps, loop, seed, c=0.9, lam_global=None, off_bets=None, seq="fixed", scope_m=0, suspend=None,
-             scope_dynamic=False):
+             scope_dynamic=False, lr=False):
     """One policy on one fold. rule: betting / peeking / bonferroni / fixed / global. Returns per-row closed and audit
     flags, the TP scores used, and per-organization records.
     scope_dynamic (stage 4 F4b, docs/stage4_f4_design.md section 7; off by default, so every earlier run is unchanged):
     an (org, detector set) is closable if it had >= 1 graded label before switch-on (the frozen m = 1 rule) OR >= scope_m
     graded labels over the whole stream (incidents left to analysts; closed incidents never count). The result then
-    also carries per-row flags: closed on a set seen before switch-on, and the admissions after switch-on."""
+    also carries per-row flags: closed on a set seen before switch-on, and the admissions after switch-on.
+    lr: closed-loop re-scoring with the likelihood-ratio chain (p_open must then be the open_lr scores)."""
     rng = np.random.default_rng(seed)
     n = len(F.rows)
     org = codes(F.org)
@@ -379,7 +384,7 @@ def simulate(F, p_open, grid, alpha, rule, eps, loop, seed, c=0.9, lam_global=No
             aff = np.unique(org[hidden])
             t = today[np.isin(org[today], aff)]
             if len(t):
-                p_used[t] = chain_scores(F, within_counts(F, ~hidden, t), t)
+                p_used[t] = chain_scores(F, within_counts(F, ~hidden, t), t, lr=lr)
         on = status[org[today]] == 1
         c_today = on & (p_used[today, TP] <= lam_on[org[today]])
         if suspend and c_today.any():
@@ -1716,12 +1721,16 @@ def paired_missed(t1, t2, exclude=()):
         [round(float(x), 4) for x in np.percentile(d, [2.5, 97.5])]
 
 
-def c_main(mode="test"):
+def c_main(mode="test", lr=False):
     """The registered test run (docs/stage4_lifecycle_test_preregistration.md), run once (mode "test"). Other modes read
     no test label: "test_smoke" runs the test path with every test label replaced by a draw from the development class
     shares (shapes and guards only); "train" / "train_thin" run the same code on the development streams. In mode
-    "test" nothing is printed before the result file is written."""
+    "test" nothing is printed before the result file is written.
+    lr (mode "train" only): the sensitivity arm of docs/stage4_comparator_design.md 9.3 - the likelihood-ratio chain
+    as the score's org-free part (open_lr thresholds, closed-loop re-scoring with the same rule), primary pool, the
+    three betting runs; written to lifecycle_c_devcheck_lr.json."""
     import types
+    assert not lr or mode == "train"
     t0 = time.time()
     from src.few_labels import Data
     head, dirty = git_state()
@@ -1742,7 +1751,7 @@ def c_main(mode="test"):
         q[rest] = 0.999 * sh[rest] / sh[rest].sum()
         D.y[is_test] = np.random.default_rng(11).choice(3, size=int(is_test.sum()), p=q)
     folds_dev = [types.SimpleNamespace(f=k) for k in range(5)]
-    opn_dev = {F.f: np.load(OUT_DIR / f"open_fold{F.f}.npz") for F in folds_dev}
+    opn_dev = {F.f: np.load(OUT_DIR / f"{'open_lr' if lr else 'open'}_fold{F.f}.npz") for F in folds_dev}
     out = {"prereg": "docs/stage4_lifecycle_test_preregistration.md", "mode": mode, "git_head": head,
            "tracked_files_modified": dirty, "known_dev_events": KNOWN_DEV_EVENTS, "alpha": {}, "arms": {}, "grids": {}}
     det = json.loads((RESULTS_DIR / "lifecycle_detector.json").read_text(encoding="utf-8"))["alpha"]
@@ -1752,12 +1761,12 @@ def c_main(mode="test"):
     for a in ALPHAS:
         g, gl = fold_grids(folds_dev, opn_dev, a)
         out["grids"][str(a)] = {"grids": {str(k): v for k, v in g.items()}, "global": {str(k): v for k, v in gl.items()}}
-    for arm, pp in [("primary pool", False), ("past-only pool", True)]:
+    for arm, pp in [("primary pool", False)] + ([] if lr else [("past-only pool", True)]):
         folds = test_folds(D, pp, mode)
         opn = {}
         for F in folds:
             allpos = np.arange(len(F.rows))
-            opn[F.f] = chain_scores(F, within_counts(F, np.ones(len(F.rows), bool), allpos), allpos).astype(float)
+            opn[F.f] = chain_scores(F, within_counts(F, np.ones(len(F.rows), bool), allpos), allpos, lr=lr).astype(float)
         R = Rows(folds)
         out["arms"][arm] = {"incidents": int(len(R.df)), "orgs": int(R.df["org"].nunique()),
                             "orgs_ge_300": int((R.size >= BIG).sum())}
@@ -1768,7 +1777,7 @@ def c_main(mode="test"):
             runs = {"betting open eps0": dict(rule="betting", eps=0.0, loop="open", off_bets=None, scope_m=0),
                     "betting closed eps0 m0 (iteration 1)": dict(rule="betting", eps=0.0, loop="closed", off_bets=None, scope_m=0),
                     "betting closed eps5 m1 law (selected)": dict(rule="betting", eps=0.05, loop="closed", off_bets=lg, scope_m=1)}
-            if arm == "primary pool":
+            if arm == "primary pool" and not lr:
                 runs.update({"global open": dict(rule="global", eps=0.0, loop="open", off_bets=None, scope_m=0),
                              "global closed": dict(rule="global", eps=0.0, loop="closed", off_bets=None, scope_m=0),
                              "peeking open": dict(rule="peeking", eps=0.0, loop="open", off_bets=None, scope_m=0),
@@ -1778,7 +1787,7 @@ def c_main(mode="test"):
             store = {}
             for name, kw in runs.items():
                 res = [simulate(F, opn[F.f], grids[F.f], a, kw["rule"], kw["eps"], kw["loop"], 0, c, glob[F.f],
-                                off_bets=kw["off_bets"], scope_m=kw["scope_m"]) for F in folds]
+                                off_bets=kw["off_bets"], scope_m=kw["scope_m"], lr=lr) for F in folds]
                 run = {k: np.concatenate([v[k] for v in res]) for k in ["closed", "audited", "p"]}
                 recs = pd.concat([v["orgs"].assign(fold=F.f) for F, v in zip(folds, res)])
                 t = org_table(R, run, recs, kw["eps"])
@@ -1822,9 +1831,108 @@ def c_main(mode="test"):
                 "all": paired_missed(t1, t2), "without known dev events": paired_missed(t1, t2, KNOWN_DEV_EVENTS),
                 "without known dev events and dev burst orgs": paired_missed(t1, t2, KNOWN_DEV_EVENTS + dev_burst[a])}
     out["seconds"] = round(time.time() - t0, 1)
-    (RESULTS_DIR / C_MODES[mode]).write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
-    pd.concat(org_tabs).to_csv(RESULTS_DIR / C_MODES[mode].replace(".json", "_orgs.csv.gz"), index=False)
-    print("done", mode, out["seconds"], "s, written", C_MODES[mode])
+    name = C_MODES[mode].replace(".json", "_lr.json") if lr else C_MODES[mode]
+    if lr:
+        out["note"] = "sensitivity arm, docs/stage4_comparator_design.md section 9.3: LR chain + k score"
+    (RESULTS_DIR / name).write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
+    pd.concat(org_tabs).to_csv(RESULTS_DIR / name.replace(".json", "_orgs.csv.gz"), index=False)
+    print("done", mode, out["seconds"], "s, written", name)
+
+
+def lr_main():
+    """Sensitivity arm of docs/stage4_comparator_design.md section 9.3, run (i): the iteration-1 headline (betting,
+    open loop, eps 0, seed 0, both alphas) with "LR chain + k" as the score; the frozen score's files are untouched.
+    Writes data/processed/lifecycle/open_lr_fold*.npz, runs/*_lr.*, results/lifecycle_lr.json."""
+    import hashlib
+    from sklearn.metrics import roc_auc_score
+    t0 = time.time()
+    RUN_DIR.mkdir(parents=True, exist_ok=True)
+    D, folds = load_folds()
+
+    def digest():
+        return {F.f: hashlib.sha256((OUT_DIR / f"open_fold{F.f}.npz").read_bytes()).hexdigest() for F in folds}
+    before = digest()
+    z = np.load(PROCESSED_DIR / "lookups" / "org_oof.npz")
+    zpos = pd.Series(np.arange(len(z["rows"])), index=z["rows"])
+    for F in folds:
+        allpos = np.arange(len(F.rows))
+        # no own label visible: the organization factor and the within levels leave p unchanged, so the score is the
+        # likelihood-ratio chain of src.org_protocol on the same rows (same pool = the other folds)
+        p0 = chain_scores(F, within_counts(F, np.zeros(len(F.rows), bool), allpos), allpos, lr=True)
+        assert np.allclose(p0, z["proba__LR_chain"][zpos[F.rows].to_numpy()], atol=1e-5), F.f
+        path = OUT_DIR / f"open_lr_fold{F.f}.npz"
+        if not path.exists():
+            p = chain_scores(F, within_counts(F, np.ones(len(F.rows), bool), allpos), allpos, lr=True)
+            np.savez_compressed(path, rows=F.rows, p=p.astype(np.float32), y=F.y, org=F.org)
+        print(f"fold {F.f} open_lr ready {time.time() - t0:.0f} s", flush=True)
+    opn = {F.f: np.load(OUT_DIR / f"open_lr_fold{F.f}.npz") for F in folds}
+    opn0 = {F.f: np.load(OUT_DIR / f"open_fold{F.f}.npz") for F in folds}
+    R = Rows(folds)
+    out = {"design": "docs/stage4_comparator_design.md section 9.3, run (i)", "alpha": {}}
+    # ranking of the open-loop p_TP: pooled and within organizations (>= 50 incidents, >= 5 TP and non-TP)
+    p_lr = np.concatenate([opn[F.f]["p"][:, TP] for F in folds]).astype(float)
+    p_fr = np.concatenate([opn0[F.f]["p"][:, TP] for F in folds]).astype(float)
+    t = R.df["tp"].to_numpy()
+    org = R.df["org"].to_numpy()
+    per = []
+    for o, idx in pd.Series(np.arange(len(org))).groupby(org):
+        i = idx.to_numpy()
+        if len(i) >= 50 and 5 <= t[i].sum() <= len(i) - 5:
+            per.append((roc_auc_score(t[i], p_lr[i]), roc_auc_score(t[i], p_fr[i])))
+    per = np.array(per)
+    d = per[:, 0] - per[:, 1]
+    rng = np.random.default_rng(0)
+    w = rng.poisson(1.0, size=(N_BOOT, len(d)))
+    bd = (w @ d) / np.maximum(w.sum(1), 1)
+    out["tp_auc"] = {"pooled_lr": round(float(roc_auc_score(t, p_lr)), 4),
+                     "pooled_frozen": round(float(roc_auc_score(t, p_fr)), 4),
+                     "within_org_lr": round(float(per[:, 0].mean()), 4),
+                     "within_org_frozen": round(float(per[:, 1].mean()), 4), "orgs": int(len(per)),
+                     "within_org_lr_minus_frozen": [round(float(d.mean()), 4)]
+                     + [round(float(x), 4) for x in np.percentile(bd, [2.5, 97.5])]}
+    print(out["tp_auc"], flush=True)
+    for a in ALPHAS:
+        c = C_BET[a]
+        g, gl = fold_grids(folds, opn, a)
+        base = run_key(a, "betting", 0.0, "open", 0, c, "open")
+        key = base + "_lr"
+        if not (RUN_DIR / f"{key}.npz").exists():
+            res = [simulate(F, opn[F.f]["p"].astype(float), g[F.f], a, "betting", 0.0, "open", 0, c, gl[F.f], lr=True)
+                   for F in folds]
+            np.savez_compressed(RUN_DIR / f"{key}.npz", closed=np.concatenate([x["closed"] for x in res]),
+                                audited=np.concatenate([x["audited"] for x in res]),
+                                p=np.concatenate([x["p"] for x in res]))
+            pd.concat([x["orgs"].assign(fold=F.f) for F, x in zip(folds, res)]).to_parquet(RUN_DIR / f"{key}.parquet")
+        A = out["alpha"][str(a)] = {"grids_lr": {str(k): v for k, v in g.items()}}
+        sets = {}
+        for name, k in [("frozen", base), ("lr", key)]:
+            r, recs = load_run(k)
+            tab = org_table(R, r, recs, 0.0)
+            b = tab[tab["n"] >= BIG]
+            sets[name] = set(b.loc[b["on"], "org"])
+            s_ = band_summary(tab, a)[f"n {BIG}+"]
+            tpc = b["tpc"].to_numpy(float)
+            A[name] = {**{x: s_[x] for x in ["switched_on", "labels_to_on_median", "closed_share_after_on", "tp_closed",
+                                               "risk_pooled", "risk_org_ci", "orgs_sig_over_alpha"]},
+                       "orgs_over_alpha_holm": holm_over(b, a),
+                       "missed_per_1000": round(float(1000 * b["tp_hidden"].sum() / max(b["n"].sum(), 1)), 4),
+                       "worst_org": int(b["org"].to_numpy()[np.argmax(tpc)]) if tpc.sum() else None,
+                       "worst_org_share_of_closed_tps": round(float(tpc.max() / tpc.sum()), 4) if tpc.sum() else None}
+        u = sets["frozen"] | sets["lr"]
+        A["jaccard_switched_on"] = round(len(sets["frozen"] & sets["lr"]) / max(len(u), 1), 4)
+        if a == 0.01:   # text rule of section 9.3 (against C1: 119 switched on)
+            lr_ = A["lr"]
+            A["text_rule"] = {"jaccard_ge_0.9": A["jaccard_switched_on"] >= 0.9,
+                              "switched_on_within_10pct_of_119": abs(lr_["switched_on"] - 119) <= 11.9,
+                              "upper_bound_le_alpha": lr_["risk_org_ci"] is not None and lr_["risk_org_ci"][1] <= a,
+                              "worst_org_40_60pct": lr_["worst_org_share_of_closed_tps"] is not None
+                              and 0.4 <= lr_["worst_org_share_of_closed_tps"] <= 0.6}
+            A["text_rule"]["C1_holds_with_lr"] = all(A["text_rule"].values())
+        print(a, json.dumps(A), f"{time.time() - t0:.0f} s", flush=True)
+    assert digest() == before, "frozen open-loop scores changed"
+    out["seconds"] = round(time.time() - t0, 1)
+    (RESULTS_DIR / "lifecycle_lr.json").write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
+    print("done", out["seconds"], "s")
 
 if __name__ == "__main__":
     cmd = sys.argv[1:]
@@ -1862,6 +1970,10 @@ if __name__ == "__main__":
         trigger_main()
     elif cmd == ["c_devcheck"]:
         c_main("train")
+    elif cmd == ["lr"]:
+        lr_main()
+    elif cmd == ["c_devcheck_lr"]:
+        c_main("train", lr=True)
     elif cmd == ["c_devcheck_thin"]:
         c_main("train_thin")
     elif cmd == ["c_smoke"]:

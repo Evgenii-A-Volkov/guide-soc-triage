@@ -25,12 +25,17 @@ Org-free rules (no learning; grade counts of references in other folds, as in sr
                     -> cross-org account -> cross-org device, file, url, mail, cloud_app, registry (each level an
                     add-alpha estimate shrunk toward the previous one; entity counts averaged over the incident's
                     keys with a reference). The order follows that chain and was fixed before any org result.
-    alpha (both smoothed rules) by pooled out-of-fold macro-F1 over the grid of src.baselines; the log-loss choice
-    is recorded alongside.
+    LR chain        the likelihood-ratio chain of docs/stage4_comparator_design.md: the same counts combined as
+                    evidence relative to the reference grade mix, log p = log p_detset + sum over the levels of
+                    [log p_L - log pi], every level shrunk toward pi; the headline org-free comparator since
+                    src.comparator (results/comparator.json); its alpha and macro-F1 are asserted against that file
+    alpha (the three smoothed rules) by pooled out-of-fold macro-F1 over the grid of src.baselines; the log-loss
+    choice is recorded alongside.
 Decision rule: argmax, plus one row per probability method with class weights w = (1, w_FP, w_TP) (prediction =
 argmax of p * w) chosen on the other four folds for each held-out fold (leave-one-fold-out, honest): a new org brings
 its own class mix (fold TP share 0.155-0.257), and argmax macro-F1 is sensitive to it.
-Concentration: model - rule per fold; leave-one-org-out contribution of every org (pooled gap minus the gap without
+Concentration (model - org-free chain and model - LR chain; LR chain - org-free chain is a post-hoc readout of the
+comparator switch, with each rule's predicted class shares): model - rule per fold; leave-one-org-out contribution of every org (pooled gap minus the gap without
 the org, from confusion matrices; macro-F1 is not additive, so contributions do not sum to the gap); the gap without
 the k = 3 / 5 / 10 largest gainers AND losers (two-sided trim, the reading; one-sided trims for contrast) and without
 the top gainer's fold. Trims are chosen on the same data: robustness readings, not tests.
@@ -123,6 +128,18 @@ def chain(lv, prior, alpha, order=XORG_CHAIN):
     return p
 
 
+def lr_chain(lv, prior, alpha, order=XORG_CHAIN):
+    """Likelihood-ratio chain (docs/stage4_comparator_design.md): p proportional to p_detset * prod over levels of
+    (p_L / pi), each p_L shrunk toward the reference prior pi; a key with the population mix contributes nothing."""
+    logp = np.log(smooth(lv["sig"], prior, alpha))
+    lpi = np.log(prior)
+    for name in order:
+        logp += np.log(smooth(lv[name], prior, alpha)) - lpi
+    logp -= logp.max(axis=1, keepdims=True)
+    p = np.exp(logp)
+    return p / p.sum(axis=1, keepdims=True)
+
+
 def org_scores(y, pred, org):
     """Organization-averaged accuracy (all orgs) and macro-F1 (orgs with >= MIN_ORG incidents)."""
     df = pd.DataFrame({"o": org, "ok": y == pred})
@@ -160,6 +177,7 @@ def score(name, kind, y, pred, proba, fold, org):
            "log_loss": None if proba is None else round(log_loss(y, proba), 4),
            "tp_auc": None if proba is None else round(float(roc_auc_score(y == TP, proba[:, TP])), 4),
            "tp_auc_within_org": None if proba is None else within_org_auc(y, proba[:, TP], org),
+           "pred_share": {c: round(float((pred == k).mean()), 4) for k, c in enumerate(["BP", "FP", "TP"])},
            **org_scores(y, pred, org)}
     print(out, flush=True)
     return out
@@ -202,7 +220,8 @@ def main():
     pred.update({name: backoff({**lv, "org": lv["sig"]}, order, prior) for name, order in HARD.items()})
     proba, choices, alphas = {}, {}, {}
     for name, fn in [("smoothed detset", lambda a: smooth(lv["sig"], prior, a)),
-                     ("org-free chain", lambda a: chain(lv, prior, a))]:
+                     ("org-free chain", lambda a: chain(lv, prior, a)),
+                     ("LR chain", lambda a: lr_chain(lv, prior, a))]:
         ch = {}
         for a in ALPHAS:
             p = fn(a)[proper]
@@ -216,7 +235,16 @@ def main():
     ll_name = "org-free chain (alpha by log-loss)"
     proba[ll_name] = chain(lv, prior, alphas["org-free chain by log-loss"])
     pred[ll_name] = proba[ll_name].argmax(1)
+    lr_ll = "LR chain (alpha by log-loss)"
+    proba[lr_ll] = lr_chain(lv, prior, alphas["LR chain by log-loss"])
+    pred[lr_ll] = proba[lr_ll].argmax(1)
     print("alpha:", choices, alphas, flush=True)
+    # the likelihood-ratio chain must be the one src.comparator selected (same alpha, same macro-F1)
+    comp_path = RESULTS_DIR / "comparator.json"
+    if comp_path.exists():
+        comp = json.loads(comp_path.read_text(encoding="utf-8"))["draws"][str(seed)]
+        assert alphas["LR chain"] == comp["lr_alpha"] and alphas["LR chain by log-loss"] == comp["lr_alpha_log_loss"]
+        assert round(macro_f1(yp, pred["LR chain"][proper]), 4) == comp["rows"]["LR chain"]["macro_f1"]
     np.savez_compressed(PROCESSED_DIR / "lookups" / f"{protocol}_oof.npz", rows=np.flatnonzero(proper),
                         **{f"pred__{k.replace(' ', '_')}": v[proper].astype(np.int8) for k, v in pred.items()},
                         **{f"proba__{k.replace(' ', '_')}": v[proper].astype(np.float32) for k, v in proba.items()})
@@ -256,15 +284,16 @@ def main():
                       "ci_org": [round(d["ci_low"], 4), round(d["ci_high"], 4)]})
         print(pairs[-1], flush=True)
 
-    best_rule = max(["smoothed detset", "org-free chain", "xorg entity", "detset lookup"],
+    best_rule = max(["smoothed detset", "org-free chain", "xorg entity", "detset lookup", "LR chain"],
                     key=lambda r: macro_f1(yp, pred[r][proper]))
-    for rule in ["detset lookup", "org-free chain", "xorg entity"]:          # fixed set: comparable over seeds
+    for rule in ["detset lookup", "org-free chain", "xorg entity", "LR chain"]:   # fixed set: comparable over seeds
         for name, pr in models.items():
             pair(name, pr.argmax(1), rule, pred[rule][proper])
     for a, b in [("lgbm base+memory", "lgbm base"), ("lgbm base+memory", "lgbm memory"),
                  ("lgbm memory", "lgbm keys")]:
         if a in models and b in models:
             pair(a, models[a].argmax(1), b, models[b].argmax(1))
+    pair("LR chain", pred["LR chain"][proper], "org-free chain", pred["org-free chain"][proper])
     # cost of being new: official OOF minus org OOF on the same incidents
     for off, new in [("lookup (official OOF)", "detset lookup"), ("smoothed c+e (official OOF)", "org-free chain"),
                      ("lgbm base+memory (official OOF)", "lgbm base+memory")]:
@@ -274,21 +303,22 @@ def main():
     # ---- concentration of the model - rule gap
     org_id = sp["OrgId"].to_numpy()[proper]
     concentration = []
-    rule_p = pred["org-free chain"][proper]
     def org_info(o, contrib):
         return {"OrgId": int(org_id[org == o][0]), "n": int((org == o).sum()), "fold": int(fp[org == o][0]),
                 "share_TP": round(float((yp[org == o] == TP).mean()), 3),
                 "share_FP": round(float((yp[org == o] == 1).mean()), 3), "contribution": round(float(contrib[o]), 4)}
 
-    for name in ["lgbm memory", "lgbm base+memory", "lgbm base"]:
-        if name not in models:
-            continue
-        a = models[name].argmax(1)
+    # model - each org-free chain, and (post hoc, the cause of the comparator switch) LR chain - current chain
+    gaps = [(name, models[name].argmax(1), rule) for rule in ["org-free chain", "LR chain"]
+            for name in ["lgbm memory", "lgbm base+memory", "lgbm base"] if name in models]
+    gaps.append(("LR chain", pred["LR chain"][proper], "org-free chain"))
+    for name, a, rule in gaps:
+        rule_p = pred[rule][proper]
         gap = macro_f1(yp, a) - macro_f1(yp, rule_p)
         # leave-one-org-out contributions; macro-F1 is not additive, so they do not sum to the gap
         contrib = gap - (without_each_org(yp, a, org) - without_each_org(yp, rule_p, org))
         order = np.argsort(-contrib)
-        c = {"a": name, "b": "org-free chain", "gap": round(gap, 4),
+        c = {"a": name, "b": rule, "gap": round(gap, 4),
              "contrib_sum_pos": round(float(contrib[contrib > 0].sum()), 4),
              "contrib_sum_neg": round(float(contrib[contrib < 0].sum()), 4),
              "per_fold": [round(macro_f1(yp[fp == k], a[fp == k]) - macro_f1(yp[fp == k], rule_p[fp == k]), 4)
@@ -318,15 +348,21 @@ def main():
                   fp, org)
         r["weights_fp_tp_per_fold"] = chosen
         rows.append(r)
-    for name in models:
-        pair(f"{name} (LOFO class weights)", weighted[name], "org-free chain (LOFO class weights)",
-             weighted["org-free chain"])
+    for rule in ["org-free chain", "LR chain"]:
+        for name in models:
+            pair(f"{name} (LOFO class weights)", weighted[name], f"{rule} (LOFO class weights)", weighted[rule])
+    pair("LR chain (LOFO class weights)", weighted["LR chain"], "org-free chain (LOFO class weights)",
+         weighted["org-free chain"])
 
-    # ---- TP-vs-rest AUC differences (org CI)
+    # ---- TP-vs-rest AUC differences (org CI); the LR chain ranks at its log-loss alpha (as the current chain's row)
     auc_pairs = []
     for a, b in [("lgbm base+memory", "lgbm base"), ("lgbm base+memory", "lgbm memory"),
                  ("lgbm memory", "org-free chain"), ("lgbm base+memory", "org-free chain"),
-                 ("lgbm base", "org-free chain")]:
+                 ("lgbm base", "org-free chain"),
+                 ("lgbm memory", "LR chain (alpha by log-loss)"), ("lgbm base+memory", "LR chain (alpha by log-loss)"),
+                 ("lgbm base", "LR chain (alpha by log-loss)"),
+                 ("LR chain (alpha by log-loss)", "org-free chain (alpha by log-loss)"),
+                 ("LR chain", "org-free chain")]:
         if a in probas and b in probas:
             dd, ci = auc_diff(yp, probas[a][:, TP], probas[b][:, TP], org)
             auc_pairs.append({"a": a, "b": b, "tp_auc_diff": dd, "ci_org": ci})
@@ -398,8 +434,9 @@ def summary():
         out["tp_auc_pairs"][f"{p0['a']} - {p0['b']}"] = {**agg([p["tp_auc_diff"] for p in ps]),
                                                          "ci_org_per_seed": [p["ci_org"] for p in ps]}
     for c0 in first["concentration"]:
-        cs = [find(res["concentration"], a=c0["a"]) for res in runs.values()]
-        out["concentration"][c0["a"]] = {**{k: [c[k] for c in cs] for k in c0 if k == "gap" or
+        cs = [find(res["concentration"], a=c0["a"], b=c0["b"]) for res in runs.values()]
+        key = c0["a"] if c0["b"] == "org-free chain" else f"{c0['a']} - {c0['b']}"
+        out["concentration"][key] = {**{k: [c[k] for c in cs] for k in c0 if k == "gap" or
                                             k.startswith(("without", "contrib_sum"))},
                                          "top3_gainers": [[o["OrgId"] for o in c["top_gainers"][:3]] for c in cs],
                                          "top3_losers": [[o["OrgId"] for o in c["top_losers"][:3]] for c in cs],
