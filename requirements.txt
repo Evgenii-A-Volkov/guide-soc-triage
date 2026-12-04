@@ -7,6 +7,7 @@ pandas==3.0.5
 numpy==2.5.2
 # Modeling and statistics
 scikit-learn==1.9.0
+joblib==1.5.3
 scipy==1.18.1
 lightgbm==4.7.0
 catboost==1.2.10

@@ -113,3 +113,101 @@ src/attack_coverage.py (`python -m src.attack_coverage`), results/attack_coverag
 synthetic table, run_all step after the lifecycle steps, README step 28. Links are computed only from the evaluated
 query sets (missed TPs, placebo samples, R0 samples), never over all pairs. Budget: the bounded addition (R1 + R2) half a
 day, the whole of (g) one day; on overrun, drop the 6 / 72 h windows before the placebo.
+
+## 7. Results (appended after the runs; earlier sections unchanged)
+
+Sections 1-6 above are unchanged. Main run (results/attack_coverage.json, `python -m src.attack_coverage` at 54515e5,
+clean tree, 750 s; all guards passed). Post hoc: results/attack_coverage_posthoc.json and
+results/attack_coverage_cause.json. Result wordings are copied verbatim from the project's research journal (hard line
+breaks removed).
+
+### G1-G4 (main run)
+
+G1:
+
+> "On the development streams, 66% of TP incidents [org-cluster 95% 59, 72] share a rare entity value within 24 h with
+> another TP incident outside their alert component, against 2.4% of non-TP incidents (seeded samples of 20,000 each;
+> ratio 27; 41 at 6 h, 20 at 72 h). Descriptive; not matched by organization."
+
+Note: G1's ratio sentence is superseded by P1 below (organization-mix reweighting).
+
+G2:
+
+> "Of the 2,254 TPs the registered stage-3 policy (alpha 1%) auto-closed on the official test, 157 (7.0%, 82
+> organizations) are linked to a handled TP (rare entity, +-24 h) outside their alert component, against 1.5% of a
+> seeded sample of 10,000 incidents it closed correctly; 110 of the 157 to a TP first seen before them. Another 211
+> share an alert chain and a rare entity value with a handled TP within 24 h. On the development streams, missed TPs of
+> the lifecycle policies have any TP neighbor outside their alert component far less often than TPs in general (20-38%
+> across the four runs vs 66%)."
+
+G3 (recorded as the content the wording must carry): counts + placebo at both alphas (dev 1% 10 / 175 vs 0.15%, 1 / 295
+vs 0.2%; test 1% 3 / 67 vs 0.09%, 0 / 107 vs 0.06%; dev 5% 144 / 1,129, 139 / 2,298; test 5% 82 / 410, 93 / 675; without
+the nine known orgs test 5% iteration 1 24 / 410 (5.9%), selected 17 / 181 (9.4%)); org 85 "not reached by the primary
+link (which excludes its alert chain)"; "iteration 1 left all 138 of its development TPs (55 on test) unhandled; it has
+no audits".
+
+G4 (recorded as the content the wording must carry): lead with counts (5%: dev 144 vs 139, test 82 vs 93: the selected
+monitor misses half as many, and the TPs it recovers are mostly unlinked); audited links impossible for iteration 1;
+direction holds without org 85; "a smaller, differently composed set of missed TPs", never "better covered".
+
+Expectations of section 4, scored after the main run (as recorded): X1 WRONG (handled TP sibling for 10.8% of R1 missed
+TPs, not >= 30%); X2 RIGHT (7.0%; 4.5% / 0%); X3 WRONG in 2 readouts (ties: dev 1% iteration 1 1 = 1 at 6 / 24 h; test
+1% iteration 1 0 = 0), rises elsewhere; X4 RIGHT in all four (dev 1% 5.7 vs 0.3%, dev 5% 12.8 vs 6.0%, test 1% 4.5 vs
+0%, test 5% 20.0 vs 13.8%) - small counts at 1%, partly audit luck (dev 1% 5 of 10 via audited j) and org 85 (dev 3 of
+10, test 2 of 3); X5 PARTLY (R1 7.0 vs 1.5% RIGHT; R2-test 1% selected 4.5 vs 0.09% RIGHT, iteration 1 0 vs 0.06%
+WRONG). Test X scores are not confirmations (post-hoc re-derivation).
+
+Recorded with G1-G4: the X scores were verified (X1 a lower bound; X3 weak by construction; X4 holds on shares, not
+counts at 5%); an organization-11 caveat is required at 5% (run record: org 11 carries 167 / 158 missed at 5%).
+
+### Post hoc: P1-P4
+
+Wording rule: "sibling" tiers are same component AND a shared rare value AND within w (never "a shared alert").
+
+P1:
+
+> "On the development streams, 66% of TP incidents [org-cluster 95% 59, 72] share a rare entity value within 24 h with
+> another TP incident outside their alert component, against 2.4% of non-TP incidents (ratio 27). Reweighting the non-TP
+> sample to the TP sample's organization mix (the 739 organizations present in both samples; 16,769 of the 20,000 TP
+> samples) gives 68.0% vs 13.5%, ratio about 5 (6.4 at 6 h, 3.9 at 72 h; no interval computed). Organization mix and the
+> within-organization contrast each account for a factor of about 5 of the raw 27. Post hoc, descriptive."
+
+P2:
+
+> "On the official test, 12.3% of the 2,254 TPs the registered stage-3 policy (alpha 1%) auto-closed share a rare entity
+> value within 24 h with another TP outside their alert component, against 62.2% of the TPs it left to analysts (seeded
+> sample of 10,000 of 60,286). The pattern is the same at alpha 0.5% (10.1% vs 61.5%) and 0.1% (6.7% vs 59.8%; 164
+> closed). Sharing a rare entity value within 24 h with a TP inside the same alert component is closer (29% vs 37%).
+> Most of the TPs the policy closes have no such cross-alert link to another TP. The two groups were not matched by
+> organization (on the development streams, organization mix moves this link about fivefold), and why the policy closes
+> these TPs was not examined. Post hoc, descriptive."
+
+P3:
+
+> "Organization 85's 138 development TPs fall into 32 alert components, the largest holding 82 (59%). Within 24 h, 21
+> share a rare entity value with a TP outside their own alert component and 74 with a TP inside it. Most of its links
+> run inside its alert chains, which the primary link excludes by design."
+
+P4:
+
+> "16.1% of the stage-3 missed TPs at alpha 1% (363 of 2,254) have a TP an analyst handled somewhere in their alert
+> component (no entity or window condition; 15.0% at 0.5%, 29.3% of 164 at 0.1%); X1 (>= 30%) stays WRONG."
+
+### Post hoc: cause
+
+Code committed before the run (c64c428); results/attack_coverage_cause.json; all 62,540 labeled test TPs, stage-3 policy
+"ltt model blind", alpha 1%.
+
+> "Post hoc and descriptive, without intervals. The stage-3 policy closes the 2,254 lowest-scored of 62,540 test TPs.
+> The share of TPs with a cross-alert TP neighbor (same organization, shared rare entity value, +-24 h, outside the
+> alert component) rises with the model's P(TP): 15% in the lowest score decile, 26-57% in the next five, 94-100% in the
+> top three. Inside the lowest decile, the closed TPs have 12.3% and the 4,000 TPs left to analysts just above the
+> threshold about 16%. Against all TPs left to analysts (61.8%), part of the gap is organization mix. Inside the 531
+> organizations with both groups (1,958 of the closed TPs), the shares are 13.8% vs 32.0%, with the TPs left to analysts
+> reweighted to the closed TPs' organization mix. The ratio falls from 5.0x to 2.3x. Closed TPs also less often share a
+> rare entity value with a training-set TP of their organization (56% vs 89%, not organization-matched). Train and test
+> cover the same weeks, and this count includes the TP's own alert chain. So it measures the same recurrence as the
+> neighbor link, not the model's memory features. Among TPs with such a shared value, the organization-matched gap stays
+> about twofold (18.5% vs 37.4%). Among TPs without one, both groups are rarely linked (6.9% vs 8.8%). Reading: the TPs
+> auto-closing misses are mostly isolated ones, whose rare entities seldom recur among their organization's other TPs,
+> and the model's score tracks that recurrence. This does not show that recurrence causes the score or the misses."

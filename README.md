@@ -48,6 +48,13 @@ Download the archive from that page and unzip the three CSVs into `data/raw/`:
 
 All commands run from the repository root. Paths are relative to the repository, the random seed is fixed in `src/config.py`.
 
+Two exceptions to "one command reproduces everything": the `lr base+memory` row of `results/models_summary.csv`
+(logistic regression on every input, about 7 hours) is a manual run, `python -m src.models cv lr base+memory`, not a
+run_all step, so a fresh run_all leaves that row out; and `python -m src.lifecycle test_run` (the registered test run)
+is run once by hand. `auto_close test` and `few_labels test_column` are run_all steps: they recompute the registered
+runs deterministically, they are not new looks at the test. JSON outputs are written with Python's `json` module, so
+undefined values appear as the bare token `NaN` (read them with Python's `json`, or replace `NaN` by `null`).
+
 One command runs everything and writes the time of every step to `results/pipeline_times.json`:
 
 ```

@@ -276,3 +276,128 @@ trigger arm is registered. Post hoc, for the one organization with a precursor (
 z > 5 alarm cuts its missed TPs from 95 to 3 if the features were available within the day (L = 1), and not at all at
 next-day availability (L = 2), which is what GUIDE's first-24-hour summaries allow; at 5%, 1,129 -> 1,070 / 1,113. The pessimism of the switch-on forecast is split into the post-onboarding rate ramp (main) and the
 prior on r (secondary); the projection reported is law-conditional under a stationary rate.
+
+## 10. Results (appended after the runs; earlier sections unchanged)
+
+Sections 1-9 above are unchanged. Result wordings below are copied verbatim from the project's research journal (hard
+line breaks removed); where a wording was later corrected, a note says what corrected it. Iteration 1 results:
+results/lifecycle.json; iteration 2: results/lifecycle_law.json, _forecast.json, _forecast_split.json, _a2.json,
+_detector.json, _b.json; post-hoc failure analysis: results/lifecycle_posthoc.json.
+
+### Iteration 1
+
+Expectations of section 7, scored after the run (as recorded):
+
+- E1 RIGHT (34% in 15-50%; 74% > 50% at 5%; floor exact).
+- E2 PARTLY: betting and Bonferroni RIGHT; peeking >= 0.15 WRONG at 1% (7.0%: few looks with enough labels), RIGHT at 5%
+  (19.6%).
+- E3 RIGHT (0.144% <= 1%, upper 0.33 <= 1.5; global > betting on matched incidents, but only +0.009 pts at 1%).
+- E4 PARTLY: eps 1% switch-off 0 RIGHT; "eps 5% more" WRONG at 5% (0 vs 0), trivially at 1% (1 vs 0) - audit ceiling far
+  below 1.
+- E5 RIGHT for betting (closed share +0.1 pt, TP share +0.05 / +0.24 pt); global at 5% +3.0 pts (outside E5's scope,
+  reported).
+- E6: 1% RIGHT (betting fewer labels than Bonferroni in 89% of orgs where both switch on, median 705 vs 1,058; than
+  fixed-n 85%, 697 vs 895; never fewer than peeking); 5% WRONG vs fixed-n (fewer in 1.6%, 235 vs 229) and unclear vs
+  Bonferroni (32%, median diff 0): at 5% switch-on falls in the first days, day granularity dominates.
+
+Scoring amended when the results were checked: E5 -> PARTLY (global at 5% +3.0 pts WRONG; betting and global 1% RIGHT);
+E6 PARTLY; E4's "because" wrong for unsafe orgs (bet grid). Final: E1 RIGHT, E2 PARTLY, E3 RIGHT, E4 PARTLY, E5 PARTLY,
+E6 PARTLY.
+
+Result wording C1:
+
+> "Development data (train split only, 17-day window). With an anytime-valid betting test per organization (alpha 1%,
+> delta 0.1), 119 of the 350 organizations with at least 300 incidents (34%) switch auto-closing on: median day 8, after
+> a median of 614 graded incidents (IQR 447-877). No organization can switch on before 255 zero-TP would-be-closed
+> labels, so none of the 4,452 organizations under 100 incidents ever does; 120 of 5,232 overall. The organizations that
+> switch on are almost TP-free (median whole-window TP share 0.07%). After switch-on they close 96% of their incidents
+> (pooled), at a pooled TP share of 0.14% [org-cluster 95% 0.05, 0.33] - an oracle readout from analyst grades a
+> deployed SOC would not see. One organization closes 751 incidents at 14.6% TP and carries half of the closed TPs: its
+> TPs arrived after switch-on in detector sets it had already shown, and the two fixed-sample tests switched it on as
+> well. Without it the pooled share is 0.07%. 2 of 119 organizations are significantly above 1% (per-organization exact
+> bound, no multiplicity correction). The test guarantees only that an organization whose TP probability is at least 1%
+> at every step is switched on with probability at most 10%; it does not cover later changes."
+
+Cause next to C1: the certificate mostly rests on one detector set's stream (median 71%); "closed incidents of detector
+sets unseen before switch-on are 7% of closed at about 4x the TP share (0.50% vs 0.12%), still under alpha; the worst
+organization failed in detector sets it had already shown."
+
+Result wording C2 (recorded as the content the wording must carry, not as one finished sentence): denominators 140 of
+2,426 closing orgs (5.8%) vs 2 of 119 (1.7%); >= 300 band 24 / 322 vs 2 / 118; global = lambda_3 (pool share <= 0.5
+alpha) = betting's threshold in 100 / 119 -> isolates the per-org gate; global pooled 0.50% is within alpha (failure is
+per organization); matched +0.009 pts [0.001, 0.021]; 5% closed loop 5.5% [3.9, 7.8] (open 2.5%; 5% = mechanics level);
+peeking inflates only at 5% (19.6% vs 5.1%), at 1% 7.0% vs 3.9% below delta; valid-rule advantage at 1% only and rests
+on c = 0.9 (chosen before the run on data-free streams); optional: peeking at 1% switches on 36% at the same realized
+0.146% (validity costs little here).
+
+Result wording C3:
+
+> "When closed incidents stop feeding the organization's memory (closed loop), the TP share among closed rises by a
+> third to a half (1%: 0.144% to 0.191%, paired +0.05 pts [0.00, 0.10]; 5%: 0.55% to 0.78%, +0.24 [0.08, 0.48]). The
+> rise is concentrated: at 1% two organizations carry 61 of 73 extra closed TPs; at 5% one organization goes from 1.5%
+> to 30.5% and closes every one of its 850 post-switch incidents. Random audits of 5% of closed incidents bring the
+> shares to 0.160% and 0.64%. At 5% this works through memory. At 1%, 32 of the 48 TPs recovered come from the one
+> switch-off in the run, which hit the worst organization (14.6% TP, day 11). Most switched-on organizations are safe
+> and expect well under one audited TP in the window (median 0 at 1%, 0.025 at 5%). For the unsafe ones at 5% the
+> switch-off test as designed (constant bets 0.5-5) has negative expected growth even at 14-29% TP share, so it never
+> fires; smaller bets would be needed (not run)."
+
+Note: the iteration-2 plan review (before any iteration-2 run) required wording fixes C1 (TP loss 16.2% / 9.1%; org 85 =
+org-wide event, four sets, ~980 zero-TP incidents before) and C3 (small bets WERE run: 1% same day 11, 5% one day
+sooner; 174 / 43 not off, cause unread; never "no label-free signal"). The corrected facts are stated in section 9
+("What iteration 1 left open", items 2-3) and in results/lifecycle_posthoc.json (readout d: small-bet switch-off); no
+rewritten C1 / C3 sentence was recorded.
+
+### Iteration 2
+
+Result wording D1 (recorded as the required changes, not as one finished sentence): i.i.d. Bernoulli; "labels" =
+would-be-closed graded labels at the strictest threshold; "at r/alpha 0.8 / 0.9, 71% / 85% of streams do not switch on
+within 20,000 labels (0.7: 44%; 0.6: median 7,667)"; days only "under a stationary rate".
+
+Result wording D2:
+
+> "Of the 231 organizations (300 or more incidents) not switched on at 1%, 207 had no TP among their would-be-closed
+> incidents at the strictest threshold, but fewer than the 255 such labels the test needs (median 15; 79 had none). They
+> are held back by volume; their TP share is unknown. Testing only the loosest threshold switches on 164 instead of 119
+> at a similar pooled TP share among closed (0.156% vs 0.144%, overlapping org-cluster intervals), with 294 vs 222
+> missed TPs and 3 vs 2 organizations significantly over alpha. The 1.5x rule fixed before the run was not met (1.38x),
+> so the registered run keeps the fixed sequence. At 5%, the single test switches on fewer (243 vs 260)."
+
+(1.5x rule committed 16:41 before the A2 json 16:44: provenance clean.)
+
+Result wording D3 (the first wording was not supported as worded; replaced by):
+
+> "A forecast from an organization's first three days is pessimistic, not calibrated. Organizations switched on inside
+> the window more often than forecast (1%: 50% observed vs 31% with q10 inside the window). Two causes: the
+> would-be-closed rate ramps after onboarding (window over early median 2.8x / 2.3x; a last-day-rate forecast moves the
+> share below q10 from 79% / 59% to 49% / 40%), and the r posterior from about 50 zero-TP labels keeps much of its mass
+> near alpha (q90 is 'never' for 95% / 60% of scored organizations)."
+
+Split of causes unread until an r = 0 run. Projection: prefer the law-conditional one (days = 255 / rate at r = 0, 510 /
+rate at 0.3 alpha; 207 volume-limited orgs: 39 / 79 / 110 within 30 / 90 / 365 d, 79 rate 0) labelled "projection under
+a stationary rate".
+
+Note: the split of causes was later read post hoc (results/lifecycle_forecast_split.json): share switched on before q10:
+rate effect alone (r = 0, early rate) 77% (1%) / 54% (5%); prior effect alone (posterior r, realized window rate) 39% /
+10% -> the rate ramp is the main cause, the prior adds at 1%. This supersedes "Split of causes unread until an r = 0
+run".
+
+Result wording D4:
+
+> "After switch-on, closing only detector sets the organization had graded before switch-on cut missed TPs on the
+> development streams by 26% / 46% (alpha 1% / 5%) at a cost of 1.7 / 4.6 points of closed share. Adding 5% random
+> audits with a switch-off test (bets from a data-free law) brings the cut to 40% / 47% (295 -> 178; 2,307 -> 1,212;
+> paired org-cluster interval of the difference per 1,000 incidents -0.19 [-0.37, -0.06] / -1.84 [-3.05, -0.95]); on
+> real streams the switch-off fired once (org 85, 1%), with no false switch-off. On injected bursts (102 / 348
+> organizations x 5 repetitions), a three-day burst of 50% TP across all detector sets was detected in 62% of 34 events
+> at 1% (median delay 1 day) and 24% of 112 at 5%. One-day bursts and bursts of a few TPs were mostly missed: with
+> labels visible the next day, a label-based monitor reacts after the burst."
+
+Workload +3.7% / +12%; fold rotation trivially zero (the rule has no cost term: the choice follows from the budget).
+
+D5 (the version-1 label-free detector reading) was not supported and is retracted; see "Corrections and post-hoc
+analyses after the iteration-2 claim check" in section 9.
+
+### Registered test run
+
+The scored results of the registered run on the official test streams are in docs/stage4_lifecycle_test_results.md.
