@@ -4,13 +4,18 @@ Usage (from the repository root, after python -m src.models cv lgbm_tuned base+m
     python -m src.novelty bar        # F4-0, development only (train-proper OOF): the bar a gate must beat and a
                                      # table of simple label-free candidate flags; reads no calibration / test label
     python -m src.novelty gates      # F4a (development): out-of-fold Isolation Forest gate arms vs the stripe
+    python -m src.novelty loto_feasibility  # descriptive: how many incidents of a technique / category keep a seen
+                                     # detector set once the group is removed (section 6)
+    python -m src.novelty loto_null  # the LOTO refit pipeline with nothing removed reproduces the official OOF (fold 0)
+    python -m src.novelty loto       # LOTO (development, descriptive): three held-out groups, out-of-fold refits
     python -m src.novelty f4b        # F4b (development lifecycle streams): dynamic scope vs frozen (section 7)
     python -m src.novelty deciles    # descriptive: TP share by score decile, OOF vs the calibration slice (why the
                                      # dev threshold is lower than the registered one); reads calibration labels,
                                      # already used for certification in stage 3
 
-Output: results/novelty_{bar,gates,deciles}.json; data/processed/novelty/link_counts.parquet (entity values per incident and
-family, label-free, cached), gate_scores.npz / .json (out-of-fold IF scores, cached).
+Output: results/novelty_{bar,gates,deciles,loto_feasibility,loto_null,loto,f4b}.json; data/processed/novelty/:
+link_counts.parquet (entity values per incident and family, label-free, cached), gate_scores.npz / .json (out-of-fold
+IF scores, cached), loto_<group>.npy / .json (LOTO scores, cached), f4b_*.parquet (F4b runs).
 
 Why. Auto-closing at alpha closes the incidents with the lowest P(TP). The TPs it misses are mostly isolated ones whose
 rare entities seldom recur among their organization's other TPs (stage 4 (g), post hoc). A novelty gate sends a

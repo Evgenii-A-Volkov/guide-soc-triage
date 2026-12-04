@@ -1,0 +1,477 @@
+{
+ "note": "Descriptive (docs/stage4_f4_design.md section 6). Closed = P(TP) <= lambda, lambda certified (LTT, pool as calibration) on the incidents outside the group under the same score; 'seen' = the official OOF score (the group's other incidents were in training and memory); 'held out' = the LOTO score (the group out of training rows AND memory; the two are not separated). Rules use the LOTO references (other folds, group removed): detset = detector set unseen; tag = some tech_/cat_ column unseen (41 technique + 20 category columns of the feature vocabulary); either = detset or tag. The tag rule catches every group incident by construction, so the residual after 'either' is empty and cannot motivate a learned gate; the detset-only residual is descriptive. Org-cluster CIs.",
+ "groups": {
+  "tech_T1566": {
+   "incidents": 83914,
+   "tps": 23437,
+   "orgs": 1649,
+   "rule_catches_in_group": {
+    "detset": 0.998,
+    "tag": 1.0,
+    "either": 1.0
+   },
+   "fits": [
+    {
+     "fold": 0,
+     "n_train": 441775,
+     "n_inputs": 412,
+     "seconds": 151.7
+    },
+    {
+     "fold": 1,
+     "n_train": 441600,
+     "n_inputs": 412,
+     "seconds": 158.6
+    },
+    {
+     "fold": 2,
+     "n_train": 442686,
+     "n_inputs": 412,
+     "seconds": 141.9
+    },
+    {
+     "fold": 3,
+     "n_train": 441821,
+     "n_inputs": 412,
+     "seconds": 158.7
+    },
+    {
+     "fold": 4,
+     "n_train": 442050,
+     "n_inputs": 412,
+     "seconds": 151.6
+    }
+   ],
+   "score_agreement_outside_group": 0.9983,
+   "0.01": {
+    "seen": {
+     "lambda": 0.0844685286283493,
+     "closed_share_of_group": 0.6322,
+     "tp_closed": 583,
+     "tp_loss_share": 0.0249,
+     "tp_share_closed": 0.01099,
+     "tp_share_closed_org_ci": [
+      0.00791,
+      0.01457
+     ],
+     "after_detset_rule_closed": 145,
+     "after_detset_rule_tp_closed": 0,
+     "after_either_rule_closed": 0,
+     "outside_closed_share": 0.7583
+    },
+    "held_out": {
+     "lambda": 0.08021175378533016,
+     "closed_share_of_group": 0.0358,
+     "tp_closed": 166,
+     "tp_loss_share": 0.0071,
+     "tp_share_closed": 0.05526,
+     "tp_share_closed_org_ci": [
+      0.02325,
+      0.15569
+     ],
+     "after_detset_rule_closed": 145,
+     "after_detset_rule_tp_closed": 0,
+     "after_either_rule_closed": 0,
+     "outside_closed_share": 0.7583
+    },
+    "rule_cost_outside": {
+     "detset": {
+      "flags_share_of_outside": 0.0175,
+      "flags_share_of_outside_closed": 0.0126,
+      "outside_closed_flagged": 5263,
+      "outside_closed_tps_flagged": 1007
+     },
+     "tag": {
+      "flags_share_of_outside": 0.0,
+      "flags_share_of_outside_closed": 0.0,
+      "outside_closed_flagged": 0,
+      "outside_closed_tps_flagged": 0
+     },
+     "either": {
+      "flags_share_of_outside": 0.0175,
+      "flags_share_of_outside_closed": 0.0126,
+      "outside_closed_flagged": 5263,
+      "outside_closed_tps_flagged": 1007
+     }
+    },
+    "closed_tp_diff_held_out_minus_seen": -417,
+    "closed_tp_diff_org_ci": [
+     -611.1,
+     -245.0
+    ]
+   },
+   "0.05": {
+    "seen": {
+     "lambda": 0.8336146044331644,
+     "closed_share_of_group": 0.7729,
+     "tp_closed": 5106,
+     "tp_loss_share": 0.2179,
+     "tp_share_closed": 0.07873,
+     "tp_share_closed_org_ci": [
+      0.06496,
+      0.09457
+     ],
+     "after_detset_rule_closed": 166,
+     "after_detset_rule_tp_closed": 10,
+     "after_either_rule_closed": 0,
+     "outside_closed_share": 0.8427
+    },
+    "held_out": {
+     "lambda": 0.835453351152077,
+     "closed_share_of_group": 0.9838,
+     "tp_closed": 22530,
+     "tp_loss_share": 0.9613,
+     "tp_share_closed": 0.27291,
+     "tp_share_closed_org_ci": [
+      0.21433,
+      0.3337
+     ],
+     "after_detset_rule_closed": 166,
+     "after_detset_rule_tp_closed": 10,
+     "after_either_rule_closed": 0,
+     "outside_closed_share": 0.8427
+    },
+    "rule_cost_outside": {
+     "detset": {
+      "flags_share_of_outside": 0.0175,
+      "flags_share_of_outside_closed": 0.0199,
+      "outside_closed_flagged": 9262,
+      "outside_closed_tps_flagged": 2251
+     },
+     "tag": {
+      "flags_share_of_outside": 0.0,
+      "flags_share_of_outside_closed": 0.0,
+      "outside_closed_flagged": 0,
+      "outside_closed_tps_flagged": 0
+     },
+     "either": {
+      "flags_share_of_outside": 0.0175,
+      "flags_share_of_outside_closed": 0.0199,
+      "outside_closed_flagged": 9262,
+      "outside_closed_tps_flagged": 2251
+     }
+    },
+    "closed_tp_diff_held_out_minus_seen": 17424,
+    "closed_tp_diff_org_ci": [
+     12399.9,
+     23236.5
+    ]
+   }
+  },
+  "cat_SuspiciousActivity": {
+   "incidents": 127342,
+   "tps": 42021,
+   "orgs": 1786,
+   "rule_catches_in_group": {
+    "detset": 0.731,
+    "tag": 1.0,
+    "either": 1.0
+   },
+   "fits": [
+    {
+     "fold": 0,
+     "n_train": 408074,
+     "n_inputs": 412,
+     "seconds": 152.0
+    },
+    {
+     "fold": 1,
+     "n_train": 407288,
+     "n_inputs": 412,
+     "seconds": 148.6
+    },
+    {
+     "fold": 2,
+     "n_train": 405906,
+     "n_inputs": 412,
+     "seconds": 152.1
+    },
+    {
+     "fold": 3,
+     "n_train": 407562,
+     "n_inputs": 412,
+     "seconds": 157.2
+    },
+    {
+     "fold": 4,
+     "n_train": 407390,
+     "n_inputs": 412,
+     "seconds": 153.9
+    }
+   ],
+   "score_agreement_outside_group": 0.997,
+   "0.01": {
+    "seen": {
+     "lambda": 0.08837459923215313,
+     "closed_share_of_group": 0.593,
+     "tp_closed": 848,
+     "tp_loss_share": 0.0202,
+     "tp_share_closed": 0.01123,
+     "tp_share_closed_org_ci": [
+      0.00625,
+      0.01824
+     ],
+     "after_detset_rule_closed": 24739,
+     "after_detset_rule_tp_closed": 73,
+     "after_either_rule_closed": 0,
+     "outside_closed_share": 0.7809
+    },
+    "held_out": {
+     "lambda": 0.0874752625823021,
+     "closed_share_of_group": 0.2468,
+     "tp_closed": 1998,
+     "tp_loss_share": 0.0475,
+     "tp_share_closed": 0.06358,
+     "tp_share_closed_org_ci": [
+      0.03584,
+      0.11166
+     ],
+     "after_detset_rule_closed": 15794,
+     "after_detset_rule_tp_closed": 389,
+     "after_either_rule_closed": 0,
+     "outside_closed_share": 0.7809
+    },
+    "rule_cost_outside": {
+     "detset": {
+      "flags_share_of_outside": 0.0169,
+      "flags_share_of_outside_closed": 0.0127,
+      "outside_closed_flagged": 5055,
+      "outside_closed_tps_flagged": 1015
+     },
+     "tag": {
+      "flags_share_of_outside": 0.0,
+      "flags_share_of_outside_closed": 0.0,
+      "outside_closed_flagged": 0,
+      "outside_closed_tps_flagged": 0
+     },
+     "either": {
+      "flags_share_of_outside": 0.0169,
+      "flags_share_of_outside_closed": 0.0127,
+      "outside_closed_flagged": 5055,
+      "outside_closed_tps_flagged": 1015
+     }
+    },
+    "closed_tp_diff_held_out_minus_seen": 1150,
+    "closed_tp_diff_org_ci": [
+     352.9,
+     2020.0
+    ]
+   },
+   "0.05": {
+    "seen": {
+     "lambda": 0.847402046315244,
+     "closed_share_of_group": 0.725,
+     "tp_closed": 7528,
+     "tp_loss_share": 0.1791,
+     "tp_share_closed": 0.08154,
+     "tp_share_closed_org_ci": [
+      0.04371,
+      0.13053
+     ],
+     "after_detset_rule_closed": 27247,
+     "after_detset_rule_tp_closed": 1112,
+     "after_either_rule_closed": 0,
+     "outside_closed_share": 0.8627
+    },
+    "held_out": {
+     "lambda": 0.8517772445668752,
+     "closed_share_of_group": 0.9808,
+     "tp_closed": 39756,
+     "tp_loss_share": 0.9461,
+     "tp_share_closed": 0.31831,
+     "tp_share_closed_org_ci": [
+      0.19894,
+      0.44065
+     ],
+     "after_detset_rule_closed": 32410,
+     "after_detset_rule_tp_closed": 6279,
+     "after_either_rule_closed": 0,
+     "outside_closed_share": 0.8627
+    },
+    "rule_cost_outside": {
+     "detset": {
+      "flags_share_of_outside": 0.0169,
+      "flags_share_of_outside_closed": 0.0188,
+      "outside_closed_flagged": 8273,
+      "outside_closed_tps_flagged": 2047
+     },
+     "tag": {
+      "flags_share_of_outside": 0.0,
+      "flags_share_of_outside_closed": 0.0,
+      "outside_closed_flagged": 0,
+      "outside_closed_tps_flagged": 0
+     },
+     "either": {
+      "flags_share_of_outside": 0.0169,
+      "flags_share_of_outside_closed": 0.0188,
+      "outside_closed_flagged": 8273,
+      "outside_closed_tps_flagged": 2047
+     }
+    },
+    "closed_tp_diff_held_out_minus_seen": 32228,
+    "closed_tp_diff_org_ci": [
+     15412.3,
+     54513.3
+    ]
+   }
+  },
+  "tech_T1204": {
+   "incidents": 2048,
+   "tps": 408,
+   "orgs": 477,
+   "rule_catches_in_group": {
+    "detset": 0.8486,
+    "tag": 1.0,
+    "either": 1.0
+   },
+   "fits": [
+    {
+     "fold": 0,
+     "n_train": 507470,
+     "n_inputs": 412,
+     "seconds": 183.9
+    },
+    {
+     "fold": 1,
+     "n_train": 507477,
+     "n_inputs": 412,
+     "seconds": 192.9
+    },
+    {
+     "fold": 2,
+     "n_train": 507489,
+     "n_inputs": 412,
+     "seconds": 225.9
+    },
+    {
+     "fold": 3,
+     "n_train": 507499,
+     "n_inputs": 412,
+     "seconds": 223.8
+    },
+    {
+     "fold": 4,
+     "n_train": 507461,
+     "n_inputs": 412,
+     "seconds": 250.6
+    }
+   ],
+   "score_agreement_outside_group": 0.9989,
+   "0.01": {
+    "seen": {
+     "lambda": 0.08680476796459867,
+     "closed_share_of_group": 0.6001,
+     "tp_closed": 41,
+     "tp_loss_share": 0.1005,
+     "tp_share_closed": 0.03336,
+     "tp_share_closed_org_ci": [
+      0.01805,
+      0.05253
+     ],
+     "after_detset_rule_closed": 120,
+     "after_detset_rule_tp_closed": 1,
+     "after_either_rule_closed": 0,
+     "outside_closed_share": 0.7432
+    },
+    "held_out": {
+     "lambda": 0.07997869200278822,
+     "closed_share_of_group": 0.373,
+     "tp_closed": 33,
+     "tp_loss_share": 0.0809,
+     "tp_share_closed": 0.04319,
+     "tp_share_closed_org_ci": [
+      0.02216,
+      0.07256
+     ],
+     "after_detset_rule_closed": 95,
+     "after_detset_rule_tp_closed": 3,
+     "after_either_rule_closed": 0,
+     "outside_closed_share": 0.7407
+    },
+    "rule_cost_outside": {
+     "detset": {
+      "flags_share_of_outside": 0.0153,
+      "flags_share_of_outside_closed": 0.0107,
+      "outside_closed_flagged": 5024,
+      "outside_closed_tps_flagged": 985
+     },
+     "tag": {
+      "flags_share_of_outside": 0.0,
+      "flags_share_of_outside_closed": 0.0,
+      "outside_closed_flagged": 0,
+      "outside_closed_tps_flagged": 0
+     },
+     "either": {
+      "flags_share_of_outside": 0.0153,
+      "flags_share_of_outside_closed": 0.0107,
+      "outside_closed_flagged": 5024,
+      "outside_closed_tps_flagged": 985
+     }
+    },
+    "closed_tp_diff_held_out_minus_seen": -8,
+    "closed_tp_diff_org_ci": [
+     -23.0,
+     7.0
+    ]
+   },
+   "0.05": {
+    "seen": {
+     "lambda": 0.8026944422214468,
+     "closed_share_of_group": 0.9155,
+     "tp_closed": 249,
+     "tp_loss_share": 0.6103,
+     "tp_share_closed": 0.1328,
+     "tp_share_closed_org_ci": [
+      0.10148,
+      0.16779
+     ],
+     "after_detset_rule_closed": 254,
+     "after_detset_rule_tp_closed": 65,
+     "after_either_rule_closed": 0,
+     "outside_closed_share": 0.8301
+    },
+    "held_out": {
+     "lambda": 0.7999400587706561,
+     "closed_share_of_group": 0.9478,
+     "tp_closed": 310,
+     "tp_loss_share": 0.7598,
+     "tp_share_closed": 0.15971,
+     "tp_share_closed_org_ci": [
+      0.11952,
+      0.2077
+     ],
+     "after_detset_rule_closed": 257,
+     "after_detset_rule_tp_closed": 70,
+     "after_either_rule_closed": 0,
+     "outside_closed_share": 0.8301
+    },
+    "rule_cost_outside": {
+     "detset": {
+      "flags_share_of_outside": 0.0153,
+      "flags_share_of_outside_closed": 0.0176,
+      "outside_closed_flagged": 9244,
+      "outside_closed_tps_flagged": 2298
+     },
+     "tag": {
+      "flags_share_of_outside": 0.0,
+      "flags_share_of_outside_closed": 0.0,
+      "outside_closed_flagged": 0,
+      "outside_closed_tps_flagged": 0
+     },
+     "either": {
+      "flags_share_of_outside": 0.0153,
+      "flags_share_of_outside_closed": 0.0176,
+      "outside_closed_flagged": 9244,
+      "outside_closed_tps_flagged": 2298
+     }
+    },
+    "closed_tp_diff_held_out_minus_seen": 61,
+    "closed_tp_diff_org_ci": [
+     14.0,
+     125.0
+    ]
+   }
+  }
+ },
+ "seconds": 2669.9
+}

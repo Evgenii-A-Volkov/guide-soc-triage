@@ -251,3 +251,43 @@ Checks before the run:
 
 Commands: `python -m src.novelty f4b` (added after this note is committed) writes results/novelty_f4b.json. The
 iteration-2 results and the selected monitor are not changed.
+
+## 8. LOTO result (appended after the run; sections 1-7 above are unchanged)
+
+Run once at section 6 (`python -m src.novelty loto`, results/novelty_loto.json; the refit pipeline reproduced the
+official OOF exactly before the run, results/novelty_loto_null.json). Development data only, descriptive.
+
+For three groups the model was refit out of fold with the group removed from training rows and from memory:
+- phishing technique T1566: 83,914 incidents, 28% TP;
+- category SuspiciousActivity: 127,342 incidents, 33% TP;
+- technique T1204: 2,048 incidents, 20% TP.
+
+It was then applied at the development operating point certified on the remaining incidents.
+
+Without the group, the model's scores for it lose both tails. For T1566, 90% of them fall between 0.11 and 0.64. When
+the group was seen, the same incidents scored bimodally, from 0.000 to 0.997. What follows depends on where the
+threshold sits:
+- At alpha 1% (threshold about 0.08) the auto-closer closes 3.6% of held-out T1566 (63.2% when seen) and 25% of
+  SuspiciousActivity (59% when seen). It misses 0.7% and 4.8% of their TPs.
+- At alpha 5% (threshold 0.80-0.85) it closes 98% of both groups. It misses 96% and 95% of their TPs (22,530 and
+  39,756); when seen, it missed 22% and 18%.
+
+The TP share among these closed incidents is then 27% and 32%, against a target of 5%. The guarantee holds on average
+over incidents like the calibration pool, not for a technique the model never saw. Why the held-out scores sit in the
+middle band is not read: missing memory alone does not explain it, so the content features place the group there too.
+
+The groups were chosen for many TPs, and even seen, T1566 and T1204 are above alpha at 5% (7.9% and 13.3% TP among
+their closed incidents). T1204, whose technique tags are inconsistent, barely changes (closed TPs at 1%: 33 vs 41,
+paired organization-bootstrap difference -8 [-23, 7]).
+
+Routing rules:
+- "Detector set never seen -> analyst" catches 99.8% of T1566 and 85% of T1204, but only 73% of SuspiciousActivity:
+  three umbrella detectors the model was trained on emit the new category. After that rule, 6,279 TPs (19% of what
+  stays closed) are still auto-closed at 5%.
+- "Technique or category tag never seen -> analyst" catches every held-out incident by construction. It flags nothing
+  else here, because every tag recurs in this pool; that zero is not an estimate of its cost in deployment.
+
+Outside the group, the detector-set rule sends 1.1-2.0% of the closed incidents to analysts. These are the incidents
+the unseen-detector-set flag picks with no group removed (section 1, F4-0). Their TP share is 19-25%. At 1% most of it
+comes from one organization (87% of the flagged TPs), whose alert component looks unseen only under the fold protocol.
+At 5% that organization accounts for 38-43% of the flagged TPs.
