@@ -8,12 +8,13 @@ Usage (from the repository root, after python -m src.models cv lgbm_tuned base+m
                                      # detector set once the group is removed (section 6)
     python -m src.novelty loto_null  # the LOTO refit pipeline with nothing removed reproduces the official OOF (fold 0)
     python -m src.novelty loto       # LOTO (development, descriptive): three held-out groups, out-of-fold refits
+    python -m src.novelty loto_cause # post hoc: why held-out T1566 scores sit mid-band (SHAP, fold 0; section 10)
     python -m src.novelty f4b        # F4b (development lifecycle streams): dynamic scope vs frozen (section 7)
     python -m src.novelty deciles    # descriptive: TP share by score decile, OOF vs the calibration slice (why the
                                      # dev threshold is lower than the registered one); reads calibration labels,
                                      # already used for certification in stage 3
 
-Output: results/novelty_{bar,gates,deciles,loto_feasibility,loto_null,loto,f4b}.json; data/processed/novelty/:
+Output: results/novelty_{bar,gates,deciles,loto_feasibility,loto_null,loto,loto_cause,f4b}.json; data/processed/novelty/:
 link_counts.parquet (entity values per incident and family, label-free, cached), gate_scores.npz / .json (out-of-fold
 IF scores, cached), loto_<group>.npy / .json (LOTO scores, cached), f4b_*.parquet (F4b runs).
 
@@ -951,10 +952,142 @@ def f4b():
     f4b_readout()
 
 
+CAUSE_GROUP = "tech_T1566"
+CAUSE_FOLD = 0
+
+
+def shap_blocks(model, X, rows, cols):
+    """TreeSHAP contribution to the TP raw score minus the mean of the other two classes, per feature, and the bias
+    (LightGBM pred_contrib, class-major blocks of n_features + 1)."""
+    c = model.predict(X[rows], pred_contrib=True).reshape(len(rows), 3, len(cols) + 1)
+    d = c[:, TP, :] - c[:, [k for k in range(3) if k != TP], :].mean(axis=1)
+    return pd.DataFrame(d[:, :-1], columns=cols), d[:, -1]
+
+
+def feature_block(c):
+    if not c.startswith("m_"):
+        return "content"
+    if c.startswith(("m_orgsig", "m_detset")):
+        return "key memory: (org, detector set) and detector set"
+    if c.startswith("m_ent_"):
+        return "entity memory, same organization"
+    return "entity memory, other organizations"
+
+
+def loto_cause():
+    """POST HOC (design note section 10, user request after section 8): why held-out T1566 scores sit in the middle band.
+    Fold 0 refits of the T1566-held-out world and of the official world (both must reproduce the cached scores);
+    TreeSHAP blocks for the held-out group and for fold-0 incidents outside it with an unseen detector set; the
+    held-out world's training TP shares for memory-less rows, with and without the organization with the most such TPs;
+    calibration by score band and composition of the closed pool the 5% threshold is certified on; within-group AUCs
+    seen vs held out for every LOTO group; SuspiciousActivity's held-out calibration split by the detector-set rule."""
+    from sklearn.metrics import roc_auc_score
+    from src.memory import incident_index as _idx
+    from src.memory_sets import all_links, build, load_inc
+    from src.models import feature_columns, make_model
+    t0 = time.time()
+    sp, y, base_cols = load_common()
+    fold = sp["fold_official"].to_numpy()
+    proper = np.flatnonzero(fold >= 0)
+    pos = np.full(len(sp), -1)
+    pos[proper] = np.arange(len(proper))
+    tp_all = y == TP
+    org_all = sp["OrgId"].to_numpy()
+    base = pd.read_parquet(PROCESSED_DIR / "features.parquet", columns=base_cols).astype("float32")
+    in_g = base[CAUSE_GROUP].to_numpy() > 0
+    _, sig = load_inc()
+    links = all_links(_idx(), sig)
+    s_off = np.load(SCORE)[:, TP]
+    res = {"note": "POST HOC, descriptive (design note section 10). SHAP: TP raw-score contribution minus the mean of "
+                   "the other two classes, against the average training row; fold 0 only.",
+           "group": CAUSE_GROUP, "fold": CAUSE_FOLD}
+    ev = proper[fold[proper] == CAUSE_FOLD]
+    g_rows = ev[in_g[ev]]
+    for world, remove in [("held_out", True), ("seen", False)]:
+        f = fold.copy()
+        f[f == CAUSE_FOLD] = -1
+        if remove:
+            f[in_g] = -1
+        mem = build(sp, links, f)
+        cols = [c for c in feature_columns("base+memory", base_cols, list(mem.columns))
+                if c in base_cols or mem[c].notna().any()]
+        Xdf = pd.concat([base, mem.reset_index(drop=True)], axis=1)[cols]
+        X = Xdf.to_numpy(dtype=np.float32)
+        drop = in_g[proper] if remove else np.zeros(len(proper), bool)
+        tr = proper[(fold[proper] != CAUSE_FOLD) & ~drop]
+        model = make_model("lgbm_tuned").fit(X[tr], y[tr])
+        p_ev = model.predict_proba(X[ev])[:, TP]
+        ref = (np.load(OUT_DIR / f"loto_{CAUSE_GROUP}.npy")[pos[ev], 0].astype(float) if remove else s_off[pos[ev]])
+        res[f"reproduction_max_abs_diff_{world}"] = float(np.abs(p_ev - ref).max())
+        if not remove:
+            continue
+        # what training rows of this world say about "no memory"
+        tps = tp_all[tr]
+        res["training_rows_held_out_world"] = {}
+        for colm in ["m_orgsig_n_log", "m_detset_n_log"]:
+            z = Xdf[colm].to_numpy()[tr] < 1e-6
+            top = pd.Series(org_all[tr][z & tps]).value_counts()
+            o = int(top.index[0])
+            keep = org_all[tr] != o
+            res["training_rows_held_out_world"][colm + " = 0"] = {
+                "rows": int(z.sum()), "tp_share": round(float(tps[z].mean()), 4),
+                "tp_share_rest": round(float(tps[~z].mean()), 4), "org_with_most_tps": o,
+                "its_share_of_tps": round(float(top.iloc[0] / top.sum()), 4),
+                "tp_share_without_it": round(float(tps[z & keep].mean()), 4),
+                "tp_share_rest_without_it": round(float(tps[~z & keep].mean()), 4)}
+        oth = ev[~in_g[ev] & (Xdf["m_detset_n_log"].to_numpy()[ev] < 1e-6)]
+        for name, rows in [("held-out group", g_rows), ("outside the group, detector set unseen", oth)]:
+            d, bias = shap_blocks(model, X, rows, cols)
+            blocks = d.T.groupby([feature_block(c) for c in d.columns]).sum().T.mean()
+            pr = model.predict_proba(X[rows])[:, TP]
+            m = d.mean().sort_values()
+            res[name] = {"n": int(len(rows)), "p_tp_median": round(float(np.median(pr)), 4),
+                         "p_tp_q05_q95": [round(float(v), 4) for v in np.quantile(pr, [0.05, 0.95])],
+                         "bias": round(float(bias.mean()), 3), "block_mean": {k: round(float(v), 3) for k, v in blocks.items()},
+                         "top_up": {k: round(float(v), 3) for k, v in m.tail(6)[::-1].items()},
+                         "top_down": {k: round(float(v), 3) for k, v in m.head(6).items()}}
+        print(world, f"{time.time() - t0:.0f} s", flush=True)
+    # all folds, from the LOTO caches: calibration, within-group AUC, the certified pool at 5%
+    loto_res = json.loads((RESULTS_DIR / "novelty_loto.json").read_text(encoding="utf-8"))
+    tp = tp_all[proper]
+    gfeat = pd.read_parquet(PROCESSED_DIR / "features.parquet", columns=LOTO_GROUPS).iloc[proper]
+    res["groups"] = {}
+    for g in LOTO_GROUPS:
+        arr = np.load(OUT_DIR / f"loto_{g}.npy")
+        s, unseen = arr[:, 0].astype(float), arr[:, 1] > 0.5
+        m = gfeat[g].to_numpy() > 0
+        r = {"auc_within_seen": round(float(roc_auc_score(tp[m], s_off[m])), 4),
+             "auc_within_held_out": round(float(roc_auc_score(tp[m], s[m])), 4),
+             "mean_p_seen": round(float(s_off[m].mean()), 4), "mean_p_held_out": round(float(s[m].mean()), 4),
+             "tp_share": round(float(tp[m].mean()), 4)}
+        for lab, mm in [("detector set unseen", m & unseen), ("detector set seen", m & ~unseen)]:
+            if mm.any():
+                r[lab] = {"n": int(mm.sum()), "mean_p_held_out": round(float(s[mm].mean()), 4),
+                          "tp_share": round(float(tp[mm].mean()), 4)}
+        lam = loto_res["groups"][g]["0.05"]["held_out"]["lambda"]
+        pool = ~m & (s <= lam)
+        bands = [0, 0.05, 0.1, 0.3, 0.5, 0.7, lam]
+        r["pool_at_5pct"] = {"lambda": lam, "closed": int(pool.sum()), "mean_p": round(float(s[pool].mean()), 4),
+                             "tp_share": round(float(tp[pool].mean()), 4),
+                             "share_below_0.05": round(float((s[pool] < 0.05).mean()), 4),
+                             "tp_share_below_0.05": round(float(tp[pool & (s < 0.05)].mean()), 4),
+                             "closed_at_0.05_or_more": int((pool & (s >= 0.05)).sum()),
+                             "bands": [{"band": f"{lo:.2f}-{hi:.3f}", "n": int((pool & (s >= lo) & (s < hi)).sum()),
+                                        "mean_p": round(float(s[pool & (s >= lo) & (s < hi)].mean()), 4),
+                                        "tp_share": round(float(tp[pool & (s >= lo) & (s < hi)].mean()), 4)}
+                                       for lo, hi in zip(bands[:-1], bands[1:]) if (pool & (s >= lo) & (s < hi)).any()]}
+        res["groups"][g] = r
+    res["seconds"] = round(time.time() - t0, 1)
+    (RESULTS_DIR / "novelty_loto_cause.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
+    print(json.dumps({k: v for k, v in res.items() if k != "groups"}, indent=1))
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "f4b":
         f4b()
+    elif cmd == "loto_cause":
+        loto_cause()
     elif cmd == "loto":
         loto()
     elif cmd == "loto_null":

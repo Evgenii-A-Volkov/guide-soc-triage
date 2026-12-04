@@ -343,3 +343,53 @@ The three m values form a monotone trade-off that the test does not rank; choosi
 Dynamic scope is the cheaper way to recover closing on the real streams. The frozen rule is the more robust one
 against bursts on sets it never closes. Choosing between them is a SOC decision: +2.9 to +3.6 points of closed share,
 against +0.57 to +0.86 missed TPs per 1,000 on the stress score.
+
+## 10. Post hoc: why held-out T1566 scores sit in the middle band (added after section 8 at the user's request)
+
+Fold 0, descriptive. `python -m src.novelty loto_cause`, results/novelty_loto_cause.json. The fold-0 refits reproduce
+the cached scores in both worlds (max difference 3e-8). TreeSHAP contributions (TP raw score minus the mean of the
+other two classes) are measured against the average training row (bias -1.57).
+
+Contributions by feature block:
+
+| | held-out T1566 | fold-0 incidents outside the group, detector set unseen |
+|---|---|---|
+| incidents | 16,573 | 1,492 |
+| median P(TP) | 0.30 | 0.08 |
+| (organization, detector set) and detector-set memory | +0.89 | +0.76 |
+| content | +0.41 (mailbox entity +0.24, malicious verdict +0.16) | +0.005 |
+| same-organization entity memory | +0.12 | -0.24 |
+| entity memory, other organizations | -0.06 | -0.10 |
+
+The memory term is the state "no (organization, detector set) reference": its TP rate equals the prior and its
+per-key rates are missing. It is almost the same for both sets of incidents. Missing memory removes the strongly
+negative evidence most training incidents carry, and lifts every memory-less incident toward the middle. What places
+T1566 above other memory-less incidents is its phishing content and the absence of negative entity history. Inside the
+group the scores no longer rank: within-group AUC is 0.98 seen and 0.59 held out (SuspiciousActivity 0.99 vs 0.77;
+T1204 0.91 vs 0.82).
+
+The level given to the memory-less state comes from training incidents without an (organization, detector set)
+reference. In the held-out world's training rows these are TP-richer than the rest: 30.0% vs 18.9% of 23,251
+incidents, and 27.2% without the organization behind the alert-component artifact. Across development, the TP share
+falls with memory depth, from 31% at depth 0 to about 19% at 50+ (results/group_close_design.json).
+
+This level is not the group's own rate. Held-out mean P(TP) against the realized TP share:
+
+| | held-out mean P(TP) | realized TP share |
+|---|---|---|
+| T1566 | 0.35 | 0.28 |
+| SuspiciousActivity, detector set unseen | 0.20 | 0.37 |
+| SuspiciousActivity, behind umbrella detectors | 0.23 | 0.23 |
+
+Seen, the model matched T1566 (0.28 vs 0.28).
+
+The breach at 5% comes from the threshold, not from a miscalibrated pool. On the incidents the threshold is certified
+on, scores are calibrated in every band (0.10-0.30: mean P 0.18, TP share 0.21; 0.50-0.70: 0.60 vs 0.61). 88% of the
+closed incidents score below 0.05, with 0.8% TP. This lets the threshold rise to 0.835, and it closes about 56,000
+incidents between 0.05 and 0.835 whose TP share is 8-75%. A group scored around 0.3 falls under it entirely; at 1%
+(threshold 0.08) it mostly does not. Missing memory matters at 5% because it moves the group out of the tails into a
+band the marginal certificate already closes.
+
+For T1566, the per-memory-depth certificate of F1 reduces to the detector-set rule: at least 99.8% of the held-out
+group has no (organization, detector set) reference, and depth group 0 certified nothing on the calibration slice
+(F1, E5). Whether it would cover the SuspiciousActivity incidents behind umbrella detectors is not read.

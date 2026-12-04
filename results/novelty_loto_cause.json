@@ -1,0 +1,284 @@
+{
+ "note": "POST HOC, descriptive (design note section 10). SHAP: TP raw-score contribution minus the mean of the other two classes, against the average training row; fold 0 only.",
+ "group": "tech_T1566",
+ "fold": 0,
+ "reproduction_max_abs_diff_held_out": 2.9799773870742285e-08,
+ "training_rows_held_out_world": {
+  "m_orgsig_n_log = 0": {
+   "rows": 23251,
+   "tp_share": 0.2996,
+   "tp_share_rest": 0.1892,
+   "org_with_most_tps": 84,
+   "its_share_of_tps": 0.1268,
+   "tp_share_without_it": 0.2721,
+   "tp_share_rest_without_it": 0.1893
+  },
+  "m_detset_n_log = 0": {
+   "rows": 9427,
+   "tp_share": 0.2739,
+   "tp_share_rest": 0.1933,
+   "org_with_most_tps": 84,
+   "its_share_of_tps": 0.3397,
+   "tp_share_without_it": 0.1996,
+   "tp_share_rest_without_it": 0.1933
+  }
+ },
+ "held-out group": {
+  "n": 16573,
+  "p_tp_median": 0.299,
+  "p_tp_q05_q95": [
+   0.1148,
+   0.5198
+  ],
+  "bias": -1.566,
+  "block_mean": {
+   "content": 0.413,
+   "entity memory, other organizations": -0.062,
+   "entity memory, same organization": 0.124,
+   "key memory: (org, detector set) and detector set": 0.89
+  },
+  "top_up": {
+   "m_orgsig_rate_TP": 0.795,
+   "m_orgsig_tp_mean": 0.41,
+   "m_orgsig_tp_max": 0.296,
+   "ent_Mailbox": 0.242,
+   "m_orgsig_tp_min": 0.187,
+   "verdict_Malicious": 0.16
+  },
+  "top_down": {
+   "m_orgsig_rate_BP": -0.409,
+   "m_orgsig_rate_FP": -0.371,
+   "m_orgsig_fp_mean": -0.185,
+   "n_rows_with_mitre": -0.11,
+   "m_detset_rate_BP": -0.079,
+   "m_orgsig_fp_min": -0.062
+  }
+ },
+ "outside the group, detector set unseen": {
+  "n": 1492,
+  "p_tp_median": 0.0806,
+  "p_tp_q05_q95": [
+   0.0003,
+   0.8935
+  ],
+  "bias": -1.566,
+  "block_mean": {
+   "content": 0.005,
+   "entity memory, other organizations": -0.1,
+   "entity memory, same organization": -0.235,
+   "key memory: (org, detector set) and detector set": 0.762
+  },
+  "top_up": {
+   "m_orgsig_rate_TP": 0.73,
+   "m_orgsig_tp_mean": 0.388,
+   "m_orgsig_tp_max": 0.282,
+   "m_orgsig_tp_min": 0.169,
+   "m_orgsig_n_log": 0.116,
+   "m_detset_fp_mean": 0.061
+  },
+  "top_down": {
+   "m_orgsig_rate_BP": -0.415,
+   "m_orgsig_rate_FP": -0.332,
+   "m_orgsig_fp_mean": -0.167,
+   "m_detset_rate_BP": -0.089,
+   "m_ent_account_rate_BP": -0.052,
+   "m_orgsig_fp_min": -0.048
+  }
+ },
+ "reproduction_max_abs_diff_seen": 2.979895941113142e-08,
+ "groups": {
+  "tech_T1566": {
+   "auc_within_seen": 0.9815,
+   "auc_within_held_out": 0.5898,
+   "mean_p_seen": 0.2808,
+   "mean_p_held_out": 0.3505,
+   "tp_share": 0.2793,
+   "detector set unseen": {
+    "n": 83743,
+    "mean_p_held_out": 0.351,
+    "tp_share": 0.2797
+   },
+   "detector set seen": {
+    "n": 171,
+    "mean_p_held_out": 0.085,
+    "tp_share": 0.0702
+   },
+   "pool_at_5pct": {
+    "lambda": 0.835453351152077,
+    "closed": 465557,
+    "mean_p": 0.0431,
+    "tp_share": 0.0483,
+    "share_below_0.05": 0.8795,
+    "tp_share_below_0.05": 0.008,
+    "closed_at_0.05_or_more": 56113,
+    "bands": [
+     {
+      "band": "0.00-0.050",
+      "n": 409444,
+      "mean_p": 0.0041,
+      "tp_share": 0.008
+     },
+     {
+      "band": "0.05-0.100",
+      "n": 13539,
+      "mean_p": 0.0713,
+      "tp_share": 0.0789
+     },
+     {
+      "band": "0.10-0.300",
+      "n": 16763,
+      "mean_p": 0.1798,
+      "tp_share": 0.2136
+     },
+     {
+      "band": "0.30-0.500",
+      "n": 10965,
+      "mean_p": 0.4063,
+      "tp_share": 0.4204
+     },
+     {
+      "band": "0.50-0.700",
+      "n": 8598,
+      "mean_p": 0.5978,
+      "tp_share": 0.6096
+     },
+     {
+      "band": "0.70-0.835",
+      "n": 6248,
+      "mean_p": 0.7702,
+      "tp_share": 0.7534
+     }
+    ]
+   }
+  },
+  "cat_SuspiciousActivity": {
+   "auc_within_seen": 0.989,
+   "auc_within_held_out": 0.7692,
+   "mean_p_seen": 0.3314,
+   "mean_p_held_out": 0.2078,
+   "tp_share": 0.33,
+   "detector set unseen": {
+    "n": 93090,
+    "mean_p_held_out": 0.2005,
+    "tp_share": 0.3651
+   },
+   "detector set seen": {
+    "n": 34252,
+    "mean_p_held_out": 0.2275,
+    "tp_share": 0.2344
+   },
+   "pool_at_5pct": {
+    "lambda": 0.8517772445668752,
+    "closed": 439150,
+    "mean_p": 0.0427,
+    "tp_share": 0.0475,
+    "share_below_0.05": 0.8835,
+    "tp_share_below_0.05": 0.008,
+    "closed_at_0.05_or_more": 51165,
+    "bands": [
+     {
+      "band": "0.00-0.050",
+      "n": 387985,
+      "mean_p": 0.0039,
+      "tp_share": 0.008
+     },
+     {
+      "band": "0.05-0.100",
+      "n": 11550,
+      "mean_p": 0.0711,
+      "tp_share": 0.0859
+     },
+     {
+      "band": "0.10-0.300",
+      "n": 15962,
+      "mean_p": 0.1819,
+      "tp_share": 0.2113
+     },
+     {
+      "band": "0.30-0.500",
+      "n": 9442,
+      "mean_p": 0.3947,
+      "tp_share": 0.4132
+     },
+     {
+      "band": "0.50-0.700",
+      "n": 7269,
+      "mean_p": 0.5974,
+      "tp_share": 0.5862
+     },
+     {
+      "band": "0.70-0.852",
+      "n": 6942,
+      "mean_p": 0.7848,
+      "tp_share": 0.7518
+     }
+    ]
+   }
+  },
+  "tech_T1204": {
+   "auc_within_seen": 0.9065,
+   "auc_within_held_out": 0.823,
+   "mean_p_seen": 0.1963,
+   "mean_p_held_out": 0.204,
+   "tp_share": 0.1992,
+   "detector set unseen": {
+    "n": 1738,
+    "mean_p_held_out": 0.1752,
+    "tp_share": 0.1663
+   },
+   "detector set seen": {
+    "n": 310,
+    "mean_p_held_out": 0.3657,
+    "tp_share": 0.3839
+   },
+   "pool_at_5pct": {
+    "lambda": 0.7999400587706561,
+    "closed": 526599,
+    "mean_p": 0.0444,
+    "tp_share": 0.0492,
+    "share_below_0.05": 0.8707,
+    "tp_share_below_0.05": 0.0078,
+    "closed_at_0.05_or_more": 68075,
+    "bands": [
+     {
+      "band": "0.00-0.050",
+      "n": 458524,
+      "mean_p": 0.0043,
+      "tp_share": 0.0078
+     },
+     {
+      "band": "0.05-0.100",
+      "n": 16080,
+      "mean_p": 0.0709,
+      "tp_share": 0.0856
+     },
+     {
+      "band": "0.10-0.300",
+      "n": 21362,
+      "mean_p": 0.1818,
+      "tp_share": 0.2097
+     },
+     {
+      "band": "0.30-0.500",
+      "n": 14139,
+      "mean_p": 0.4006,
+      "tp_share": 0.4092
+     },
+     {
+      "band": "0.50-0.700",
+      "n": 10721,
+      "mean_p": 0.5986,
+      "tp_share": 0.6002
+     },
+     {
+      "band": "0.70-0.800",
+      "n": 5773,
+      "mean_p": 0.7473,
+      "tp_share": 0.7343
+     }
+    ]
+   }
+  }
+ },
+ "seconds": 288.1
+}
