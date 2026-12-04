@@ -1,0 +1,47 @@
+{
+ "note": "post hoc, after the claim check",
+ "alpha": {
+  "0.01": {
+   "rate effect (r = 0, early rate)": {
+    "orgs": 61,
+    "share_switched_before_q10": 0.7705
+   },
+   "prior effect (posterior r, window rate)": {
+    "orgs": 61,
+    "share_switched_before_q10": 0.3934
+   },
+   "law_projection_zero_tp_not_switched": {
+    "orgs": 207,
+    "rate_zero": 79,
+    "labels_needed": 255.0,
+    "within_30_90_365_days": [
+     39,
+     79,
+     110
+    ],
+    "note": "projection under a stationary rate, r = 0"
+   }
+  },
+  "0.05": {
+   "rate effect (r = 0, early rate)": {
+    "orgs": 131,
+    "share_switched_before_q10": 0.542
+   },
+   "prior effect (posterior r, window rate)": {
+    "orgs": 131,
+    "share_switched_before_q10": 0.0992
+   },
+   "law_projection_zero_tp_not_switched": {
+    "orgs": 59,
+    "rate_zero": 28,
+    "labels_needed": 89.0,
+    "within_30_90_365_days": [
+     6,
+     18,
+     23
+    ],
+    "note": "projection under a stationary rate, r = 0"
+   }
+  }
+ }
+}

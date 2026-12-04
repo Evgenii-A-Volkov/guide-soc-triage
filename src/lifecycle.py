@@ -1,6 +1,7 @@
 """Stage 4, LIFECYCLE: when to switch auto-closing on for a new organization, and how to keep it safe after.
 
-Design: docs/stage4_lifecycle_design.md (written and amended before the first run). Development only (train-proper).
+Design: docs/stage4_lifecycle_design.md (iteration 1: sections 1-8; iteration 2: section 9). Development on
+train-proper streams; one registered run on the official test streams (docs/stage4_lifecycle_test_preregistration.md).
 
 Usage (from the repository root, after python -m src.org_protocol):
     python -m src.lifecycle check          # past-only counts here = src.entity_lookup.counted_levels (one fold)
@@ -16,7 +17,13 @@ Usage (from the repository root, after python -m src.org_protocol):
     python -m src.lifecycle a2             # iteration 2: switch-on variants (results/lifecycle_a2.json)
     python -m src.lifecycle b [alpha]      # iteration 2: monitoring configurations, real and injected bursts
     python -m src.lifecycle b_readout      # iteration 2: readouts and the selected configuration (results/lifecycle_b.json)
-    python -m src.lifecycle detector       # iteration 2: label-free change detector readout (results/lifecycle_detector.json)
+    python -m src.lifecycle forecast_split # post hoc: causes of the forecast's pessimism, law projection
+    python -m src.lifecycle detector       # iteration 2: label-free change detector readout, version 2 (results/lifecycle_detector.json)
+    python -m src.lifecycle trigger_posthoc  # post hoc what-if: suspend closing after a detector alarm
+    python -m src.lifecycle c_devcheck     # the registered test run's code on the development streams (dry run)
+    python -m src.lifecycle c_devcheck_thin  # the same on development streams thinned to the test volume (expectations)
+    python -m src.lifecycle c_smoke        # the test path with synthetic labels (no test label read)
+    python -m src.lifecycle test_run       # the registered run on the official TEST streams, run once
 
 Setting (see the design note): organization folds (fold_org seed 0) as in src.few_labels; the organizations of a fold
 are new customers, memory of other customers = the other folds' train-proper incidents (the org-free chain levels of
@@ -53,6 +60,7 @@ from scipy.stats import binom
 from src.auto_close import n_min
 from src.baselines import codes, smooth
 from src.config import PROCESSED_DIR, RESULTS_DIR
+from src.config import ROOT as ROOT_DIR
 from src.metrics import CLASSES
 
 TP = CLASSES.index("TruePositive")
@@ -316,7 +324,7 @@ def exact_ok(k, n, alpha, level):
 # ---------------------------------------------------------------- simulation
 
 
-def simulate(F, p_open, grid, alpha, rule, eps, loop, seed, c=0.9, lam_global=None, off_bets=None, seq="fixed", scope_m=0):
+def simulate(F, p_open, grid, alpha, rule, eps, loop, seed, c=0.9, lam_global=None, off_bets=None, seq="fixed", scope_m=0, suspend=None):
     """One policy on one fold. rule: betting / peeking / bonferroni / fixed / global. Returns per-row closed and audit
     flags, the TP scores used, and per-organization records."""
     rng = np.random.default_rng(seed)
@@ -365,6 +373,10 @@ def simulate(F, p_open, grid, alpha, rule, eps, loop, seed, c=0.9, lam_global=No
                 p_used[t] = chain_scores(F, within_counts(F, ~hidden, t), t)
         on = status[org[today]] == 1
         c_today = on & (p_used[today, TP] <= lam_on[org[today]])
+        if suspend and c_today.any():
+            cand = today[c_today]
+            ok = np.array([(F.org[i], day) not in suspend for i in cand], bool)
+            c_today[np.flatnonzero(c_today)[~ok]] = False
         if scope_m > 0 and c_today.any():
             cand = today[c_today]
             ok = np.array([seen.get((org[i], F.sig[i]), 0) >= scope_m for i in cand], bool)
@@ -1160,6 +1172,43 @@ def forecast_main(seed=0):
     (RESULTS_DIR / "lifecycle_forecast.json").write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
 
 
+def forecast_split_main(seed=1):
+    """POST HOC (claim check of iteration 2): separates the two causes of the pessimistic forecast on the organizations
+    scored by forecast_main: (i) rate effect alone = r fixed at 0, early-day rate; (ii) prior effect alone = r from the
+    early Jeffreys posterior, the realized whole-window rate. Plus the law-conditional projection (no prior): days =
+    N(r) / rate with N = 255 (1%) or 89 (5%) at r = 0, for the volume-limited organizations."""
+    from scipy.stats import beta as B
+    rng = np.random.default_rng(seed)
+    law = json.loads((RESULTS_DIR / "lifecycle_law.json").read_text(encoding="utf-8"))["switch_on"]
+    out = {"note": "post hoc, after the claim check", "alpha": {}}
+    for a in ALPHAS:
+        c = C_BET[a]
+        t = pd.read_parquet(OUT_DIR / f"forecast_a{a}.parquet")
+        sw = t[t["on_rel"].notna() & (t["on_rel"] > FORECAST_DAYS) & (t["rate_early"] > 0)]
+        res = {}
+        for name in ["rate effect (r = 0, early rate)", "prior effect (posterior r, window rate)"]:
+            below, inside = [], []
+            for _, r_ in sw.iterrows():
+                if name.startswith("rate"):
+                    d = sim_switch_on_days(r_["rate_early"], np.zeros(FORECAST_SIMS // 4), a, c, HORIZON, rng)
+                else:
+                    rd = B.rvs(r_["k_early"] + 0.5, r_["n_early"] - r_["k_early"] + 0.5, size=FORECAST_SIMS // 4, random_state=rng)
+                    d = sim_switch_on_days(r_["rate_wb"], rd, a, c, HORIZON, rng)
+                q10 = np.quantile(d, 0.1, method="higher")
+                below.append(r_["on_rel"] < q10)
+            res[name] = {"orgs": int(len(sw)), "share_switched_before_q10": round(float(np.mean(below)), 4)}
+        n0 = law[str(a)]["0.0"]["labels_q25_q50_q75"][1]
+        ns = t[t["on_rel"].isna() & (t["k_wb"] == 0)]
+        days = n0 / ns["rate_wb"].replace(0, np.nan)
+        res["law_projection_zero_tp_not_switched"] = {"orgs": int(len(ns)), "rate_zero": int((ns["rate_wb"] == 0).sum()),
+                                                      "labels_needed": n0,
+                                                      "within_30_90_365_days": [int((days <= h).sum()) for h in (30, 90, 365)],
+                                                      "note": "projection under a stationary rate, r = 0"}
+        out["alpha"][str(a)] = res
+        print(a, json.dumps(res), flush=True)
+    (RESULTS_DIR / "lifecycle_forecast_split.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+
+
 # ---------------------------------------------------------------- iteration 2: switch-on variants (A2)
 
 
@@ -1468,6 +1517,274 @@ def detector_main():
     (RESULTS_DIR / "lifecycle_detector.json").write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
 
 
+DET_MIN_DAY = 20            # a day enters the baseline or is scored only with >= this many incidents
+DET_MIN_BASE_DAYS = 3
+
+
+def detector2_main():
+    """Label-free change detector, version 2 (after the claim check found the version-1 baseline flawed: unweighted
+    per-day means over all pre-switch days, one-incident days included, zero SD filled with 1e-9). Baseline = the
+    organization's pre-switch days with >= DET_MIN_DAY incidents (>= DET_MIN_BASE_DAYS such days), per feature the median
+    and MAD (x 1.4826, floored at 5% of the median and 0.05) of the daily means; scored days = post-switch days with
+    >= DET_MIN_DAY incidents; score = max over features of the one-sided upward z. Outcomes (oracle): burst day (>= 10%
+    TP and >= 3 TPs), precursor day (the day before a burst day, itself not a burst day), quiet day (no TP). Timing: a
+    day's first-24-hour features are complete at the end of the next day, so an alarm can act two days later."""
+    from sklearn.metrics import roc_auc_score
+    D, folds = load_folds()
+    R = Rows(folds)
+    rows = np.concatenate([F.rows for F in folds])
+    feat = pd.read_parquet(PROCESSED_DIR / "features.parquet", columns=DET_FEATURES).iloc[rows].reset_index(drop=True)
+    out = {"version": 2, "features": DET_FEATURES, "min_day": DET_MIN_DAY, "alpha": {}}
+    for a in ALPHAS:
+        _, recs = load_run(run_key(a, "betting", 0.0, "open", 0, C_BET[a], "open"))
+        on = recs.set_index("org")["on_day"].dropna()
+        df = pd.concat([R.df[["org", "dday", "tp"]], feat], axis=1)
+        df = df[df["org"].isin(on.index)]
+        day = df.groupby(["org", "dday"]).agg(n=("tp", "size"), tps=("tp", "sum"),
+                                              **{f: (f, "mean") for f in DET_FEATURES}).reset_index()
+        day["on_day"] = day["org"].map(on)
+        rec, skipped = [], 0
+        for o, x in day.groupby("org"):
+            pre = x[(x["dday"] < x["on_day"]) & (x["n"] >= DET_MIN_DAY)]
+            if len(pre) < DET_MIN_BASE_DAYS:
+                skipped += 1
+                continue
+            med = pre[DET_FEATURES].median()
+            mad = (pre[DET_FEATURES] - med).abs().median() * 1.4826
+            scale = np.maximum(mad.to_numpy(), np.maximum(0.05 * med.abs().to_numpy(), 0.05))
+            post = x[x["dday"] >= x["on_day"]].copy()
+            post["burst"] = (post["tps"] / post["n"] >= 0.10) & (post["tps"] >= 3)
+            bdays = set(post.loc[post["burst"], "dday"])
+            for _, r_ in post.iterrows():
+                z = float(np.max((r_[DET_FEATURES].to_numpy(float) - med.to_numpy()) / scale)) if r_["n"] >= DET_MIN_DAY else np.nan
+                rec.append({"org": int(o), "day": int(r_["dday"]), "n": int(r_["n"]), "tps": int(r_["tps"]),
+                            "burst": bool(r_["burst"]), "precursor": bool((r_["dday"] + 1) in bdays and not r_["burst"]),
+                            "quiet": bool(r_["tps"] == 0), "z": z})
+        t = pd.DataFrame(rec)
+        s = t[t["z"].notna()]
+        res = {"orgs_scored": int(s["org"].nunique()), "orgs_skipped_short_baseline": skipped,
+               "scored_days": int(len(s)), "burst_days": int(s["burst"].sum()), "burst_orgs": int(s.loc[s["burst"], "org"].nunique()),
+               "precursor_days": int(s["precursor"].sum()), "quiet_days": int(s["quiet"].sum())}
+        for name, pos in [("burst", s["burst"]), ("burst_or_precursor", s["burst"] | s["precursor"])]:
+            m = pos | s["quiet"]
+            if pos.any() and s["quiet"].any():
+                res[f"auc_{name}_vs_quiet"] = round(float(roc_auc_score(pos[m], s.loc[m, "z"])), 4)
+                res[f"auc_{name}_vs_quiet_orgs"] = int(s.loc[pos, "org"].nunique())
+        for thr in (3, 5):
+            res[f"alarm_quiet_z{thr}"] = round(float((s.loc[s["quiet"], "z"] > thr).mean()), 4)
+            res[f"alarm_burst_z{thr}"] = round(float((s.loc[s["burst"], "z"] > thr).mean()), 4) if s["burst"].any() else None
+            res[f"alarm_precursor_z{thr}"] = round(float((s.loc[s["precursor"], "z"] > thr).mean()), 4) if s["precursor"].any() else None
+        res["org85"] = t[t["org"] == 85].round(3).to_dict("records")
+        res["burst_days_by_org"] = s[s["burst"]].groupby("org").size().to_dict()
+        out["alpha"][str(a)] = res
+        print(a, json.dumps({k: v for k, v in res.items() if k not in ("org85",)}, default=float), flush=True)
+        print("  org 85:", [(r["day"], r["n"], r["tps"], r["z"]) for r in res["org85"]], flush=True)
+    (RESULTS_DIR / "lifecycle_detector.json").write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
+
+
+TRIGGER_Z = 5.0
+
+
+def trigger_main():
+    """POST HOC what-if (after the version-2 detector was read, incl. organization 85's precursor): the selected
+    monitor (eps 5%, scope m = 1, law grid, closed loop) plus 'suspend closing for one day L days after a detector alarm'
+    (z > TRIGGER_Z on a day with >= DET_MIN_DAY incidents), L = 1 (needs features within the day: not available in
+    GUIDE's 24-hour summaries) and L = 2 (available). Not used for selection, not registered."""
+    D, folds = load_folds()
+    R = Rows(folds)
+    rows = np.concatenate([F.rows for F in folds])
+    feat = pd.read_parquet(PROCESSED_DIR / "features.parquet", columns=DET_FEATURES).iloc[rows].reset_index(drop=True)
+    opn = {F.f: np.load(OUT_DIR / f"open_fold{F.f}.npz") for F in folds}
+    out = {"note": "post hoc what-if, not registered", "trigger_z": TRIGGER_Z, "alpha": {}}
+    for a in ALPHAS:
+        c = C_BET[a]
+        grids, glob = fold_grids(folds, opn, a)
+        _, recs = load_run(run_key(a, "betting", 0.0, "open", 0, c, "open"))
+        on = recs.set_index("org")["on_day"].dropna()
+        df = pd.concat([R.df[["org", "dday"]], feat], axis=1)
+        df = df[df["org"].isin(on.index)]
+        day = df.groupby(["org", "dday"]).agg(n=("dday", "size"), **{f: (f, "mean") for f in DET_FEATURES}).reset_index()
+        day["on_day"] = day["org"].map(on)
+        alarms = set()
+        for o, x in day.groupby("org"):
+            pre = x[(x["dday"] < x["on_day"]) & (x["n"] >= DET_MIN_DAY)]
+            if len(pre) < DET_MIN_BASE_DAYS:
+                continue
+            med = pre[DET_FEATURES].median()
+            scale = np.maximum(((pre[DET_FEATURES] - med).abs().median() * 1.4826).to_numpy(),
+                               np.maximum(0.05 * med.abs().to_numpy(), 0.05))
+            post = x[(x["dday"] >= x["on_day"]) & (x["n"] >= DET_MIN_DAY)]
+            z = ((post[DET_FEATURES].to_numpy(float) - med.to_numpy()) / scale).max(axis=1)
+            alarms |= {(int(o), int(d)) for d, zz in zip(post["dday"], z) if zz > TRIGGER_Z}
+        A = out["alpha"][str(a)] = {"alarms": len(alarms)}
+        for L in [None, 1, 2]:
+            susp = None if L is None else {(o, d + L) for o, d in alarms}
+            res = [simulate(F, opn[F.f]["p"].astype(float), grids[F.f], a, "betting", 0.05, "closed", 0, c, glob[F.f],
+                            off_bets=law_grid(a), scope_m=1, suspend=susp) for F in folds]
+            closed = np.concatenate([v["closed"] for v in res])
+            audited = np.concatenate([v["audited"] for v in res])
+            tp = R.df["tp"].to_numpy()
+            missed = closed & ~audited & tp
+            o85 = R.df["org"].to_numpy() == 85
+            A["none" if L is None else f"L{L}"] = {"missed_tps": int(missed.sum()), "closed": int(closed.sum()),
+                                                   "closed_share": round(float(closed.mean()), 4),
+                                                   "missed_org85": int(missed[o85].sum()),
+                                                   "missed_without_org85": int(missed[~o85].sum())}
+            print(a, L, A["none" if L is None else f"L{L}"], flush=True)
+    (RESULTS_DIR / "lifecycle_trigger_posthoc.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+
+
+# ---------------------------------------------------------------- registered run on the official TEST streams (C)
+
+# known development events (stratum reported apart; rule in the pre-registration): organizations whose test numbers the
+# reviewer read (85, 174, 43, 11, 18, 92, 220) U Holm-significant over alpha in any development configuration (43, 85,
+# 92, 174) U the top-3 missed-TP organizations per alpha (85, 18, 92; 11, 174, 43) U over 1% in development (33, 201)
+KNOWN_DEV_EVENTS = [11, 18, 33, 43, 85, 92, 174, 201, 220]
+C_MIN_ON_1PCT = 30          # fewer switched-on organizations (>= 300 test incidents) at 1% -> 1% underpowered, 5% primary
+C_BANDS = [(0, 100), (100, 300), (300, 10 ** 9), (0, 10 ** 9)]
+THIN = 0.48                 # test incidents of fold organizations / development stream incidents (302,793 / 636,397)
+C_MODES = {"test": "lifecycle_test.json", "test_smoke": "lifecycle_c_smoke.json",
+           "train": "lifecycle_c_devcheck.json", "train_thin": "lifecycle_c_devcheck_thin.json"}
+
+
+def test_folds(D, past_pool=False, mode="test"):
+    """Each organization fold's official-TEST incidents as the streams of its organizations (organizations never in
+    train are not in any fold and are excluded); pool and links as in development; own memory = test rows only.
+    mode "train": the development streams; "train_thin": a seeded THIN share of each development stream."""
+    from src.few_labels import org_fold_settings
+    links = within_links(D)
+    is_test = (D.sp["split"] == "test").to_numpy()
+    rng = np.random.default_rng(7)
+    out = []
+    for S in org_fold_settings(D, 0):
+        orgs = np.unique(D.org[S["targets"]])
+        if mode.startswith("test"):
+            rows = np.flatnonzero(is_test & np.isin(D.org, orgs))
+        else:
+            rows = np.sort(S["targets"])
+            if mode == "train_thin":
+                rows = rows[rng.random(len(rows)) < THIN]
+        F = Fold(D, {**S, "targets": rows}, links, past_pool)
+        # guard: every stream row is of the intended split; no within-organization key spans organizations
+        assert (is_test[F.rows] if mode.startswith("test") else ~is_test[F.rows]).all()
+        for name, (p, key) in F.links.items():
+            k = pd.DataFrame({"key": key, "org": F.org[p]}).drop_duplicates()
+            assert not k["key"].duplicated().any(), f"{name}: a key spans organizations"
+        out.append(F)
+    return out
+
+
+def git_state():
+    import subprocess
+    head = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, cwd=ROOT_DIR).stdout.strip()
+    dirty = [l for l in subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], capture_output=True,
+                                       text=True, cwd=ROOT_DIR).stdout.splitlines() if l.strip()]
+    return head, dirty
+
+
+def paired_missed(t1, t2, exclude=()):
+    """Selected minus iteration-1 closed loop: missed TPs per 1,000 incidents, org-cluster bootstrap 95% interval."""
+    a, b = t1.set_index("org"), t2.set_index("org")
+    keep = [o for o in a.index if o not in set(exclude)]
+    a, b = a.loc[keep], b.reindex(keep)
+    bm, bs_, bn = org_boot([b["tp_hidden"].to_numpy(float), a["tp_hidden"].to_numpy(float), a["n"].to_numpy(float)])
+    d = 1000 * (bm - bs_) / np.maximum(bn, 1)
+    return [round(float(1000 * (b["tp_hidden"].sum() - a["tp_hidden"].sum()) / a["n"].sum()), 4)] + \
+        [round(float(x), 4) for x in np.percentile(d, [2.5, 97.5])]
+
+
+def c_main(mode="test"):
+    """The registered test run (docs/stage4_lifecycle_test_preregistration.md), run once (mode "test"). Other modes read
+    no test label: "test_smoke" runs the test path with every test label replaced by a draw from the development class
+    shares (shapes and guards only); "train" / "train_thin" run the same code on the development streams. In mode
+    "test" nothing is printed before the result file is written."""
+    import types
+    t0 = time.time()
+    from src.few_labels import Data
+    head, dirty = git_state()
+    if mode == "test":
+        assert not dirty, f"tracked files modified: {dirty}"
+    loud = mode != "test"
+    D = Data()
+    if mode == "test_smoke":
+        is_test = (D.sp["split"] == "test").to_numpy()
+        dev = D.y[D.proper]
+        D.y = D.y.copy()
+        D.y[is_test] = np.random.default_rng(11).choice(3, size=int(is_test.sum()), p=np.bincount(dev, minlength=3) / len(dev))
+    folds_dev = [types.SimpleNamespace(f=k) for k in range(5)]
+    opn_dev = {F.f: np.load(OUT_DIR / f"open_fold{F.f}.npz") for F in folds_dev}
+    out = {"prereg": "docs/stage4_lifecycle_test_preregistration.md", "mode": mode, "git_head": head,
+           "tracked_files_modified": dirty, "known_dev_events": KNOWN_DEV_EVENTS, "alpha": {}, "arms": {}, "grids": {}}
+    for a in ALPHAS:
+        g, gl = fold_grids(folds_dev, opn_dev, a)
+        out["grids"][str(a)] = {"grids": {str(k): v for k, v in g.items()}, "global": {str(k): v for k, v in gl.items()}}
+    for arm, pp in [("primary pool", False), ("past-only pool", True)]:
+        folds = test_folds(D, pp, mode)
+        opn = {}
+        for F in folds:
+            allpos = np.arange(len(F.rows))
+            opn[F.f] = chain_scores(F, within_counts(F, np.ones(len(F.rows), bool), allpos), allpos).astype(float)
+        R = Rows(folds)
+        out["arms"][arm] = {"incidents": int(len(R.df)), "orgs": int(R.df["org"].nunique()),
+                            "orgs_ge_300": int((R.size >= BIG).sum())}
+        for a in ALPHAS:
+            c = C_BET[a]
+            grids, glob = fold_grids(folds_dev, opn_dev, a)          # thresholds from development
+            lg = law_grid(a)
+            runs = {"betting open eps0": dict(rule="betting", eps=0.0, loop="open", off_bets=None, scope_m=0),
+                    "betting closed eps0 m0 (iteration 1)": dict(rule="betting", eps=0.0, loop="closed", off_bets=None, scope_m=0),
+                    "betting closed eps5 m1 law (selected)": dict(rule="betting", eps=0.05, loop="closed", off_bets=lg, scope_m=1)}
+            if arm == "primary pool":
+                runs.update({"global open": dict(rule="global", eps=0.0, loop="open", off_bets=None, scope_m=0),
+                             "global closed": dict(rule="global", eps=0.0, loop="closed", off_bets=None, scope_m=0),
+                             "peeking open": dict(rule="peeking", eps=0.0, loop="open", off_bets=None, scope_m=0),
+                             "bonferroni open": dict(rule="bonferroni", eps=0.0, loop="open", off_bets=None, scope_m=0),
+                             "fixed-n open": dict(rule="fixed", eps=0.0, loop="open", off_bets=None, scope_m=0)})
+            A = out["alpha"].setdefault(str(a), {}).setdefault(arm, {})
+            store = {}
+            for name, kw in runs.items():
+                res = [simulate(F, opn[F.f], grids[F.f], a, kw["rule"], kw["eps"], kw["loop"], 0, c, glob[F.f],
+                                off_bets=kw["off_bets"], scope_m=kw["scope_m"]) for F in folds]
+                run = {k: np.concatenate([v[k] for v in res]) for k in ["closed", "audited", "p"]}
+                recs = pd.concat([v["orgs"].assign(fold=F.f) for F, v in zip(folds, res)])
+                t = org_table(R, run, recs, kw["eps"])
+                store[name] = t
+                bands = {}
+                for lo, hi in C_BANDS:
+                    for strat, keep in [("all", None), ("without known dev events", False)]:
+                        b = t[(t["n"] >= lo) & (t["n"] < hi)]
+                        if keep is False:
+                            b = b[~b["org"].isin(KNOWN_DEV_EVENTS)]
+                        on = b[b["on"]]
+                        post_tp = int(sum(((R.df["org"] == o) & (R.df["dday"] >= d) & R.df["tp"]).sum()
+                                          for o, d in zip(on["org"], on["on_day"]))) if len(on) else 0
+                        key = (f"n {lo}+" if hi == 10 ** 9 else f"n {lo}-{hi - 1}") + ("" if keep is None else " | " + strat)
+                        bands[key] = {"orgs": int(len(b)), "switched_on": int(len(on)),
+                                      "share_on": round(len(on) / max(len(b), 1), 4),
+                                      "labels_to_on_median": float(on["labels_at_on"].median()) if len(on) else None,
+                                      "closed_share": round(float(b["closed"].sum() / max(b["n"].sum(), 1)), 4),
+                                      "workload_per_1000": round(float(1000 * (b["n"] - b["hidden"]).sum() / max(b["n"].sum(), 1)), 1),
+                                      "audits_per_1000": round(float(1000 * b["audited"].sum() / max(b["n"].sum(), 1)), 2),
+                                      "tp_share_closed": round(float(b["tpc"].sum() / b["closed"].sum()), 5) if b["closed"].sum() else None,
+                                      "tp_share_closed_org_ci": ratio_ci(b["tpc"].to_numpy(float), b["closed"].to_numpy(float)),
+                                      "missed_tps": int(b["tp_hidden"].sum()),
+                                      "missed_per_1000": round(float(1000 * b["tp_hidden"].sum() / max(b["n"].sum(), 1)), 4),
+                                      "missed_share_post_switch": round(float(b["tp_hidden"].sum() / max(post_tp, 1)), 4) if post_tp else None,
+                                      "orgs_closing": int((b["closed"] > 0).sum()),
+                                      "orgs_over_alpha_holm": holm_over(b, a),
+                                      "switched_off": int(b["off_day"].notna().sum())}
+                A[name] = {"bands": bands, "known_dev_events": t[t["org"].isin(KNOWN_DEV_EVENTS)][
+                    ["org", "n", "on_day", "off_day", "closed", "tpc", "tp_hidden"]].to_dict("records")}
+                if loud:
+                    print(mode, arm, a, name, json.dumps(bands["n 300+"]), f"{time.time() - t0:.0f} s", flush=True)
+            # PRIMARY: selected monitor minus iteration-1 closed loop, missed TPs per 1,000 incidents (org-cluster)
+            t1, t2 = store["betting closed eps0 m0 (iteration 1)"], store["betting closed eps5 m1 law (selected)"]
+            A["PRIMARY paired selected minus iteration-1 missed per 1000"] = {
+                "all": paired_missed(t1, t2), "without known dev events": paired_missed(t1, t2, KNOWN_DEV_EVENTS)}
+    out["seconds"] = round(time.time() - t0, 1)
+    (RESULTS_DIR / C_MODES[mode]).write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
+    print("done", mode, out["seconds"], "s, written", C_MODES[mode])
+
 if __name__ == "__main__":
     cmd = sys.argv[1:]
     if cmd == ["check"]:
@@ -1490,6 +1807,8 @@ if __name__ == "__main__":
         law_main()
     elif cmd == ["forecast"]:
         forecast_main()
+    elif cmd == ["forecast_split"]:
+        forecast_split_main()
     elif cmd == ["a2"]:
         a2_main()
     elif cmd[:1] == ["b"]:
@@ -1497,6 +1816,16 @@ if __name__ == "__main__":
     elif cmd == ["b_readout"]:
         b_readout()
     elif cmd == ["detector"]:
-        detector_main()
+        detector2_main()
+    elif cmd == ["trigger_posthoc"]:
+        trigger_main()
+    elif cmd == ["c_devcheck"]:
+        c_main("train")
+    elif cmd == ["c_devcheck_thin"]:
+        c_main("train_thin")
+    elif cmd == ["c_smoke"]:
+        c_main("test_smoke")
+    elif cmd == ["test_run"]:
+        c_main("test")
     else:
         raise SystemExit(__doc__)

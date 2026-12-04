@@ -1,0 +1,4248 @@
+{
+ "prereg": "docs/stage4_lifecycle_test_preregistration.md",
+ "alpha": {
+  "0.01": {
+   "primary pool": {
+    "betting open eps0": {
+     "bands": {
+      "n 0-99": {
+       "orgs": 4452,
+       "switched_on": 0,
+       "share_on": 0.0,
+       "labels_to_on_median": null,
+       "closed_share": 0.0,
+       "tp_share_closed": null,
+       "tp_share_closed_org_ci": null,
+       "missed_tps": 0,
+       "missed_share_post_switch": null,
+       "orgs_closing": 0,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 0-99 | without known dev events": {
+       "orgs": 4452,
+       "switched_on": 0,
+       "share_on": 0.0,
+       "labels_to_on_median": null,
+       "closed_share": 0.0,
+       "tp_share_closed": null,
+       "tp_share_closed_org_ci": null,
+       "missed_tps": 0,
+       "missed_share_post_switch": null,
+       "orgs_closing": 0,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 100-299": {
+       "orgs": 430,
+       "switched_on": 1,
+       "share_on": 0.0023,
+       "labels_to_on_median": 277.0,
+       "closed_share": 0.0001,
+       "tp_share_closed": 0.0,
+       "tp_share_closed_org_ci": [
+        0.0,
+        0.0
+       ],
+       "missed_tps": 0,
+       "missed_share_post_switch": null,
+       "orgs_closing": 1,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 100-299 | without known dev events": {
+       "orgs": 430,
+       "switched_on": 1,
+       "share_on": 0.0023,
+       "labels_to_on_median": 277.0,
+       "closed_share": 0.0001,
+       "tp_share_closed": 0.0,
+       "tp_share_closed_org_ci": [
+        0.0,
+        0.0
+       ],
+       "missed_tps": 0,
+       "missed_share_post_switch": null,
+       "orgs_closing": 1,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 300+": {
+       "orgs": 350,
+       "switched_on": 119,
+       "share_on": 0.34,
+       "labels_to_on_median": 614.0,
+       "closed_share": 0.3076,
+       "tp_share_closed": 0.00144,
+       "tp_share_closed_org_ci": [
+        0.00048,
+        0.00328
+       ],
+       "missed_tps": 222,
+       "missed_share_post_switch": 0.162,
+       "orgs_closing": 118,
+       "orgs_over_alpha_holm": 2,
+       "switched_off": 0
+      },
+      "n 300+ | without known dev events": {
+       "orgs": 344,
+       "switched_on": 116,
+       "share_on": 0.3372,
+       "labels_to_on_median": 604.0,
+       "closed_share": 0.3058,
+       "tp_share_closed": 0.00058,
+       "tp_share_closed_org_ci": [
+        0.00033,
+        0.00087
+       ],
+       "missed_tps": 81,
+       "missed_share_post_switch": 0.0695,
+       "orgs_closing": 115,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 0+": {
+       "orgs": 5232,
+       "switched_on": 120,
+       "share_on": 0.0229,
+       "labels_to_on_median": 604.0,
+       "closed_share": 0.242,
+       "tp_share_closed": 0.00144,
+       "tp_share_closed_org_ci": [
+        0.00047,
+        0.00327
+       ],
+       "missed_tps": 222,
+       "missed_share_post_switch": 0.162,
+       "orgs_closing": 119,
+       "orgs_over_alpha_holm": 2,
+       "switched_off": 0
+      },
+      "n 0+ | without known dev events": {
+       "orgs": 5226,
+       "switched_on": 117,
+       "share_on": 0.0224,
+       "labels_to_on_median": 594.0,
+       "closed_share": 0.2353,
+       "tp_share_closed": 0.00058,
+       "tp_share_closed_org_ci": [
+        0.00033,
+        0.0009
+       ],
+       "missed_tps": 81,
+       "missed_share_post_switch": 0.0695,
+       "orgs_closing": 116,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      }
+     },
+     "known_dev_events": [
+      {
+       "org": 11,
+       "n": 25670,
+       "on_day": NaN,
+       "off_day": NaN,
+       "closed": 0,
+       "tpc": 0,
+       "tp_hidden": 0
+      },
+      {
+       "org": 18,
+       "n": 16211,
+       "on_day": 4.0,
+       "off_day": NaN,
+       "closed": 14258,
+       "tpc": 13,
+       "tp_hidden": 13
+      },
+      {
+       "org": 43,
+       "n": 1994,
+       "on_day": NaN,
+       "off_day": NaN,
+       "closed": 0,
+       "tpc": 0,
+       "tp_hidden": 0
+      },
+      {
+       "org": 85,
+       "n": 1567,
+       "on_day": 5.0,
+       "off_day": NaN,
+       "closed": 751,
+       "tpc": 110,
+       "tp_hidden": 110
+      },
+      {
+       "org": 92,
+       "n": 1214,
+       "on_day": 10.0,
+       "off_day": NaN,
+       "closed": 429,
+       "tpc": 18,
+       "tp_hidden": 18
+      },
+      {
+       "org": 174,
+       "n": 952,
+       "on_day": NaN,
+       "off_day": NaN,
+       "closed": 0,
+       "tpc": 0,
+       "tp_hidden": 0
+      }
+     ]
+    },
+    "betting closed eps0 m0 (iteration 1)": {
+     "bands": {
+      "n 0-99": {
+       "orgs": 4452,
+       "switched_on": 0,
+       "share_on": 0.0,
+       "labels_to_on_median": null,
+       "closed_share": 0.0,
+       "tp_share_closed": null,
+       "tp_share_closed_org_ci": null,
+       "missed_tps": 0,
+       "missed_share_post_switch": null,
+       "orgs_closing": 0,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 0-99 | without known dev events": {
+       "orgs": 4452,
+       "switched_on": 0,
+       "share_on": 0.0,
+       "labels_to_on_median": null,
+       "closed_share": 0.0,
+       "tp_share_closed": null,
+       "tp_share_closed_org_ci": null,
+       "missed_tps": 0,
+       "missed_share_post_switch": null,
+       "orgs_closing": 0,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 100-299": {
+       "orgs": 430,
+       "switched_on": 1,
+       "share_on": 0.0023,
+       "labels_to_on_median": 277.0,
+       "closed_share": 0.0001,
+       "tp_share_closed": 0.0,
+       "tp_share_closed_org_ci": [
+        0.0,
+        0.0
+       ],
+       "missed_tps": 0,
+       "missed_share_post_switch": null,
+       "orgs_closing": 1,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 100-299 | without known dev events": {
+       "orgs": 430,
+       "switched_on": 1,
+       "share_on": 0.0023,
+       "labels_to_on_median": 277.0,
+       "closed_share": 0.0001,
+       "tp_share_closed": 0.0,
+       "tp_share_closed_org_ci": [
+        0.0,
+        0.0
+       ],
+       "missed_tps": 0,
+       "missed_share_post_switch": null,
+       "orgs_closing": 1,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 300+": {
+       "orgs": 350,
+       "switched_on": 119,
+       "share_on": 0.34,
+       "labels_to_on_median": 614.0,
+       "closed_share": 0.3087,
+       "tp_share_closed": 0.00191,
+       "tp_share_closed_org_ci": [
+        0.00059,
+        0.00412
+       ],
+       "missed_tps": 295,
+       "missed_share_post_switch": 0.2153,
+       "orgs_closing": 118,
+       "orgs_over_alpha_holm": 2,
+       "switched_off": 0
+      },
+      "n 300+ | without known dev events": {
+       "orgs": 344,
+       "switched_on": 116,
+       "share_on": 0.3372,
+       "labels_to_on_median": 604.0,
+       "closed_share": 0.3059,
+       "tp_share_closed": 0.00067,
+       "tp_share_closed_org_ci": [
+        0.00038,
+        0.00101
+       ],
+       "missed_tps": 93,
+       "missed_share_post_switch": 0.0798,
+       "orgs_closing": 115,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 0+": {
+       "orgs": 5232,
+       "switched_on": 120,
+       "share_on": 0.0229,
+       "labels_to_on_median": 604.0,
+       "closed_share": 0.2429,
+       "tp_share_closed": 0.00191,
+       "tp_share_closed_org_ci": [
+        0.00059,
+        0.00403
+       ],
+       "missed_tps": 295,
+       "missed_share_post_switch": 0.2153,
+       "orgs_closing": 119,
+       "orgs_over_alpha_holm": 2,
+       "switched_off": 0
+      },
+      "n 0+ | without known dev events": {
+       "orgs": 5226,
+       "switched_on": 117,
+       "share_on": 0.0224,
+       "labels_to_on_median": 594.0,
+       "closed_share": 0.2354,
+       "tp_share_closed": 0.00067,
+       "tp_share_closed_org_ci": [
+        0.00036,
+        0.00101
+       ],
+       "missed_tps": 93,
+       "missed_share_post_switch": 0.0798,
+       "orgs_closing": 116,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      }
+     },
+     "known_dev_events": [
+      {
+       "org": 11,
+       "n": 25670,
+       "on_day": NaN,
+       "off_day": NaN,
+       "closed": 0,
+       "tpc": 0,
+       "tp_hidden": 0
+      },
+      {
+       "org": 18,
+       "n": 16211,
+       "on_day": 4.0,
+       "off_day": NaN,
+       "closed": 14488,
+       "tpc": 46,
+       "tp_hidden": 46
+      },
+      {
+       "org": 43,
+       "n": 1994,
+       "on_day": NaN,
+       "off_day": NaN,
+       "closed": 0,
+       "tpc": 0,
+       "tp_hidden": 0
+      },
+      {
+       "org": 85,
+       "n": 1567,
+       "on_day": 5.0,
+       "off_day": NaN,
+       "closed": 1006,
+       "tpc": 138,
+       "tp_hidden": 138
+      },
+      {
+       "org": 92,
+       "n": 1214,
+       "on_day": 10.0,
+       "off_day": NaN,
+       "closed": 468,
+       "tpc": 18,
+       "tp_hidden": 18
+      },
+      {
+       "org": 174,
+       "n": 952,
+       "on_day": NaN,
+       "off_day": NaN,
+       "closed": 0,
+       "tpc": 0,
+       "tp_hidden": 0
+      }
+     ]
+    },
+    "betting closed eps5 m1 law (selected)": {
+     "bands": {
+      "n 0-99": {
+       "orgs": 4452,
+       "switched_on": 0,
+       "share_on": 0.0,
+       "labels_to_on_median": null,
+       "closed_share": 0.0,
+       "tp_share_closed": null,
+       "tp_share_closed_org_ci": null,
+       "missed_tps": 0,
+       "missed_share_post_switch": null,
+       "orgs_closing": 0,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 0-99 | without known dev events": {
+       "orgs": 4452,
+       "switched_on": 0,
+       "share_on": 0.0,
+       "labels_to_on_median": null,
+       "closed_share": 0.0,
+       "tp_share_closed": null,
+       "tp_share_closed_org_ci": null,
+       "missed_tps": 0,
+       "missed_share_post_switch": null,
+       "orgs_closing": 0,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 100-299": {
+       "orgs": 430,
+       "switched_on": 1,
+       "share_on": 0.0023,
+       "labels_to_on_median": 277.0,
+       "closed_share": 0.0001,
+       "tp_share_closed": 0.0,
+       "tp_share_closed_org_ci": [
+        0.0,
+        0.0
+       ],
+       "missed_tps": 0,
+       "missed_share_post_switch": null,
+       "orgs_closing": 1,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 100-299 | without known dev events": {
+       "orgs": 430,
+       "switched_on": 1,
+       "share_on": 0.0023,
+       "labels_to_on_median": 277.0,
+       "closed_share": 0.0001,
+       "tp_share_closed": 0.0,
+       "tp_share_closed_org_ci": [
+        0.0,
+        0.0
+       ],
+       "missed_tps": 0,
+       "missed_share_post_switch": null,
+       "orgs_closing": 1,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 300+": {
+       "orgs": 350,
+       "switched_on": 119,
+       "share_on": 0.34,
+       "labels_to_on_median": 614.0,
+       "closed_share": 0.2875,
+       "tp_share_closed": 0.00129,
+       "tp_share_closed_org_ci": [
+        0.00028,
+        0.0032
+       ],
+       "missed_tps": 175,
+       "missed_share_post_switch": 0.1277,
+       "orgs_closing": 117,
+       "orgs_over_alpha_holm": 2,
+       "switched_off": 1
+      },
+      "n 300+ | without known dev events": {
+       "orgs": 344,
+       "switched_on": 116,
+       "share_on": 0.3372,
+       "labels_to_on_median": 604.0,
+       "closed_share": 0.2845,
+       "tp_share_closed": 0.00035,
+       "tp_share_closed_org_ci": [
+        0.00014,
+        0.00064
+       ],
+       "missed_tps": 42,
+       "missed_share_post_switch": 0.0361,
+       "orgs_closing": 114,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 0+": {
+       "orgs": 5232,
+       "switched_on": 120,
+       "share_on": 0.0229,
+       "labels_to_on_median": 604.0,
+       "closed_share": 0.2262,
+       "tp_share_closed": 0.00129,
+       "tp_share_closed_org_ci": [
+        0.00031,
+        0.00314
+       ],
+       "missed_tps": 175,
+       "missed_share_post_switch": 0.1277,
+       "orgs_closing": 118,
+       "orgs_over_alpha_holm": 2,
+       "switched_off": 1
+      },
+      "n 0+ | without known dev events": {
+       "orgs": 5226,
+       "switched_on": 117,
+       "share_on": 0.0224,
+       "labels_to_on_median": 594.0,
+       "closed_share": 0.2189,
+       "tp_share_closed": 0.00035,
+       "tp_share_closed_org_ci": [
+        0.00014,
+        0.00066
+       ],
+       "missed_tps": 42,
+       "missed_share_post_switch": 0.0361,
+       "orgs_closing": 115,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      }
+     },
+     "known_dev_events": [
+      {
+       "org": 11,
+       "n": 25670,
+       "on_day": NaN,
+       "off_day": NaN,
+       "closed": 0,
+       "tpc": 0,
+       "tp_hidden": 0
+      },
+      {
+       "org": 18,
+       "n": 16211,
+       "on_day": 4.0,
+       "off_day": NaN,
+       "closed": 13928,
+       "tpc": 21,
+       "tp_hidden": 21
+      },
+      {
+       "org": 43,
+       "n": 1994,
+       "on_day": NaN,
+       "off_day": NaN,
+       "closed": 0,
+       "tpc": 0,
+       "tp_hidden": 0
+      },
+      {
+       "org": 85,
+       "n": 1567,
+       "on_day": 5.0,
+       "off_day": 11.0,
+       "closed": 692,
+       "tpc": 103,
+       "tp_hidden": 95
+      },
+      {
+       "org": 92,
+       "n": 1214,
+       "on_day": 10.0,
+       "off_day": NaN,
+       "closed": 464,
+       "tpc": 17,
+       "tp_hidden": 17
+      },
+      {
+       "org": 174,
+       "n": 952,
+       "on_day": NaN,
+       "off_day": NaN,
+       "closed": 0,
+       "tpc": 0,
+       "tp_hidden": 0
+      }
+     ]
+    },
+    "global open": {
+     "bands": {
+      "n 0-99": {
+       "orgs": 4452,
+       "switched_on": 4452,
+       "share_on": 1.0,
+       "labels_to_on_median": 0.0,
+       "closed_share": 0.3291,
+       "tp_share_closed": 0.0138,
+       "tp_share_closed_org_ci": [
+        0.01131,
+        0.01622
+       ],
+       "missed_tps": 287,
+       "missed_share_post_switch": 0.0192,
+       "orgs_closing": 1726,
+       "orgs_over_alpha_holm": 8,
+       "switched_off": 0
+      },
+      "n 0-99 | without known dev events": {
+       "orgs": 4452,
+       "switched_on": 4452,
+       "share_on": 1.0,
+       "labels_to_on_median": 0.0,
+       "closed_share": 0.3291,
+       "tp_share_closed": 0.0138,
+       "tp_share_closed_org_ci": [
+        0.01131,
+        0.01622
+       ],
+       "missed_tps": 287,
+       "missed_share_post_switch": 0.0192,
+       "orgs_closing": 1726,
+       "orgs_over_alpha_holm": 8,
+       "switched_off": 0
+      },
+      "n 100-299": {
+       "orgs": 430,
+       "switched_on": 430,
+       "share_on": 1.0,
+       "labels_to_on_median": 0.0,
+       "closed_share": 0.4613,
+       "tp_share_closed": 0.01126,
+       "tp_share_closed_org_ci": [
+        0.0088,
+        0.01397
+       ],
+       "missed_tps": 377,
+       "missed_share_post_switch": 0.0209,
+       "orgs_closing": 378,
+       "orgs_over_alpha_holm": 15,
+       "switched_off": 0
+      },
+      "n 100-299 | without known dev events": {
+       "orgs": 430,
+       "switched_on": 430,
+       "share_on": 1.0,
+       "labels_to_on_median": 0.0,
+       "closed_share": 0.4613,
+       "tp_share_closed": 0.01126,
+       "tp_share_closed_org_ci": [
+        0.0088,
+        0.01397
+       ],
+       "missed_tps": 377,
+       "missed_share_post_switch": 0.0209,
+       "orgs_closing": 378,
+       "orgs_over_alpha_holm": 15,
+       "switched_off": 0
+      },
+      "n 300+": {
+       "orgs": 350,
+       "switched_on": 350,
+       "share_on": 1.0,
+       "labels_to_on_median": 0.0,
+       "closed_share": 0.634,
+       "tp_share_closed": 0.00375,
+       "tp_share_closed_org_ci": [
+        0.00254,
+        0.00522
+       ],
+       "missed_tps": 1190,
+       "missed_share_post_switch": 0.0121,
+       "orgs_closing": 322,
+       "orgs_over_alpha_holm": 13,
+       "switched_off": 0
+      },
+      "n 300+ | without known dev events": {
+       "orgs": 344,
+       "switched_on": 344,
+       "share_on": 1.0,
+       "labels_to_on_median": 0.0,
+       "closed_share": 0.6264,
+       "tp_share_closed": 0.00324,
+       "tp_share_closed_org_ci": [
+        0.00228,
+        0.00441
+       ],
+       "missed_tps": 920,
+       "missed_share_post_switch": 0.0095,
+       "orgs_closing": 316,
+       "orgs_over_alpha_holm": 12,
+       "switched_off": 0
+      },
+      "n 0+": {
+       "orgs": 5232,
+       "switched_on": 5232,
+       "share_on": 1.0,
+       "labels_to_on_median": 0.0,
+       "closed_share": 0.5841,
+       "tp_share_closed": 0.00499,
+       "tp_share_closed_org_ci": [
+        0.00386,
+        0.00638
+       ],
+       "missed_tps": 1854,
+       "missed_share_post_switch": 0.0141,
+       "orgs_closing": 2426,
+       "orgs_over_alpha_holm": 29,
+       "switched_off": 0
+      },
+      "n 0+ | without known dev events": {
+       "orgs": 5226,
+       "switched_on": 5226,
+       "share_on": 1.0,
+       "labels_to_on_median": 0.0,
+       "closed_share": 0.5742,
+       "tp_share_closed": 0.00469,
+       "tp_share_closed_org_ci": [
+        0.00372,
+        0.00589
+       ],
+       "missed_tps": 1584,
+       "missed_share_post_switch": 0.0122,
+       "orgs_closing": 2420,
+       "orgs_over_alpha_holm": 28,
+       "switched_off": 0
+      }
+     },
+     "known_dev_events": [
+      {
+       "org": 11,
+       "n": 25670,
+       "on_day": -1.0,
+       "off_day": NaN,
+       "closed": 14740,
+       "tpc": 122,
+       "tp_hidden": 122
+      },
+      {
+       "org": 18,
+       "n": 16211,
+       "on_day": -1.0,
+       "off_day": NaN,
+       "closed": 15329,
+       "tpc": 13,
+       "tp_hidden": 13
+      },
+      {
+       "org": 43,
+       "n": 1994,
+       "on_day": -1.0,
+       "off_day": NaN,
+       "closed": 913,
+       "tpc": 2,
+       "tp_hidden": 2
+      },
+      {
+       "org": 85,
+       "n": 1567,
+       "on_day": -1.0,
+       "off_day": NaN,
+       "closed": 1183,
+       "tpc": 110,
+       "tp_hidden": 110
+      },
+      {
+       "org": 92,
+       "n": 1214,
+       "on_day": -1.0,
+       "off_day": NaN,
+       "closed": 972,
+       "tpc": 18,
+       "tp_hidden": 18
+      },
+      {
+       "org": 174,
+       "n": 952,
+       "on_day": -1.0,
+       "off_day": NaN,
+       "closed": 498,
+       "tpc": 5,
+       "tp_hidden": 5
+      }
+     ]
+    },
+    "global closed": {
+     "bands": {
+      "n 0-99": {
+       "orgs": 4452,
+       "switched_on": 4452,
+       "share_on": 1.0,
+       "labels_to_on_median": 0.0,
+       "closed_share": 0.3137,
+       "tp_share_closed": 0.0168,
+       "tp_share_closed_org_ci": [
+        0.01287,
+        0.02078
+       ],
+       "missed_tps": 333,
+       "missed_share_post_switch": 0.0223,
+       "orgs_closing": 1726,
+       "orgs_over_alpha_holm": 18,
+       "switched_off": 0
+      },
+      "n 0-99 | without known dev events": {
+       "orgs": 4452,
+       "switched_on": 4452,
+       "share_on": 1.0,
+       "labels_to_on_median": 0.0,
+       "closed_share": 0.3137,
+       "tp_share_closed": 0.0168,
+       "tp_share_closed_org_ci": [
+        0.01287,
+        0.02078
+       ],
+       "missed_tps": 333,
+       "missed_share_post_switch": 0.0223,
+       "orgs_closing": 1726,
+       "orgs_over_alpha_holm": 18,
+       "switched_off": 0
+      },
+      "n 100-299": {
+       "orgs": 430,
+       "switched_on": 430,
+       "share_on": 1.0,
+       "labels_to_on_median": 0.0,
+       "closed_share": 0.4385,
+       "tp_share_closed": 0.01609,
+       "tp_share_closed_org_ci": [
+        0.01105,
+        0.02235
+       ],
+       "missed_tps": 512,
+       "missed_share_post_switch": 0.0283,
+       "orgs_closing": 378,
+       "orgs_over_alpha_holm": 24,
+       "switched_off": 0
+      },
+      "n 100-299 | without known dev events": {
+       "orgs": 430,
+       "switched_on": 430,
+       "share_on": 1.0,
+       "labels_to_on_median": 0.0,
+       "closed_share": 0.4385,
+       "tp_share_closed": 0.01609,
+       "tp_share_closed_org_ci": [
+        0.01105,
+        0.02235
+       ],
+       "missed_tps": 512,
+       "missed_share_post_switch": 0.0283,
+       "orgs_closing": 378,
+       "orgs_over_alpha_holm": 24,
+       "switched_off": 0
+      },
+      "n 300+": {
+       "orgs": 350,
+       "switched_on": 350,
+       "share_on": 1.0,
+       "labels_to_on_median": 0.0,
+       "closed_share": 0.6285,
+       "tp_share_closed": 0.00433,
+       "tp_share_closed_org_ci": [
+        0.00284,
+        0.00611
+       ],
+       "missed_tps": 1363,
+       "missed_share_post_switch": 0.0139,
+       "orgs_closing": 322,
+       "orgs_over_alpha_holm": 18,
+       "switched_off": 0
+      },
+      "n 300+ | without known dev events": {
+       "orgs": 344,
+       "switched_on": 344,
+       "share_on": 1.0,
+       "labels_to_on_median": 0.0,
+       "closed_share": 0.6196,
+       "tp_share_closed": 0.00353,
+       "tp_share_closed_org_ci": [
+        0.00241,
+        0.00507
+       ],
+       "missed_tps": 990,
+       "missed_share_post_switch": 0.0102,
+       "orgs_closing": 316,
+       "orgs_over_alpha_holm": 17,
+       "switched_off": 0
+      },
+      "n 0+": {
+       "orgs": 5232,
+       "switched_on": 5232,
+       "share_on": 1.0,
+       "labels_to_on_median": 0.0,
+       "closed_share": 0.5756,
+       "tp_share_closed": 0.00603,
+       "tp_share_closed_org_ci": [
+        0.00453,
+        0.00773
+       ],
+       "missed_tps": 2208,
+       "missed_share_post_switch": 0.0169,
+       "orgs_closing": 2426,
+       "orgs_over_alpha_holm": 51,
+       "switched_off": 0
+      },
+      "n 0+ | without known dev events": {
+       "orgs": 5226,
+       "switched_on": 5226,
+       "share_on": 1.0,
+       "labels_to_on_median": 0.0,
+       "closed_share": 0.5645,
+       "tp_share_closed": 0.00552,
+       "tp_share_closed_org_ci": [
+        0.00421,
+        0.00719
+       ],
+       "missed_tps": 1835,
+       "missed_share_post_switch": 0.0141,
+       "orgs_closing": 2420,
+       "orgs_over_alpha_holm": 50,
+       "switched_off": 0
+      }
+     },
+     "known_dev_events": [
+      {
+       "org": 11,
+       "n": 25670,
+       "on_day": -1.0,
+       "off_day": NaN,
+       "closed": 14868,
+       "tpc": 169,
+       "tp_hidden": 169
+      },
+      {
+       "org": 18,
+       "n": 16211,
+       "on_day": -1.0,
+       "off_day": NaN,
+       "closed": 15557,
+       "tpc": 46,
+       "tp_hidden": 46
+      },
+      {
+       "org": 43,
+       "n": 1994,
+       "on_day": -1.0,
+       "off_day": NaN,
+       "closed": 735,
+       "tpc": 1,
+       "tp_hidden": 1
+      },
+      {
+       "org": 85,
+       "n": 1567,
+       "on_day": -1.0,
+       "off_day": NaN,
+       "closed": 1438,
+       "tpc": 138,
+       "tp_hidden": 138
+      },
+      {
+       "org": 92,
+       "n": 1214,
+       "on_day": -1.0,
+       "off_day": NaN,
+       "closed": 989,
+       "tpc": 17,
+       "tp_hidden": 17
+      },
+      {
+       "org": 174,
+       "n": 952,
+       "on_day": -1.0,
+       "off_day": NaN,
+       "closed": 347,
+       "tpc": 2,
+       "tp_hidden": 2
+      }
+     ]
+    },
+    "peeking open": {
+     "bands": {
+      "n 0-99": {
+       "orgs": 4452,
+       "switched_on": 0,
+       "share_on": 0.0,
+       "labels_to_on_median": null,
+       "closed_share": 0.0,
+       "tp_share_closed": null,
+       "tp_share_closed_org_ci": null,
+       "missed_tps": 0,
+       "missed_share_post_switch": null,
+       "orgs_closing": 0,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 0-99 | without known dev events": {
+       "orgs": 4452,
+       "switched_on": 0,
+       "share_on": 0.0,
+       "labels_to_on_median": null,
+       "closed_share": 0.0,
+       "tp_share_closed": null,
+       "tp_share_closed_org_ci": null,
+       "missed_tps": 0,
+       "missed_share_post_switch": null,
+       "orgs_closing": 0,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 100-299": {
+       "orgs": 430,
+       "switched_on": 1,
+       "share_on": 0.0023,
+       "labels_to_on_median": 253.0,
+       "closed_share": 0.0004,
+       "tp_share_closed": 0.0,
+       "tp_share_closed_org_ci": [
+        0.0,
+        0.0
+       ],
+       "missed_tps": 0,
+       "missed_share_post_switch": null,
+       "orgs_closing": 1,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 100-299 | without known dev events": {
+       "orgs": 430,
+       "switched_on": 1,
+       "share_on": 0.0023,
+       "labels_to_on_median": 253.0,
+       "closed_share": 0.0004,
+       "tp_share_closed": 0.0,
+       "tp_share_closed_org_ci": [
+        0.0,
+        0.0
+       ],
+       "missed_tps": 0,
+       "missed_share_post_switch": null,
+       "orgs_closing": 1,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 300+": {
+       "orgs": 350,
+       "switched_on": 125,
+       "share_on": 0.3571,
+       "labels_to_on_median": 572.0,
+       "closed_share": 0.3155,
+       "tp_share_closed": 0.00146,
+       "tp_share_closed_org_ci": [
+        0.00052,
+        0.00326
+       ],
+       "missed_tps": 230,
+       "missed_share_post_switch": 0.1237,
+       "orgs_closing": 123,
+       "orgs_over_alpha_holm": 2,
+       "switched_off": 0
+      },
+      "n 300+ | without known dev events": {
+       "orgs": 344,
+       "switched_on": 122,
+       "share_on": 0.3547,
+       "labels_to_on_median": 572.0,
+       "closed_share": 0.3146,
+       "tp_share_closed": 0.00062,
+       "tp_share_closed_org_ci": [
+        0.00036,
+        0.00093
+       ],
+       "missed_tps": 89,
+       "missed_share_post_switch": 0.0538,
+       "orgs_closing": 120,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 0+": {
+       "orgs": 5232,
+       "switched_on": 126,
+       "share_on": 0.0241,
+       "labels_to_on_median": 572.0,
+       "closed_share": 0.2483,
+       "tp_share_closed": 0.00146,
+       "tp_share_closed_org_ci": [
+        0.00051,
+        0.00323
+       ],
+       "missed_tps": 230,
+       "missed_share_post_switch": 0.1237,
+       "orgs_closing": 124,
+       "orgs_over_alpha_holm": 2,
+       "switched_off": 0
+      },
+      "n 0+ | without known dev events": {
+       "orgs": 5226,
+       "switched_on": 123,
+       "share_on": 0.0235,
+       "labels_to_on_median": 572.0,
+       "closed_share": 0.2421,
+       "tp_share_closed": 0.00062,
+       "tp_share_closed_org_ci": [
+        0.00036,
+        0.00094
+       ],
+       "missed_tps": 89,
+       "missed_share_post_switch": 0.0538,
+       "orgs_closing": 121,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      }
+     },
+     "known_dev_events": [
+      {
+       "org": 11,
+       "n": 25670,
+       "on_day": NaN,
+       "off_day": NaN,
+       "closed": 0,
+       "tpc": 0,
+       "tp_hidden": 0
+      },
+      {
+       "org": 18,
+       "n": 16211,
+       "on_day": 4.0,
+       "off_day": NaN,
+       "closed": 14258,
+       "tpc": 13,
+       "tp_hidden": 13
+      },
+      {
+       "org": 43,
+       "n": 1994,
+       "on_day": NaN,
+       "off_day": NaN,
+       "closed": 0,
+       "tpc": 0,
+       "tp_hidden": 0
+      },
+      {
+       "org": 85,
+       "n": 1567,
+       "on_day": 5.0,
+       "off_day": NaN,
+       "closed": 751,
+       "tpc": 110,
+       "tp_hidden": 110
+      },
+      {
+       "org": 92,
+       "n": 1214,
+       "on_day": 10.0,
+       "off_day": NaN,
+       "closed": 429,
+       "tpc": 18,
+       "tp_hidden": 18
+      },
+      {
+       "org": 174,
+       "n": 952,
+       "on_day": NaN,
+       "off_day": NaN,
+       "closed": 0,
+       "tpc": 0,
+       "tp_hidden": 0
+      }
+     ]
+    },
+    "bonferroni open": {
+     "bands": {
+      "n 0-99": {
+       "orgs": 4452,
+       "switched_on": 0,
+       "share_on": 0.0,
+       "labels_to_on_median": null,
+       "closed_share": 0.0,
+       "tp_share_closed": null,
+       "tp_share_closed_org_ci": null,
+       "missed_tps": 0,
+       "missed_share_post_switch": null,
+       "orgs_closing": 0,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 0-99 | without known dev events": {
+       "orgs": 4452,
+       "switched_on": 0,
+       "share_on": 0.0,
+       "labels_to_on_median": null,
+       "closed_share": 0.0,
+       "tp_share_closed": null,
+       "tp_share_closed_org_ci": null,
+       "missed_tps": 0,
+       "missed_share_post_switch": null,
+       "orgs_closing": 0,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 100-299": {
+       "orgs": 430,
+       "switched_on": 0,
+       "share_on": 0.0,
+       "labels_to_on_median": null,
+       "closed_share": 0.0,
+       "tp_share_closed": null,
+       "tp_share_closed_org_ci": null,
+       "missed_tps": 0,
+       "missed_share_post_switch": null,
+       "orgs_closing": 0,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 100-299 | without known dev events": {
+       "orgs": 430,
+       "switched_on": 0,
+       "share_on": 0.0,
+       "labels_to_on_median": null,
+       "closed_share": 0.0,
+       "tp_share_closed": null,
+       "tp_share_closed_org_ci": null,
+       "missed_tps": 0,
+       "missed_share_post_switch": null,
+       "orgs_closing": 0,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 300+": {
+       "orgs": 350,
+       "switched_on": 72,
+       "share_on": 0.2057,
+       "labels_to_on_median": 1058.0,
+       "closed_share": 0.2495,
+       "tp_share_closed": 0.00144,
+       "tp_share_closed_org_ci": [
+        0.00034,
+        0.00369
+       ],
+       "missed_tps": 180,
+       "missed_share_post_switch": 0.2217,
+       "orgs_closing": 71,
+       "orgs_over_alpha_holm": 1,
+       "switched_off": 0
+      },
+      "n 300+ | without known dev events": {
+       "orgs": 344,
+       "switched_on": 70,
+       "share_on": 0.2035,
+       "labels_to_on_median": 1058.0,
+       "closed_share": 0.2429,
+       "tp_share_closed": 0.00052,
+       "tp_share_closed_org_ci": [
+        0.00024,
+        0.00087
+       ],
+       "missed_tps": 57,
+       "missed_share_post_switch": 0.0908,
+       "orgs_closing": 69,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 0+": {
+       "orgs": 5232,
+       "switched_on": 72,
+       "share_on": 0.0138,
+       "labels_to_on_median": 1058.0,
+       "closed_share": 0.1963,
+       "tp_share_closed": 0.00144,
+       "tp_share_closed_org_ci": [
+        0.00034,
+        0.00363
+       ],
+       "missed_tps": 180,
+       "missed_share_post_switch": 0.2217,
+       "orgs_closing": 71,
+       "orgs_over_alpha_holm": 1,
+       "switched_off": 0
+      },
+      "n 0+ | without known dev events": {
+       "orgs": 5226,
+       "switched_on": 70,
+       "share_on": 0.0134,
+       "labels_to_on_median": 1058.0,
+       "closed_share": 0.1869,
+       "tp_share_closed": 0.00052,
+       "tp_share_closed_org_ci": [
+        0.00025,
+        0.00086
+       ],
+       "missed_tps": 57,
+       "missed_share_post_switch": 0.0908,
+       "orgs_closing": 69,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      }
+     },
+     "known_dev_events": [
+      {
+       "org": 11,
+       "n": 25670,
+       "on_day": NaN,
+       "off_day": NaN,
+       "closed": 0,
+       "tpc": 0,
+       "tp_hidden": 0
+      },
+      {
+       "org": 18,
+       "n": 16211,
+       "on_day": 4.0,
+       "off_day": NaN,
+       "closed": 14258,
+       "tpc": 13,
+       "tp_hidden": 13
+      },
+      {
+       "org": 43,
+       "n": 1994,
+       "on_day": NaN,
+       "off_day": NaN,
+       "closed": 0,
+       "tpc": 0,
+       "tp_hidden": 0
+      },
+      {
+       "org": 85,
+       "n": 1567,
+       "on_day": 6.0,
+       "off_day": NaN,
+       "closed": 582,
+       "tpc": 110,
+       "tp_hidden": 110
+      },
+      {
+       "org": 92,
+       "n": 1214,
+       "on_day": NaN,
+       "off_day": NaN,
+       "closed": 0,
+       "tpc": 0,
+       "tp_hidden": 0
+      },
+      {
+       "org": 174,
+       "n": 952,
+       "on_day": NaN,
+       "off_day": NaN,
+       "closed": 0,
+       "tpc": 0,
+       "tp_hidden": 0
+      }
+     ]
+    },
+    "fixed-n open": {
+     "bands": {
+      "n 0-99": {
+       "orgs": 4452,
+       "switched_on": 0,
+       "share_on": 0.0,
+       "labels_to_on_median": null,
+       "closed_share": 0.0,
+       "tp_share_closed": null,
+       "tp_share_closed_org_ci": null,
+       "missed_tps": 0,
+       "missed_share_post_switch": null,
+       "orgs_closing": 0,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 0-99 | without known dev events": {
+       "orgs": 4452,
+       "switched_on": 0,
+       "share_on": 0.0,
+       "labels_to_on_median": null,
+       "closed_share": 0.0,
+       "tp_share_closed": null,
+       "tp_share_closed_org_ci": null,
+       "missed_tps": 0,
+       "missed_share_post_switch": null,
+       "orgs_closing": 0,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 100-299": {
+       "orgs": 430,
+       "switched_on": 0,
+       "share_on": 0.0,
+       "labels_to_on_median": null,
+       "closed_share": 0.0,
+       "tp_share_closed": null,
+       "tp_share_closed_org_ci": null,
+       "missed_tps": 0,
+       "missed_share_post_switch": null,
+       "orgs_closing": 0,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 100-299 | without known dev events": {
+       "orgs": 430,
+       "switched_on": 0,
+       "share_on": 0.0,
+       "labels_to_on_median": null,
+       "closed_share": 0.0,
+       "tp_share_closed": null,
+       "tp_share_closed_org_ci": null,
+       "missed_tps": 0,
+       "missed_share_post_switch": null,
+       "orgs_closing": 0,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 300+": {
+       "orgs": 350,
+       "switched_on": 80,
+       "share_on": 0.2286,
+       "labels_to_on_median": 895.0,
+       "closed_share": 0.2617,
+       "tp_share_closed": 0.00144,
+       "tp_share_closed_org_ci": [
+        0.00039,
+        0.00356
+       ],
+       "missed_tps": 189,
+       "missed_share_post_switch": 0.2075,
+       "orgs_closing": 79,
+       "orgs_over_alpha_holm": 1,
+       "switched_off": 0
+      },
+      "n 300+ | without known dev events": {
+       "orgs": 344,
+       "switched_on": 78,
+       "share_on": 0.2267,
+       "labels_to_on_median": 895.0,
+       "closed_share": 0.2564,
+       "tp_share_closed": 0.00057,
+       "tp_share_closed_org_ci": [
+        0.00029,
+        0.0009
+       ],
+       "missed_tps": 66,
+       "missed_share_post_switch": 0.0908,
+       "orgs_closing": 77,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 0+": {
+       "orgs": 5232,
+       "switched_on": 80,
+       "share_on": 0.0153,
+       "labels_to_on_median": 895.0,
+       "closed_share": 0.2059,
+       "tp_share_closed": 0.00144,
+       "tp_share_closed_org_ci": [
+        0.00039,
+        0.00358
+       ],
+       "missed_tps": 189,
+       "missed_share_post_switch": 0.2075,
+       "orgs_closing": 79,
+       "orgs_over_alpha_holm": 1,
+       "switched_off": 0
+      },
+      "n 0+ | without known dev events": {
+       "orgs": 5226,
+       "switched_on": 78,
+       "share_on": 0.0149,
+       "labels_to_on_median": 895.0,
+       "closed_share": 0.1973,
+       "tp_share_closed": 0.00057,
+       "tp_share_closed_org_ci": [
+        0.00029,
+        0.0009
+       ],
+       "missed_tps": 66,
+       "missed_share_post_switch": 0.0908,
+       "orgs_closing": 77,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      }
+     },
+     "known_dev_events": [
+      {
+       "org": 11,
+       "n": 25670,
+       "on_day": NaN,
+       "off_day": NaN,
+       "closed": 0,
+       "tpc": 0,
+       "tp_hidden": 0
+      },
+      {
+       "org": 18,
+       "n": 16211,
+       "on_day": 4.0,
+       "off_day": NaN,
+       "closed": 14258,
+       "tpc": 13,
+       "tp_hidden": 13
+      },
+      {
+       "org": 43,
+       "n": 1994,
+       "on_day": NaN,
+       "off_day": NaN,
+       "closed": 0,
+       "tpc": 0,
+       "tp_hidden": 0
+      },
+      {
+       "org": 85,
+       "n": 1567,
+       "on_day": 6.0,
+       "off_day": NaN,
+       "closed": 582,
+       "tpc": 110,
+       "tp_hidden": 110
+      },
+      {
+       "org": 92,
+       "n": 1214,
+       "on_day": NaN,
+       "off_day": NaN,
+       "closed": 0,
+       "tpc": 0,
+       "tp_hidden": 0
+      },
+      {
+       "org": 174,
+       "n": 952,
+       "on_day": NaN,
+       "off_day": NaN,
+       "closed": 0,
+       "tpc": 0,
+       "tp_hidden": 0
+      }
+     ]
+    },
+    "paired selected minus iteration-1 missed per 1000": [
+     -0.1886,
+     -0.3703,
+     -0.0574
+    ]
+   },
+   "past-only pool": {
+    "betting open eps0": {
+     "bands": {
+      "n 0-99": {
+       "orgs": 4452,
+       "switched_on": 0,
+       "share_on": 0.0,
+       "labels_to_on_median": null,
+       "closed_share": 0.0,
+       "tp_share_closed": null,
+       "tp_share_closed_org_ci": null,
+       "missed_tps": 0,
+       "missed_share_post_switch": null,
+       "orgs_closing": 0,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 0-99 | without known dev events": {
+       "orgs": 4452,
+       "switched_on": 0,
+       "share_on": 0.0,
+       "labels_to_on_median": null,
+       "closed_share": 0.0,
+       "tp_share_closed": null,
+       "tp_share_closed_org_ci": null,
+       "missed_tps": 0,
+       "missed_share_post_switch": null,
+       "orgs_closing": 0,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 100-299": {
+       "orgs": 430,
+       "switched_on": 1,
+       "share_on": 0.0023,
+       "labels_to_on_median": 277.0,
+       "closed_share": 0.0001,
+       "tp_share_closed": 0.0,
+       "tp_share_closed_org_ci": [
+        0.0,
+        0.0
+       ],
+       "missed_tps": 0,
+       "missed_share_post_switch": null,
+       "orgs_closing": 1,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 100-299 | without known dev events": {
+       "orgs": 430,
+       "switched_on": 1,
+       "share_on": 0.0023,
+       "labels_to_on_median": 277.0,
+       "closed_share": 0.0001,
+       "tp_share_closed": 0.0,
+       "tp_share_closed_org_ci": [
+        0.0,
+        0.0
+       ],
+       "missed_tps": 0,
+       "missed_share_post_switch": null,
+       "orgs_closing": 1,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 300+": {
+       "orgs": 350,
+       "switched_on": 118,
+       "share_on": 0.3371,
+       "labels_to_on_median": 604.0,
+       "closed_share": 0.3055,
+       "tp_share_closed": 0.00144,
+       "tp_share_closed_org_ci": [
+        0.00046,
+        0.00328
+       ],
+       "missed_tps": 220,
+       "missed_share_post_switch": 0.1678,
+       "orgs_closing": 117,
+       "orgs_over_alpha_holm": 2,
+       "switched_off": 0
+      },
+      "n 300+ | without known dev events": {
+       "orgs": 344,
+       "switched_on": 115,
+       "share_on": 0.3343,
+       "labels_to_on_median": 594.0,
+       "closed_share": 0.3035,
+       "tp_share_closed": 0.00057,
+       "tp_share_closed_org_ci": [
+        0.00032,
+        0.00088
+       ],
+       "missed_tps": 79,
+       "missed_share_post_switch": 0.0714,
+       "orgs_closing": 114,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 0+": {
+       "orgs": 5232,
+       "switched_on": 119,
+       "share_on": 0.0227,
+       "labels_to_on_median": 594.0,
+       "closed_share": 0.2404,
+       "tp_share_closed": 0.00144,
+       "tp_share_closed_org_ci": [
+        0.00047,
+        0.00325
+       ],
+       "missed_tps": 220,
+       "missed_share_post_switch": 0.1678,
+       "orgs_closing": 118,
+       "orgs_over_alpha_holm": 2,
+       "switched_off": 0
+      },
+      "n 0+ | without known dev events": {
+       "orgs": 5226,
+       "switched_on": 116,
+       "share_on": 0.0222,
+       "labels_to_on_median": 592.5,
+       "closed_share": 0.2336,
+       "tp_share_closed": 0.00057,
+       "tp_share_closed_org_ci": [
+        0.00032,
+        0.00087
+       ],
+       "missed_tps": 79,
+       "missed_share_post_switch": 0.0714,
+       "orgs_closing": 115,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      }
+     },
+     "known_dev_events": [
+      {
+       "org": 11,
+       "n": 25670,
+       "on_day": NaN,
+       "off_day": NaN,
+       "closed": 0,
+       "tpc": 0,
+       "tp_hidden": 0
+      },
+      {
+       "org": 18,
+       "n": 16211,
+       "on_day": 4.0,
+       "off_day": NaN,
+       "closed": 14256,
+       "tpc": 13,
+       "tp_hidden": 13
+      },
+      {
+       "org": 43,
+       "n": 1994,
+       "on_day": NaN,
+       "off_day": NaN,
+       "closed": 0,
+       "tpc": 0,
+       "tp_hidden": 0
+      },
+      {
+       "org": 85,
+       "n": 1567,
+       "on_day": 5.0,
+       "off_day": NaN,
+       "closed": 751,
+       "tpc": 110,
+       "tp_hidden": 110
+      },
+      {
+       "org": 92,
+       "n": 1214,
+       "on_day": 10.0,
+       "off_day": NaN,
+       "closed": 429,
+       "tpc": 18,
+       "tp_hidden": 18
+      },
+      {
+       "org": 174,
+       "n": 952,
+       "on_day": NaN,
+       "off_day": NaN,
+       "closed": 0,
+       "tpc": 0,
+       "tp_hidden": 0
+      }
+     ]
+    },
+    "betting closed eps0 m0 (iteration 1)": {
+     "bands": {
+      "n 0-99": {
+       "orgs": 4452,
+       "switched_on": 0,
+       "share_on": 0.0,
+       "labels_to_on_median": null,
+       "closed_share": 0.0,
+       "tp_share_closed": null,
+       "tp_share_closed_org_ci": null,
+       "missed_tps": 0,
+       "missed_share_post_switch": null,
+       "orgs_closing": 0,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 0-99 | without known dev events": {
+       "orgs": 4452,
+       "switched_on": 0,
+       "share_on": 0.0,
+       "labels_to_on_median": null,
+       "closed_share": 0.0,
+       "tp_share_closed": null,
+       "tp_share_closed_org_ci": null,
+       "missed_tps": 0,
+       "missed_share_post_switch": null,
+       "orgs_closing": 0,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 100-299": {
+       "orgs": 430,
+       "switched_on": 1,
+       "share_on": 0.0023,
+       "labels_to_on_median": 277.0,
+       "closed_share": 0.0001,
+       "tp_share_closed": 0.0,
+       "tp_share_closed_org_ci": [
+        0.0,
+        0.0
+       ],
+       "missed_tps": 0,
+       "missed_share_post_switch": null,
+       "orgs_closing": 1,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 100-299 | without known dev events": {
+       "orgs": 430,
+       "switched_on": 1,
+       "share_on": 0.0023,
+       "labels_to_on_median": 277.0,
+       "closed_share": 0.0001,
+       "tp_share_closed": 0.0,
+       "tp_share_closed_org_ci": [
+        0.0,
+        0.0
+       ],
+       "missed_tps": 0,
+       "missed_share_post_switch": null,
+       "orgs_closing": 1,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 300+": {
+       "orgs": 350,
+       "switched_on": 118,
+       "share_on": 0.3371,
+       "labels_to_on_median": 604.0,
+       "closed_share": 0.3064,
+       "tp_share_closed": 0.0019,
+       "tp_share_closed_org_ci": [
+        0.00058,
+        0.00412
+       ],
+       "missed_tps": 292,
+       "missed_share_post_switch": 0.2227,
+       "orgs_closing": 117,
+       "orgs_over_alpha_holm": 2,
+       "switched_off": 0
+      },
+      "n 300+ | without known dev events": {
+       "orgs": 344,
+       "switched_on": 115,
+       "share_on": 0.3343,
+       "labels_to_on_median": 594.0,
+       "closed_share": 0.3034,
+       "tp_share_closed": 0.00065,
+       "tp_share_closed_org_ci": [
+        0.00036,
+        0.00101
+       ],
+       "missed_tps": 90,
+       "missed_share_post_switch": 0.0814,
+       "orgs_closing": 114,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 0+": {
+       "orgs": 5232,
+       "switched_on": 119,
+       "share_on": 0.0227,
+       "labels_to_on_median": 594.0,
+       "closed_share": 0.2411,
+       "tp_share_closed": 0.0019,
+       "tp_share_closed_org_ci": [
+        0.0006,
+        0.00407
+       ],
+       "missed_tps": 292,
+       "missed_share_post_switch": 0.2227,
+       "orgs_closing": 118,
+       "orgs_over_alpha_holm": 2,
+       "switched_off": 0
+      },
+      "n 0+ | without known dev events": {
+       "orgs": 5226,
+       "switched_on": 116,
+       "share_on": 0.0222,
+       "labels_to_on_median": 592.5,
+       "closed_share": 0.2335,
+       "tp_share_closed": 0.00065,
+       "tp_share_closed_org_ci": [
+        0.00035,
+        0.00101
+       ],
+       "missed_tps": 90,
+       "missed_share_post_switch": 0.0814,
+       "orgs_closing": 115,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      }
+     },
+     "known_dev_events": [
+      {
+       "org": 11,
+       "n": 25670,
+       "on_day": NaN,
+       "off_day": NaN,
+       "closed": 0,
+       "tpc": 0,
+       "tp_hidden": 0
+      },
+      {
+       "org": 18,
+       "n": 16211,
+       "on_day": 4.0,
+       "off_day": NaN,
+       "closed": 14488,
+       "tpc": 46,
+       "tp_hidden": 46
+      },
+      {
+       "org": 43,
+       "n": 1994,
+       "on_day": NaN,
+       "off_day": NaN,
+       "closed": 0,
+       "tpc": 0,
+       "tp_hidden": 0
+      },
+      {
+       "org": 85,
+       "n": 1567,
+       "on_day": 5.0,
+       "off_day": NaN,
+       "closed": 1006,
+       "tpc": 138,
+       "tp_hidden": 138
+      },
+      {
+       "org": 92,
+       "n": 1214,
+       "on_day": 10.0,
+       "off_day": NaN,
+       "closed": 469,
+       "tpc": 18,
+       "tp_hidden": 18
+      },
+      {
+       "org": 174,
+       "n": 952,
+       "on_day": NaN,
+       "off_day": NaN,
+       "closed": 0,
+       "tpc": 0,
+       "tp_hidden": 0
+      }
+     ]
+    },
+    "betting closed eps5 m1 law (selected)": {
+     "bands": {
+      "n 0-99": {
+       "orgs": 4452,
+       "switched_on": 0,
+       "share_on": 0.0,
+       "labels_to_on_median": null,
+       "closed_share": 0.0,
+       "tp_share_closed": null,
+       "tp_share_closed_org_ci": null,
+       "missed_tps": 0,
+       "missed_share_post_switch": null,
+       "orgs_closing": 0,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 0-99 | without known dev events": {
+       "orgs": 4452,
+       "switched_on": 0,
+       "share_on": 0.0,
+       "labels_to_on_median": null,
+       "closed_share": 0.0,
+       "tp_share_closed": null,
+       "tp_share_closed_org_ci": null,
+       "missed_tps": 0,
+       "missed_share_post_switch": null,
+       "orgs_closing": 0,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 100-299": {
+       "orgs": 430,
+       "switched_on": 1,
+       "share_on": 0.0023,
+       "labels_to_on_median": 277.0,
+       "closed_share": 0.0001,
+       "tp_share_closed": 0.0,
+       "tp_share_closed_org_ci": [
+        0.0,
+        0.0
+       ],
+       "missed_tps": 0,
+       "missed_share_post_switch": null,
+       "orgs_closing": 1,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 100-299 | without known dev events": {
+       "orgs": 430,
+       "switched_on": 1,
+       "share_on": 0.0023,
+       "labels_to_on_median": 277.0,
+       "closed_share": 0.0001,
+       "tp_share_closed": 0.0,
+       "tp_share_closed_org_ci": [
+        0.0,
+        0.0
+       ],
+       "missed_tps": 0,
+       "missed_share_post_switch": null,
+       "orgs_closing": 1,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 300+": {
+       "orgs": 350,
+       "switched_on": 118,
+       "share_on": 0.3371,
+       "labels_to_on_median": 604.0,
+       "closed_share": 0.2855,
+       "tp_share_closed": 0.00131,
+       "tp_share_closed_org_ci": [
+        0.00029,
+        0.00321
+       ],
+       "missed_tps": 176,
+       "missed_share_post_switch": 0.1342,
+       "orgs_closing": 116,
+       "orgs_over_alpha_holm": 2,
+       "switched_off": 1
+      },
+      "n 300+ | without known dev events": {
+       "orgs": 344,
+       "switched_on": 115,
+       "share_on": 0.3343,
+       "labels_to_on_median": 594.0,
+       "closed_share": 0.2822,
+       "tp_share_closed": 0.00036,
+       "tp_share_closed_org_ci": [
+        0.00015,
+        0.00067
+       ],
+       "missed_tps": 43,
+       "missed_share_post_switch": 0.0389,
+       "orgs_closing": 113,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 0+": {
+       "orgs": 5232,
+       "switched_on": 119,
+       "share_on": 0.0227,
+       "labels_to_on_median": 594.0,
+       "closed_share": 0.2246,
+       "tp_share_closed": 0.00131,
+       "tp_share_closed_org_ci": [
+        0.0003,
+        0.00318
+       ],
+       "missed_tps": 176,
+       "missed_share_post_switch": 0.1342,
+       "orgs_closing": 117,
+       "orgs_over_alpha_holm": 2,
+       "switched_off": 1
+      },
+      "n 0+ | without known dev events": {
+       "orgs": 5226,
+       "switched_on": 116,
+       "share_on": 0.0222,
+       "labels_to_on_median": 592.5,
+       "closed_share": 0.2171,
+       "tp_share_closed": 0.00036,
+       "tp_share_closed_org_ci": [
+        0.00015,
+        0.00069
+       ],
+       "missed_tps": 43,
+       "missed_share_post_switch": 0.0389,
+       "orgs_closing": 114,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      }
+     },
+     "known_dev_events": [
+      {
+       "org": 11,
+       "n": 25670,
+       "on_day": NaN,
+       "off_day": NaN,
+       "closed": 0,
+       "tpc": 0,
+       "tp_hidden": 0
+      },
+      {
+       "org": 18,
+       "n": 16211,
+       "on_day": 4.0,
+       "off_day": NaN,
+       "closed": 13928,
+       "tpc": 21,
+       "tp_hidden": 21
+      },
+      {
+       "org": 43,
+       "n": 1994,
+       "on_day": NaN,
+       "off_day": NaN,
+       "closed": 0,
+       "tpc": 0,
+       "tp_hidden": 0
+      },
+      {
+       "org": 85,
+       "n": 1567,
+       "on_day": 5.0,
+       "off_day": 11.0,
+       "closed": 692,
+       "tpc": 103,
+       "tp_hidden": 95
+      },
+      {
+       "org": 92,
+       "n": 1214,
+       "on_day": 10.0,
+       "off_day": NaN,
+       "closed": 464,
+       "tpc": 17,
+       "tp_hidden": 17
+      },
+      {
+       "org": 174,
+       "n": 952,
+       "on_day": NaN,
+       "off_day": NaN,
+       "closed": 0,
+       "tpc": 0,
+       "tp_hidden": 0
+      }
+     ]
+    },
+    "paired selected minus iteration-1 missed per 1000": [
+     -0.1823,
+     -0.3656,
+     -0.0517
+    ]
+   }
+  },
+  "0.05": {
+   "primary pool": {
+    "betting open eps0": {
+     "bands": {
+      "n 0-99": {
+       "orgs": 4452,
+       "switched_on": 0,
+       "share_on": 0.0,
+       "labels_to_on_median": null,
+       "closed_share": 0.0,
+       "tp_share_closed": null,
+       "tp_share_closed_org_ci": null,
+       "missed_tps": 0,
+       "missed_share_post_switch": null,
+       "orgs_closing": 0,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 0-99 | without known dev events": {
+       "orgs": 4452,
+       "switched_on": 0,
+       "share_on": 0.0,
+       "labels_to_on_median": null,
+       "closed_share": 0.0,
+       "tp_share_closed": null,
+       "tp_share_closed_org_ci": null,
+       "missed_tps": 0,
+       "missed_share_post_switch": null,
+       "orgs_closing": 0,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 100-299": {
+       "orgs": 430,
+       "switched_on": 158,
+       "share_on": 0.3674,
+       "labels_to_on_median": 125.0,
+       "closed_share": 0.0879,
+       "tp_share_closed": 0.00831,
+       "tp_share_closed_org_ci": [
+        0.00463,
+        0.01269
+       ],
+       "missed_tps": 53,
+       "missed_share_post_switch": 0.4953,
+       "orgs_closing": 140,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 100-299 | without known dev events": {
+       "orgs": 430,
+       "switched_on": 158,
+       "share_on": 0.3674,
+       "labels_to_on_median": 125.0,
+       "closed_share": 0.0879,
+       "tp_share_closed": 0.00831,
+       "tp_share_closed_org_ci": [
+        0.00463,
+        0.01269
+       ],
+       "missed_tps": 53,
+       "missed_share_post_switch": 0.4953,
+       "orgs_closing": 140,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 300+": {
+       "orgs": 350,
+       "switched_on": 260,
+       "share_on": 0.7429,
+       "labels_to_on_median": 240.0,
+       "closed_share": 0.5688,
+       "tp_share_closed": 0.00545,
+       "tp_share_closed_org_ci": [
+        0.00354,
+        0.00775
+       ],
+       "missed_tps": 1553,
+       "missed_share_post_switch": 0.0911,
+       "orgs_closing": 259,
+       "orgs_over_alpha_holm": 1,
+       "switched_off": 0
+      },
+      "n 300+ | without known dev events": {
+       "orgs": 344,
+       "switched_on": 254,
+       "share_on": 0.7384,
+       "labels_to_on_median": 240.0,
+       "closed_share": 0.5376,
+       "tp_share_closed": 0.00407,
+       "tp_share_closed_org_ci": [
+        0.00289,
+        0.00555
+       ],
+       "missed_tps": 991,
+       "missed_share_post_switch": 0.0626,
+       "orgs_closing": 253,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 0+": {
+       "orgs": 5232,
+       "switched_on": 418,
+       "share_on": 0.0799,
+       "labels_to_on_median": 177.5,
+       "closed_share": 0.4575,
+       "tp_share_closed": 0.00552,
+       "tp_share_closed_org_ci": [
+        0.00367,
+        0.00733
+       ],
+       "missed_tps": 1606,
+       "missed_share_post_switch": 0.0936,
+       "orgs_closing": 399,
+       "orgs_over_alpha_holm": 1,
+       "switched_off": 0
+      },
+      "n 0+ | without known dev events": {
+       "orgs": 5226,
+       "switched_on": 412,
+       "share_on": 0.0788,
+       "labels_to_on_median": 177.0,
+       "closed_share": 0.4245,
+       "tp_share_closed": 0.00418,
+       "tp_share_closed_org_ci": [
+        0.00301,
+        0.00576
+       ],
+       "missed_tps": 1044,
+       "missed_share_post_switch": 0.0655,
+       "orgs_closing": 393,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      }
+     },
+     "known_dev_events": [
+      {
+       "org": 11,
+       "n": 25670,
+       "on_day": 3.0,
+       "off_day": NaN,
+       "closed": 22837,
+       "tpc": 292,
+       "tp_hidden": 292
+      },
+      {
+       "org": 18,
+       "n": 16211,
+       "on_day": 4.0,
+       "off_day": NaN,
+       "closed": 14449,
+       "tpc": 24,
+       "tp_hidden": 24
+      },
+      {
+       "org": 43,
+       "n": 1994,
+       "on_day": 0.0,
+       "off_day": NaN,
+       "closed": 1235,
+       "tpc": 81,
+       "tp_hidden": 81
+      },
+      {
+       "org": 85,
+       "n": 1567,
+       "on_day": 4.0,
+       "off_day": NaN,
+       "closed": 1160,
+       "tpc": 133,
+       "tp_hidden": 133
+      },
+      {
+       "org": 92,
+       "n": 1214,
+       "on_day": 4.0,
+       "off_day": NaN,
+       "closed": 952,
+       "tpc": 23,
+       "tp_hidden": 23
+      },
+      {
+       "org": 174,
+       "n": 952,
+       "on_day": 2.0,
+       "off_day": NaN,
+       "closed": 588,
+       "tpc": 9,
+       "tp_hidden": 9
+      }
+     ]
+    },
+    "betting closed eps0 m0 (iteration 1)": {
+     "bands": {
+      "n 0-99": {
+       "orgs": 4452,
+       "switched_on": 0,
+       "share_on": 0.0,
+       "labels_to_on_median": null,
+       "closed_share": 0.0,
+       "tp_share_closed": null,
+       "tp_share_closed_org_ci": null,
+       "missed_tps": 0,
+       "missed_share_post_switch": null,
+       "orgs_closing": 0,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 0-99 | without known dev events": {
+       "orgs": 4452,
+       "switched_on": 0,
+       "share_on": 0.0,
+       "labels_to_on_median": null,
+       "closed_share": 0.0,
+       "tp_share_closed": null,
+       "tp_share_closed_org_ci": null,
+       "missed_tps": 0,
+       "missed_share_post_switch": null,
+       "orgs_closing": 0,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 100-299": {
+       "orgs": 430,
+       "switched_on": 158,
+       "share_on": 0.3674,
+       "labels_to_on_median": 125.0,
+       "closed_share": 0.088,
+       "tp_share_closed": 0.01003,
+       "tp_share_closed_org_ci": [
+        0.00582,
+        0.01533
+       ],
+       "missed_tps": 64,
+       "missed_share_post_switch": 0.5981,
+       "orgs_closing": 140,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 100-299 | without known dev events": {
+       "orgs": 430,
+       "switched_on": 158,
+       "share_on": 0.3674,
+       "labels_to_on_median": 125.0,
+       "closed_share": 0.088,
+       "tp_share_closed": 0.01003,
+       "tp_share_closed_org_ci": [
+        0.00582,
+        0.01533
+       ],
+       "missed_tps": 64,
+       "missed_share_post_switch": 0.5981,
+       "orgs_closing": 140,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 300+": {
+       "orgs": 350,
+       "switched_on": 260,
+       "share_on": 0.7429,
+       "labels_to_on_median": 240.0,
+       "closed_share": 0.5697,
+       "tp_share_closed": 0.00783,
+       "tp_share_closed_org_ci": [
+        0.00496,
+        0.01166
+       ],
+       "missed_tps": 2234,
+       "missed_share_post_switch": 0.131,
+       "orgs_closing": 259,
+       "orgs_over_alpha_holm": 3,
+       "switched_off": 0
+      },
+      "n 300+ | without known dev events": {
+       "orgs": 344,
+       "switched_on": 254,
+       "share_on": 0.7384,
+       "labels_to_on_median": 240.0,
+       "closed_share": 0.5374,
+       "tp_share_closed": 0.0052,
+       "tp_share_closed_org_ci": [
+        0.00366,
+        0.00714
+       ],
+       "missed_tps": 1266,
+       "missed_share_post_switch": 0.08,
+       "orgs_closing": 253,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 0+": {
+       "orgs": 5232,
+       "switched_on": 418,
+       "share_on": 0.0799,
+       "labels_to_on_median": 177.5,
+       "closed_share": 0.4582,
+       "tp_share_closed": 0.00788,
+       "tp_share_closed_org_ci": [
+        0.00519,
+        0.01127
+       ],
+       "missed_tps": 2298,
+       "missed_share_post_switch": 0.1339,
+       "orgs_closing": 399,
+       "orgs_over_alpha_holm": 3,
+       "switched_off": 0
+      },
+      "n 0+ | without known dev events": {
+       "orgs": 5226,
+       "switched_on": 412,
+       "share_on": 0.0788,
+       "labels_to_on_median": 177.0,
+       "closed_share": 0.4244,
+       "tp_share_closed": 0.00532,
+       "tp_share_closed_org_ci": [
+        0.00378,
+        0.00729
+       ],
+       "missed_tps": 1330,
+       "missed_share_post_switch": 0.0835,
+       "orgs_closing": 393,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      }
+     },
+     "known_dev_events": [
+      {
+       "org": 11,
+       "n": 25670,
+       "on_day": 3.0,
+       "off_day": NaN,
+       "closed": 22898,
+       "tpc": 314,
+       "tp_hidden": 314
+      },
+      {
+       "org": 18,
+       "n": 16211,
+       "on_day": 4.0,
+       "off_day": NaN,
+       "closed": 14488,
+       "tpc": 46,
+       "tp_hidden": 46
+      },
+      {
+       "org": 43,
+       "n": 1994,
+       "on_day": 0.0,
+       "off_day": NaN,
+       "closed": 1357,
+       "tpc": 188,
+       "tp_hidden": 188
+      },
+      {
+       "org": 85,
+       "n": 1567,
+       "on_day": 4.0,
+       "off_day": NaN,
+       "closed": 1210,
+       "tpc": 138,
+       "tp_hidden": 138
+      },
+      {
+       "org": 92,
+       "n": 1214,
+       "on_day": 4.0,
+       "off_day": NaN,
+       "closed": 954,
+       "tpc": 23,
+       "tp_hidden": 23
+      },
+      {
+       "org": 174,
+       "n": 952,
+       "on_day": 2.0,
+       "off_day": NaN,
+       "closed": 850,
+       "tpc": 259,
+       "tp_hidden": 259
+      }
+     ]
+    },
+    "betting closed eps5 m1 law (selected)": {
+     "bands": {
+      "n 0-99": {
+       "orgs": 4452,
+       "switched_on": 0,
+       "share_on": 0.0,
+       "labels_to_on_median": null,
+       "closed_share": 0.0,
+       "tp_share_closed": null,
+       "tp_share_closed_org_ci": null,
+       "missed_tps": 0,
+       "missed_share_post_switch": null,
+       "orgs_closing": 0,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 0-99 | without known dev events": {
+       "orgs": 4452,
+       "switched_on": 0,
+       "share_on": 0.0,
+       "labels_to_on_median": null,
+       "closed_share": 0.0,
+       "tp_share_closed": null,
+       "tp_share_closed_org_ci": null,
+       "missed_tps": 0,
+       "missed_share_post_switch": null,
+       "orgs_closing": 0,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 100-299": {
+       "orgs": 430,
+       "switched_on": 158,
+       "share_on": 0.3674,
+       "labels_to_on_median": 125.0,
+       "closed_share": 0.0806,
+       "tp_share_closed": 0.00513,
+       "tp_share_closed_org_ci": [
+        0.00142,
+        0.00962
+       ],
+       "missed_tps": 27,
+       "missed_share_post_switch": 0.2523,
+       "orgs_closing": 139,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 100-299 | without known dev events": {
+       "orgs": 430,
+       "switched_on": 158,
+       "share_on": 0.3674,
+       "labels_to_on_median": 125.0,
+       "closed_share": 0.0806,
+       "tp_share_closed": 0.00513,
+       "tp_share_closed_org_ci": [
+        0.00142,
+        0.00962
+       ],
+       "missed_tps": 27,
+       "missed_share_post_switch": 0.2523,
+       "orgs_closing": 139,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 300+": {
+       "orgs": 350,
+       "switched_on": 260,
+       "share_on": 0.7429,
+       "labels_to_on_median": 240.0,
+       "closed_share": 0.5116,
+       "tp_share_closed": 0.00454,
+       "tp_share_closed_org_ci": [
+        0.00242,
+        0.00688
+       ],
+       "missed_tps": 1102,
+       "missed_share_post_switch": 0.0646,
+       "orgs_closing": 258,
+       "orgs_over_alpha_holm": 1,
+       "switched_off": 1
+      },
+      "n 300+ | without known dev events": {
+       "orgs": 344,
+       "switched_on": 254,
+       "share_on": 0.7384,
+       "labels_to_on_median": 240.0,
+       "closed_share": 0.4799,
+       "tp_share_closed": 0.00322,
+       "tp_share_closed_org_ci": [
+        0.00198,
+        0.00479
+       ],
+       "missed_tps": 665,
+       "missed_share_post_switch": 0.042,
+       "orgs_closing": 252,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 0+": {
+       "orgs": 5232,
+       "switched_on": 418,
+       "share_on": 0.0799,
+       "labels_to_on_median": 177.5,
+       "closed_share": 0.4117,
+       "tp_share_closed": 0.00455,
+       "tp_share_closed_org_ci": [
+        0.00254,
+        0.00659
+       ],
+       "missed_tps": 1129,
+       "missed_share_post_switch": 0.0658,
+       "orgs_closing": 397,
+       "orgs_over_alpha_holm": 1,
+       "switched_off": 1
+      },
+      "n 0+ | without known dev events": {
+       "orgs": 5226,
+       "switched_on": 412,
+       "share_on": 0.0788,
+       "labels_to_on_median": 177.0,
+       "closed_share": 0.3792,
+       "tp_share_closed": 0.00327,
+       "tp_share_closed_org_ci": [
+        0.00205,
+        0.00499
+       ],
+       "missed_tps": 692,
+       "missed_share_post_switch": 0.0434,
+       "orgs_closing": 391,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      }
+     },
+     "known_dev_events": [
+      {
+       "org": 11,
+       "n": 25670,
+       "on_day": 3.0,
+       "off_day": NaN,
+       "closed": 22894,
+       "tpc": 312,
+       "tp_hidden": 296
+      },
+      {
+       "org": 18,
+       "n": 16211,
+       "on_day": 4.0,
+       "off_day": NaN,
+       "closed": 13931,
+       "tpc": 22,
+       "tp_hidden": 21
+      },
+      {
+       "org": 43,
+       "n": 1994,
+       "on_day": 0.0,
+       "off_day": NaN,
+       "closed": 67,
+       "tpc": 5,
+       "tp_hidden": 5
+      },
+      {
+       "org": 85,
+       "n": 1567,
+       "on_day": 4.0,
+       "off_day": 11.0,
+       "closed": 894,
+       "tpc": 103,
+       "tp_hidden": 95
+      },
+      {
+       "org": 92,
+       "n": 1214,
+       "on_day": 4.0,
+       "off_day": NaN,
+       "closed": 923,
+       "tpc": 20,
+       "tp_hidden": 20
+      },
+      {
+       "org": 174,
+       "n": 952,
+       "on_day": 2.0,
+       "off_day": NaN,
+       "closed": 1,
+       "tpc": 0,
+       "tp_hidden": 0
+      }
+     ]
+    },
+    "global open": {
+     "bands": {
+      "n 0-99": {
+       "orgs": 4452,
+       "switched_on": 4452,
+       "share_on": 1.0,
+       "labels_to_on_median": 0.0,
+       "closed_share": 0.695,
+       "tp_share_closed": 0.06317,
+       "tp_share_closed_org_ci": [
+        0.05851,
+        0.06824
+       ],
+       "missed_tps": 2774,
+       "missed_share_post_switch": 0.1856,
+       "orgs_closing": 3891,
+       "orgs_over_alpha_holm": 58,
+       "switched_off": 0
+      },
+      "n 0-99 | without known dev events": {
+       "orgs": 4452,
+       "switched_on": 4452,
+       "share_on": 1.0,
+       "labels_to_on_median": 0.0,
+       "closed_share": 0.695,
+       "tp_share_closed": 0.06317,
+       "tp_share_closed_org_ci": [
+        0.05851,
+        0.06824
+       ],
+       "missed_tps": 2774,
+       "missed_share_post_switch": 0.1856,
+       "orgs_closing": 3891,
+       "orgs_over_alpha_holm": 58,
+       "switched_off": 0
+      },
+      "n 100-299": {
+       "orgs": 430,
+       "switched_on": 430,
+       "share_on": 1.0,
+       "labels_to_on_median": 0.0,
+       "closed_share": 0.7012,
+       "tp_share_closed": 0.0453,
+       "tp_share_closed_org_ci": [
+        0.03735,
+        0.05378
+       ],
+       "missed_tps": 2305,
+       "missed_share_post_switch": 0.1276,
+       "orgs_closing": 414,
+       "orgs_over_alpha_holm": 52,
+       "switched_off": 0
+      },
+      "n 100-299 | without known dev events": {
+       "orgs": 430,
+       "switched_on": 430,
+       "share_on": 1.0,
+       "labels_to_on_median": 0.0,
+       "closed_share": 0.7012,
+       "tp_share_closed": 0.0453,
+       "tp_share_closed_org_ci": [
+        0.03735,
+        0.05378
+       ],
+       "missed_tps": 2305,
+       "missed_share_post_switch": 0.1276,
+       "orgs_closing": 414,
+       "orgs_over_alpha_holm": 52,
+       "switched_off": 0
+      },
+      "n 300+": {
+       "orgs": 350,
+       "switched_on": 350,
+       "share_on": 1.0,
+       "labels_to_on_median": 0.0,
+       "closed_share": 0.7779,
+       "tp_share_closed": 0.01769,
+       "tp_share_closed_org_ci": [
+        0.01336,
+        0.02351
+       ],
+       "missed_tps": 6891,
+       "missed_share_post_switch": 0.0703,
+       "orgs_closing": 347,
+       "orgs_over_alpha_holm": 48,
+       "switched_off": 0
+      },
+      "n 300+ | without known dev events": {
+       "orgs": 344,
+       "switched_on": 344,
+       "share_on": 1.0,
+       "labels_to_on_median": 0.0,
+       "closed_share": 0.7587,
+       "tp_share_closed": 0.01817,
+       "tp_share_closed_org_ci": [
+        0.01383,
+        0.02397
+       ],
+       "missed_tps": 6244,
+       "missed_share_post_switch": 0.0646,
+       "orgs_closing": 341,
+       "orgs_over_alpha_holm": 47,
+       "switched_off": 0
+      },
+      "n 0+": {
+       "orgs": 5232,
+       "switched_on": 5232,
+       "share_on": 1.0,
+       "labels_to_on_median": 0.0,
+       "closed_share": 0.7609,
+       "tp_share_closed": 0.02472,
+       "tp_share_closed_org_ci": [
+        0.02023,
+        0.03047
+       ],
+       "missed_tps": 11970,
+       "missed_share_post_switch": 0.0914,
+       "orgs_closing": 4652,
+       "orgs_over_alpha_holm": 141,
+       "switched_off": 0
+      },
+      "n 0+ | without known dev events": {
+       "orgs": 5226,
+       "switched_on": 5226,
+       "share_on": 1.0,
+       "labels_to_on_median": 0.0,
+       "closed_share": 0.7448,
+       "tp_share_closed": 0.02582,
+       "tp_share_closed_org_ci": [
+        0.02132,
+        0.0311
+       ],
+       "missed_tps": 11323,
+       "missed_share_post_switch": 0.0873,
+       "orgs_closing": 4646,
+       "orgs_over_alpha_holm": 140,
+       "switched_off": 0
+      }
+     },
+     "known_dev_events": [
+      {
+       "org": 11,
+       "n": 25670,
+       "on_day": -1.0,
+       "off_day": NaN,
+       "closed": 25315,
+       "tpc": 372,
+       "tp_hidden": 372
+      },
+      {
+       "org": 18,
+       "n": 16211,
+       "on_day": -1.0,
+       "off_day": NaN,
+       "closed": 15676,
+       "tpc": 25,
+       "tp_hidden": 25
+      },
+      {
+       "org": 43,
+       "n": 1994,
+       "on_day": -1.0,
+       "off_day": NaN,
+       "closed": 1402,
+       "tpc": 84,
+       "tp_hidden": 84
+      },
+      {
+       "org": 85,
+       "n": 1567,
+       "on_day": -1.0,
+       "off_day": NaN,
+       "closed": 1517,
+       "tpc": 133,
+       "tp_hidden": 133
+      },
+      {
+       "org": 92,
+       "n": 1214,
+       "on_day": -1.0,
+       "off_day": NaN,
+       "closed": 1129,
+       "tpc": 24,
+       "tp_hidden": 24
+      },
+      {
+       "org": 174,
+       "n": 952,
+       "on_day": -1.0,
+       "off_day": NaN,
+       "closed": 690,
+       "tpc": 9,
+       "tp_hidden": 9
+      }
+     ]
+    },
+    "global closed": {
+     "bands": {
+      "n 0-99": {
+       "orgs": 4452,
+       "switched_on": 4452,
+       "share_on": 1.0,
+       "labels_to_on_median": 0.0,
+       "closed_share": 0.7,
+       "tp_share_closed": 0.08922,
+       "tp_share_closed_org_ci": [
+        0.08092,
+        0.09824
+       ],
+       "missed_tps": 3946,
+       "missed_share_post_switch": 0.264,
+       "orgs_closing": 3891,
+       "orgs_over_alpha_holm": 134,
+       "switched_off": 0
+      },
+      "n 0-99 | without known dev events": {
+       "orgs": 4452,
+       "switched_on": 4452,
+       "share_on": 1.0,
+       "labels_to_on_median": 0.0,
+       "closed_share": 0.7,
+       "tp_share_closed": 0.08922,
+       "tp_share_closed_org_ci": [
+        0.08092,
+        0.09824
+       ],
+       "missed_tps": 3946,
+       "missed_share_post_switch": 0.264,
+       "orgs_closing": 3891,
+       "orgs_over_alpha_holm": 134,
+       "switched_off": 0
+      },
+      "n 100-299": {
+       "orgs": 430,
+       "switched_on": 430,
+       "share_on": 1.0,
+       "labels_to_on_median": 0.0,
+       "closed_share": 0.7171,
+       "tp_share_closed": 0.07888,
+       "tp_share_closed_org_ci": [
+        0.06329,
+        0.09685
+       ],
+       "missed_tps": 4104,
+       "missed_share_post_switch": 0.2272,
+       "orgs_closing": 414,
+       "orgs_over_alpha_holm": 75,
+       "switched_off": 0
+      },
+      "n 100-299 | without known dev events": {
+       "orgs": 430,
+       "switched_on": 430,
+       "share_on": 1.0,
+       "labels_to_on_median": 0.0,
+       "closed_share": 0.7171,
+       "tp_share_closed": 0.07888,
+       "tp_share_closed_org_ci": [
+        0.06329,
+        0.09685
+       ],
+       "missed_tps": 4104,
+       "missed_share_post_switch": 0.2272,
+       "orgs_closing": 414,
+       "orgs_over_alpha_holm": 75,
+       "switched_off": 0
+      },
+      "n 300+": {
+       "orgs": 350,
+       "switched_on": 350,
+       "share_on": 1.0,
+       "labels_to_on_median": 0.0,
+       "closed_share": 0.7942,
+       "tp_share_closed": 0.04761,
+       "tp_share_closed_org_ci": [
+        0.02871,
+        0.07518
+       ],
+       "missed_tps": 18929,
+       "missed_share_post_switch": 0.1931,
+       "orgs_closing": 347,
+       "orgs_over_alpha_holm": 70,
+       "switched_off": 0
+      },
+      "n 300+ | without known dev events": {
+       "orgs": 344,
+       "switched_on": 344,
+       "share_on": 1.0,
+       "labels_to_on_median": 0.0,
+       "closed_share": 0.7758,
+       "tp_share_closed": 0.05111,
+       "tp_share_closed_org_ci": [
+        0.02983,
+        0.08018
+       ],
+       "missed_tps": 17963,
+       "missed_share_post_switch": 0.1858,
+       "orgs_closing": 341,
+       "orgs_over_alpha_holm": 68,
+       "switched_off": 0
+      },
+      "n 0+": {
+       "orgs": 5232,
+       "switched_on": 5232,
+       "share_on": 1.0,
+       "labels_to_on_median": 0.0,
+       "closed_share": 0.776,
+       "tp_share_closed": 0.05463,
+       "tp_share_closed_org_ci": [
+        0.03919,
+        0.07829
+       ],
+       "missed_tps": 26979,
+       "missed_share_post_switch": 0.2059,
+       "orgs_closing": 4652,
+       "orgs_over_alpha_holm": 268,
+       "switched_off": 0
+      },
+      "n 0+ | without known dev events": {
+       "orgs": 5226,
+       "switched_on": 5226,
+       "share_on": 1.0,
+       "labels_to_on_median": 0.0,
+       "closed_share": 0.7604,
+       "tp_share_closed": 0.0581,
+       "tp_share_closed_org_ci": [
+        0.0409,
+        0.07997
+       ],
+       "missed_tps": 26013,
+       "missed_share_post_switch": 0.2006,
+       "orgs_closing": 4646,
+       "orgs_over_alpha_holm": 266,
+       "switched_off": 0
+      }
+     },
+     "known_dev_events": [
+      {
+       "org": 11,
+       "n": 25670,
+       "on_day": -1.0,
+       "off_day": NaN,
+       "closed": 25502,
+       "tpc": 425,
+       "tp_hidden": 425
+      },
+      {
+       "org": 18,
+       "n": 16211,
+       "on_day": -1.0,
+       "off_day": NaN,
+       "closed": 15716,
+       "tpc": 47,
+       "tp_hidden": 47
+      },
+      {
+       "org": 43,
+       "n": 1994,
+       "on_day": -1.0,
+       "off_day": NaN,
+       "closed": 1294,
+       "tpc": 74,
+       "tp_hidden": 74
+      },
+      {
+       "org": 85,
+       "n": 1567,
+       "on_day": -1.0,
+       "off_day": NaN,
+       "closed": 1558,
+       "tpc": 138,
+       "tp_hidden": 138
+      },
+      {
+       "org": 92,
+       "n": 1214,
+       "on_day": -1.0,
+       "off_day": NaN,
+       "closed": 1127,
+       "tpc": 23,
+       "tp_hidden": 23
+      },
+      {
+       "org": 174,
+       "n": 952,
+       "on_day": -1.0,
+       "off_day": NaN,
+       "closed": 947,
+       "tpc": 259,
+       "tp_hidden": 259
+      }
+     ]
+    },
+    "peeking open": {
+     "bands": {
+      "n 0-99": {
+       "orgs": 4452,
+       "switched_on": 94,
+       "share_on": 0.0211,
+       "labels_to_on_median": 60.0,
+       "closed_share": 0.0172,
+       "tp_share_closed": 0.01107,
+       "tp_share_closed_org_ci": [
+        0.00389,
+        0.0207
+       ],
+       "missed_tps": 12,
+       "missed_share_post_switch": 0.4138,
+       "orgs_closing": 81,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 0-99 | without known dev events": {
+       "orgs": 4452,
+       "switched_on": 94,
+       "share_on": 0.0211,
+       "labels_to_on_median": 60.0,
+       "closed_share": 0.0172,
+       "tp_share_closed": 0.01107,
+       "tp_share_closed_org_ci": [
+        0.00389,
+        0.0207
+       ],
+       "missed_tps": 12,
+       "missed_share_post_switch": 0.4138,
+       "orgs_closing": 81,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 100-299": {
+       "orgs": 430,
+       "switched_on": 225,
+       "share_on": 0.5233,
+       "labels_to_on_median": 85.0,
+       "closed_share": 0.2156,
+       "tp_share_closed": 0.01323,
+       "tp_share_closed_org_ci": [
+        0.00779,
+        0.02169
+       ],
+       "missed_tps": 207,
+       "missed_share_post_switch": 0.3551,
+       "orgs_closing": 220,
+       "orgs_over_alpha_holm": 2,
+       "switched_off": 0
+      },
+      "n 100-299 | without known dev events": {
+       "orgs": 430,
+       "switched_on": 225,
+       "share_on": 0.5233,
+       "labels_to_on_median": 85.0,
+       "closed_share": 0.2156,
+       "tp_share_closed": 0.01323,
+       "tp_share_closed_org_ci": [
+        0.00779,
+        0.02169
+       ],
+       "missed_tps": 207,
+       "missed_share_post_switch": 0.3551,
+       "orgs_closing": 220,
+       "orgs_over_alpha_holm": 2,
+       "switched_off": 0
+      },
+      "n 300+": {
+       "orgs": 350,
+       "switched_on": 276,
+       "share_on": 0.7886,
+       "labels_to_on_median": 192.0,
+       "closed_share": 0.5986,
+       "tp_share_closed": 0.00622,
+       "tp_share_closed_org_ci": [
+        0.00432,
+        0.00853
+       ],
+       "missed_tps": 1864,
+       "missed_share_post_switch": 0.0773,
+       "orgs_closing": 275,
+       "orgs_over_alpha_holm": 5,
+       "switched_off": 0
+      },
+      "n 300+ | without known dev events": {
+       "orgs": 344,
+       "switched_on": 270,
+       "share_on": 0.7849,
+       "labels_to_on_median": 190.5,
+       "closed_share": 0.5706,
+       "tp_share_closed": 0.00504,
+       "tp_share_closed_org_ci": [
+        0.00365,
+        0.00674
+       ],
+       "missed_tps": 1302,
+       "missed_share_post_switch": 0.0569,
+       "orgs_closing": 269,
+       "orgs_over_alpha_holm": 4,
+       "switched_off": 0
+      },
+      "n 0+": {
+       "orgs": 5232,
+       "switched_on": 595,
+       "share_on": 0.1137,
+       "labels_to_on_median": 103.0,
+       "closed_share": 0.4973,
+       "tp_share_closed": 0.00658,
+       "tp_share_closed_org_ci": [
+        0.00468,
+        0.00857
+       ],
+       "missed_tps": 2083,
+       "missed_share_post_switch": 0.0843,
+       "orgs_closing": 576,
+       "orgs_over_alpha_holm": 6,
+       "switched_off": 0
+      },
+      "n 0+ | without known dev events": {
+       "orgs": 5226,
+       "switched_on": 589,
+       "share_on": 0.1127,
+       "labels_to_on_median": 103.0,
+       "closed_share": 0.4674,
+       "tp_share_closed": 0.00553,
+       "tp_share_closed_org_ci": [
+        0.0041,
+        0.0073
+       ],
+       "missed_tps": 1521,
+       "missed_share_post_switch": 0.0648,
+       "orgs_closing": 570,
+       "orgs_over_alpha_holm": 5,
+       "switched_off": 0
+      }
+     },
+     "known_dev_events": [
+      {
+       "org": 11,
+       "n": 25670,
+       "on_day": 3.0,
+       "off_day": NaN,
+       "closed": 22837,
+       "tpc": 292,
+       "tp_hidden": 292
+      },
+      {
+       "org": 18,
+       "n": 16211,
+       "on_day": 4.0,
+       "off_day": NaN,
+       "closed": 14449,
+       "tpc": 24,
+       "tp_hidden": 24
+      },
+      {
+       "org": 43,
+       "n": 1994,
+       "on_day": 0.0,
+       "off_day": NaN,
+       "closed": 1235,
+       "tpc": 81,
+       "tp_hidden": 81
+      },
+      {
+       "org": 85,
+       "n": 1567,
+       "on_day": 4.0,
+       "off_day": NaN,
+       "closed": 1160,
+       "tpc": 133,
+       "tp_hidden": 133
+      },
+      {
+       "org": 92,
+       "n": 1214,
+       "on_day": 4.0,
+       "off_day": NaN,
+       "closed": 952,
+       "tpc": 23,
+       "tp_hidden": 23
+      },
+      {
+       "org": 174,
+       "n": 952,
+       "on_day": 0.0,
+       "off_day": NaN,
+       "closed": 593,
+       "tpc": 9,
+       "tp_hidden": 9
+      }
+     ]
+    },
+    "bonferroni open": {
+     "bands": {
+      "n 0-99": {
+       "orgs": 4452,
+       "switched_on": 0,
+       "share_on": 0.0,
+       "labels_to_on_median": null,
+       "closed_share": 0.0,
+       "tp_share_closed": null,
+       "tp_share_closed_org_ci": null,
+       "missed_tps": 0,
+       "missed_share_post_switch": null,
+       "orgs_closing": 0,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 0-99 | without known dev events": {
+       "orgs": 4452,
+       "switched_on": 0,
+       "share_on": 0.0,
+       "labels_to_on_median": null,
+       "closed_share": 0.0,
+       "tp_share_closed": null,
+       "tp_share_closed_org_ci": null,
+       "missed_tps": 0,
+       "missed_share_post_switch": null,
+       "orgs_closing": 0,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 100-299": {
+       "orgs": 430,
+       "switched_on": 121,
+       "share_on": 0.2814,
+       "labels_to_on_median": 139.0,
+       "closed_share": 0.062,
+       "tp_share_closed": 0.00823,
+       "tp_share_closed_org_ci": [
+        0.00397,
+        0.01354
+       ],
+       "missed_tps": 37,
+       "missed_share_post_switch": 0.5,
+       "orgs_closing": 112,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 100-299 | without known dev events": {
+       "orgs": 430,
+       "switched_on": 121,
+       "share_on": 0.2814,
+       "labels_to_on_median": 139.0,
+       "closed_share": 0.062,
+       "tp_share_closed": 0.00823,
+       "tp_share_closed_org_ci": [
+        0.00397,
+        0.01354
+       ],
+       "missed_tps": 37,
+       "missed_share_post_switch": 0.5,
+       "orgs_closing": 112,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 300+": {
+       "orgs": 350,
+       "switched_on": 256,
+       "share_on": 0.7314,
+       "labels_to_on_median": 265.5,
+       "closed_share": 0.5559,
+       "tp_share_closed": 0.00479,
+       "tp_share_closed_org_ci": [
+        0.00294,
+        0.00693
+       ],
+       "missed_tps": 1333,
+       "missed_share_post_switch": 0.1025,
+       "orgs_closing": 255,
+       "orgs_over_alpha_holm": 1,
+       "switched_off": 0
+      },
+      "n 300+ | without known dev events": {
+       "orgs": 344,
+       "switched_on": 250,
+       "share_on": 0.7267,
+       "labels_to_on_median": 265.5,
+       "closed_share": 0.5247,
+       "tp_share_closed": 0.00359,
+       "tp_share_closed_org_ci": [
+        0.00249,
+        0.00496
+       ],
+       "missed_tps": 853,
+       "missed_share_post_switch": 0.0724,
+       "orgs_closing": 249,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 0+": {
+       "orgs": 5232,
+       "switched_on": 377,
+       "share_on": 0.0721,
+       "labels_to_on_median": 204.0,
+       "closed_share": 0.4444,
+       "tp_share_closed": 0.00484,
+       "tp_share_closed_org_ci": [
+        0.00299,
+        0.00659
+       ],
+       "missed_tps": 1370,
+       "missed_share_post_switch": 0.1048,
+       "orgs_closing": 367,
+       "orgs_over_alpha_holm": 1,
+       "switched_off": 0
+      },
+      "n 0+ | without known dev events": {
+       "orgs": 5226,
+       "switched_on": 371,
+       "share_on": 0.071,
+       "labels_to_on_median": 200.0,
+       "closed_share": 0.4114,
+       "tp_share_closed": 0.00367,
+       "tp_share_closed_org_ci": [
+        0.00257,
+        0.00514
+       ],
+       "missed_tps": 890,
+       "missed_share_post_switch": 0.0751,
+       "orgs_closing": 361,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      }
+     },
+     "known_dev_events": [
+      {
+       "org": 11,
+       "n": 25670,
+       "on_day": 3.0,
+       "off_day": NaN,
+       "closed": 22837,
+       "tpc": 292,
+       "tp_hidden": 292
+      },
+      {
+       "org": 18,
+       "n": 16211,
+       "on_day": 4.0,
+       "off_day": NaN,
+       "closed": 14449,
+       "tpc": 24,
+       "tp_hidden": 24
+      },
+      {
+       "org": 43,
+       "n": 1994,
+       "on_day": 1.0,
+       "off_day": NaN,
+       "closed": 756,
+       "tpc": 1,
+       "tp_hidden": 1
+      },
+      {
+       "org": 85,
+       "n": 1567,
+       "on_day": 4.0,
+       "off_day": NaN,
+       "closed": 1160,
+       "tpc": 133,
+       "tp_hidden": 133
+      },
+      {
+       "org": 92,
+       "n": 1214,
+       "on_day": 4.0,
+       "off_day": NaN,
+       "closed": 952,
+       "tpc": 23,
+       "tp_hidden": 23
+      },
+      {
+       "org": 174,
+       "n": 952,
+       "on_day": 6.0,
+       "off_day": NaN,
+       "closed": 449,
+       "tpc": 7,
+       "tp_hidden": 7
+      }
+     ]
+    },
+    "fixed-n open": {
+     "bands": {
+      "n 0-99": {
+       "orgs": 4452,
+       "switched_on": 0,
+       "share_on": 0.0,
+       "labels_to_on_median": null,
+       "closed_share": 0.0,
+       "tp_share_closed": null,
+       "tp_share_closed_org_ci": null,
+       "missed_tps": 0,
+       "missed_share_post_switch": null,
+       "orgs_closing": 0,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 0-99 | without known dev events": {
+       "orgs": 4452,
+       "switched_on": 0,
+       "share_on": 0.0,
+       "labels_to_on_median": null,
+       "closed_share": 0.0,
+       "tp_share_closed": null,
+       "tp_share_closed_org_ci": null,
+       "missed_tps": 0,
+       "missed_share_post_switch": null,
+       "orgs_closing": 0,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 100-299": {
+       "orgs": 430,
+       "switched_on": 161,
+       "share_on": 0.3744,
+       "labels_to_on_median": 125.0,
+       "closed_share": 0.0957,
+       "tp_share_closed": 0.00936,
+       "tp_share_closed_org_ci": [
+        0.00582,
+        0.01326
+       ],
+       "missed_tps": 65,
+       "missed_share_post_switch": 0.4305,
+       "orgs_closing": 141,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 100-299 | without known dev events": {
+       "orgs": 430,
+       "switched_on": 161,
+       "share_on": 0.3744,
+       "labels_to_on_median": 125.0,
+       "closed_share": 0.0957,
+       "tp_share_closed": 0.00936,
+       "tp_share_closed_org_ci": [
+        0.00582,
+        0.01326
+       ],
+       "missed_tps": 65,
+       "missed_share_post_switch": 0.4305,
+       "orgs_closing": 141,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 300+": {
+       "orgs": 350,
+       "switched_on": 251,
+       "share_on": 0.7171,
+       "labels_to_on_median": 229.0,
+       "closed_share": 0.5692,
+       "tp_share_closed": 0.00599,
+       "tp_share_closed_org_ci": [
+        0.00414,
+        0.00832
+       ],
+       "missed_tps": 1707,
+       "missed_share_post_switch": 0.1235,
+       "orgs_closing": 250,
+       "orgs_over_alpha_holm": 4,
+       "switched_off": 0
+      },
+      "n 300+ | without known dev events": {
+       "orgs": 344,
+       "switched_on": 245,
+       "share_on": 0.7122,
+       "labels_to_on_median": 229.0,
+       "closed_share": 0.5381,
+       "tp_share_closed": 0.0047,
+       "tp_share_closed_org_ci": [
+        0.00331,
+        0.00633
+       ],
+       "missed_tps": 1145,
+       "missed_share_post_switch": 0.091,
+       "orgs_closing": 244,
+       "orgs_over_alpha_holm": 3,
+       "switched_off": 0
+      },
+      "n 0+": {
+       "orgs": 5232,
+       "switched_on": 412,
+       "share_on": 0.0787,
+       "labels_to_on_median": 165.0,
+       "closed_share": 0.4587,
+       "tp_share_closed": 0.00607,
+       "tp_share_closed_org_ci": [
+        0.00415,
+        0.00807
+       ],
+       "missed_tps": 1772,
+       "missed_share_post_switch": 0.1269,
+       "orgs_closing": 391,
+       "orgs_over_alpha_holm": 4,
+       "switched_off": 0
+      },
+      "n 0+ | without known dev events": {
+       "orgs": 5226,
+       "switched_on": 406,
+       "share_on": 0.0777,
+       "labels_to_on_median": 163.5,
+       "closed_share": 0.4258,
+       "tp_share_closed": 0.00483,
+       "tp_share_closed_org_ci": [
+        0.00346,
+        0.00645
+       ],
+       "missed_tps": 1210,
+       "missed_share_post_switch": 0.095,
+       "orgs_closing": 385,
+       "orgs_over_alpha_holm": 3,
+       "switched_off": 0
+      }
+     },
+     "known_dev_events": [
+      {
+       "org": 11,
+       "n": 25670,
+       "on_day": 3.0,
+       "off_day": NaN,
+       "closed": 22837,
+       "tpc": 292,
+       "tp_hidden": 292
+      },
+      {
+       "org": 18,
+       "n": 16211,
+       "on_day": 4.0,
+       "off_day": NaN,
+       "closed": 14449,
+       "tpc": 24,
+       "tp_hidden": 24
+      },
+      {
+       "org": 43,
+       "n": 1994,
+       "on_day": 0.0,
+       "off_day": NaN,
+       "closed": 1235,
+       "tpc": 81,
+       "tp_hidden": 81
+      },
+      {
+       "org": 85,
+       "n": 1567,
+       "on_day": 4.0,
+       "off_day": NaN,
+       "closed": 1160,
+       "tpc": 133,
+       "tp_hidden": 133
+      },
+      {
+       "org": 92,
+       "n": 1214,
+       "on_day": 4.0,
+       "off_day": NaN,
+       "closed": 952,
+       "tpc": 23,
+       "tp_hidden": 23
+      },
+      {
+       "org": 174,
+       "n": 952,
+       "on_day": 2.0,
+       "off_day": NaN,
+       "closed": 588,
+       "tpc": 9,
+       "tp_hidden": 9
+      }
+     ]
+    },
+    "paired selected minus iteration-1 missed per 1000": [
+     -1.8369,
+     -3.052,
+     -0.9524
+    ]
+   },
+   "past-only pool": {
+    "betting open eps0": {
+     "bands": {
+      "n 0-99": {
+       "orgs": 4452,
+       "switched_on": 0,
+       "share_on": 0.0,
+       "labels_to_on_median": null,
+       "closed_share": 0.0,
+       "tp_share_closed": null,
+       "tp_share_closed_org_ci": null,
+       "missed_tps": 0,
+       "missed_share_post_switch": null,
+       "orgs_closing": 0,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 0-99 | without known dev events": {
+       "orgs": 4452,
+       "switched_on": 0,
+       "share_on": 0.0,
+       "labels_to_on_median": null,
+       "closed_share": 0.0,
+       "tp_share_closed": null,
+       "tp_share_closed_org_ci": null,
+       "missed_tps": 0,
+       "missed_share_post_switch": null,
+       "orgs_closing": 0,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 100-299": {
+       "orgs": 430,
+       "switched_on": 154,
+       "share_on": 0.3581,
+       "labels_to_on_median": 127.0,
+       "closed_share": 0.0843,
+       "tp_share_closed": 0.00851,
+       "tp_share_closed_org_ci": [
+        0.00462,
+        0.01317
+       ],
+       "missed_tps": 52,
+       "missed_share_post_switch": 0.4522,
+       "orgs_closing": 138,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 100-299 | without known dev events": {
+       "orgs": 430,
+       "switched_on": 154,
+       "share_on": 0.3581,
+       "labels_to_on_median": 127.0,
+       "closed_share": 0.0843,
+       "tp_share_closed": 0.00851,
+       "tp_share_closed_org_ci": [
+        0.00462,
+        0.01317
+       ],
+       "missed_tps": 52,
+       "missed_share_post_switch": 0.4522,
+       "orgs_closing": 138,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 300+": {
+       "orgs": 350,
+       "switched_on": 261,
+       "share_on": 0.7457,
+       "labels_to_on_median": 242.0,
+       "closed_share": 0.5664,
+       "tp_share_closed": 0.00558,
+       "tp_share_closed_org_ci": [
+        0.00367,
+        0.0079
+       ],
+       "missed_tps": 1582,
+       "missed_share_post_switch": 0.0942,
+       "orgs_closing": 260,
+       "orgs_over_alpha_holm": 2,
+       "switched_off": 0
+      },
+      "n 300+ | without known dev events": {
+       "orgs": 344,
+       "switched_on": 255,
+       "share_on": 0.7413,
+       "labels_to_on_median": 242.0,
+       "closed_share": 0.535,
+       "tp_share_closed": 0.00422,
+       "tp_share_closed_org_ci": [
+        0.00297,
+        0.0058
+       ],
+       "missed_tps": 1022,
+       "missed_share_post_switch": 0.0656,
+       "orgs_closing": 254,
+       "orgs_over_alpha_holm": 1,
+       "switched_off": 0
+      },
+      "n 0+": {
+       "orgs": 5232,
+       "switched_on": 415,
+       "share_on": 0.0793,
+       "labels_to_on_median": 180.0,
+       "closed_share": 0.4552,
+       "tp_share_closed": 0.00564,
+       "tp_share_closed_org_ci": [
+        0.00372,
+        0.00756
+       ],
+       "missed_tps": 1634,
+       "missed_share_post_switch": 0.0966,
+       "orgs_closing": 398,
+       "orgs_over_alpha_holm": 2,
+       "switched_off": 0
+      },
+      "n 0+ | without known dev events": {
+       "orgs": 5226,
+       "switched_on": 409,
+       "share_on": 0.0783,
+       "labels_to_on_median": 179.0,
+       "closed_share": 0.4221,
+       "tp_share_closed": 0.00432,
+       "tp_share_closed_org_ci": [
+        0.00307,
+        0.00588
+       ],
+       "missed_tps": 1074,
+       "missed_share_post_switch": 0.0685,
+       "orgs_closing": 392,
+       "orgs_over_alpha_holm": 1,
+       "switched_off": 0
+      }
+     },
+     "known_dev_events": [
+      {
+       "org": 11,
+       "n": 25670,
+       "on_day": 3.0,
+       "off_day": NaN,
+       "closed": 22837,
+       "tpc": 292,
+       "tp_hidden": 292
+      },
+      {
+       "org": 18,
+       "n": 16211,
+       "on_day": 4.0,
+       "off_day": NaN,
+       "closed": 14449,
+       "tpc": 24,
+       "tp_hidden": 24
+      },
+      {
+       "org": 43,
+       "n": 1994,
+       "on_day": 0.0,
+       "off_day": NaN,
+       "closed": 1234,
+       "tpc": 81,
+       "tp_hidden": 81
+      },
+      {
+       "org": 85,
+       "n": 1567,
+       "on_day": 4.0,
+       "off_day": NaN,
+       "closed": 1160,
+       "tpc": 133,
+       "tp_hidden": 133
+      },
+      {
+       "org": 92,
+       "n": 1214,
+       "on_day": 4.0,
+       "off_day": NaN,
+       "closed": 919,
+       "tpc": 21,
+       "tp_hidden": 21
+      },
+      {
+       "org": 174,
+       "n": 952,
+       "on_day": 2.0,
+       "off_day": NaN,
+       "closed": 589,
+       "tpc": 9,
+       "tp_hidden": 9
+      }
+     ]
+    },
+    "betting closed eps0 m0 (iteration 1)": {
+     "bands": {
+      "n 0-99": {
+       "orgs": 4452,
+       "switched_on": 0,
+       "share_on": 0.0,
+       "labels_to_on_median": null,
+       "closed_share": 0.0,
+       "tp_share_closed": null,
+       "tp_share_closed_org_ci": null,
+       "missed_tps": 0,
+       "missed_share_post_switch": null,
+       "orgs_closing": 0,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 0-99 | without known dev events": {
+       "orgs": 4452,
+       "switched_on": 0,
+       "share_on": 0.0,
+       "labels_to_on_median": null,
+       "closed_share": 0.0,
+       "tp_share_closed": null,
+       "tp_share_closed_org_ci": null,
+       "missed_tps": 0,
+       "missed_share_post_switch": null,
+       "orgs_closing": 0,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 100-299": {
+       "orgs": 430,
+       "switched_on": 154,
+       "share_on": 0.3581,
+       "labels_to_on_median": 127.0,
+       "closed_share": 0.0844,
+       "tp_share_closed": 0.01028,
+       "tp_share_closed_org_ci": [
+        0.00565,
+        0.01577
+       ],
+       "missed_tps": 63,
+       "missed_share_post_switch": 0.5478,
+       "orgs_closing": 138,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 100-299 | without known dev events": {
+       "orgs": 430,
+       "switched_on": 154,
+       "share_on": 0.3581,
+       "labels_to_on_median": 127.0,
+       "closed_share": 0.0844,
+       "tp_share_closed": 0.01028,
+       "tp_share_closed_org_ci": [
+        0.00565,
+        0.01577
+       ],
+       "missed_tps": 63,
+       "missed_share_post_switch": 0.5478,
+       "orgs_closing": 138,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 300+": {
+       "orgs": 350,
+       "switched_on": 261,
+       "share_on": 0.7457,
+       "labels_to_on_median": 242.0,
+       "closed_share": 0.5704,
+       "tp_share_closed": 0.00836,
+       "tp_share_closed_org_ci": [
+        0.00518,
+        0.01263
+       ],
+       "missed_tps": 2387,
+       "missed_share_post_switch": 0.1421,
+       "orgs_closing": 260,
+       "orgs_over_alpha_holm": 3,
+       "switched_off": 0
+      },
+      "n 300+ | without known dev events": {
+       "orgs": 344,
+       "switched_on": 255,
+       "share_on": 0.7413,
+       "labels_to_on_median": 242.0,
+       "closed_share": 0.5374,
+       "tp_share_closed": 0.00536,
+       "tp_share_closed_org_ci": [
+        0.00378,
+        0.0074
+       ],
+       "missed_tps": 1306,
+       "missed_share_post_switch": 0.0839,
+       "orgs_closing": 254,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 0+": {
+       "orgs": 5232,
+       "switched_on": 415,
+       "share_on": 0.0793,
+       "labels_to_on_median": 180.0,
+       "closed_share": 0.4584,
+       "tp_share_closed": 0.0084,
+       "tp_share_closed_org_ci": [
+        0.00534,
+        0.01234
+       ],
+       "missed_tps": 2450,
+       "missed_share_post_switch": 0.1449,
+       "orgs_closing": 398,
+       "orgs_over_alpha_holm": 3,
+       "switched_off": 0
+      },
+      "n 0+ | without known dev events": {
+       "orgs": 5226,
+       "switched_on": 409,
+       "share_on": 0.0783,
+       "labels_to_on_median": 179.0,
+       "closed_share": 0.4239,
+       "tp_share_closed": 0.00549,
+       "tp_share_closed_org_ci": [
+        0.00387,
+        0.00746
+       ],
+       "missed_tps": 1369,
+       "missed_share_post_switch": 0.0873,
+       "orgs_closing": 392,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      }
+     },
+     "known_dev_events": [
+      {
+       "org": 11,
+       "n": 25670,
+       "on_day": 3.0,
+       "off_day": NaN,
+       "closed": 22898,
+       "tpc": 314,
+       "tp_hidden": 314
+      },
+      {
+       "org": 18,
+       "n": 16211,
+       "on_day": 4.0,
+       "off_day": NaN,
+       "closed": 14488,
+       "tpc": 46,
+       "tp_hidden": 46
+      },
+      {
+       "org": 43,
+       "n": 1994,
+       "on_day": 0.0,
+       "off_day": NaN,
+       "closed": 1761,
+       "tpc": 303,
+       "tp_hidden": 303
+      },
+      {
+       "org": 85,
+       "n": 1567,
+       "on_day": 4.0,
+       "off_day": NaN,
+       "closed": 1210,
+       "tpc": 138,
+       "tp_hidden": 138
+      },
+      {
+       "org": 92,
+       "n": 1214,
+       "on_day": 4.0,
+       "off_day": NaN,
+       "closed": 923,
+       "tpc": 21,
+       "tp_hidden": 21
+      },
+      {
+       "org": 174,
+       "n": 952,
+       "on_day": 2.0,
+       "off_day": NaN,
+       "closed": 850,
+       "tpc": 259,
+       "tp_hidden": 259
+      }
+     ]
+    },
+    "betting closed eps5 m1 law (selected)": {
+     "bands": {
+      "n 0-99": {
+       "orgs": 4452,
+       "switched_on": 0,
+       "share_on": 0.0,
+       "labels_to_on_median": null,
+       "closed_share": 0.0,
+       "tp_share_closed": null,
+       "tp_share_closed_org_ci": null,
+       "missed_tps": 0,
+       "missed_share_post_switch": null,
+       "orgs_closing": 0,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 0-99 | without known dev events": {
+       "orgs": 4452,
+       "switched_on": 0,
+       "share_on": 0.0,
+       "labels_to_on_median": null,
+       "closed_share": 0.0,
+       "tp_share_closed": null,
+       "tp_share_closed_org_ci": null,
+       "missed_tps": 0,
+       "missed_share_post_switch": null,
+       "orgs_closing": 0,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 100-299": {
+       "orgs": 430,
+       "switched_on": 154,
+       "share_on": 0.3581,
+       "labels_to_on_median": 127.0,
+       "closed_share": 0.0772,
+       "tp_share_closed": 0.00536,
+       "tp_share_closed_org_ci": [
+        0.00146,
+        0.01008
+       ],
+       "missed_tps": 27,
+       "missed_share_post_switch": 0.2348,
+       "orgs_closing": 136,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 100-299 | without known dev events": {
+       "orgs": 430,
+       "switched_on": 154,
+       "share_on": 0.3581,
+       "labels_to_on_median": 127.0,
+       "closed_share": 0.0772,
+       "tp_share_closed": 0.00536,
+       "tp_share_closed_org_ci": [
+        0.00146,
+        0.01008
+       ],
+       "missed_tps": 27,
+       "missed_share_post_switch": 0.2348,
+       "orgs_closing": 136,
+       "orgs_over_alpha_holm": 0,
+       "switched_off": 0
+      },
+      "n 300+": {
+       "orgs": 350,
+       "switched_on": 261,
+       "share_on": 0.7457,
+       "labels_to_on_median": 242.0,
+       "closed_share": 0.5112,
+       "tp_share_closed": 0.00455,
+       "tp_share_closed_org_ci": [
+        0.00246,
+        0.00686
+       ],
+       "missed_tps": 1104,
+       "missed_share_post_switch": 0.0657,
+       "orgs_closing": 259,
+       "orgs_over_alpha_holm": 2,
+       "switched_off": 1
+      },
+      "n 300+ | without known dev events": {
+       "orgs": 344,
+       "switched_on": 255,
+       "share_on": 0.7413,
+       "labels_to_on_median": 242.0,
+       "closed_share": 0.4795,
+       "tp_share_closed": 0.00324,
+       "tp_share_closed_org_ci": [
+        0.00201,
+        0.00486
+       ],
+       "missed_tps": 669,
+       "missed_share_post_switch": 0.043,
+       "orgs_closing": 253,
+       "orgs_over_alpha_holm": 1,
+       "switched_off": 0
+      },
+      "n 0+": {
+       "orgs": 5232,
+       "switched_on": 415,
+       "share_on": 0.0793,
+       "labels_to_on_median": 180.0,
+       "closed_share": 0.411,
+       "tp_share_closed": 0.00457,
+       "tp_share_closed_org_ci": [
+        0.00252,
+        0.00657
+       ],
+       "missed_tps": 1131,
+       "missed_share_post_switch": 0.0669,
+       "orgs_closing": 395,
+       "orgs_over_alpha_holm": 2,
+       "switched_off": 1
+      },
+      "n 0+ | without known dev events": {
+       "orgs": 5226,
+       "switched_on": 409,
+       "share_on": 0.0783,
+       "labels_to_on_median": 179.0,
+       "closed_share": 0.3785,
+       "tp_share_closed": 0.00329,
+       "tp_share_closed_org_ci": [
+        0.00203,
+        0.00498
+       ],
+       "missed_tps": 696,
+       "missed_share_post_switch": 0.0444,
+       "orgs_closing": 389,
+       "orgs_over_alpha_holm": 1,
+       "switched_off": 0
+      }
+     },
+     "known_dev_events": [
+      {
+       "org": 11,
+       "n": 25670,
+       "on_day": 3.0,
+       "off_day": NaN,
+       "closed": 22894,
+       "tpc": 312,
+       "tp_hidden": 296
+      },
+      {
+       "org": 18,
+       "n": 16211,
+       "on_day": 4.0,
+       "off_day": NaN,
+       "closed": 13931,
+       "tpc": 22,
+       "tp_hidden": 21
+      },
+      {
+       "org": 43,
+       "n": 1994,
+       "on_day": 0.0,
+       "off_day": NaN,
+       "closed": 67,
+       "tpc": 5,
+       "tp_hidden": 5
+      },
+      {
+       "org": 85,
+       "n": 1567,
+       "on_day": 4.0,
+       "off_day": 11.0,
+       "closed": 894,
+       "tpc": 103,
+       "tp_hidden": 95
+      },
+      {
+       "org": 92,
+       "n": 1214,
+       "on_day": 4.0,
+       "off_day": NaN,
+       "closed": 900,
+       "tpc": 18,
+       "tp_hidden": 18
+      },
+      {
+       "org": 174,
+       "n": 952,
+       "on_day": 2.0,
+       "off_day": NaN,
+       "closed": 1,
+       "tpc": 0,
+       "tp_hidden": 0
+      }
+     ]
+    },
+    "paired selected minus iteration-1 missed per 1000": [
+     -2.0726,
+     -3.5821,
+     -0.9904
+    ]
+   }
+  }
+ },
+ "arms": {
+  "primary pool": {
+   "incidents": 636397,
+   "orgs": 5232,
+   "orgs_ge_300": 350
+  },
+  "past-only pool": {
+   "incidents": 636397,
+   "orgs": 5232,
+   "orgs_ge_300": 350
+  }
+ },
+ "seconds": 881.2
+}

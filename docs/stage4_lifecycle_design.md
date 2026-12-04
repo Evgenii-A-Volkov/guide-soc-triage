@@ -256,7 +256,7 @@ of 85, 174, 43, 11, 18, 92, 220), and "one run, no re-runs".
 
 A2 (added after the A forecast run, before its own run). The forecast showed that most organizations that do not
 switch on at 1% are volume-limited, not unsafe: of 231 in the >= 300 band, 207 have no TP among their would-be-closed
-incidents at lambda_1 but fewer than 255 of them in the window (median 25), because the fixed sequence gates switch-on
+incidents at lambda_1 but fewer than 255 of them in the window (median 15; a value of 25 written here at commit fa30f18 was wrong), because the fixed sequence gates switch-on
 on the strictest threshold, whose stream is the thinnest. Switch-on variants, all valid per organization at delta:
 (i) fixed sequence strict to loose (iteration 1); (ii) one test at lambda_3 only; (iii) Bonferroni over the three
 thresholds (each test at delta / 3, the loosest certified threshold is used). Open loop, eps 0, seed 0, both alphas.
@@ -266,3 +266,12 @@ registered test run stays (i) unless another variant switches on at least 1.5 ti
 >= 300 band with the org-cluster upper bound of its pooled TP share among closed <= alpha; then that variant.
 Forecast note (A): the projection uses r drawn from its posterior and the whole-window rate, not r's upper 95% bound
 (with no TP that bound exceeds 1% below 299 labels and labels every thin stream unreachable).
+
+Corrections and post-hoc analyses after the iteration-2 claim check (recorded before the registered test run):
+the label-free detector of iteration 2 had a flawed baseline (unweighted per-day means over all pre-switch days,
+one-incident days included) and its negative reading is retracted; version 2 (pre-switch days with >= 20 incidents,
+median / MAD, one-sided z) finds a strong precursor for the largest failure but no general separation (ROC-AUC 0.57 at
+1%, 8 organizations with bursts; 0.52 at 5%, 62), so no trigger arm is registered. A post-hoc what-if (suspend closing
+after an alarm) shows the binding constraint is feature latency: GUIDE's first-24-hour summaries arrive too late for a
+one-day burst. The pessimism of the switch-on forecast is split into the post-onboarding rate ramp (main) and the
+prior on r (secondary); the projection reported is law-conditional under a stationary rate.

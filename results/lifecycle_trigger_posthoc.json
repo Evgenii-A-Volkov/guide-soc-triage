@@ -1,0 +1,54 @@
+{
+ "note": "post hoc what-if, not registered",
+ "trigger_z": 5.0,
+ "alpha": {
+  "0.01": {
+   "alarms": 35,
+   "none": {
+    "missed_tps": 175,
+    "closed": 143968,
+    "closed_share": 0.2262,
+    "missed_org85": 95,
+    "missed_without_org85": 80
+   },
+   "L1": {
+    "missed_tps": 80,
+    "closed": 141528,
+    "closed_share": 0.2224,
+    "missed_org85": 3,
+    "missed_without_org85": 77
+   },
+   "L2": {
+    "missed_tps": 175,
+    "closed": 142461,
+    "closed_share": 0.2239,
+    "missed_org85": 95,
+    "missed_without_org85": 80
+   }
+  },
+  "0.05": {
+   "alarms": 146,
+   "none": {
+    "missed_tps": 1129,
+    "closed": 261989,
+    "closed_share": 0.4117,
+    "missed_org85": 95,
+    "missed_without_org85": 1034
+   },
+   "L1": {
+    "missed_tps": 1070,
+    "closed": 253581,
+    "closed_share": 0.3985,
+    "missed_org85": 95,
+    "missed_without_org85": 975
+   },
+   "L2": {
+    "missed_tps": 1113,
+    "closed": 254229,
+    "closed_share": 0.3995,
+    "missed_org85": 95,
+    "missed_without_org85": 1018
+   }
+  }
+ }
+}
