@@ -124,6 +124,7 @@ STEPS = [
     ("novelty_loto_feasibility", [sys.executable, "-m", "src.novelty", "loto_feasibility"]),
     ("novelty_loto_null", [sys.executable, "-m", "src.novelty", "loto_null"]),   # refit pipeline check
     ("novelty_loto", [sys.executable, "-m", "src.novelty", "loto"]),   # about 1 h (3 groups x 5 refits)
+    ("novelty_f4b", [sys.executable, "-m", "src.novelty", "f4b"]),   # needs the lifecycle steps (open-loop runs, b)
     ("tests", [sys.executable, "-m", "pytest", "-q"]),
     ("eda_notebook", [sys.executable, "-m", "jupyter", "nbconvert", "--to", "notebook", "--execute", "--inplace",
                       "--ExecutePreprocessor.timeout=3600", "notebooks/01_eda.ipynb"]),

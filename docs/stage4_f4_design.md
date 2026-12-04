@@ -167,3 +167,87 @@ What runs (no gate):
   construction (reported as a check). Residual after "detset" alone = descriptive only.
 - Development data only. No test column.
 - Cost: about 15-20 min per group at BelowNormal.
+
+## 7. Addendum (c): F4b - dynamic scope in the lifecycle closed loop (written before any F4b number)
+
+What is left of F4b. The stop rule of section 2 removed the novelty gate. What remains of the user's feedback loop is
+its literal form. The lifecycle closed loop already feeds the grades of analyst-handled and audited incidents back into
+the organization's memory (only closed, unaudited incidents are hidden). What it does not do is let the closing SCOPE
+grow.
+
+The selected monitor is lifecycle iteration 2 (docs/stage4_lifecycle_design.md section 9 B): betting switch-on, audits
+eps 5%, law bet grid, scope rule m = 1. Under it an organization may close only detector sets with at least one graded
+label visible before its switch-on day, and that set list is frozen there (src/lifecycle.py simulate: `seen` is updated
+only while the organization is pre-switch). A detector set that first appears after switch-on is never closed.
+
+On the development streams that rule costs closing (results/lifecycle_b.json, eps 5%):
+- alpha 5%: closed share 45.8% with m = 0 vs 41.2% with m = 1; missed TPs 2.92 vs 1.90 per 1,000 incidents (1,860 vs
+  1,212). Implied cost of the extra closing about 0.022 missed TPs per extra closed incident; the marginal set holds
+  about 2.3% TPs.
+- alpha 1%: 24.2% vs 22.6%; 251 vs 178 missed TPs.
+
+Arm. DYNAMIC scope m: an (org, detector set) is closable if it had at least one graded label visible before switch-on
+(the frozen m = 1 rule, unchanged) OR it has at least m graded labels counted over the whole stream. Graded labels are
+those of incidents left to analysts; closed incidents never count, and they are in scope already. Grades of any
+class count, as in the frozen rule. Everything else is unchanged: the pre-switch counting and switch-on are identical
+in every arm (on_day asserted equal), and so are thresholds, audit draws, the switch-off test and scores.
+- m = 1 PRIMARY. m = 3 and m = 5 secondary, with Holm over the three for the main test.
+- Nested by construction: every arm closes at least what frozen m = 1 closes on the same day and state.
+
+Comparators on the same streams and seeds: frozen m = 1 (the selected monitor) and frozen m = 0 (no scope rule), both
+re-run with the same code path, so that every arm is paired.
+
+Data: the lifecycle development streams only (organization folds, train-proper). The lifecycle test streams were spent
+by the registered run, so no test exists for this question and the result is in-sample. alpha 5% PRIMARY (where the
+scope rule costs most). alpha 1% descriptive (the m0-m1 gap is 73 TPs; any test there is underpowered). Inherited from
+B: injected labels change no features, so scores react to an injected TP only through the recomputed within-org chain.
+
+Readouts per arm (as the lifecycle B readout):
+- closed share; TP share among closed (organization-cluster interval);
+- missed TPs per 1,000 incidents (closed and never audited); workload per 1,000;
+- organizations significantly over alpha (Holm); missed TPs without the organization carrying the most;
+- iteration 2's selection score (real plus injected missed TPs per 1,000), so that any comparison with the selected
+  monitor is on its own scale;
+- every arm's closed incidents and missed TPs split by set status at switch-on: seen (>= 1 visible graded label) vs
+  unseen. The designed difference must sit on unseen sets. On seen sets the arms should differ only by closed-loop
+  spillover; if they differ more, investigate before reading anything;
+- for sets admitted after switch-on: later closures and missed TPs, split by whether the admitting grades included a
+  TP (the cheap check of "the score carries the TP history"; a "no TP grades" arm only if closures follow TP grades).
+
+Main test (fixed here). Equal leakage at matched closed volume against the chord between frozen m = 1 and m = 0 (the
+randomized mixture of the two at the dynamic arm's closed volume):
+- r0 = (missed(m0) - missed(m1)) / (closed(m0) - closed(m1));
+- E = (missed(dyn) - missed(m1)) - r0 x (closed(dyn) - closed(m1)).
+Organization-cluster bootstrap with every arm paired, r0 recomputed in each replicate.
+
+Dynamic scope m is the better way to recover closing if all three hold:
+1. the 95% upper bound of E < 0 (Holm over m at alpha 5%);
+2. the point estimate of the recovered share (closed(dyn) - closed(m1)) / (closed(m0) - closed(m1)) >= 0.25;
+3. the organizations over alpha (Holm) are not more than under frozen m = 1.
+
+r and r0 themselves are reported descriptively only.
+
+Burst readout (the risk dynamic scope adds). The iteration-2 injection plan is drawn unchanged (same seeds, scopes
+"top set" / "all sets"). Separate "new sets" events are drawn from their own seeded stream: one per eligible
+organization and repetition (5 repetitions), TP rates 2 alpha / 5 alpha / 20% / 50%, 1 or 3 days. The burst falls on
+the organization's incidents whose detector set had no graded label visible before switch-on. Organizations without
+such incidents in the window are skipped and counted.
+
+Events are split into:
+- "brand new at onset": the set has no graded label yet. Its 1-day cell is near zero by construction, since labels
+  are visible the day after.
+- "admitted before onset": the set gained graded labels after switch-on. This is the real added risk.
+
+Readouts per cell and arm: events, share with >= 1 injected TP, injected TPs per event, missed injected TPs per event,
+detection (switch-off). Frozen m = 1 never closes new sets (0 by design), so the informative contrast is dynamic vs
+m = 0.
+
+Checks before the run:
+- the dynamic keyword is off by default, and with it off the rerun of "eps0.05 m1 law", "eps0.05 m0 law" (real
+  streams) and one injected repetition reproduce results/lifecycle_b.json and the saved b_orgs / b_events exactly
+  (closed, missed, audits, switch-offs);
+- unit tests: dynamic on with no post-switch grades = frozen; a set first seen after switch-on closes only from the
+  day after its m-th grade is visible; the nested rule for m = 3; on_day identical across arms.
+
+Commands: `python -m src.novelty f4b` (added after this note is committed) writes results/novelty_f4b.json. The
+iteration-2 results and the selected monitor are not changed.

@@ -4,6 +4,7 @@ Usage (from the repository root, after python -m src.models cv lgbm_tuned base+m
     python -m src.novelty bar        # F4-0, development only (train-proper OOF): the bar a gate must beat and a
                                      # table of simple label-free candidate flags; reads no calibration / test label
     python -m src.novelty gates      # F4a (development): out-of-fold Isolation Forest gate arms vs the stripe
+    python -m src.novelty f4b        # F4b (development lifecycle streams): dynamic scope vs frozen (section 7)
     python -m src.novelty deciles    # descriptive: TP share by score decile, OOF vs the calibration slice (why the
                                      # dev threshold is lower than the registered one); reads calibration labels,
                                      # already used for certification in stage 3
@@ -646,9 +647,266 @@ def loto():
     print("done", res["seconds"], "s")
 
 
+F4B_ARMS = {"frozen m1": (1, False), "frozen m0": (0, False), "dynamic m1": (1, True), "dynamic m3": (3, True),
+            "dynamic m5": (5, True)}
+F4B_PRIMARY_ALPHA = 0.05
+F4B_EPS = 0.05
+NEW_SET_SEED = 5000
+
+
+def new_set_plan(F, recs, base_t, alpha, rng):
+    """'New sets' injected events (design note section 7), from their own seeded stream: one per eligible organization
+    (as src.lifecycle.injection_plan); the burst falls on the organization's incidents whose detector set had no label
+    visible by its switch-on day. Returns (y, events, skipped)."""
+    from src.lifecycle import INJ_DUR, INJ_LAST_ONSET, INJ_R
+    y = F.y.copy()
+    rec = recs.set_index("org")
+    safe = base_t.set_index("org")
+    events, skipped = [], 0
+    for o in np.unique(F.org):
+        if o not in rec.index or np.isnan(rec.loc[o, "on_day"]):
+            continue
+        if not (safe.loc[o, "closed"] > 0 and safe.loc[o, "risk"] <= alpha):
+            continue
+        m = F.org == o
+        od = rec.loc[o, "on_day"]
+        seen_sets = set(F.sig[m & (F.vday <= od)])
+        new = m & np.array([s not in seen_sets for s in F.sig]) & (F.dday >= od)
+        days = np.unique(F.dday[new & (F.dday >= od + 1) & (F.dday <= INJ_LAST_ONSET)])
+        if not len(days):
+            skipped += 1
+            continue
+        onset = int(rng.choice(days))
+        rname = rng.choice(list(INJ_R))
+        r = {"2alpha": 2 * alpha, "5alpha": 5 * alpha}.get(rname, INJ_R[rname])
+        dur = int(rng.choice(INJ_DUR))
+        inwin = new & (F.dday >= onset) & (F.dday < onset + dur)
+        flip = inwin & (rng.random(len(y)) < r) & (y != TP)
+        y[flip] = TP
+        # set status at onset: any label of the set visible by the onset day (graded before the burst)
+        known = set(F.sig[m & (F.vday <= onset)])
+        brand_new = bool(all(s not in known for s in np.unique(F.sig[inwin]))) if inwin.any() else True
+        events.append({"org": o, "onset": onset, "dur": dur, "r": str(rname), "scope": "new sets",
+                       "status": "brand new at onset" if brand_new else "admitted before onset",
+                       "incidents_in_scope": int(inwin.sum()), "injected_tps": int(flip.sum()),
+                       "idx": np.flatnonzero(flip)})
+    return y, events, skipped
+
+
+def f4b_runs():
+    """Every F4b simulation (design note section 7): arms x alphas x (real streams, 5 repetitions of the iteration-2
+    injection plan, 5 of the new-sets plan); per-organization and per-event tables in data/processed/novelty/."""
+    import copy
+    from src.lifecycle import (B_REPS, C_BET, OUT_DIR as LC_DIR, Rows, fold_grids, injection_plan, law_grid, load_folds,
+                               load_run, org_table, run_key, simulate)
+    t0 = time.time()
+    D, folds = load_folds()
+    R = Rows(folds)
+    opn = {F.f: np.load(LC_DIR / f"open_fold{F.f}.npz") for F in folds}
+    rows_org, rows_ev, rows_adm, skipped = [], [], [], {}
+    for a in [F4B_PRIMARY_ALPHA, 0.01]:
+        c = C_BET[a]
+        grids, glob = fold_grids(folds, opn, a)
+        base_run, base_recs = load_run(run_key(a, "betting", 0.0, "open", 0, c, "open"))
+        base_t = org_table(R, base_run, base_recs, 0.0)
+        for arm, (m, dyn) in F4B_ARMS.items():
+            for plan in ["real", "old", "new"]:
+                for rep in ([-1] if plan == "real" else range(B_REPS)):
+                    rng = np.random.default_rng((1000 if plan != "new" else NEW_SET_SEED) + rep)
+                    for F in folds:
+                        recs_f = base_recs[base_recs["fold"] == F.f]
+                        if plan == "real":
+                            y, events = None, []
+                        elif plan == "old":
+                            y, events = injection_plan(F, recs_f, base_t, a, rng)
+                        else:
+                            y, events, sk = new_set_plan(F, recs_f, base_t, a, rng)
+                            skipped[(a, arm, rep, F.f)] = sk
+                        G = copy.copy(F)
+                        if y is not None:
+                            G.y = y
+                        res = simulate(G, opn[F.f]["p"].astype(float), grids[F.f], a, "betting", F4B_EPS, "closed",
+                                       10 + max(rep, 0), c, glob[F.f], off_bets=law_grid(a), scope_m=m,
+                                       scope_dynamic=dyn)
+                        rec = res["orgs"].set_index("org")
+                        yy = F.y if y is None else y
+                        tp = yy == TP
+                        on = pd.Series(F.org).map(rec["on_day"]).to_numpy()
+                        # set status at switch-on: a label of (org, set) visible by the switch-on day
+                        key = pd.Series(list(zip(F.org, F.sig)))
+                        vis = pd.Series(F.vday <= on)
+                        pre_seen = key.map(vis.groupby(key).any()).to_numpy()
+                        if dyn:
+                            assert (res["closed_pre_seen"] == (res["closed"] & pre_seen)).all(), "pre-seen mismatch"
+                        df = pd.DataFrame({"org": F.org, "tp": tp, "closed": res["closed"],
+                                           "audited": res["audited"], "pre_seen": pre_seen})
+                        df["missed"] = df["closed"] & ~df["audited"] & df["tp"]
+                        df["work"] = ~df["closed"] | df["audited"]
+                        df["closed_unseen"] = df["closed"] & ~df["pre_seen"]
+                        df["missed_unseen"] = df["missed"] & ~df["pre_seen"]
+                        df["tpc"] = df["closed"] & df["tp"]
+                        g = df.groupby("org")[["closed", "tpc", "missed", "work", "audited", "closed_unseen",
+                                               "missed_unseen"]].sum()
+                        g["n"] = df.groupby("org").size()
+                        g = g.join(rec[["on_day", "off_day"]])
+                        for o, v in g.iterrows():
+                            rows_org.append({"alpha": a, "arm": arm, "plan": plan, "rep": rep, "fold": F.f,
+                                             "org": int(o), **v.to_dict()})
+                        for ev in events:
+                            idx = ev["idx"]
+                            offd = rec.loc[ev["org"], "off_day"]
+                            rows_ev.append({"alpha": a, "arm": arm, "plan": plan, "rep": rep, "fold": F.f,
+                                            **{k: v for k, v in ev.items() if k != "idx"},
+                                            "missed_injected": int((res["closed"][idx] & ~res["audited"][idx]).sum()),
+                                            "off_day": float(offd),
+                                            "detected": bool(not np.isnan(offd) and offd >= ev["onset"])})
+                        if dyn and plan == "real":
+                            forg = pd.factorize(F.org)[1]
+                            for (o, s), (d0, had_tp) in res["admitted"].items():
+                                sel = (F.org == forg[o]) & (F.sig == s) & (F.dday >= d0)
+                                rows_adm.append({"alpha": a, "arm": arm, "fold": F.f, "org": int(o),
+                                                 "admitting_grades_had_tp": bool(had_tp),
+                                                 "later_incidents": int(sel.sum()),
+                                                 "later_closed": int(res["closed"][sel].sum()),
+                                                 "later_missed": int((res["closed"][sel] & ~res["audited"][sel]
+                                                                      & (F.y[sel] == TP)).sum())})
+                    print(a, arm, plan, rep, f"{time.time() - t0:.0f} s", flush=True)
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame(rows_org).to_parquet(OUT_DIR / "f4b_orgs.parquet")
+    ev = pd.DataFrame(rows_ev)
+    ev.to_parquet(OUT_DIR / "f4b_events.parquet")
+    pd.DataFrame(rows_adm).to_parquet(OUT_DIR / "f4b_admitted.parquet")
+    (OUT_DIR / "f4b_skipped.json").write_text(json.dumps({str(k): v for k, v in skipped.items()}), encoding="utf-8")
+    print("runs done", round(time.time() - t0), "s")
+
+
+def f4b_reproduction(og, ev):
+    """With the keyword off, frozen m1 / m0 must reproduce the iteration-2 runs exactly (real streams and the old plan)."""
+    from src.lifecycle import OUT_DIR as LC_DIR
+    out = {}
+    for a in [F4B_PRIMARY_ALPHA, 0.01]:
+        bo = pd.read_parquet(LC_DIR / f"b_orgs_a{a}.parquet")
+        be = pd.read_parquet(LC_DIR / f"b_events_a{a}.parquet")
+        for arm, cfg in [("frozen m1", "eps0.05 m1 law"), ("frozen m0", "eps0.05 m0 law")]:
+            cols = ["closed", "missed", "audits", "off_day", "on_day"]
+            x = og[(og["alpha"] == a) & (og["arm"] == arm) & (og["plan"] != "new")].rename(columns={"audited": "audits"})
+            x = x.sort_values(["rep", "fold", "org"]).reset_index(drop=True)
+            b = bo[bo["config"] == cfg].sort_values(["rep", "fold", "org"]).reset_index(drop=True)
+            same = len(x) == len(b) and all(np.allclose(x[k].to_numpy(float), b[k].to_numpy(float), equal_nan=True)
+                                            for k in cols)
+            xe = ev[(ev["alpha"] == a) & (ev["arm"] == arm) & (ev["plan"] == "old")]
+            xe = xe.sort_values(["rep", "fold", "org"]).reset_index(drop=True)
+            bb = be[be["config"] == cfg].sort_values(["rep", "fold", "org"]).reset_index(drop=True)
+            same_ev = len(xe) == len(bb) and (xe["missed_injected"].to_numpy() == bb["missed_injected"].to_numpy()).all()
+            out[f"{a} {arm}"] = {"orgs_identical": bool(same), "events_identical": bool(same_ev)}
+    return out
+
+
+def f4b_readout():
+    """results/novelty_f4b.json from the saved F4b runs (design note section 7)."""
+    from scipy.stats import binom as Bn
+    from src.lifecycle import B_REPS, holm_over
+    og = pd.read_parquet(OUT_DIR / "f4b_orgs.parquet")
+    ev = pd.read_parquet(OUT_DIR / "f4b_events.parquet")
+    adm = pd.read_parquet(OUT_DIR / "f4b_admitted.parquet")
+    res = {"note": "F4b, development lifecycle streams, closed loop, eps 5%, law bet grid (design note section 7).",
+           "reproduction": f4b_reproduction(og, ev), "alpha": {}}
+    for a in [F4B_PRIMARY_ALPHA, 0.01]:
+        A = res["alpha"][str(a)] = {"arms": {}}
+        real = og[(og["alpha"] == a) & (og["plan"] == "real")]
+        per = {arm: real[real["arm"] == arm].set_index(["fold", "org"]).sort_index() for arm in F4B_ARMS}
+        idx = per["frozen m1"].index
+        for arm in F4B_ARMS:
+            assert per[arm].index.equals(idx)
+            assert np.allclose(per[arm]["on_day"].to_numpy(float), per["frozen m1"]["on_day"].to_numpy(float),
+                               equal_nan=True), f"on_day differs: {arm}"
+        nall = per["frozen m1"]["n"].sum()
+        for arm, t in per.items():
+            e_old = ev[(ev["alpha"] == a) & (ev["arm"] == arm) & (ev["plan"] == "old")]
+            e_new = ev[(ev["alpha"] == a) & (ev["arm"] == arm) & (ev["plan"] == "new")]
+            tab = t.assign(tpc=t["tpc"], closed=t["closed"])
+            num, den = t["tpc"].to_numpy(float), t["closed"].to_numpy(float)
+            cells = {}
+            for (st, rr, du), x in e_new.groupby(["status", "r", "dur"]):
+                cells[f"{st} | r {rr} | {du} d"] = {
+                    "events": int(len(x)), "share_with_injected_tp": round(float((x["injected_tps"] > 0).mean()), 3),
+                    "injected_per_event": round(float(x["injected_tps"].mean()), 2),
+                    "missed_per_event": round(float(x["missed_injected"].mean()), 2),
+                    "detected": round(float(x["detected"].mean()), 3)}
+            A["arms"][arm] = {
+                "closed_share": round(float(t["closed"].sum() / nall), 4),
+                "tp_share_closed": round(float(num.sum() / max(den.sum(), 1)), 5),
+                "missed_tps": int(t["missed"].sum()), "missed_per_1000": round(float(1000 * t["missed"].sum() / nall), 3),
+                "workload_per_1000": round(float(1000 * t["work"].sum() / nall), 1),
+                "orgs_over_alpha_holm": holm_over(tab.reset_index(), a),
+                "missed_without_top_org": int(t["missed"].sum() - t["missed"].max()),
+                "closed_unseen_at_switch_on": int(t["closed_unseen"].sum()),
+                "missed_unseen_at_switch_on": int(t["missed_unseen"].sum()),
+                "closed_seen_at_switch_on": int(t["closed"].sum() - t["closed_unseen"].sum()),
+                "missed_seen_at_switch_on": int(t["missed"].sum() - t["missed_unseen"].sum()),
+                "selection_score_missed_per_1000": round(float(1000 * (t["missed"].sum()
+                                                                      + e_old["missed_injected"].sum() / B_REPS) / nall), 3),
+                "old_plan_missed_injected": int(e_old["missed_injected"].sum()),
+                "new_sets": {"events": int(len(e_new)), "injected_tps": int(e_new["injected_tps"].sum()),
+                             "missed_injected": int(e_new["missed_injected"].sum()), "cells": cells}}
+            if arm.startswith("dynamic"):
+                d = adm[(adm["alpha"] == a) & (adm["arm"] == arm)]
+                A["arms"][arm]["admitted_sets"] = {
+                    str(k): {"sets": int(len(x)), "later_closed": int(x["later_closed"].sum()),
+                             "later_missed": int(x["later_missed"].sum())}
+                    for k, x in d.groupby("admitting_grades_had_tp")}
+        # main test: excess over the chord between frozen m1 and m0, org-cluster bootstrap, all arms paired
+        rng = np.random.default_rng(SEED)
+        w = rng.poisson(1.0, size=(N_BOOT, len(idx))).astype(float)
+        C = {arm: w @ per[arm]["closed"].to_numpy(float) for arm in F4B_ARMS}
+        M = {arm: w @ per[arm]["missed"].to_numpy(float) for arm in F4B_ARMS}
+        c_obs = {arm: per[arm]["closed"].sum() for arm in F4B_ARMS}
+        m_obs = {arm: per[arm]["missed"].sum() for arm in F4B_ARMS}
+        r0_obs = (m_obs["frozen m0"] - m_obs["frozen m1"]) / max(c_obs["frozen m0"] - c_obs["frozen m1"], 1)
+        r0_b = (M["frozen m0"] - M["frozen m1"]) / np.maximum(C["frozen m0"] - C["frozen m1"], 1)
+        tests, pvals = {}, {}
+        for arm in [k for k in F4B_ARMS if k.startswith("dynamic")]:
+            e_obs = (m_obs[arm] - m_obs["frozen m1"]) - r0_obs * (c_obs[arm] - c_obs["frozen m1"])
+            e_b = (M[arm] - M["frozen m1"]) - r0_b * (C[arm] - C["frozen m1"])
+            gap = c_obs["frozen m0"] - c_obs["frozen m1"]
+            pvals[arm] = float((e_b >= 0).mean())
+            tests[arm] = {"E": round(float(e_obs), 1), "E_ci": [round(float(v), 1) for v in np.percentile(e_b, [2.5, 97.5])],
+                          "p_one_sided": round(pvals[arm], 4),
+                          "recovered_share": round(float((c_obs[arm] - c_obs["frozen m1"]) / max(gap, 1)), 4),
+                          "r": round(float((m_obs[arm] - m_obs["frozen m1"]) / max(c_obs[arm] - c_obs["frozen m1"], 1)), 5),
+                          "orgs_over_alpha_not_more": bool(A["arms"][arm]["orgs_over_alpha_holm"]
+                                                          <= A["arms"]["frozen m1"]["orgs_over_alpha_holm"])}
+        # Holm over the three m (primary alpha); at 1% descriptive
+        order = sorted(pvals, key=pvals.get)
+        holm_ok, k = {}, len(order)
+        for i, arm in enumerate(order):
+            ok = pvals[arm] <= 0.05 / (k - i) and all(holm_ok.get(o, False) for o in order[:i])
+            holm_ok[arm] = bool(ok)
+        for arm in tests:
+            tests[arm]["holm_E_below_0"] = holm_ok[arm]
+            tests[arm]["better_way_to_recover_closing"] = bool(
+                a == F4B_PRIMARY_ALPHA and holm_ok[arm] and tests[arm]["recovered_share"] >= 0.25
+                and tests[arm]["orgs_over_alpha_not_more"])
+        A["r0"] = round(float(r0_obs), 5)
+        A["r0_ci"] = [round(float(v), 5) for v in np.percentile(r0_b, [2.5, 97.5])]
+        A["main_test"] = tests
+        print(a, json.dumps({k: (v["E"], v["E_ci"], v["recovered_share"], v["better_way_to_recover_closing"])
+                             for k, v in tests.items()}), flush=True)
+    (RESULTS_DIR / "novelty_f4b.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
+    print(json.dumps(res["reproduction"]))
+
+
+def f4b():
+    if not (OUT_DIR / "f4b_orgs.parquet").exists():
+        f4b_runs()
+    f4b_readout()
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
-    if cmd == "loto":
+    if cmd == "f4b":
+        f4b()
+    elif cmd == "loto":
         loto()
     elif cmd == "loto_null":
         loto_null()

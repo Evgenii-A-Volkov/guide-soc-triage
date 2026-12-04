@@ -324,9 +324,14 @@ def exact_ok(k, n, alpha, level):
 # ---------------------------------------------------------------- simulation
 
 
-def simulate(F, p_open, grid, alpha, rule, eps, loop, seed, c=0.9, lam_global=None, off_bets=None, seq="fixed", scope_m=0, suspend=None):
+def simulate(F, p_open, grid, alpha, rule, eps, loop, seed, c=0.9, lam_global=None, off_bets=None, seq="fixed", scope_m=0, suspend=None,
+             scope_dynamic=False):
     """One policy on one fold. rule: betting / peeking / bonferroni / fixed / global. Returns per-row closed and audit
-    flags, the TP scores used, and per-organization records."""
+    flags, the TP scores used, and per-organization records.
+    scope_dynamic (stage 4 F4b, docs/stage4_f4_design.md section 7; off by default, so every earlier run is unchanged):
+    an (org, detector set) is closable if it had >= 1 graded label before switch-on (the frozen m = 1 rule) OR >= scope_m
+    graded labels over the whole stream (incidents left to analysts; closed incidents never count). The result then
+    also carries per-row flags: closed on a set seen before switch-on, and the admissions after switch-on."""
     rng = np.random.default_rng(seed)
     n = len(F.rows)
     org = codes(F.org)
@@ -347,6 +352,10 @@ def simulate(F, p_open, grid, alpha, rule, eps, loop, seed, c=0.9, lam_global=No
     crossed = np.zeros((n_org, J), bool)
     off = {}
     seen = {}                                           # (org, detector set) -> graded labels before switch-on
+    seen_all = {}                                       # dynamic scope: graded labels over the whole stream
+    seen_tp = {}                                        # dynamic scope: a TP among those labels
+    admitted = {}                                       # dynamic scope: key -> (first closable day, TP among its grades)
+    closed_pre_seen = np.zeros(len(F.rows), bool)
     if rule == "global" and lam_global is not None:
         status[:] = 1
         lam_on[:] = lam_global
@@ -379,7 +388,12 @@ def simulate(F, p_open, grid, alpha, rule, eps, loop, seed, c=0.9, lam_global=No
             c_today[np.flatnonzero(c_today)[~ok]] = False
         if scope_m > 0 and c_today.any():
             cand = today[c_today]
-            ok = np.array([seen.get((org[i], F.sig[i]), 0) >= scope_m for i in cand], bool)
+            if scope_dynamic:
+                pre_ok = np.array([seen.get((org[i], F.sig[i]), 0) >= 1 for i in cand], bool)
+                ok = pre_ok | np.array([seen_all.get((org[i], F.sig[i]), 0) >= scope_m for i in cand], bool)
+                closed_pre_seen[cand[ok & pre_ok]] = True
+            else:
+                ok = np.array([seen.get((org[i], F.sig[i]), 0) >= scope_m for i in cand], bool)
             c_today[np.flatnonzero(c_today)[~ok]] = False
         closed[today] = c_today
         if eps > 0:
@@ -398,6 +412,12 @@ def simulate(F, p_open, grid, alpha, rule, eps, loop, seed, c=0.9, lam_global=No
                     off[o].step((zt[i] / eps) if audited[i] else 0.0)
                 continue
             graded_seen[o] += 1
+            if scope_dynamic:
+                key = (o, F.sig[i])
+                seen_all[key] = seen_all.get(key, 0) + 1
+                seen_tp[key] = seen_tp.get(key, False) or bool(zt[i])
+                if seen_all[key] == scope_m and seen.get(key, 0) < 1 and status[o] != 0:
+                    admitted[key] = (day + 1, seen_tp[key])
             if status[o] != 0:
                 continue
             if scope_m > 0:
@@ -444,7 +464,10 @@ def simulate(F, p_open, grid, alpha, rule, eps, loop, seed, c=0.9, lam_global=No
     recs = pd.DataFrame({"org": np.unique(F.org), "on_day": on_day, "off_day": off_day, "lam_on": lam_on,
                          "cert_j": cert_j, "labels_at_on": labels_at_on, "elig_at_on": elig_at_on,
                          "fixed_failed": status == 3})
-    return {"closed": closed, "audited": audited, "p": p_used[:, TP].astype(np.float32), "orgs": recs}
+    out = {"closed": closed, "audited": audited, "p": p_used[:, TP].astype(np.float32), "orgs": recs}
+    if scope_dynamic:
+        out.update(closed_pre_seen=closed_pre_seen, admitted=admitted)
+    return out
 
 
 def run_list():

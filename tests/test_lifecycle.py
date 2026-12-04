@@ -175,3 +175,56 @@ def test_injection_flips_only_inside_the_window_and_scope():
         assert (y[idx] == TP).all()
     flipped = np.concatenate([ev["idx"] for ev in events])
     assert (y[np.setdiff1d(np.arange(len(y)), flipped)] == 0).all()
+
+
+class ToySets(ToyFold):
+    """ToyFold with detector sets for org A: 's1' always; one 's2' incident per day from day 3 (a set first seen after
+    switch-on, day 1); one 's3' incident on day 0 (before switch-on) and one per day from day 5."""
+
+    def __init__(self):
+        super().__init__()
+        sig = np.array(["s1"] * len(self.rows), dtype=object)
+        a = np.flatnonzero(self.org == 0)
+        for d in range(10):
+            rows_d = a[self.dday[a] == d]
+            if d >= 3:
+                sig[rows_d[0]] = "s2"
+            if d == 0 or d >= 5:
+                sig[rows_d[1]] = "s3"
+        self.sig = sig
+
+
+def test_dynamic_scope_off_or_without_new_sets_equals_frozen():
+    F = ToyFold()
+    F.sig = np.array(["s1"] * len(F.rows), dtype=object)
+    fz = simulate(F, toy_p(F), [0.5], 0.01, "betting", 0.0, "open", 0, scope_m=1)
+    dy = simulate(F, toy_p(F), [0.5], 0.01, "betting", 0.0, "open", 0, scope_m=1, scope_dynamic=True)
+    assert (fz["closed"] == dy["closed"]).all()
+    assert dy["admitted"] == {}
+
+
+def test_dynamic_scope_admits_a_new_set_the_day_after_its_mth_grade():
+    F = ToySets()
+    s2 = F.sig == "s2"
+    fz = simulate(F, toy_p(F), [0.5], 0.01, "betting", 0.0, "open", 0, scope_m=1)
+    assert not fz["closed"][s2].any()                         # frozen: a set first seen after switch-on never closes
+    d1 = simulate(F, toy_p(F), [0.5], 0.01, "betting", 0.0, "open", 0, scope_m=1, scope_dynamic=True)
+    assert not d1["closed"][s2 & (F.dday == 3)].any()         # day 3: graded; its label is visible on day 4
+    assert d1["closed"][s2 & (F.dday >= 4)].all()
+    d3 = simulate(F, toy_p(F), [0.5], 0.01, "betting", 0.0, "open", 0, scope_m=3, scope_dynamic=True)
+    assert not d3["closed"][s2 & (F.dday <= 5)].any()         # grades of days 3, 4, 5; the third visible on day 6
+    assert d3["closed"][s2 & (F.dday >= 6)].all()
+    for r in (fz, d1, d3):
+        assert r["orgs"].set_index("org").loc[0, "on_day"] == 1
+
+
+def test_dynamic_scope_is_nested_in_the_frozen_rule():
+    F = ToySets()
+    s3 = F.sig == "s3"
+    fz3 = simulate(F, toy_p(F), [0.5], 0.01, "betting", 0.0, "open", 0, scope_m=3)
+    d3 = simulate(F, toy_p(F), [0.5], 0.01, "betting", 0.0, "open", 0, scope_m=3, scope_dynamic=True)
+    fz1 = simulate(F, toy_p(F), [0.5], 0.01, "betting", 0.0, "open", 0, scope_m=1)
+    assert not fz3["closed"][s3].any()                        # frozen m = 3: one pre-switch grade is not enough
+    assert d3["closed"][s3 & (F.dday >= 5)].all()             # dynamic m = 3 keeps what frozen m = 1 closes
+    assert (d3["closed"] >= fz1["closed"]).all()
+    assert d3["closed_pre_seen"][s3 & (F.dday >= 5)].all()
