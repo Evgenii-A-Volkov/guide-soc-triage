@@ -195,3 +195,153 @@ organization-protocol rows and summary, the stage-2 table's organization row, th
 readouts and the auto_close organization-free row. The F3 and LIFECYCLE development readouts need their own addendum
 first, because "likelihood-ratio chain plus the organization's own labels" is a new rule. Those readouts use P(TP)
 ranking, where the likelihood-ratio chain is not better, so both rules will be reported there.
+
+## 9. Addendum: F3 and LIFECYCLE with the likelihood-ratio chain (written before any of these runs)
+
+Added on 2026-12-04, after section 8 and before any F3 or LIFECYCLE number with the new rule. Sections 1-8 are
+unchanged. Section 6 listed the F3 development arms and the LIFECYCLE development readouts among the reruns. It left
+open the rule that combines the likelihood-ratio chain with an organization's own labels, and it gave LIFECYCLE's
+score two roles at once (section 9.3).
+
+### 9.1 The rule "LR chain + k"
+
+It is the same as "org-free chain + k" (`src.few_labels.orgfree_chain_k`, `src.lifecycle.chain_scores`) except for
+the first step: `lr_chain` of the pool levels, toward the pool prior, replaces `chain`. Everything after that first
+step is unchanged:
+- the factor for the organization's grade mix;
+- the within-organization levels (counting chain, alpha_within). They count the organization's own history, where
+  large counts are the right estimator (section 6).
+
+Alpha is 1, the likelihood-ratio chain's alpha chosen by out-of-fold macro-F1 in fold draw 0 (the draw F3 and
+LIFECYCLE use). It is not re-chosen on F3 or LIFECYCLE data. Section 4 has no tie rule. In draw 0, alphas 1 and 3
+tie at four decimals, and the code (`choose_alpha`) keeps the first grid value among equal rounded scores, which is
+1. The F1-chosen alpha differs across draws (1 / 10 / 3), and 1 is the bottom of the grid, so alpha 1 is weakly
+determined. No second alpha is declared:
+- F3 reads argmax macro-F1, the metric alpha was chosen on.
+- LIFECYCLE's counting-chain alpha (3) was chosen the same way, so alpha 1 is the like-for-like arm.
+- LIFECYCLE re-derives its thresholds from the arm's own scores, so only ranking in the low-p_TP tail matters. In
+  draw 0, alpha barely moves the ranking: TP-AUC 0.629 at alpha 1 vs 0.633 at the log-loss alpha.
+
+Check: at k = 0 on fold_org seed 0, "LR chain + k" must equal `proba__LR_chain` of `org_oof.npz`. The references are
+the same, so the run asserts this, as it already does for the counting chain.
+
+### 9.2 F3
+
+Development (both protocols, `few_labels org` and `few_labels epita`):
+- Add "LR chain + k" as a method at every k. It is kept out of the registered method list, so
+  `few_labels test_column` and its registered result file are unchanged.
+- Every number of the committed `few_labels_org.json` / `few_labels_epita.json` must be unchanged in the new run.
+  This is asserted before the file is written.
+- Readouts:
+  - pooled macro-F1 per k, with an org-cluster interval;
+  - org-cluster paired differences at every k:
+    - LR chain + k - org-free chain + k;
+    - lgbm episodic + org - LR chain + k (the registered primary pair, with the new comparator);
+    - lgbm episodic + k - LR chain + k;
+    - LR chain + k - own lookup;
+    - lgbm + k - LR chain + k.
+- Expectations (descriptive, scored after the run):
+  - at k = 0, LR chain + k is above org-free chain + k;
+  - at k >= 5 the two chain rules are within 0.01 of each other, because the organization's own labels dominate.
+
+Text rules (fixed here; `few_labels org` only, the EpiTA protocol is descriptive):
+- k = 10 (the primary): against the counting chain, lgbm episodic + org - chain + k is +0.0013 [-0.0136, +0.0165].
+  If the pair against "LR chain + k" moves by more than 0.01 from that, or its interval leaves [-0.03, +0.03], the
+  F3 text reports both comparators side by side. Otherwise it adds one sentence: the same holds against the
+  likelihood-ratio chain (development).
+- k = 5: against the counting chain this pair is +0.0155 [0.001, 0.034], the only k where its interval excludes 0.
+  If against the LR rule the interval stops excluding 0, the text says so.
+- On the EpiTA protocol the k = 10 interval is already [-0.034, +0.062], so the interval condition would fire
+  trivially there.
+
+Test column. Post-hoc secondary, declared here as section 6 allowed:
+- The registered run saved its per-row test predictions of the learned arms
+  (`data/processed/few_labels/testcol_fold_*`), so the LR row on the test queries needs no refit.
+- It is computed once by `few_labels test_column_lr` into a separate file, `results/few_labels_org_test_lr.json`.
+  The run asserts that every registered number of `few_labels_org_test.json` is reproduced unchanged. The registered
+  file is not rewritten.
+- Nothing is selected on it: the rule and alpha come from development. The report labels it post hoc and adds it to
+  the test-use ledger.
+
+Not re-run, with reasons:
+- `certify_org` and every auto-closing readout read lgbm + k scores, which this change does not touch.
+- The F3 figure (`src.stage4_figures`, listed in section 6) shows the registered methods. It stays as it is, and its
+  caption names the comparator. An LR curve is added only if the k = 10 text rule fires.
+
+### 9.3 LIFECYCLE (development only)
+
+The LIFECYCLE score stays "org-free chain + k" with alpha 3, in every readout and in the registered test run. This
+departs from section 6, which said ALPHA_ORGFREE would become the likelihood-ratio chain's alpha. Reasons:
+- In LIFECYCLE, "chain + k" is the system's score, not a baseline that a model is compared with. The switch of
+  section 4 concerns the headline comparator; section 6's sentence mixed up the two roles.
+- The switch-on guarantee holds for any predictable score, so the score changes power, not validity.
+- The new evidence of section 8: the likelihood-ratio chain's gain is in the argmax decision only. LIFECYCLE
+  thresholds read p_TP ranking, where in draw 0 the likelihood-ratio chain is lower (TP-AUC 0.629 vs 0.644 for the
+  counting chain).
+- That T1-T8 stay untouched was already stated in section 6. It is not a new reason.
+
+The likelihood-ratio chain enters as a sensitivity arm on the development streams.
+
+Scores. `chain_scores` takes the org-free rule as a parameter, and `simulate` and `c_main` pass it through, so the
+closed-loop daily re-scoring uses the arm's own rule. Open-loop scores of the arm are written under a new tag,
+`open_lr`. Two asserts:
+- With no organization label visible, `open_lr` equals `proba__LR_chain` of `org_oof.npz` on the same rows.
+- The existing `open_fold*.npz` files are not overwritten.
+
+Lambda grids are re-derived by the rule of section 3 of `stage4_lifecycle_design.md`, from the other folds' `open_lr`
+scores.
+
+Runs:
+- (i) The iteration-1 headline: betting, open loop, eps 0, seed 0, at alpha 1% and 5%.
+- (ii) The registered configuration on the development streams, as `c_devcheck`: betting open eps 0; betting closed
+  eps 0 m0; betting closed eps 5% m1 with law bets.
+
+Readouts, per alpha, for the >= 300 band:
+- the number of organizations that switch on;
+- the Jaccard index between the switched-on sets of the two scores;
+- median labels to switch-on;
+- closed share after switch-on;
+- pooled TP share among closed, with an org-cluster interval;
+- organizations significantly over alpha (Holm);
+- missed TPs per 1,000 incidents;
+- the share of closed TPs carried by the worst organization.
+
+Also: the TP-AUC of the open-loop p_TP for both scores, pooled and within organizations, and the within-organization
+difference as an org-cluster paired interval.
+
+Text rule (fixed here; run (i), alpha 1%, against result wording C1 of `stage4_lifecycle_design.md`).
+
+C1 holds with the likelihood-ratio chain if all four of these hold:
+- the Jaccard index of the switched-on sets is >= 0.9;
+- the number switched on is within +-10% of 119;
+- the pooled TP share among closed has an org-cluster upper bound <= alpha;
+- the worst organization still carries about half of the closed TPs (40-60%).
+
+If they do, the LIFECYCLE text adds one sentence: the results hold with the likelihood-ratio chain as the score's
+organization-free part (development). Otherwise both scores are reported side by side in the LIFECYCLE result, and
+the report names the difference. No configuration is re-selected.
+
+Not re-run (each on the frozen score), with reasons:
+- **Semi-synthetic check.** It uses each organization's real daily would-be-closed counts at lambda_1, which depend
+  on the score. But it is a validity check with labels drawn from Bernoulli(alpha), and validity does not depend on
+  the score.
+- **Synthetic check and `law`.** They are data-free.
+- **`posthoc`, `trigger_posthoc` and `detector`.** These are failure analyses of specific organizations and events
+  on the frozen score.
+- **Forecast, forecast_split and A2.** They read the switch-on law and its variants. Run (i) shows whether switch-on
+  moves at all.
+- **B (bursts and configurations).** This is the selection experiment. Nothing is re-selected, and run (ii) carries
+  the selected configuration.
+- **`c_devcheck_thin` and `c_smoke`.** These are guards of the registered test path: thin streams and synthetic test
+  labels.
+- **The past-only-pool and other-bet-cap arms.** They are sensitivities of the frozen score. One sensitivity at a
+  time.
+- **The lifecycle figures.** They show the frozen score. The LR arm appears as a line in the result text, and in a
+  figure only if the text rule fires.
+- **F4b (novelty).** It reads the frozen-score B runs.
+
+Cost:
+- few_labels org and epita: about 25 min alone, because the learned arms' predictions are cached.
+- test_column_lr: cached test predictions; certificates as in the registered run.
+- LIFECYCLE `open_lr` scores, run (i) and run (ii): about 30-40 min alone.
+- Times are longer under the current machine load.
