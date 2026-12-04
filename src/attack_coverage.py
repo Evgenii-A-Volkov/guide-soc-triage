@@ -462,11 +462,12 @@ def posthoc():
 
 
 def cause():
-    """POST HOC (user request after the (g) claim checks): why do the TPs the stage-3 policy (alpha 1%) closes lack a
-    cross-alert TP neighbor on the official test? All labeled test TPs, handled = True (ceiling = a non-sibling TP
+    """POST HOC (user request after the (g) claim checks): closed vs not-closed TPs of the stage-3 policy (alpha 1%) and
+    their cross-alert TP neighbors on the official test (descriptive; not a cause). All labeled test TPs, handled = True (ceiling = a non-sibling TP
     neighbor in test E sharing a rare value within w). (A) organization mix: closed vs not-closed inside the same
     organizations (not-closed reweighted to the closed TPs' organization counts), and by the organization's number of
-    test TPs; (B) memory: "train TP history" = the TP shares a rare value with a labeled TRAIN TP incident of the same
+    test TPs; (B) "train TP history" (a proxy for entity recurrence, NOT the model's memory features: train and test
+    cover the same weeks and it includes the TP's own alert chain) = the TP shares a rare value with a labeled TRAIN TP incident of the same
     organization (any time; train is the model's reference set), share by group and the ceiling inside each history
     stratum, organization-matched; (C) the ceiling by decile of the model's P(TP) among TPs.
     Output: results/attack_coverage_cause.json."""
