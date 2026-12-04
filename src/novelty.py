@@ -692,7 +692,7 @@ def new_set_plan(F, recs, base_t, alpha, rng):
         known = set(F.sig[m & (F.vday <= onset)])
         brand_new = bool(all(s not in known for s in np.unique(F.sig[inwin]))) if inwin.any() else True
         events.append({"org": o, "onset": onset, "dur": dur, "r": str(rname), "scope": "new sets",
-                       "status": "brand new at onset" if brand_new else "admitted before onset",
+                       "status": "brand new at onset" if brand_new else "graded before onset",
                        "incidents_in_scope": int(inwin.sum()), "injected_tps": int(flip.sum()),
                        "idx": np.flatnonzero(flip)})
     return y, events, skipped
@@ -808,16 +808,23 @@ def f4b_reproduction(og, ev):
 
 
 def f4b_readout():
-    """results/novelty_f4b.json from the saved F4b runs (design note section 7)."""
-    from scipy.stats import binom as Bn
+    """results/novelty_f4b.json from the saved F4b runs (design note sections 7 and 9). The block "posthoc" was added
+    after the claim check (selection-score bootstrap, per-fold and per-repetition ranking, injected misses by scope)."""
+    import ast
     from src.lifecycle import B_REPS, holm_over
     og = pd.read_parquet(OUT_DIR / "f4b_orgs.parquet")
     ev = pd.read_parquet(OUT_DIR / "f4b_events.parquet")
+    ev["status"] = ev["status"].replace({"admitted before onset": "graded before onset"})
     adm = pd.read_parquet(OUT_DIR / "f4b_admitted.parquet")
-    res = {"note": "F4b, development lifecycle streams, closed loop, eps 5%, law bet grid (design note section 7).",
+    skipped = json.loads((OUT_DIR / "f4b_skipped.json").read_text(encoding="utf-8"))
+    res = {"note": "F4b, development lifecycle streams, closed loop, eps 5%, law bet grid (design note section 7). "
+                   "'graded before onset' (design: 'admitted before onset') = a label of the set is visible by the "
+                   "burst onset, a property of the stream; for m = 3 / 5 it includes sets not yet closable.",
            "reproduction": f4b_reproduction(og, ev), "alpha": {}}
     for a in [F4B_PRIMARY_ALPHA, 0.01]:
         A = res["alpha"][str(a)] = {"arms": {}}
+        sk = [v for k, v in skipped.items() if ast.literal_eval(k)[0] == a and ast.literal_eval(k)[1] == "frozen m1"]
+        A["new_sets_orgs_skipped_no_new_set_incidents"] = {"total_over_reps": int(sum(sk)), "reps": B_REPS}
         real = og[(og["alpha"] == a) & (og["plan"] == "real")]
         per = {arm: real[real["arm"] == arm].set_index(["fold", "org"]).sort_index() for arm in F4B_ARMS}
         idx = per["frozen m1"].index
@@ -826,6 +833,7 @@ def f4b_readout():
             assert np.allclose(per[arm]["on_day"].to_numpy(float), per["frozen m1"]["on_day"].to_numpy(float),
                                equal_nan=True), f"on_day differs: {arm}"
         nall = per["frozen m1"]["n"].sum()
+        w = np.random.default_rng(SEED).poisson(1.0, size=(N_BOOT, len(idx))).astype(float)
         for arm, t in per.items():
             e_old = ev[(ev["alpha"] == a) & (ev["arm"] == arm) & (ev["plan"] == "old")]
             e_new = ev[(ev["alpha"] == a) & (ev["arm"] == arm) & (ev["plan"] == "new")]
@@ -841,6 +849,8 @@ def f4b_readout():
             A["arms"][arm] = {
                 "closed_share": round(float(t["closed"].sum() / nall), 4),
                 "tp_share_closed": round(float(num.sum() / max(den.sum(), 1)), 5),
+                "tp_share_closed_org_ci": [round(float(v), 5) for v in
+                                           np.percentile((w @ num) / np.maximum(w @ den, 1), [2.5, 97.5])],
                 "missed_tps": int(t["missed"].sum()), "missed_per_1000": round(float(1000 * t["missed"].sum() / nall), 3),
                 "workload_per_1000": round(float(1000 * t["work"].sum() / nall), 1),
                 "orgs_over_alpha_holm": holm_over(tab.reset_index(), a),
@@ -853,7 +863,14 @@ def f4b_readout():
                                                                       + e_old["missed_injected"].sum() / B_REPS) / nall), 3),
                 "old_plan_missed_injected": int(e_old["missed_injected"].sum()),
                 "new_sets": {"events": int(len(e_new)), "injected_tps": int(e_new["injected_tps"].sum()),
-                             "missed_injected": int(e_new["missed_injected"].sum()), "cells": cells}}
+                             "missed_injected": int(e_new["missed_injected"].sum()),
+                             "by_status": {st: {"events": int(len(x)), "injected_tps": int(x["injected_tps"].sum()),
+                                                "missed_injected": int(x["missed_injected"].sum()),
+                                                "missed_share": round(float(x["missed_injected"].sum()
+                                                                            / max(x["injected_tps"].sum(), 1)), 4),
+                                                "detected": round(float(x["detected"].mean()), 4)}
+                                           for st, x in e_new.groupby("status")},
+                             "cells": cells}}
             if arm.startswith("dynamic"):
                 d = adm[(adm["alpha"] == a) & (adm["arm"] == arm)]
                 A["arms"][arm]["admitted_sets"] = {
@@ -861,8 +878,6 @@ def f4b_readout():
                              "later_missed": int(x["later_missed"].sum())}
                     for k, x in d.groupby("admitting_grades_had_tp")}
         # main test: excess over the chord between frozen m1 and m0, org-cluster bootstrap, all arms paired
-        rng = np.random.default_rng(SEED)
-        w = rng.poisson(1.0, size=(N_BOOT, len(idx))).astype(float)
         C = {arm: w @ per[arm]["closed"].to_numpy(float) for arm in F4B_ARMS}
         M = {arm: w @ per[arm]["missed"].to_numpy(float) for arm in F4B_ARMS}
         c_obs = {arm: per[arm]["closed"].sum() for arm in F4B_ARMS}
@@ -895,6 +910,34 @@ def f4b_readout():
         A["r0"] = round(float(r0_obs), 5)
         A["r0_ci"] = [round(float(v), 5) for v in np.percentile(r0_b, [2.5, 97.5])]
         A["main_test"] = tests
+        # POST HOC (claim check): iteration 2's selection score, paired org bootstrap (injection repetitions fixed),
+        # per fold, per repetition, and old-plan injected misses by scope
+        old = ev[(ev["alpha"] == a) & (ev["plan"] == "old")]
+        sel = {}
+        for arm in F4B_ARMS:
+            inj = old[old["arm"] == arm].groupby(["fold", "org"])["missed_injected"].sum().reindex(idx, fill_value=0)
+            sel[arm] = per[arm]["missed"].to_numpy(float) + inj.to_numpy(float) / B_REPS
+        ph = {"selection_score_diff_vs_frozen_m1_per_1000": {}, "per_fold": {}, "per_rep": {},
+              "old_plan_missed_by_scope": {}}
+        for arm in F4B_ARMS:
+            if arm == "frozen m1":
+                continue
+            d = sel[arm] - sel["frozen m1"]
+            ph["selection_score_diff_vs_frozen_m1_per_1000"][arm] = {
+                "diff": round(float(1000 * d.sum() / nall), 3),
+                "org_ci": [round(float(v), 3) for v in np.percentile(1000 * (w @ d) / (w @ per["frozen m1"]["n"].to_numpy(float)), [2.5, 97.5])]}
+        folds_ = idx.get_level_values(0).to_numpy()
+        for f in np.unique(folds_):
+            nf = per["frozen m1"]["n"].to_numpy(float)[folds_ == f].sum()
+            ph["per_fold"][str(int(f))] = {arm: round(float(1000 * sel[arm][folds_ == f].sum() / nf), 3) for arm in F4B_ARMS}
+        for r_ in range(B_REPS):
+            ph["per_rep"][str(r_)] = {arm: round(float(1000 * (per[arm]["missed"].sum()
+                                                             + old[(old["arm"] == arm) & (old["rep"] == r_)]["missed_injected"].sum()) / nall), 3)
+                                      for arm in F4B_ARMS}
+        for arm in F4B_ARMS:
+            ph["old_plan_missed_by_scope"][arm] = {str(sc): int(x["missed_injected"].sum())
+                                                   for sc, x in old[old["arm"] == arm].groupby("scope")}
+        A["posthoc"] = ph
         print(a, json.dumps({k: (v["E"], v["E_ci"], v["recovered_share"], v["better_way_to_recover_closing"])
                              for k, v in tests.items()}), flush=True)
     (RESULTS_DIR / "novelty_f4b.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
@@ -902,7 +945,8 @@ def f4b_readout():
 
 
 def f4b():
-    if not (OUT_DIR / "f4b_orgs.parquet").exists():
+    if not all((OUT_DIR / f).exists() for f in ["f4b_orgs.parquet", "f4b_events.parquet", "f4b_admitted.parquet",
+                                                "f4b_skipped.json"]):
         f4b_runs()
     f4b_readout()
 

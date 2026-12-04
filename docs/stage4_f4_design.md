@@ -291,3 +291,55 @@ Outside the group, the detector-set rule sends 1.1-2.0% of the closed incidents 
 the unseen-detector-set flag picks with no group removed (section 1, F4-0). Their TP share is 19-25%. At 1% most of it
 comes from one organization (87% of the flagged TPs), whose alert component looks unseen only under the fold protocol.
 At 5% that organization accounts for 38-43% of the flagged TPs.
+
+## 9. F4b result (appended after the run; sections 1-8 above are unchanged)
+
+Run once at section 7 (`python -m src.novelty f4b`, results/novelty_f4b.json; the block "posthoc" in that file was
+added after the claim check). Setting: development lifecycle streams, closed loop, eps 5%, law bet grid. The result is
+in-sample, because the test streams were spent by the registered run. The status the design calls "admitted before
+onset" is reported as "graded before onset": it is a property of the stream, and for m = 3 / 5 it includes sets that
+are not yet closable.
+
+Checks:
+- With the keyword off, frozen m = 1 and m = 0 reproduce the iteration-2 runs exactly (real streams and the injection
+  plan, both alphas).
+- On detector sets seen at switch-on, every arm closes 262,260-262,343 incidents and misses 1,212-1,214 TPs (alpha 5%).
+  The difference between arms therefore sits on unseen sets, as designed.
+
+Main test, alpha 5% (primary):
+
+| | frozen m = 1 | dynamic m = 1 | dynamic m = 3 | dynamic m = 5 | no scope rule |
+|---|---|---|---|---|---|
+| closed share | 41.2% | 44.8% | 44.4% | 44.1% | 45.8% |
+| closing recovered | - | 79% | 69% | 64% | 100% |
+| missed TPs per extra closed incident | - | 0.0074 | 0.0047 | 0.0039 | 0.022 [0.012, 0.040] |
+| E (vs the chord, missed TPs) | - | -343 [-533, -193] | -356 [-562, -199] | -343 [-534, -184] | - |
+
+"Closing recovered" is the share of the closing the frozen rule gives up. E compares each dynamic arm with the chord
+between the two frozen arms at equal closed volume.
+
+All three m pass the pre-registered test: Holm, recovered share >= 0.25, and one organization over alpha, as under
+the frozen rule. At alpha 1% (descriptive) the direction is the same: recovered 81 / 73 / 66%, upper bounds of E
+-5 / -4 / -1. This test covers real streams only.
+
+The selection score. On iteration 2's own selection score, which adds the injected bursts, the frozen rule stays
+first: 15.00 missed TPs per 1,000, against 15.86 / 15.65 / 15.57 for dynamic m = 1 / 3 / 5 and 16.75 with no rule.
+Post hoc, the paired organization-bootstrap differences are +0.86 [0.50, 1.30], +0.65 [0.33, 1.05] and
++0.57 [0.27, 0.96] per 1,000. The frozen rule is lowest in all five folds, at both alphas. The whole injected gap sits
+on bursts spread over all of an organization's sets; bursts on its top set are missed identically in every arm.
+
+The separate new-set bursts show the mechanism. On sets graded before the burst onset, dynamic scope misses 53-64% of
+injected TPs (m = 5 to m = 1), against 74% with no scope rule. Frozen m = 1 misses 0.1%: a definitional remainder,
+because the base run's switch-on day defines the new sets. The switch-off test fires on about 1% of these events, and
+on none at alpha 1%. On sets brand new at onset, dynamic scope misses 6-11% (in 3-day bursts only), against 73%.
+Organizations with no new-set incidents in the window are skipped: 570 over 5 repetitions at 5%, 185 at 1%.
+
+Sets admitted on grades that included a TP were rarely closed afterwards: at m = 1, 60 of 1,652 later incidents,
+against 22,970 of 23,984 for sets admitted on non-TP grades. Whether the TP grade or the set's existing score causes
+this is not separated. At m = 3 / 5, TP-admitted sets close 174 / 387 later incidents, with 8 / 19 missed TPs.
+
+The three m values form a monotone trade-off that the test does not rank; choosing one would be an in-sample choice.
+
+Dynamic scope is the cheaper way to recover closing on the real streams. The frozen rule is the more robust one
+against bursts on sets it never closes. Choosing between them is a SOC decision: +2.9 to +3.6 points of closed share,
+against +0.57 to +0.86 missed TPs per 1,000 on the stress score.
