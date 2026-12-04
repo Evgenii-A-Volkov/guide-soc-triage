@@ -375,5 +375,87 @@ def main():
     print("written results/attack_coverage.json", flush=True)
 
 
+def posthoc():
+    """POST HOC (after the claim check of (g), not in the design note): (a) R0 ratio with the non-TP sample reweighted to
+    the TP sample's organization mix; (b) the ceiling (any non-sibling TP neighbor) for TPs the stage-3 policy did NOT
+    close vs the TPs it closed, same official-test E (is isolation a property of what the policy closes?); (c) org 85's
+    alert chains and links on the development streams; (d) X1 without the entity / window condition: missed TPs of R1
+    with any handled TP in the same alert component. Output: results/attack_coverage_posthoc.json."""
+    from src import lifecycle as L
+    head, dirty = L.git_state()
+    assert head and not dirty, f"commit first; tracked files modified: {dirty}"
+    inc, ents = load_tables()
+    sp = pd.read_parquet(PROCESSED_DIR / "splits.parquet")
+    y = inc["y"].to_numpy()
+    E0 = (sp["split"] == "train").to_numpy() & ~sp["calib"].to_numpy() & (y >= 0)
+    assert int(E0.sum()) == 636397                                   # = the development streams of R0 / R2
+    out = {"note": "post hoc, after the (g) claim check; descriptive", "git_head": head}
+    # (a) organization-reweighted R0
+    sub = inc[E0].assign(tp=lambda d: d["y"] == TP, handled=True)
+    e0 = ents[ents["iid"].isin(sub["iid"]) & ents["rare"]]
+    gs = {}
+    for name, m in [("tp", sub["tp"]), ("non_tp", ~sub["tp"])]:
+        ids = sample(sub.loc[m, "iid"], R0_N)                        # same seeds as main(): same samples
+        g = min_gaps(e0, sub, ids)
+        gs[name] = g.assign(org=inc.set_index("iid").loc[ids, "org"].to_numpy())
+    out["a_reweighted_R0"] = {}
+    for w in WINDOWS:
+        t = gs["tp"].assign(h=lambda d: d["g_ceiling"] <= w).groupby("org")["h"].agg(["mean", "size"])
+        nt = gs["non_tp"].assign(h=lambda d: d["g_ceiling"] <= w).groupby("org")["h"].mean()
+        both = t.index.intersection(nt.index)
+        wts = t.loc[both, "size"]
+        tp_sh = float((t.loc[both, "mean"] * wts).sum() / wts.sum())
+        nt_sh = float((nt.loc[both] * wts).sum() / wts.sum())
+        out["a_reweighted_R0"][str(w)] = {"orgs_in_both_samples": int(len(both)),
+                                          "tp_samples_in_those_orgs": int(wts.sum()),
+                                          "tp_share": round(tp_sh, 4), "non_tp_share_reweighted": round(nt_sh, 4),
+                                          "ratio": round(tp_sh / nt_sh, 2) if nt_sh else None}
+    # (b) stage 3, official test: ceiling for TPs not closed vs closed (same E, same policy)
+    out["b_stage3_not_closed_vs_closed"] = {}
+    for a, (E, closed) in stage3_policy(inc).items():
+        s = inc[E].assign(tp=lambda d: d["y"] == TP, handled=True)
+        er = ents[ents["iid"].isin(s["iid"]) & ents["rare"]]
+        tpE = E & (y == TP)
+        res = {}
+        for name, m in [("tp_closed", tpE & closed), ("tp_not_closed", tpE & ~closed)]:
+            ids = sample(inc.loc[m, "iid"], PLACEBO_N)
+            g = min_gaps(er, s, ids)
+            res[name] = {"n": int(len(ids)), "of": int(m.sum()),
+                         **{f"ceiling_{w}h": round(float((g["g_ceiling"] <= w).mean()), 4) for w in WINDOWS},
+                         **{f"tp_sibling_{w}h": round(float((g["g_sibling"] <= w).mean()), 4) for w in WINDOWS}}
+        out["b_stage3_not_closed_vs_closed"][a] = res
+    # (c) organization 85 on the development streams
+    m85 = E0 & (inc["org"].to_numpy() == ORG_85)
+    tp85 = m85 & (y == TP)
+    comp = inc.loc[tp85, "comp"].value_counts()
+    s85 = inc[m85].assign(tp=lambda d: d["y"] == TP, handled=True)
+    e85 = ents[ents["iid"].isin(s85["iid"])]
+    g85 = min_gaps(e85[e85["rare"]], s85, inc.loc[tp85, "iid"].to_numpy())
+    tp_vals = e85[e85["iid"].isin(inc.loc[tp85, "iid"])]
+    out["c_org_85_development"] = {
+        "incidents": int(m85.sum()), "tps": int(tp85.sum()), "tp_alert_components": int(len(comp)),
+        "largest_component_tps": int(comp.iloc[0]), "tps_with_rare_value": int(inc.loc[tp85, "iid"].isin(
+            e85.loc[e85["rare"], "iid"]).sum()),
+        "account_values_of_tps_rare_share": round(float(tp_vals[tp_vals["col"].str.startswith("Account")]["rare"]
+                                                        .mean()), 4),
+        **{f"non_sibling_tp_neighbor_{w}h": int((g85["g_ceiling"] <= w).sum()) for w in WINDOWS},
+        **{f"tp_sibling_{w}h": int((g85["g_sibling"] <= w).sum()) for w in WINDOWS}}
+    # (d) X1 without entity / window: R1 missed TPs with any handled TP in the same alert component
+    out["d_R1_missed_with_handled_tp_in_component"] = {}
+    for a, (E, closed) in stage3_policy(inc).items():
+        tpE = E & (y == TP)
+        handled_tp_comps = set(inc.loc[tpE & ~closed, "comp"])
+        miss = inc[tpE & closed]
+        k = int(miss["comp"].isin(handled_tp_comps).sum())
+        out["d_R1_missed_with_handled_tp_in_component"][a] = {"missed": int(len(miss)), "with": k,
+                                                              "share": _share(k, len(miss))}
+    (RESULTS_DIR / "attack_coverage_posthoc.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+    print(json.dumps(out, indent=1))
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+    if sys.argv[1:] == ["posthoc"]:
+        posthoc()
+    else:
+        main()
