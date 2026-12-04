@@ -116,6 +116,7 @@ STEPS = [
     # stage 4, (g): attack-level coverage of missed TPs (design in docs/stage4_attack_coverage_design.md)
     ("attack_coverage", [sys.executable, "-m", "src.attack_coverage"]),
     ("attack_coverage_posthoc", [sys.executable, "-m", "src.attack_coverage", "posthoc"]),   # after the claim check
+    ("attack_coverage_cause", [sys.executable, "-m", "src.attack_coverage", "cause"]),   # post hoc, user request
     ("tests", [sys.executable, "-m", "pytest", "-q"]),
     ("eda_notebook", [sys.executable, "-m", "jupyter", "nbconvert", "--to", "notebook", "--execute", "--inplace",
                       "--ExecutePreprocessor.timeout=3600", "notebooks/01_eda.ipynb"]),
