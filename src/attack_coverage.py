@@ -461,9 +461,91 @@ def posthoc():
     print(json.dumps(out, indent=1))
 
 
+def cause():
+    """POST HOC (user request after the (g) claim checks): why do the TPs the stage-3 policy (alpha 1%) closes lack a
+    cross-alert TP neighbor on the official test? All labeled test TPs, handled = True (ceiling = a non-sibling TP
+    neighbor in test E sharing a rare value within w). (A) organization mix: closed vs not-closed inside the same
+    organizations (not-closed reweighted to the closed TPs' organization counts), and by the organization's number of
+    test TPs; (B) memory: "train TP history" = the TP shares a rare value with a labeled TRAIN TP incident of the same
+    organization (any time; train is the model's reference set), share by group and the ceiling inside each history
+    stratum, organization-matched; (C) the ceiling by decile of the model's P(TP) among TPs.
+    Output: results/attack_coverage_cause.json."""
+    from src.auto_close import official_scores
+    head, dirty = code_state()
+    assert head and not dirty, f"commit first; modified code files: {dirty}"
+    inc, ents = load_tables()
+    sp = pd.read_parquet(PROCESSED_DIR / "splits.parquet")
+    y = inc["y"].to_numpy()
+    E, closed = stage3_policy(inc)["0.01"]
+    tpE = E & (y == TP)
+    s = inc[E].assign(tp=lambda d: d["y"] == TP, handled=True)
+    er = ents[ents["iid"].isin(s["iid"]) & ents["rare"]]
+    q = inc.loc[tpE, "iid"].to_numpy()
+    g = min_gaps(er, s, q).set_index("iid").loc[q]
+    df = pd.DataFrame({"iid": q, "org": inc.loc[tpE, "org"].to_numpy(), "closed": closed[tpE]})
+    for w in WINDOWS:
+        df[f"c{w}"] = (g["g_ceiling"] <= w).to_numpy()
+    # train TP history: a rare value shared with a labeled train TP incident of the same organization
+    tr_tp = inc.loc[(inc["split"] == "train").to_numpy() & (y == TP), "iid"]
+    vt = ents[ents["iid"].isin(tr_tp) & ents["rare"]][["org", "col", "val"]].drop_duplicates()
+    qv = er[er["iid"].isin(q)].merge(vt, on=["org", "col", "val"])
+    df["hist"] = df["iid"].isin(qv["iid"])
+    test = np.flatnonzero((sp["split"] == "test").to_numpy())
+    score = pd.Series(official_scores(sp)[("model", "blind")][1], index=test)
+    df["score"] = score.loc[df["iid"].map(dict(zip(inc["iid"], np.arange(len(inc))))).to_numpy()].to_numpy()
+
+    def matched(d, w):
+        """Closed share vs not-closed share reweighted to the closed TPs' organization counts (orgs with both)."""
+        c, n = d[d["closed"]], d[~d["closed"]]
+        orgs = np.intersect1d(c["org"].unique(), n["org"].unique())
+        if len(orgs) == 0:
+            return None
+        cw = c[c["org"].isin(orgs)].groupby("org").size()
+        cs = c[c["org"].isin(orgs)].groupby("org")[f"c{w}"].mean()
+        ns = n[n["org"].isin(orgs)].groupby("org")[f"c{w}"].mean()
+        return {"orgs": int(len(orgs)), "closed_tps_in_them": int(cw.sum()), "of_closed": int(len(c)),
+                "closed_share": round(float((cs * cw).sum() / cw.sum()), 4),
+                "not_closed_share_reweighted": round(float((ns.loc[cw.index] * cw).sum() / cw.sum()), 4)}
+
+    out = {"note": "post hoc, user request after the (g) claim checks; descriptive", "git_head": head,
+           "tps": int(len(df)), "closed_tps": int(df["closed"].sum()),
+           "raw": {str(w): {"closed": round(float(df.loc[df["closed"], f"c{w}"].mean()), 4),
+                            "not_closed": round(float(df.loc[~df["closed"], f"c{w}"].mean()), 4)} for w in WINDOWS},
+           "A_org_matched": {str(w): matched(df, w) for w in WINDOWS}}
+    ntp = df.groupby("org").size()
+    df["org_tps"] = df["org"].map(ntp)
+    bins = [0, 10, 50, 200, 1000, 10 ** 9]
+    labels = ["1-9", "10-49", "50-199", "200-999", "1000+"]
+    df["dens"] = pd.cut(df["org_tps"], bins, right=False, labels=labels)
+    out["A_by_org_test_tps"] = {
+        b: {"closed_tps": int(x["closed"].sum()), "not_closed_tps": int((~x["closed"]).sum()),
+            "closed_c24": round(float(x.loc[x["closed"], "c24"].mean()), 4) if x["closed"].any() else None,
+            "not_closed_c24": round(float(x.loc[~x["closed"], "c24"].mean()), 4) if (~x["closed"]).any() else None}
+        for b, x in df.groupby("dens", observed=True)}
+    out["B_train_tp_history"] = {
+        "share_closed": round(float(df.loc[df["closed"], "hist"].mean()), 4),
+        "share_not_closed": round(float(df.loc[~df["closed"], "hist"].mean()), 4),
+        "strata": {}}
+    for h, x in df.groupby("hist"):
+        out["B_train_tp_history"]["strata"]["with history" if h else "no history"] = {
+            "closed_tps": int(x["closed"].sum()), "not_closed_tps": int((~x["closed"]).sum()),
+            "closed_c24": round(float(x.loc[x["closed"], "c24"].mean()), 4) if x["closed"].any() else None,
+            "not_closed_c24": round(float(x.loc[~x["closed"], "c24"].mean()), 4) if (~x["closed"]).any() else None,
+            "org_matched_24h": matched(x, 24)}
+    df["dec"] = pd.qcut(df["score"].rank(method="first"), 10, labels=False)
+    out["C_by_score_decile"] = {
+        int(k): {"score_min": round(float(x["score"].min()), 4), "score_max": round(float(x["score"].max()), 4),
+                 "closed": int(x["closed"].sum()), "c24": round(float(x["c24"].mean()), 4),
+                 "train_tp_history": round(float(x["hist"].mean()), 4)} for k, x in df.groupby("dec")}
+    (RESULTS_DIR / "attack_coverage_cause.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+    print(json.dumps(out, indent=1))
+
+
 if __name__ == "__main__":
     import sys
     if sys.argv[1:] == ["posthoc"]:
         posthoc()
+    elif sys.argv[1:] == ["cause"]:
+        cause()
     else:
         main()
