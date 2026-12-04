@@ -3,7 +3,7 @@
 The run followed docs/stage4_lifecycle_test_preregistration.md and was run once (`python -m src.lifecycle test_run`,
 ONCE, 688 s, git head 0bbd1f9 = pushed, clean tree; results/lifecycle_test.json + lifecycle_test_orgs.csv.gz): 302,701
 test incidents, 3,982 orgs, 190 >= 300. The pre-registration file is unchanged; this file holds the scoring of its
-section 5 and the result wordings. Wordings are copied verbatim from the project's research journal (hard line breaks
+section 5 and the result wordings. Wordings are copied verbatim from the project's research journal (not part of the repository) (hard line breaks
 removed).
 
 ## 1. Expectations T1-T8 (scored)

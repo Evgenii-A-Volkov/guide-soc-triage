@@ -118,7 +118,7 @@ day, the whole of (g) one day; on overrun, drop the 6 / 72 h windows before the 
 
 Sections 1-6 above are unchanged. Main run (results/attack_coverage.json, `python -m src.attack_coverage` at 54515e5,
 clean tree, 750 s; all guards passed). Post hoc: results/attack_coverage_posthoc.json and
-results/attack_coverage_cause.json. Result wordings are copied verbatim from the project's research journal (hard line
+results/attack_coverage_cause.json. Result wordings are copied verbatim from the project's research journal (not part of the repository) (hard line
 breaks removed).
 
 ### G1-G4 (main run)

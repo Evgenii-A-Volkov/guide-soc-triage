@@ -279,7 +279,7 @@ prior on r (secondary); the projection reported is law-conditional under a stati
 
 ## 10. Results (appended after the runs; earlier sections unchanged)
 
-Sections 1-9 above are unchanged. Result wordings below are copied verbatim from the project's research journal (hard
+Sections 1-9 above are unchanged. Result wordings below are copied verbatim from the project's research journal (not part of the repository) (hard
 line breaks removed); where a wording was later corrected, a note says what corrected it. Iteration 1 results:
 results/lifecycle.json; iteration 2: results/lifecycle_law.json, _forecast.json, _forecast_split.json, _a2.json,
 _detector.json, _b.json; post-hoc failure analysis: results/lifecycle_posthoc.json.
@@ -346,7 +346,8 @@ Note: the iteration-2 plan review (before any iteration-2 run) required wording 
 org-wide event, four sets, ~980 zero-TP incidents before) and C3 (small bets WERE run: 1% same day 11, 5% one day
 sooner; 174 / 43 not off, cause unread; never "no label-free signal"). The corrected facts are stated in section 9
 ("What iteration 1 left open", items 2-3) and in results/lifecycle_posthoc.json (readout d: small-bet switch-off); no
-rewritten C1 / C3 sentence was recorded.
+rewritten C1 / C3 sentence was recorded. C3's "safe" / "unsafe" break the wording rule adopted with it (never "safe"): read them
+as "TP share among closed below / above alpha in the window"; the report does not use the word.
 
 ### Iteration 2
 
