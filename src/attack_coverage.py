@@ -1,6 +1,6 @@
 """Stage 4, (g): attack-level coverage of missed TPs (definition frozen in docs/stage4_attack_coverage_design.md).
 
-Usage (from the repository root, after src.auto_close and the lifecycle steps; refuses modified tracked files):
+Usage (from the repository root, after src.auto_close and the lifecycle steps; refuses modified src / tests / docs files):
     python -m src.attack_coverage
 
 The quantity: a missed TP (auto-closed, never audited) is "linked to a handled TP (rare entity, +-w h)" if an analyst
@@ -302,10 +302,18 @@ def guard_test(t, ref):
         assert ok.all(), ("test guard", k, int((~ok).sum()))
 
 
+def code_state():
+    """(git head, modified tracked CODE / design files). Result files are ignored: in a run_all rerun the earlier steps
+    rewrite tracked results/ before this step, which must not stop it; the guard is about the code and the design."""
+    from src import lifecycle as L
+    head, dirty = L.git_state()
+    return head, [l for l in dirty if l.split()[-1].startswith(("src/", "tests/", "docs/"))]
+
+
 def main():
     from src import lifecycle as L
     t0 = time.time()
-    head, dirty = L.git_state()
+    head, dirty = code_state()
     assert head and not dirty, f"commit first; tracked files modified: {dirty}"
     inc, ents = load_tables()
     print("tables", f"{time.time() - t0:.0f} s", flush=True)
@@ -382,7 +390,7 @@ def posthoc():
     alert chains and links on the development streams; (d) X1 without the entity / window condition: missed TPs of R1
     with any handled TP in the same alert component. Output: results/attack_coverage_posthoc.json."""
     from src import lifecycle as L
-    head, dirty = L.git_state()
+    head, dirty = code_state()
     assert head and not dirty, f"commit first; tracked files modified: {dirty}"
     inc, ents = load_tables()
     sp = pd.read_parquet(PROCESSED_DIR / "splits.parquet")
