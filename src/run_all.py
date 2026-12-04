@@ -113,6 +113,8 @@ STEPS = [
     ("lifecycle_c_smoke", [sys.executable, "-m", "src.lifecycle", "c_smoke"]),   # synthetic test labels
     ("lifecycle_figures", [sys.executable, "-m", "src.stage4_figures", "lifecycle"]),   # test panel reads the committed lifecycle_test.json
     # the registered test run (once): python -m src.lifecycle test_run
+    # stage 4, (g): attack-level coverage of missed TPs (design in docs/stage4_attack_coverage_design.md)
+    ("attack_coverage", [sys.executable, "-m", "src.attack_coverage"]),
     ("tests", [sys.executable, "-m", "pytest", "-q"]),
     ("eda_notebook", [sys.executable, "-m", "jupyter", "nbconvert", "--to", "notebook", "--execute", "--inplace",
                       "--ExecutePreprocessor.timeout=3600", "notebooks/01_eda.ipynb"]),
