@@ -117,6 +117,9 @@ STEPS = [
     ("attack_coverage", [sys.executable, "-m", "src.attack_coverage"]),
     ("attack_coverage_posthoc", [sys.executable, "-m", "src.attack_coverage", "posthoc"]),   # after the claim check
     ("attack_coverage_cause", [sys.executable, "-m", "src.attack_coverage", "cause"]),   # post hoc, user request
+    # stage 4, F4: novelty gate (design in docs/stage4_f4_design.md); development data only
+    ("novelty_bar", [sys.executable, "-m", "src.novelty", "bar"]),
+    ("novelty_deciles", [sys.executable, "-m", "src.novelty", "deciles"]),
     ("tests", [sys.executable, "-m", "pytest", "-q"]),
     ("eda_notebook", [sys.executable, "-m", "jupyter", "nbconvert", "--to", "notebook", "--execute", "--inplace",
                       "--ExecutePreprocessor.timeout=3600", "notebooks/01_eda.ipynb"]),

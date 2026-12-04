@@ -1,0 +1,207 @@
+{
+ "note": "Descriptive. Deciles of each set's own scores; TP share and TP count per decile; plus the closed share and TP share among incidents with P(TP) <= each threshold in common.",
+ "sets": {
+  "oof": {
+   "n": 636397,
+   "deciles": [
+    {
+     "decile": 0,
+     "max_score": 2e-05,
+     "n": 63640,
+     "tp": 7,
+     "tp_share": 0.00011
+    },
+    {
+     "decile": 1,
+     "max_score": 6e-05,
+     "n": 63623,
+     "tp": 9,
+     "tp_share": 0.00014
+    },
+    {
+     "decile": 2,
+     "max_score": 0.00021,
+     "n": 63656,
+     "tp": 29,
+     "tp_share": 0.00046
+    },
+    {
+     "decile": 3,
+     "max_score": 0.00075,
+     "n": 63637,
+     "tp": 163,
+     "tp_share": 0.00256
+    },
+    {
+     "decile": 4,
+     "max_score": 0.00218,
+     "n": 63642,
+     "tp": 152,
+     "tp_share": 0.00239
+    },
+    {
+     "decile": 5,
+     "max_score": 0.00719,
+     "n": 63640,
+     "tp": 390,
+     "tp_share": 0.00613
+    },
+    {
+     "decile": 6,
+     "max_score": 0.03183,
+     "n": 63640,
+     "tp": 1742,
+     "tp_share": 0.02737
+    },
+    {
+     "decile": 7,
+     "max_score": 0.47071,
+     "n": 63639,
+     "tp": 11583,
+     "tp_share": 0.18201
+    },
+    {
+     "decile": 8,
+     "max_score": 0.99386,
+     "n": 63640,
+     "tp": 53482,
+     "tp_share": 0.84038
+    },
+    {
+     "decile": 9,
+     "max_score": 1.0,
+     "n": 63640,
+     "tp": 63477,
+     "tp_share": 0.99744
+    }
+   ],
+   "below_threshold": {
+    "0.01": {
+     "closed_share": 0.6246,
+     "tp_share": 0.00244
+    },
+    "0.03": {
+     "closed_share": 0.6963,
+     "tp_share": 0.00482
+    },
+    "0.0819": {
+     "closed_share": 0.7407,
+     "tp_share": 0.0096
+    },
+    "0.2017": {
+     "closed_share": 0.769,
+     "tp_share": 0.01449
+    },
+    "0.5": {
+     "closed_share": 0.8039,
+     "tp_share": 0.0297
+    },
+    "0.801": {
+     "closed_share": 0.8301,
+     "tp_share": 0.04917
+    }
+   }
+  },
+  "calibration": {
+   "n": 70711,
+   "deciles": [
+    {
+     "decile": 0,
+     "max_score": 2e-05,
+     "n": 7071,
+     "tp": 0,
+     "tp_share": 0.0
+    },
+    {
+     "decile": 1,
+     "max_score": 6e-05,
+     "n": 7071,
+     "tp": 1,
+     "tp_share": 0.00014
+    },
+    {
+     "decile": 2,
+     "max_score": 0.00021,
+     "n": 7062,
+     "tp": 0,
+     "tp_share": 0.0
+    },
+    {
+     "decile": 3,
+     "max_score": 0.00073,
+     "n": 7080,
+     "tp": 6,
+     "tp_share": 0.00085
+    },
+    {
+     "decile": 4,
+     "max_score": 0.00208,
+     "n": 7071,
+     "tp": 7,
+     "tp_share": 0.00099
+    },
+    {
+     "decile": 5,
+     "max_score": 0.00683,
+     "n": 7072,
+     "tp": 15,
+     "tp_share": 0.00212
+    },
+    {
+     "decile": 6,
+     "max_score": 0.03083,
+     "n": 7071,
+     "tp": 87,
+     "tp_share": 0.0123
+    },
+    {
+     "decile": 7,
+     "max_score": 0.49142,
+     "n": 7070,
+     "tp": 1142,
+     "tp_share": 0.16153
+    },
+    {
+     "decile": 8,
+     "max_score": 0.99441,
+     "n": 7070,
+     "tp": 6230,
+     "tp_share": 0.88119
+    },
+    {
+     "decile": 9,
+     "max_score": 0.99999,
+     "n": 7073,
+     "tp": 7064,
+     "tp_share": 0.99873
+    }
+   ],
+   "below_threshold": {
+    "0.01": {
+     "closed_share": 0.6306,
+     "tp_share": 0.00092
+    },
+    "0.03": {
+     "closed_share": 0.6987,
+     "tp_share": 0.00233
+    },
+    "0.0819": {
+     "closed_share": 0.7431,
+     "tp_share": 0.00491
+    },
+    "0.2017": {
+     "closed_share": 0.7689,
+     "tp_share": 0.00932
+    },
+    "0.5": {
+     "closed_share": 0.8006,
+     "tp_share": 0.02263
+    },
+    "0.801": {
+     "closed_share": 0.8246,
+     "tp_share": 0.04097
+    }
+   }
+  }
+ }
+}
