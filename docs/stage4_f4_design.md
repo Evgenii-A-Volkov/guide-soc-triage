@@ -91,3 +91,33 @@ replication.
     python -m src.novelty bar        # F4-0
     python -m src.novelty deciles    # descriptive: OOF vs calibration slice score deciles
     python -m src.novelty gates      # F4a (added after this note is committed)
+
+## 5. F4a result (appended after the run; sections 1-4 above are unchanged)
+
+Run once at the design above (`python -m src.novelty gates`, results/novelty_gates.json). The `gates` code was written
+after this note was committed (commit ff6ff8f) and follows section 2. The stop rule fired.
+
+On the development pool (636,397 train-proper incidents scored out of fold under the official alert-component folds;
+closed sets at alpha 1% and 5%), none of four Isolation Forest gates removed more closed TPs than a stricter threshold
+removing the same number of incidents. The gates were fit on non-TP incidents (semi-supervised) or on all incidents
+(label-free), on content only or on content plus familiarity counts, with one fixed configuration and out-of-fold fits.
+Every gate removed significantly fewer TPs at every size from 0.25 to 10 points of the pool (organization-cluster 95%
+intervals below zero; alpha 1%, 5 points: 336-372 vs 2,497 TPs).
+
+The gate scores are close to independent of TP status. Over the pool their TP-vs-rest AUC is 0.50-0.55. Inside the
+closed set at alpha 1% it is 0.55-0.57 (0.54-0.61 with organization 84, whose unseen-looking burst is a fold artifact),
+against 0.88-0.89 for the model's own score. Fitting on non-TP incidents barely changes the ranking (Spearman
+0.94-0.97 with the all-incident fit).
+
+A content-only LightGBM used as a second opinion ranks closed TPs better than any Isolation Forest (0.64 vs at most
+0.57 without organization 84). It also loses to the stricter threshold at every size.
+
+The earlier semi-supervised Isolation Forest row (src.models iforest, TP-vs-rest AUC 0.77) differs from the matching
+arm here (0.55) only by 162 label-derived memory columns (grade rates and per-key TP/FP aggregates). Its TP ranking
+came from those columns, that is from label memory, not from novelty.
+
+This tests novelty on incidents like the training data. Whether the model auto-closes incidents of techniques it never
+saw is a separate question (LOTO, a descriptive readout; no gate is run there unless the trigger in its addendum fires).
+
+Consequences (section 2 stop rule): no autoencoder, no Isolation Forest variants, no novelty gate in F4b; F4b keeps
+only the dynamic-scope arm.

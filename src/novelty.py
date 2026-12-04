@@ -3,12 +3,13 @@
 Usage (from the repository root, after python -m src.models cv lgbm_tuned base+memory and src.group_close):
     python -m src.novelty bar        # F4-0, development only (train-proper OOF): the bar a gate must beat and a
                                      # table of simple label-free candidate flags; reads no calibration / test label
+    python -m src.novelty gates      # F4a (development): out-of-fold Isolation Forest gate arms vs the stripe
     python -m src.novelty deciles    # descriptive: TP share by score decile, OOF vs the calibration slice (why the
                                      # dev threshold is lower than the registered one); reads calibration labels,
                                      # already used for certification in stage 3
 
-Output: results/novelty_bar.json, results/novelty_deciles.json; data/processed/novelty/link_counts.parquet (entity values per incident and
-family, label-free, cached).
+Output: results/novelty_{bar,gates,deciles}.json; data/processed/novelty/link_counts.parquet (entity values per incident and
+family, label-free, cached), gate_scores.npz / .json (out-of-fold IF scores, cached).
 
 Why. Auto-closing at alpha closes the incidents with the lowest P(TP). The TPs it misses are mostly isolated ones whose
 rare entities seldom recur among their organization's other TPs (stage 4 (g), post hoc). A novelty gate sends a
@@ -57,11 +58,13 @@ import time
 import numpy as np
 import pandas as pd
 
-from scipy.stats import binom
+from scipy.stats import binom, spearmanr
 
 from src.auto_close import TP, certify, official_scores
 from src.baselines import codes
-from src.config import PROCESSED_DIR, RESULTS_DIR
+from pathlib import Path
+
+from src.config import DB_PATH, PROCESSED_DIR, RESULTS_DIR
 from src.group_close import DEPTH_LABELS, groups
 from src.memory import FAMILIES, build_links, incident_index
 from src.models import load_common
@@ -76,10 +79,25 @@ T2_FDR = 0.05
 SEED = 0
 
 
+def input_stamp(paths):
+    """Size and modification time of the input files of a cache (a cache built from other inputs is refused)."""
+    return {Path(q).name: [Path(q).stat().st_size, int(Path(q).stat().st_mtime)] for q in paths}
+
+
+def check_stamp(saved, paths, cache):
+    now = input_stamp(paths)
+    if saved != now:
+        raise RuntimeError(f"{cache} was built from other input files; delete it and rerun ({saved} vs {now})")
+
+
 def link_counts():
-    """Entity values per incident and family (within-org keys), label-free; cached."""
+    """Entity values per incident and family (within-org keys), label-free; cached (inputs: the DuckDB database and
+    features.parquet; the cache is refused if either changed)."""
     path = OUT_DIR / "link_counts.parquet"
+    stamp_path = OUT_DIR / "link_counts.json"
+    inputs = [DB_PATH, PROCESSED_DIR / "features.parquet"]
     if path.exists():
+        check_stamp(json.loads(stamp_path.read_text(encoding="utf-8")), inputs, path.name)
         return pd.read_parquet(path)
     idx = incident_index()
     out = pd.DataFrame(index=pd.Index(idx["iid"].to_numpy(), name="iid"))
@@ -90,6 +108,7 @@ def link_counts():
         print(f"  links {fam}: {time.time() - t:.0f} s", flush=True)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     out.to_parquet(path)
+    stamp_path.write_text(json.dumps(input_stamp(inputs), indent=1), encoding="utf-8")
     return out
 
 
@@ -300,9 +319,137 @@ def deciles():
     print(json.dumps({k: v["below_threshold"] for k, v in out["sets"].items()}, indent=1))
 
 
+IF_ARMS = {"i-c": ("non_tp", "content"), "i-cf": ("non_tp", "content+fam"),
+           "ii-c": ("all", "content"), "ii-cf": ("all", "content+fam")}
+DECISION_POINTS = [0.5, 1, 2, 3, 5]
+
+
+def familiarity_columns(cols):
+    return [c for c in cols if c.endswith("_n_log") or c.endswith("_keys_hit")]
+
+
+def beats(row):
+    """Decision rule of the design note: interval above 0 and positive without the top organization / component."""
+    return bool(row["tp_diff_org_ci"][0] > 0 and row["diff_without_top_org"] > 0
+                and row["diff_without_top_component"] > 0)
+
+
+def gate_scores():
+    """Out-of-fold Isolation Forest anomaly scores of the four IF arms (docs/stage4_f4_design.md section 2); cached."""
+    from sklearn.ensemble import IsolationForest
+    from sklearn.impute import SimpleImputer
+    from src.config import SEED as IF_SEED
+    path = OUT_DIR / "gate_scores.npz"
+    inputs = [PROCESSED_DIR / "features.parquet", PROCESSED_DIR / "splits.parquet",
+              *[PROCESSED_DIR / f"memory_nested{k}.parquet" for k in range(5)]]
+    if path.exists():
+        meta = json.loads((OUT_DIR / "gate_scores.json").read_text(encoding="utf-8"))
+        check_stamp(meta["inputs"], inputs, path.name)
+        return dict(np.load(path)), meta
+    sp, y, base_cols = load_common()
+    fold = sp["fold_official"].to_numpy()
+    proper = np.flatnonzero(fold >= 0)
+    base = pd.read_parquet(PROCESSED_DIR / "features.parquet", columns=base_cols).astype("float32").to_numpy()
+    out = {a: np.full(len(sp), np.nan) for a in IF_ARMS}
+    info = []
+    for k in range(5):
+        mem = pd.read_parquet(PROCESSED_DIR / f"memory_nested{k}.parquet")
+        fam = familiarity_columns(mem.columns)
+        Xf = np.hstack([base, mem[fam].to_numpy(dtype=np.float32)])
+        del mem
+        ev = proper[fold[proper] == k]
+        for arm, (rows, inputs) in IF_ARMS.items():
+            tr = proper[fold[proper] != k]
+            if rows == "non_tp":
+                tr = tr[y[tr] != TP]
+            X = Xf[:, :len(base_cols)] if inputs == "content" else Xf
+            t = time.time()
+            imp = SimpleImputer(strategy="median").fit(X[tr])
+            model = IsolationForest(n_estimators=300, random_state=IF_SEED, n_jobs=16).fit(imp.transform(X[tr]))
+            out[arm][ev] = -model.score_samples(imp.transform(X[ev]))           # higher = more anomalous
+            info.append({"fold": k, "arm": arm, "n_train": int(len(tr)), "n_inputs": int(X.shape[1]),
+                         "seconds": round(time.time() - t, 1)})
+            print(info[-1], flush=True)
+        del Xf
+    scores = {a: v[proper].astype(np.float32) for a, v in out.items()}
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    np.savez(path, **scores)
+    meta = {"fits": info, "familiarity_columns": fam, "n_content": len(base_cols), "inputs": input_stamp(inputs)}
+    (OUT_DIR / "gate_scores.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
+    return scores, meta
+
+
+def gates():
+    """F4a: each gate flags the top n of the closed set by its score; compared with the stripe of the same n."""
+    from sklearn.metrics import roc_auc_score
+    t0 = time.time()
+    scores, meta = gate_scores()
+    scores = dict(scores)
+    scores["iv"] = np.load(PROCESSED_DIR / "oof" / "lgbm__base.npy")[:, TP].astype(np.float32)
+    sp, y, _ = load_common()
+    proper = np.flatnonzero(sp["fold_official"].to_numpy() >= 0)
+    s = np.load(SCORE)[:, TP]
+    tp = (y == TP)[proper]
+    org = sp["OrgId"].to_numpy()[proper]
+    oc = codes(org)
+    comp = codes(sp["component_all"].to_numpy()[proper])
+    N = len(s)
+    tie = np.random.default_rng(SEED).random(N)
+    res = {"note": "F4a, development only (docs/stage4_f4_design.md section 2). Gate = top n of the closed set by the "
+                   "gate score (lambda fixed); stripe = the n closed incidents with the highest P(TP). Arm iv is "
+                   "supervised (content-only LightGBM OOF), a reference, not a stop-rule candidate.",
+           "fits": meta["fits"], "auc_pool": {}, "alphas": {}}
+    for arm, g in scores.items():
+        res["auc_pool"][arm] = round(float(roc_auc_score(tp, g)), 4)
+    # does fitting on non-TP incidents change the ranking? (Spearman over the pool)
+    res["spearman_non_tp_vs_all"] = {inp: round(float(spearmanr(scores[f"i-{inp}"], scores[f"ii-{inp}"])[0]), 4)
+                                     for inp in ["c", "cf"]}
+    for a in BAR_ALPHAS:
+        lam = certify(s, tp, s, a)["threshold"]
+        closed = s <= lam
+        closed_idx = np.flatnonzero(closed)
+        order_closed = closed_idx[np.lexsort((tie[closed_idx], s[closed_idx]))]
+        r = {"lambda": lam, "closed_share": round(float(closed.mean()), 4), "tp_closed": int(tp[closed].sum()),
+             "auc_within_closed": {"supervised score": round(float(roc_auc_score(tp[closed], s[closed])), 4)},
+             "tail_no_gate": tail(closed, tp, oc, org, a), "rows": [], "decision": {}}
+        # the same without the organization with the most closed TPs (the fold-artifact burst at 1%)
+        top_org = r["tail_no_gate"]["t1_org"]
+        keep = closed & (org != top_org)
+        r["auc_within_closed_without_top_org"] = {"org": top_org, "supervised score":
+                                                  round(float(roc_auc_score(tp[keep], s[keep])), 4)}
+        for arm, g in scores.items():
+            r["auc_within_closed"][arm] = round(float(roc_auc_score(tp[closed], g[closed])), 4)
+            r["auc_within_closed_without_top_org"][arm] = round(float(roc_auc_score(tp[keep], g[keep])), 4)
+            order_g = closed_idx[np.lexsort((tie[closed_idx], g[closed_idx]))]
+            wins = []
+            for x in STRIPE_POINTS:
+                n = int(round(x / 100 * N))
+                if n > len(closed_idx):
+                    break
+                top = np.zeros(N, bool)
+                top[order_g[len(order_g) - n:]] = True
+                row = {"arm": arm, "points": x, **compare(f"{arm} top {x}", top, closed_idx, order_closed, tp, oc, N,
+                                                          comp, org, a)}
+                r["rows"].append(row)
+                if x in DECISION_POINTS and beats(row):
+                    wins.append(x)
+            r["decision"][arm] = {"beats_stripe_at_points": wins}
+        res["alphas"][str(a)] = r
+        print(f"alpha {a}: " + ", ".join(f"{k} {v['beats_stripe_at_points']}" for k, v in r["decision"].items()),
+              flush=True)
+    if_arms = list(IF_ARMS)
+    res["stop_rule_fires"] = not any(res["alphas"][str(a)]["decision"][arm]["beats_stripe_at_points"]
+                                     for a in BAR_ALPHAS for arm in if_arms)
+    res["seconds"] = round(time.time() - t0, 1)
+    (RESULTS_DIR / "novelty_gates.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
+    print("stop rule fires:", res["stop_rule_fires"], "| done", res["seconds"], "s")
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
-    if cmd == "bar":
+    if cmd == "gates":
+        gates()
+    elif cmd == "bar":
         bar()
     elif cmd == "deciles":
         deciles()

@@ -120,6 +120,7 @@ STEPS = [
     # stage 4, F4: novelty gate (design in docs/stage4_f4_design.md); development data only
     ("novelty_bar", [sys.executable, "-m", "src.novelty", "bar"]),
     ("novelty_deciles", [sys.executable, "-m", "src.novelty", "deciles"]),
+    ("novelty_gates", [sys.executable, "-m", "src.novelty", "gates"]),   # F4a, run once at the committed design
     ("tests", [sys.executable, "-m", "pytest", "-q"]),
     ("eda_notebook", [sys.executable, "-m", "jupyter", "nbconvert", "--to", "notebook", "--execute", "--inplace",
                       "--ExecutePreprocessor.timeout=3600", "notebooks/01_eda.ipynb"]),
