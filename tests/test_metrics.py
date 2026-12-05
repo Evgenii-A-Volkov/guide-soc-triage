@@ -67,3 +67,11 @@ def test_to_json_writes_null_for_undefined_values():
     s = to_json(obj, default=float)
     assert "NaN" not in s.replace('"NaN"', "") and "Infinity" not in s
     assert json.loads(s) == {"a": None, "b": [None, None, None], "c": [1, 2.5, 3.0], "d": {"e": None, "f": "NaN", "g": True}}
+
+
+def test_to_json_leaves_out_run_times():
+    import json
+    from src.config import to_json
+    obj = {"seconds": 3.2, "total_seconds": 9, "fold3_seconds": 1.0, "rows": [{"fit_seconds": 2.0, "count_seconds": 1.0,
+           "fit_seconds_total": 5, "f1": 0.9}], "timestamp_noise": {"sd_seconds": 14000}}
+    assert json.loads(to_json(obj)) == {"rows": [{"f1": 0.9}], "timestamp_noise": {"sd_seconds": 14000}}

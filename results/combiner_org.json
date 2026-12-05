@@ -19,41 +19,31 @@
    "fold": 0,
    "n_inputs": 27,
    "macro_f1": 0.4307,
-   "log_loss": 1.0538,
-   "count_seconds": 10.7,
-   "fit_seconds": 15.3
+   "log_loss": 1.0538
   },
   {
    "fold": 1,
    "n_inputs": 27,
    "macro_f1": 0.465,
-   "log_loss": 0.9796,
-   "count_seconds": 10.6,
-   "fit_seconds": 15.7
+   "log_loss": 0.9796
   },
   {
    "fold": 2,
    "n_inputs": 27,
    "macro_f1": 0.5574,
-   "log_loss": 0.9634,
-   "count_seconds": 12.0,
-   "fit_seconds": 16.4
+   "log_loss": 0.9634
   },
   {
    "fold": 3,
    "n_inputs": 27,
    "macro_f1": 0.6072,
-   "log_loss": 0.8048,
-   "count_seconds": 12.3,
-   "fit_seconds": 15.1
+   "log_loss": 0.8048
   },
   {
    "fold": 4,
    "n_inputs": 27,
    "macro_f1": 0.4806,
-   "log_loss": 0.9644,
-   "count_seconds": 13.1,
-   "fit_seconds": 15.4
+   "log_loss": 0.9644
   }
  ],
  "combiner_macro_f1": 0.51,
@@ -148,6 +138,5 @@
   "combiner": 0.5123,
   "lgbm memory": 0.5819,
   "org-free chain": 0.5094
- },
- "seconds": 161.8
+ }
 }

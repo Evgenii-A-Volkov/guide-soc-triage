@@ -2681,12 +2681,5 @@
    "lgbm memory (LOFO class weights)": 0.5708
   }
  ],
- "fit_seconds": {
-  "lgbm base": 132.3,
-  "lgbm base+memory": 203.9,
-  "lgbm keys": 43.9,
-  "lgbm memory": 120.3
- },
- "n_boot": 1000,
- "seconds": 1146.5
+ "n_boot": 1000
 }

@@ -260,7 +260,6 @@ def main():
         name = f"{model} {fset_from_tag(tag)}"
         models[name] = np.load(f)
         rows.append(score(name, "model", yp, models[name].argmax(1), models[name], fp, org))
-    fit = pd.read_csv(cv_path).groupby(["model", "features"])["fit_seconds"].sum() if cv_path.exists() else None
 
     # ---- the same rows under the official protocol (own org history visible)
     official = {}
@@ -387,7 +386,6 @@ def main():
            "coverage_other_orgs": coverage, "alpha": alphas, "alpha_oof": choices, "best_rule": best_rule,
            "scores": rows, "pairs": pairs, "concentration": concentration, "tp_auc_pairs": auc_pairs,
            "folds": folds,
-           "fit_seconds": None if fit is None else {f"{m} {f}": round(float(s), 1) for (m, f), s in fit.items()},
            "n_boot": N_BOOT, "seconds": round(time.time() - start, 1)}
     name = "org_protocol" if seed == 0 else f"org_protocol_s{seed}"
     (RESULTS_DIR / f"{name}.json").write_text(to_json(out, indent=1, default=float), encoding="utf-8")

@@ -3,11 +3,6 @@
  "feature_set": "base+memory",
  "n_features": 412,
  "n_train": 636397,
- "fit_seconds": {
-  "lgbm": 73.5,
-  "lgbm_tuned": 99.3,
-  "rf": 66.1
- },
  "comparison_rule": "model vs lookup PLAIN on the same rows; blind lookup for reference",
  "table": [
   {
@@ -1030,6 +1025,5 @@
     0.1804
    ]
   }
- ],
- "seconds": 610.1
+ ]
 }

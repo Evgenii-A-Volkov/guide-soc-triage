@@ -5,141 +5,121 @@
    "fold": 0,
    "arm": "i-c",
    "n_train": 404289,
-   "n_inputs": 220,
-   "seconds": 18.4
+   "n_inputs": 220
   },
   {
    "fold": 0,
    "arm": "i-cf",
    "n_train": 404289,
-   "n_inputs": 256,
-   "seconds": 21.8
+   "n_inputs": 256
   },
   {
    "fold": 0,
    "arm": "ii-c",
    "n_train": 509116,
-   "n_inputs": 220,
-   "seconds": 21.2
+   "n_inputs": 220
   },
   {
    "fold": 0,
    "arm": "ii-cf",
    "n_train": 509116,
-   "n_inputs": 256,
-   "seconds": 26.2
+   "n_inputs": 256
   },
   {
    "fold": 1,
    "arm": "i-c",
    "n_train": 404291,
-   "n_inputs": 220,
-   "seconds": 18.2
+   "n_inputs": 220
   },
   {
    "fold": 1,
    "arm": "i-cf",
    "n_train": 404291,
-   "n_inputs": 256,
-   "seconds": 22.4
+   "n_inputs": 256
   },
   {
    "fold": 1,
    "arm": "ii-c",
    "n_train": 509119,
-   "n_inputs": 220,
-   "seconds": 21.2
+   "n_inputs": 220
   },
   {
    "fold": 1,
    "arm": "ii-cf",
    "n_train": 509119,
-   "n_inputs": 256,
-   "seconds": 26.7
+   "n_inputs": 256
   },
   {
    "fold": 2,
    "arm": "i-c",
    "n_train": 404291,
-   "n_inputs": 220,
-   "seconds": 18.0
+   "n_inputs": 220
   },
   {
    "fold": 2,
    "arm": "i-cf",
    "n_train": 404291,
-   "n_inputs": 256,
-   "seconds": 21.8
+   "n_inputs": 256
   },
   {
    "fold": 2,
    "arm": "ii-c",
    "n_train": 509119,
-   "n_inputs": 220,
-   "seconds": 20.6
+   "n_inputs": 220
   },
   {
    "fold": 2,
    "arm": "ii-cf",
    "n_train": 509119,
-   "n_inputs": 256,
-   "seconds": 26.9
+   "n_inputs": 256
   },
   {
    "fold": 3,
    "arm": "i-c",
    "n_train": 404291,
-   "n_inputs": 220,
-   "seconds": 18.3
+   "n_inputs": 220
   },
   {
    "fold": 3,
    "arm": "i-cf",
    "n_train": 404291,
-   "n_inputs": 256,
-   "seconds": 22.3
+   "n_inputs": 256
   },
   {
    "fold": 3,
    "arm": "ii-c",
    "n_train": 509118,
-   "n_inputs": 220,
-   "seconds": 21.1
+   "n_inputs": 220
   },
   {
    "fold": 3,
    "arm": "ii-cf",
    "n_train": 509118,
-   "n_inputs": 256,
-   "seconds": 27.4
+   "n_inputs": 256
   },
   {
    "fold": 4,
    "arm": "i-c",
    "n_train": 404290,
-   "n_inputs": 220,
-   "seconds": 18.3
+   "n_inputs": 220
   },
   {
    "fold": 4,
    "arm": "i-cf",
    "n_train": 404290,
-   "n_inputs": 256,
-   "seconds": 22.7
+   "n_inputs": 256
   },
   {
    "fold": 4,
    "arm": "ii-c",
    "n_train": 509116,
-   "n_inputs": 220,
-   "seconds": 21.0
+   "n_inputs": 220
   },
   {
    "fold": 4,
    "arm": "ii-cf",
    "n_train": 509116,
-   "n_inputs": 256,
-   "seconds": 26.0
+   "n_inputs": 256
   }
  ],
  "auc_pool": {
@@ -3373,6 +3353,5 @@
   "c": 0.9685,
   "cf": 0.9425
  },
- "stop_rule_fires": true,
- "seconds": 28.2
+ "stop_rule_fires": true
 }

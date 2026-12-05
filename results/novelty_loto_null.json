@@ -7,8 +7,7 @@
   {
    "fold": 0,
    "n_train": 509116,
-   "n_inputs": 412,
-   "seconds": 153.9
+   "n_inputs": 412
   }
  ]
 }

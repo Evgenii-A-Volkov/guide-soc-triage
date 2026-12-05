@@ -217,10 +217,10 @@ def run_cv(model_name, fset, sample=None, protocol="official"):
         oof[ev] = model.predict_proba(X[ev])
         rows.append({"protocol": protocol, "model": model_name, "features": fset, "fold": k, "n_train": len(tr), "n_features": len(cols),
                      "macro_f1": round(macro_f1(y[ev], oof[ev].argmax(1)), 4),
-                     "log_loss": round(log_loss(y[ev], oof[ev]), 4), "fit_seconds": round(fit_s, 1),
+                     "log_loss": round(log_loss(y[ev], oof[ev]), 4),
                      "size_mb": round(model_size_mb(model), 1),
                      "sample": sample})
-        print(rows[-1], flush=True)
+        print(rows[-1], f"fit {fit_s:.0f} s", flush=True)
         del X, mem
     oof_dir.mkdir(exist_ok=True)
     tag = f"{model_name}__{file_tag(fset)}" + (f"__s{sample}" if sample else "")
@@ -269,8 +269,6 @@ def summary():
             d = paired_bootstrap(yp, pred, look, clusters=cl, n_boot=N_BOOT)
             r[f"minus_lookup"] = round(d["estimate"], 4)
             r[f"minus_lookup_ci_{cl_name}"] = [round(d["ci_low"], 4), round(d["ci_high"], 4)]
-        fit = cv[(cv["model"] == parts[0]) & (cv["features"] == parts[1])]["fit_seconds"].sum()
-        r["fit_seconds_total"] = round(float(fit), 1)
         rows.append(r)
         print(r, flush=True)
     res = pd.DataFrame(rows)

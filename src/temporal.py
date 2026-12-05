@@ -155,7 +155,7 @@ def fit_all():
                      "minus_lookup": round(dc["estimate"], 4),
                      "minus_lookup_ci_comp": [round(dc["ci_low"], 4), round(dc["ci_high"], 4)],
                      "minus_lookup_ci_org": [round(do["ci_low"], 4), round(do["ci_high"], 4)],
-                     "n_features": len(cols), "fit_seconds": fit_s, **per_class_f1(y[m], pred[m])}
+                     "n_features": len(cols), **per_class_f1(y[m], pred[m])}
                 rows.append(r)
                 print({k: v for k, v in r.items() if not k.startswith("f1_")}, flush=True)
             del X, Xt

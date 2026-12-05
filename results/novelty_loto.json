@@ -14,32 +14,27 @@
     {
      "fold": 0,
      "n_train": 441775,
-     "n_inputs": 412,
-     "seconds": 151.7
+     "n_inputs": 412
     },
     {
      "fold": 1,
      "n_train": 441600,
-     "n_inputs": 412,
-     "seconds": 158.6
+     "n_inputs": 412
     },
     {
      "fold": 2,
      "n_train": 442686,
-     "n_inputs": 412,
-     "seconds": 141.9
+     "n_inputs": 412
     },
     {
      "fold": 3,
      "n_train": 441821,
-     "n_inputs": 412,
-     "seconds": 158.7
+     "n_inputs": 412
     },
     {
      "fold": 4,
      "n_train": 442050,
-     "n_inputs": 412,
-     "seconds": 151.6
+     "n_inputs": 412
     }
    ],
    "score_agreement_outside_group": 0.9983,
@@ -171,32 +166,27 @@
     {
      "fold": 0,
      "n_train": 408074,
-     "n_inputs": 412,
-     "seconds": 152.0
+     "n_inputs": 412
     },
     {
      "fold": 1,
      "n_train": 407288,
-     "n_inputs": 412,
-     "seconds": 148.6
+     "n_inputs": 412
     },
     {
      "fold": 2,
      "n_train": 405906,
-     "n_inputs": 412,
-     "seconds": 152.1
+     "n_inputs": 412
     },
     {
      "fold": 3,
      "n_train": 407562,
-     "n_inputs": 412,
-     "seconds": 157.2
+     "n_inputs": 412
     },
     {
      "fold": 4,
      "n_train": 407390,
-     "n_inputs": 412,
-     "seconds": 153.9
+     "n_inputs": 412
     }
    ],
    "score_agreement_outside_group": 0.997,
@@ -328,32 +318,27 @@
     {
      "fold": 0,
      "n_train": 507470,
-     "n_inputs": 412,
-     "seconds": 183.9
+     "n_inputs": 412
     },
     {
      "fold": 1,
      "n_train": 507477,
-     "n_inputs": 412,
-     "seconds": 192.9
+     "n_inputs": 412
     },
     {
      "fold": 2,
      "n_train": 507489,
-     "n_inputs": 412,
-     "seconds": 225.9
+     "n_inputs": 412
     },
     {
      "fold": 3,
      "n_train": 507499,
-     "n_inputs": 412,
-     "seconds": 223.8
+     "n_inputs": 412
     },
     {
      "fold": 4,
      "n_train": 507461,
-     "n_inputs": 412,
-     "seconds": 250.6
+     "n_inputs": 412
     }
    ],
    "score_agreement_outside_group": 0.9989,
@@ -472,6 +457,5 @@
     ]
    }
   }
- },
- "seconds": 2669.9
+ }
 }

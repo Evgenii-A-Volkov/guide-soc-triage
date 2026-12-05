@@ -22,24 +22,21 @@
    "ci": [
     0.6749,
     0.7188
-   ],
-   "fit_seconds": 30.1
+   ]
   },
   "base + memory": {
    "macro_f1": 0.9316,
    "ci": [
     0.9256,
     0.9374
-   ],
-   "fit_seconds": 58.3
+   ]
   },
   "base + nested": {
    "macro_f1": 0.9318,
    "ci": [
     0.9258,
     0.9375
-   ],
-   "fit_seconds": 57.5
+   ]
   },
   "lookup OOF": {
    "macro_f1": 0.9101
@@ -62,6 +59,5 @@
  "mean_m_orgsig_n_train_rows": {
   "standard": 1867.43,
   "nested": 1397.76
- },
- "seconds": 193.6
+ }
 }

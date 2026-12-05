@@ -7,13 +7,14 @@ Usage (from the repository root):
 Output: the step log data/processed/pipeline_times.json (not tracked). Each step is the module's own command, so a step can
 also be run alone (see README).
 """
+import json
 import os
 import platform
 import subprocess
 import sys
 import time
 
-from src.config import PROCESSED_DIR, ROOT, to_json
+from src.config import PROCESSED_DIR, ROOT
 
 STEPS = [
     ("build_data", [sys.executable, "-m", "src.build_data"]),
@@ -160,8 +161,9 @@ def main():
         print(f"=== {name} done in {time.time() - start:.0f} s", flush=True)
     log["total_seconds"] = round(time.time() - total, 1)
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
-    (PROCESSED_DIR / "pipeline_times.json").write_text(to_json(log, indent=1), encoding="utf-8")
-    print(to_json(log, indent=1))
+    # local step log (not tracked); plain json.dumps, because to_json leaves run times out
+    (PROCESSED_DIR / "pipeline_times.json").write_text(json.dumps(log, indent=1), encoding="utf-8")
+    print(json.dumps(log, indent=1))
 
 
 if __name__ == "__main__":

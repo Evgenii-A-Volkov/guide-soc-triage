@@ -4,7 +4,6 @@
  "delays": {
   "d0": {
    "n_train": 378031,
-   "fit_seconds": 52.9,
    "calibration_deployable": true,
    "note": "deployable calibration slice",
    "calibration, grades known at deployment": {
@@ -46,7 +45,6 @@
   },
   "d7": {
    "n_train": 64962,
-   "fit_seconds": 29.1,
    "calibration_deployable": false,
    "note": "no calibration grade is known by the first post day: retrospective reference only",
    "calibration, all June 11-12 (retrospective)": {
@@ -77,6 +75,5 @@
     "macro_f1": 0.8864
    }
   }
- },
- "seconds": 88.8
+ }
 }
