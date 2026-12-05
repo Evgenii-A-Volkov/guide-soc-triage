@@ -342,12 +342,53 @@ Result wording C3:
 > switch-off test as designed (constant bets 0.5-5) has negative expected growth even at 14-29% TP share, so it never
 > fires; smaller bets would be needed (not run)."
 
-Note: the iteration-2 plan review (before any iteration-2 run) required wording fixes C1 (TP loss 16.2% / 9.1%; org 85 =
-org-wide event, four sets, ~980 zero-TP incidents before) and C3 (small bets WERE run: 1% same day 11, 5% one day
-sooner; 174 / 43 not off, cause unread; never "no label-free signal"). The corrected facts are stated in section 9
-("What iteration 1 left open", items 2-3) and in results/lifecycle_posthoc.json (readout d: small-bet switch-off); no
-rewritten C1 / C3 sentence was recorded. C3's "safe" / "unsafe" break the wording rule adopted with it (never "safe"): read them
-as "TP share among closed below / above alpha in the window"; the report does not use the word.
+Corrected wordings C1 and C3. The iteration-2 plan review (before any iteration-2 run) required fixes to C1 and C3.
+The two quotations above are kept as written after iteration 1; the wordings below replace them wherever results are
+used. The facts added come from section 9 ("What iteration 1 left open", items 2-3) and results/lifecycle_posthoc.json
+(post hoc, after the claim check). The iteration-1 C3 uses "safe" / "unsafe" for "TP share among closed below /
+above alpha in the window"; the corrected wording does not use the words.
+
+C1 (corrected):
+
+> "Development data (train split only, 17-day window). With an anytime-valid betting test per organization (alpha 1%,
+> delta 0.1), 119 of the 350 organizations with at least 300 incidents (34%) switch auto-closing on: median day 8, after
+> a median of 614 graded incidents (IQR 447-877). No organization can switch on before 255 zero-TP would-be-closed
+> labels, so none of the 4,452 organizations under 100 incidents ever does; 120 of 5,232 overall. The organizations that
+> switch on are almost TP-free (median whole-window TP share 0.08%). After switch-on they close 96% of their incidents
+> (pooled), at a pooled TP share of 0.14% [org-cluster 95% 0.05, 0.33] - an oracle readout from analyst grades a
+> deployed SOC would not see. What a SOC loses is missed TPs: in this run (open loop, no audits) 222 of the 1,370 TPs
+> among post-switch incidents of the switched-on organizations were auto-closed (16.2%; 112 of 1,232, 9.1%, without one
+> organization). That organization closes 751 incidents at 14.6% TP and carries half of the closed TPs. It switched on
+> on day 5 and had no TP among its first 980 incidents (through day 8). Its grades then changed across the organization:
+> 3 TPs in one detector set on day 9, then 103 of 206 incidents on day 10, with TPs in at least five detector sets; 104
+> of its 110 closed TPs fall in four sets it had shown 525 times before switch-on without a TP. The two other valid
+> rules (Bonferroni-daily and fixed-n) switched it on as well, on day 6: an organization-wide change after the
+> certificate. Without it the pooled share is 0.07%. 2 of 119 organizations are significantly above 1% (per-organization
+> exact bound, no multiplicity correction). The test guarantees only that an organization whose TP probability is at
+> least 1% at every step is switched on with probability at most 10%; it does not cover later changes."
+
+C3 (corrected):
+
+> "When closed incidents stop feeding the organization's memory (closed loop), the TP share among closed rises by a
+> third to a half (1%: 0.144% to 0.191%, paired +0.05 pts [0.00, 0.10]; 5%: 0.55% to 0.78%, +0.24 [0.08, 0.48]). The
+> rise is concentrated: at 1% two organizations carry 61 of 73 extra closed TPs; at 5% one organization goes from 1.5%
+> to 30.5% and closes every one of its 850 post-switch incidents. Random audits of 5% of closed incidents bring the
+> shares to 0.160% and 0.64%. At 5% this works through memory. At 1%, 32 of the 48 TPs recovered come from the one
+> switch-off in the run, which hit the worst organization on day 11, the day after its burst (103 TPs of 206 incidents
+> on day 10); with labels visible the next day (a simulation assumption), no label-fed monitor can react to that burst
+> earlier. Most switched-on organizations stay below alpha (with 5% audits, 115 of 119 closing organizations at 1%, 373
+> of 399 at 5%) and expect well under one audited TP in the window (median over organizations with at least 300
+> incidents: 0 at 1%, 0.025 at 5%). At 5% the switch-off test as designed (constant bets 0.5-5) never fires: with 1%
+> audits its expected growth is negative even at a 29% TP share, and with 5% audits it turns positive only above about
+> 21%, while the organizations above alpha are at 11.5% or less. Smaller bets (0.02-0.1, run post hoc, closed loop)
+> switch the organization with the burst off on day 11 with 5% audits at both alphas: at 1% the same day as the designed
+> test, at 5% where the designed test never did (137 to 106 closed TPs; its TP share among closed stays 11.5%). With 1%
+> audits they do not switch it off. They leave every other organization above alpha on (25 of 26 at 5% with 5% audits,
+> 27 of 27 with 1% audits), among them two organizations at 28.6% and 12.9% with 1% audits (4.1%, under alpha, and 7.8%
+> with 5% audits), and they add one unneeded switch-off (an organization at 1.8%, 5% alpha, 1% audits). The cause is
+> unread; bet size alone does not fix the monitoring. Label-free features are tested in iteration 2 (section 9): no
+> general separation of burst days (ROC-AUC 0.57 at 1%, 8 organizations; 0.52 at 5%, 62); for the organization with the
+> burst they would help only if available within the day."
 
 ### Iteration 2
 
