@@ -114,9 +114,9 @@ synthetic table, run_all step after the lifecycle steps, README step 28. Links a
 query sets (missed TPs, placebo samples, R0 samples), never over all pairs. Budget: the bounded addition (R1 + R2) half a
 day, the whole of (g) one day; on overrun, drop the 6 / 72 h windows before the placebo.
 
-## 7. Results (appended after the runs; earlier sections unchanged)
+## 7. Results (appended after the runs; earlier sections unchanged except wording-only edits on 2026-12-05: internal journal pointers and reviewer references made neutral, effort / run-time estimates removed; commits 9264068, 8ea21b6; no design content changed)
 
-Sections 1-6 above are unchanged. Main run (results/attack_coverage.json, `python -m src.attack_coverage` at 54515e5,
+Sections 1-6 above are unchanged (except wording-only edits on 2026-12-05: internal journal pointers and reviewer references made neutral, effort / run-time estimates removed; commits 9264068, 8ea21b6; no design content changed). Main run (results/attack_coverage.json, `python -m src.attack_coverage` at 54515e5,
 clean tree; all guards passed). Post hoc: results/attack_coverage_posthoc.json and
 results/attack_coverage_cause.json. Result wordings are copied verbatim from the project's research journal (not part of the repository) (hard line
 breaks removed).

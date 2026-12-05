@@ -277,9 +277,9 @@ z > 5 alarm cuts its missed TPs from 95 to 3 if the features were available with
 next-day availability (L = 2), which is what GUIDE's first-24-hour summaries allow; at 5%, 1,129 -> 1,070 / 1,113. The pessimism of the switch-on forecast is split into the post-onboarding rate ramp (main) and the
 prior on r (secondary); the projection reported is law-conditional under a stationary rate.
 
-## 10. Results (appended after the runs; earlier sections unchanged)
+## 10. Results (appended after the runs; earlier sections unchanged except wording-only edits on 2026-12-05: internal journal pointers and reviewer references made neutral, effort / run-time estimates removed; commits 9264068, 8ea21b6; no design content changed)
 
-Sections 1-9 above are unchanged. Result wordings below are copied verbatim from the project's research journal (not part of the repository) (hard
+Sections 1-9 above are unchanged (except wording-only edits on 2026-12-05: internal journal pointers and reviewer references made neutral, effort / run-time estimates removed; commits 9264068, 8ea21b6; no design content changed). Result wordings below are copied verbatim from the project's research journal (not part of the repository) (hard
 line breaks removed); where a wording was later corrected, a note says what corrected it. Iteration 1 results:
 results/lifecycle.json; iteration 2: results/lifecycle_law.json, _forecast.json, _forecast_split.json, _a2.json,
 _detector.json, _b.json; post-hoc failure analysis: results/lifecycle_posthoc.json.

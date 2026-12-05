@@ -125,7 +125,7 @@ test: conformity excludes the organization's own incidents. Assert: the by_slice
 README row. Saved predictions only; no new test read (all test and temporal labels used here were
 read in stage 2).
 
-## 6. Result (appended after the run; sections 1-5 above are unchanged)
+## 6. Result (appended after the run; sections 1-5 above are unchanged except wording-only edits on 2026-12-05: internal journal pointers and reviewer references made neutral, effort / run-time estimates removed; commits 9264068, 8ea21b6; no design content changed)
 
 Run once at this design (`python -m src.typology`, results/typology.json). The block "posthoc" in that file and the
 fields marked posthoc_ were added after the claim check.

@@ -251,7 +251,7 @@ Checks before the run:
 Commands: `python -m src.novelty f4b` (added after this note is committed) writes results/novelty_f4b.json. The
 iteration-2 results and the selected monitor are not changed.
 
-## 8. LOTO result (appended after the run; sections 1-7 above are unchanged)
+## 8. LOTO result (appended after the run; sections 1-7 above are unchanged except wording-only edits on 2026-12-05: internal journal pointers and reviewer references made neutral, effort / run-time estimates removed; commits 9264068, 8ea21b6; no design content changed)
 
 Run once at section 6 (`python -m src.novelty loto`, results/novelty_loto.json; the refit pipeline reproduced the
 official OOF exactly before the run, results/novelty_loto_null.json). Development data only, descriptive.
@@ -291,7 +291,7 @@ the unseen-detector-set flag picks with no group removed (section 1, F4-0). Thei
 comes from one organization (87% of the flagged TPs), whose alert component looks unseen only under the fold protocol.
 At 5% that organization accounts for 38-43% of the flagged TPs.
 
-## 9. F4b result (appended after the run; sections 1-8 above are unchanged)
+## 9. F4b result (appended after the run; sections 1-8 above are unchanged except wording-only edits on 2026-12-05: internal journal pointers and reviewer references made neutral, effort / run-time estimates removed; commits 9264068, 8ea21b6; no design content changed)
 
 Run once at section 7 (`python -m src.novelty f4b`, results/novelty_f4b.json; the block "posthoc" in that file was
 added after the claim check). Setting: development lifecycle streams, closed loop, eps 5%, law bet grid. The result is

@@ -129,7 +129,7 @@ With the new rule as the organization-free comparator:
   mix leaves p unchanged; a pure key moves it; extreme counts (N = 1e5, alpha = 1) give finite rows summing to 1; the
   sensitivity with X = infinity reproduces the current levels exactly.
 
-## 8. Result (appended after the run; sections 1-7 above are unchanged)
+## 8. Result (appended after the run; sections 1-7 above are unchanged except wording-only edits on 2026-12-05: internal journal pointers and reviewer references made neutral, effort / run-time estimates removed; commits 9264068, 8ea21b6; no design content changed)
 
 Run once at this design (`python -m src.comparator`, results/comparator.json; step 0:
 results/combiner_org_s1-shares.json and _s2). The current chain was rebuilt and matched the saved one in every fold
@@ -344,7 +344,7 @@ Reuse of cached work:
 - few_labels org and epita: the learned arms' predictions are cached.
 - test_column_lr: cached test predictions; certificates as in the registered run.
 
-## 10. Reruns with the likelihood-ratio chain (results; sections 1-9 above are unchanged)
+## 10. Reruns with the likelihood-ratio chain (results; sections 1-9 above are unchanged except wording-only edits on 2026-12-05: internal journal pointers and reviewer references made neutral, effort / run-time estimates removed; commits 9264068, 8ea21b6; no design content changed)
 
 Every rerun of the organization protocol, stage-2 table, F3, TYPOLOGY and auto_close asserted, or was checked, that
 the numbers it shares with its committed result are unchanged. LIFECYCLE asserted that the frozen score files are
