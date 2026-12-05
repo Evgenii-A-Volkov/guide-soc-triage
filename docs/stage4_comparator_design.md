@@ -122,7 +122,7 @@ With the new rule as the organization-free comparator:
 
 - src/combiner.py gains the protocols org_s1 / org_s2 (same code, other fold column and inputs); README lists them.
 - New module `python -m src.comparator` -> results/comparator.json (recomputes the organization-protocol levels per
-  draw); a run_all step and a README row. Cost: timed in the run.
+  draw); a run_all step and a README row.
 - Tests: the module rebuilds the current chain at the recorded alpha and asserts it equals proba__org-free_chain in
   lookups/org{suffix}_oof.npz (atol 1e-6) before any new readout; with the detector set as the only level, the
   likelihood-ratio chain equals smooth(sig, pi, alpha); a level with N = 0 leaves p unchanged; a key with the population
@@ -340,11 +340,9 @@ Not re-run (each on the frozen score), with reasons:
   figure only if the text rule fires.
 - **F4b (novelty).** It reads the frozen-score B runs.
 
-Cost:
-- few_labels org and epita: about 25 min alone, because the learned arms' predictions are cached.
+Reuse of cached work:
+- few_labels org and epita: the learned arms' predictions are cached.
 - test_column_lr: cached test predictions; certificates as in the registered run.
-- LIFECYCLE `open_lr` scores, run (i) and run (ii): about 30-40 min alone.
-- Times are longer under the current machine load.
 
 ## 10. Reruns with the likelihood-ratio chain (results; sections 1-9 above are unchanged)
 

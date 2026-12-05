@@ -166,7 +166,6 @@ What runs (no gate):
   incidents and of their closed set it flags, and the TPs among those). Residual after "either" = empty by
   construction (reported as a check). Residual after "detset" alone = descriptive only.
 - Development data only. No test column.
-- Cost: about 15-20 min per group at BelowNormal.
 
 ## 7. Addendum (c): F4b - dynamic scope in the lifecycle closed loop (written before any F4b number)
 

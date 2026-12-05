@@ -1,12 +1,10 @@
 """Run the whole pipeline from the raw CSVs and log the time of every step.
 
 Usage (from the repository root):
-    python -m src.run_all            # everything, including the data build (about 21 hours wall-clock in the last
-                                     # clean run, on a 24-thread desktop shared with other long jobs; mostly model CV,
-                                     # tuning and the stage-4 simulations; step times in results/pipeline_times.json)
+    python -m src.run_all            # everything, including the data build
     python -m src.run_all --from clean
 
-Output: results/pipeline_times.json (step, seconds, machine). Each step is the module's own command, so a step can
+Output: the step log data/processed/pipeline_times.json (not tracked). Each step is the module's own command, so a step can
 also be run alone (see README).
 """
 import os
@@ -15,7 +13,7 @@ import subprocess
 import sys
 import time
 
-from src.config import RESULTS_DIR, ROOT, to_json
+from src.config import PROCESSED_DIR, ROOT, to_json
 
 STEPS = [
     ("build_data", [sys.executable, "-m", "src.build_data"]),
@@ -37,9 +35,9 @@ STEPS = [
        "memory-fam:account", "memory-fam:ip", "memory-fam:account,ip",
        "memory-agg:max,min", "memory-xorg:device,file,url,mail,cloud_app,registry"]],
     ("cv_rf", [sys.executable, "-m", "src.models", "cv", "rf", "base+memory"]),
-    # logistic regression: about 7 hours on this machine (lbfgs, ~800 inputs); run alone:
+    # logistic regression on every input (lbfgs, ~800 inputs) is not a step; run alone:
     #   python -m src.models cv lr base+memory
-    ("cv_lr_memory_sample", [sys.executable, "-m", "src.models", "cv", "lr", "memory", "--sample", "150000"]),  # ~40 min
+    ("cv_lr_memory_sample", [sys.executable, "-m", "src.models", "cv", "lr", "memory", "--sample", "150000"]),
     ("check_mismatch", [sys.executable, "-m", "src.check_mismatch"]),
     ("tune", [sys.executable, "-m", "src.tune", "25"]),
     ("cv_lgbm_tuned", [sys.executable, "-m", "src.models", "cv", "lgbm_tuned", "base+memory"]),
@@ -132,7 +130,7 @@ STEPS = [
     ("novelty_gates", [sys.executable, "-m", "src.novelty", "gates"]),   # F4a, run once at the committed design
     ("novelty_loto_feasibility", [sys.executable, "-m", "src.novelty", "loto_feasibility"]),
     ("novelty_loto_null", [sys.executable, "-m", "src.novelty", "loto_null"]),   # refit pipeline check
-    ("novelty_loto", [sys.executable, "-m", "src.novelty", "loto"]),   # about 1 h (3 groups x 5 refits)
+    ("novelty_loto", [sys.executable, "-m", "src.novelty", "loto"]),   # 3 groups x 5 refits
     ("novelty_loto_cause", [sys.executable, "-m", "src.novelty", "loto_cause"]),   # post hoc, two fold-0 refits
     ("novelty_f4b", [sys.executable, "-m", "src.novelty", "f4b"]),   # needs the lifecycle steps (open-loop runs, b)
     # stage 4, TYPOLOGY (design in docs/stage4_typology_design.md); saved predictions only
@@ -161,8 +159,8 @@ def main():
         log["steps"].append({"step": name, "seconds": round(time.time() - start, 1)})
         print(f"=== {name} done in {time.time() - start:.0f} s", flush=True)
     log["total_seconds"] = round(time.time() - total, 1)
-    RESULTS_DIR.mkdir(exist_ok=True)
-    (RESULTS_DIR / "pipeline_times.json").write_text(to_json(log, indent=1), encoding="utf-8")
+    PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
+    (PROCESSED_DIR / "pipeline_times.json").write_text(to_json(log, indent=1), encoding="utf-8")
     print(to_json(log, indent=1))
 
 

@@ -122,7 +122,7 @@ R5. Within-type grading of shared detectors, LABEL-FREE types only (the gate for
 
 `python -m src.typology` (written after this note is committed) -> results/typology.json and figures. Seeds stated. Unit
 test: conformity excludes the organization's own incidents. Assert: the by_slice reproduction above. run_all step and
-README row. Minutes on CPU; saved predictions only; no new test read (all test and temporal labels used here were
+README row. Saved predictions only; no new test read (all test and temporal labels used here were
 read in stage 2).
 
 ## 6. Result (appended after the run; sections 1-5 above are unchanged)
