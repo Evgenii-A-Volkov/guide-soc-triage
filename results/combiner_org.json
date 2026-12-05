@@ -1,6 +1,7 @@
 {
  "protocol": "org",
  "dropped_levels": [],
+ "encoding": "counts",
  "levels": [
   "sig",
   "xorg_account",

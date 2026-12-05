@@ -18,7 +18,7 @@ organizations; (2) is the TP share among incidents closed after switch-on at or 
 closed incidents are no longer graded - what do random audits at rate eps buy (switch-off when the organization
 turns unsafe), and how does memory change when closed incidents stop feeding it (closed loop)?
 
-This piece also answers the provable half of the F3b idea (LOG 2026-12-02): the smallest number of own labels at
+This piece also answers the provable half of the F3b idea (research journal, 2026-12-02): the smallest number of own labels at
 which a per-organization certificate exists, through the fixed-n arm, the labels-to-switch-on curve and the floor
 table of section 3.
 

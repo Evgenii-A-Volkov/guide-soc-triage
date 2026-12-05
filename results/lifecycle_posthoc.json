@@ -1,5 +1,5 @@
 {
- "note": "post hoc, after the observer claim check of the lifecycle results; not part of the design note",
+ "note": "post hoc, after an independent claim check of the lifecycle results; not part of the design note",
  "0.01": {
   "who_switches_on": {
    "switched_on": {

@@ -1,6 +1,7 @@
 {
  "protocol": "official",
  "dropped_levels": [],
+ "encoding": "counts",
  "levels": [
   "content",
   "org",

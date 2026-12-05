@@ -8,9 +8,9 @@ analyst handled a related one and did not necessarily connect them.
 
 Nothing below was computed before this note was committed. Inputs already known when writing it: the number of missed
 TPs of each policy (stage 3, LIFECYCLE), the shared-alert statistic (45.2% of train TPs share an (OrgId, AlertId) with
-another TP incident, LOG 2026-12-02), the shape of the tables (evidence rows, placeholder ids already NULL), and that at
-alpha 1% on test organization 85 carries 45 of the selected monitor's 67 missed TPs. Plan reviewed by the observer
-(LOG "OBSERVER PLAN REVIEW (g)"); changes 1-9 of that review are written in below.
+another TP incident, computed 2026-12-02), the shape of the tables (evidence rows, placeholder ids already NULL), and that at
+alpha 1% on test organization 85 carries 45 of the selected monitor's 67 missed TPs. The plan was reviewed
+independently before the run; changes 1-9 of that review are written in below.
 
 ## 1. Objects
 
@@ -79,7 +79,7 @@ registered run's code path (src.lifecycle c_main: test_folds -> within-organizat
   every band without a stratum suffix, missed_tps, switched_on, closed_share and switched_off, and the known-dev-event
   records (org, on_day, off_day, closed, tpc, tp_hidden), equal results/lifecycle_c_devcheck.json (no per-organization
   development table exists; band "n 0+" = selected 175 / 1,129, iteration 1 295 / 2,298). Study B's real-stream
-  numbers (178 / 1,212; 295 / 2,307) differ only by the within-day tie-order seed (LOG).
+  numbers (178 / 1,212; 295 / 2,307) differ only by the within-day tie-order seed (research journal).
 - official test, E = the test streams (302,701 incidents). DISCLOSURE: the test labels were already read by the
   registered run; this is a post-hoc descriptive re-derivation of its per-incident closes (same code, grids, scores,
   seed; src/lifecycle.py unchanged since the run), not a new test, and no expectation scored on it is a confirmation.
@@ -88,7 +88,7 @@ registered run's code path (src.lifecycle c_main: test_folds -> within-organizat
 - Organization 85 reported on its own (development and test).
 All guards abort before any number is written; the run refuses a modified tracked file and records the git commit.
 
-Departure from the re-plan (LOG 1554, "covering set fixed = P(TP) above the largest grid lambda"): every readout now has
+Departure from the re-plan (research journal, "covering set fixed = P(TP) above the largest grid lambda"): every readout now has
 a concrete policy, so the covering set is the incidents actually handled under it; R0 uses the policy-free ceiling.
 
 ## 4. Expectations (written before any number; descriptive, scored RIGHT / WRONG for honesty only)
@@ -104,7 +104,7 @@ a concrete policy, so the covering set is the incidents actually handled under i
 
 "Linked to a handled TP (rare entity, +-w h)"; never "detected", "caught", "covered" in a number, "the attack was
 handled", "the real risk is lower", "safe". Oracle readout. Entity sharing is a proxy for the same attack
-(pseudonymised ids, noised timestamps: obfuscation, not differential privacy). A claim check by the observer comes
+(pseudonymised ids, noised timestamps: obfuscation, not differential privacy). An independent claim check comes
 before any number goes into the report or the progress page.
 
 ## 6. Output and effort

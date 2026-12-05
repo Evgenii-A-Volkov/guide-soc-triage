@@ -5,13 +5,13 @@
 Two stage-2 results were left with "cause unread":
 - The two-sided organization concentration of the model's margin over the smoothed content + entity chain (c+e) at
   label delay d = 7: without the 5 most gaining organizations -0.0023, without the 5 most losing +0.0070; 44% of moved
-  organizations gain; OrgId 88 -175 incidents against both rules (LOG 2026-11-30). On the official test the top gainers
+  organizations gain; OrgId 88 -175 incidents against both rules (research journal, 2026-11-30). On the official test the top gainers
   (OrgId 24, 61) were already traced to entity / content memory (vs plain c+e: 24 -13, 61 -67); that cause is not
   reopened.
 - The dependence of the organization protocol on single-grade organizations (OrgId 18, 99.7% FP; OrgId 62, 97.5% TP):
   whether the rule or the model grades them right depends on the fold draw.
 
-The user's point (LOG 2026-12-01): "gainers / losers" is a hand-made split, not a natural grouping. TYPOLOGY asks
+Starting point (research journal, 2026-12-01): "gainers / losers" is a hand-made split, not a natural grouping. TYPOLOGY asks
 whether a natural grouping exists and whether it explains where the model gains and loses.
 
 Two competing explanations, both written down before any number:

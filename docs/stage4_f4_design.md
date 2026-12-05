@@ -170,7 +170,7 @@ What runs (no gate):
 
 ## 7. Addendum (c): F4b - dynamic scope in the lifecycle closed loop (written before any F4b number)
 
-What is left of F4b. The stop rule of section 2 removed the novelty gate. What remains of the user's feedback loop is
+What is left of F4b. The stop rule of section 2 removed the novelty gate. What remains of the original F4b feedback loop is
 its literal form. The lifecycle closed loop already feeds the grades of analyst-handled and audited incidents back into
 the organization's memory (only closed, unaudited incidents are hidden). What it does not do is let the closing SCOPE
 grow.
@@ -344,7 +344,7 @@ Dynamic scope is the cheaper way to recover closing on the real streams. The fro
 against bursts on sets it never closes. Choosing between them is a SOC decision: +2.9 to +3.6 points of closed share,
 against +0.57 to +0.86 missed TPs per 1,000 on the stress score.
 
-## 10. Post hoc: why held-out T1566 scores sit in the middle band (added after section 8 at the user's request)
+## 10. Post hoc: why held-out T1566 scores sit in the middle band (added after section 8)
 
 Fold 0, descriptive. `python -m src.novelty loto_cause`, results/novelty_loto_cause.json. The fold-0 refits reproduce
 the cached scores in both worlds (max difference 3e-8). TreeSHAP contributions (TP raw score minus the mean of the

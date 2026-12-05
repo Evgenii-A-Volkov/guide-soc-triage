@@ -3,6 +3,7 @@
  "dropped_levels": [
   "content"
  ],
+ "encoding": "counts",
  "levels": [
   "org",
   "org_account",
