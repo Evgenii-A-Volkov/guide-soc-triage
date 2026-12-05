@@ -77,6 +77,12 @@ def load_protocols(sp, y):
         assert len(z["rows"]) == len(proper) and (z["rows"] == proper).all()
         m = np.load(PROCESSED_DIR / f"oof_org{s}" / "lgbm__base+memory.npy").argmax(1)
         out[f"org protocol seed {s or '_s0'}"] = (proper, m, z["pred__org-free_chain"], z["pred__detset_lookup"])
+    # the likelihood-ratio chain, the headline org-free comparator since docs/stage4_comparator_design.md (section 8);
+    # added after the readouts above (section 6 of that note), which keep the counting chain
+    for s in ["", "_s1", "_s2"]:
+        z = np.load(lk / f"org{s}_oof.npz")
+        m = np.load(PROCESSED_DIR / f"oof_org{s}" / "lgbm__base+memory.npy").argmax(1)
+        out[f"org protocol seed {s or '_s0'} (LR chain)"] = (proper, m, z["pred__LR_chain"], z["pred__detset_lookup"])
     return {k: pd.DataFrame({"row": r, "org": sp["OrgId"].to_numpy()[r], "y": y[r], "model": m.astype(int),
                              "rule_ce": rc.astype(int), "rule_lookup": rl.astype(int)}) for k, (r, m, rc, rl) in out.items()}
 
@@ -141,17 +147,17 @@ def r0(P, sig, train, conv):
 # ---------------------------------------------------------------- R1: organization protocol reference mix
 
 
-def r1(sp, y, sig, labels_lf):
+def r1(sp, y, sig, labels_lf, rule="org-free chain"):
     fold_cols = {"": "fold_org", "_s1": "fold_org_s1", "_s2": "fold_org_s2"}
     proper = np.flatnonzero(sp["fold_official"].to_numpy() >= 0)
     org = sp["OrgId"].to_numpy()
     res = {}
     for s, fc in fold_cols.items():
         d = json.loads((RESULTS_DIR / f"org_protocol{s}.json").read_text(encoding="utf-8"))
-        pair = [c for c in d["concentration"] if c["a"] == "lgbm base+memory" and c["b"] == "org-free chain"][0]
+        pair = [c for c in d["concentration"] if c["a"] == "lgbm base+memory" and c["b"] == rule][0]
         z = np.load(PROCESSED_DIR / "lookups" / f"org{s}_oof.npz")
         model = np.load(PROCESSED_DIR / f"oof_org{s}" / "lgbm__base+memory.npy").argmax(1)
-        chain = z["pred__org-free_chain"]
+        chain = z[f"pred__{rule.replace(' ', '_')}"]
         allbp, detset = z["pred__global"], z["pred__smoothed_detset"]
         fold = sp[fc].to_numpy()[proper]
         orgp, yp, sigp = org[proper], y[proper], sig[proper]
@@ -487,6 +493,7 @@ def main():
 
     # R1 with the LABEL-FREE full types
     res["R1"] = r1(sp, y, sig, labels["full"]["LABEL-FREE"])
+    res["R1_LR_chain"] = r1(sp, y, sig, labels["full"]["LABEL-FREE"], rule="LR chain")
     print("R1", f"{time.time() - t0:.0f} s", flush=True)
 
     # R3: official (plain/plain primary, secondaries), temporal with pre-cut types

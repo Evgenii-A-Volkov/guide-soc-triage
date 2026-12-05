@@ -6,7 +6,7 @@ Usage (from the repository root, after src.entity_lookup, src.org_protocol summa
 Output: results/stage2_table.csv (the one table), results/stage2_summary.json (the table and the sections below).
 
 1. Table: for every protocol and evaluation set, the (OrgId, detector set) lookup, the best counting rule (smoothed
-   content + entity chain, src.entity_lookup; org protocol: the org-free chain) and the learned model, with macro-F1,
+   content + entity chain, src.entity_lookup; org protocol: the likelihood-ratio org-free chain, docs/stage4_comparator_design.md) and the learned model, with macro-F1,
    the model's paired margins over both (org-cluster bootstrap CIs; official CV also by alert component) and the
    fold mean +- std where there are folds. Validation columns: official calibration slice, temporal train post (June
    13-17 incidents of train). Test columns: official test (run once, pre-registered; three pairings, see
@@ -138,14 +138,20 @@ def table(c):
     sc, pr = seeds["scores"], seeds["pairs"]
     rows.append({"protocol": "organization (3 fold draws)", "evaluation": "CV out-of-fold", "column": "validation",
                  "pairing": "memory from other orgs", "n": None,
-                 "lookup_f1": sc["detset lookup"]["macro_f1"]["mean"], "rule_f1": sc["org-free chain"]["macro_f1"]["mean"],
+                 "lookup_f1": sc["detset lookup"]["macro_f1"]["mean"], "rule_f1": sc["LR chain"]["macro_f1"]["mean"],
                  "model_f1": sc["lgbm base+memory"]["macro_f1"]["mean"],
                  "model_f1_std_over_draws": sc["lgbm base+memory"]["macro_f1"]["std"],
                  "model_minus_lookup": pr["lgbm base+memory - detset lookup"]["mean"],
                  "model_minus_lookup_ci_org_per_draw": pr["lgbm base+memory - detset lookup"]["ci_org_per_seed"],
-                 "model_minus_rule": pr["lgbm base+memory - org-free chain"]["mean"],
-                 "model_minus_rule_ci_org_per_draw": pr["lgbm base+memory - org-free chain"]["ci_org_per_seed"],
-                 "note": "lookup = detector set in other orgs; rule = org-free chain; no test column yet"})
+                 "model_minus_rule": pr["lgbm base+memory - LR chain"]["mean"],
+                 "model_minus_rule_ci_org_per_draw": pr["lgbm base+memory - LR chain"]["ci_org_per_seed"],
+                 # the counting chain was this row's rule until docs/stage4_comparator_design.md (section 8) switched
+                 "counting_chain_f1": sc["org-free chain"]["macro_f1"]["mean"],
+                 "model_minus_counting_chain": pr["lgbm base+memory - org-free chain"]["mean"],
+                 "model_minus_counting_chain_ci_org_per_draw": pr["lgbm base+memory - org-free chain"]["ci_org_per_seed"],
+                 "note": "lookup = detector set in other orgs; rule = likelihood-ratio org-free chain (headline since "
+                         "docs/stage4_comparator_design.md section 8; the counting chain in counting_chain_*); "
+                         "no test column"})
     return rows
 
 

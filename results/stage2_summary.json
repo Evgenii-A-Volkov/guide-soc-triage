@@ -365,7 +365,7 @@
    "pairing": "memory from other orgs",
    "n": null,
    "lookup_f1": 0.4877,
-   "rule_f1": 0.5224,
+   "rule_f1": 0.5408,
    "model_f1": 0.5581,
    "model_f1_std_over_draws": 0.003,
    "model_minus_lookup": 0.0704,
@@ -383,8 +383,24 @@
      0.1232
     ]
    ],
-   "model_minus_rule": 0.0357,
+   "model_minus_rule": 0.0174,
    "model_minus_rule_ci_org_per_draw": [
+    [
+     -0.0249,
+     0.0819
+    ],
+    [
+     -0.0151,
+     0.0419
+    ],
+    [
+     -0.0201,
+     0.0551
+    ]
+   ],
+   "counting_chain_f1": 0.5224,
+   "model_minus_counting_chain": 0.0357,
+   "model_minus_counting_chain_ci_org_per_draw": [
     [
      -0.0056,
      0.1128
@@ -398,7 +414,7 @@
      0.0999
     ]
    ],
-   "note": "lookup = detector set in other orgs; rule = org-free chain; no test column yet"
+   "note": "lookup = detector set in other orgs; rule = likelihood-ratio org-free chain (headline since docs/stage4_comparator_design.md section 8; the counting chain in counting_chain_*); no test column"
   }
  ],
  "disagreements_temporal": [
@@ -1260,5 +1276,5 @@
   "ceiling_macro_f1_groups_ge2": 0.9834,
   "ceiling_accuracy_all": 0.9958
  },
- "seconds": 309.8
+ "seconds": 654.2
 }

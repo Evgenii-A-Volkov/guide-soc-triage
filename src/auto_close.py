@@ -278,7 +278,9 @@ def org_infeasibility(sp, y, alphas, delta):
     f, t = fold[proper], y[proper] == TP
     z = np.load(LOOKUPS / "org_oof.npz")
     scores = {"lgbm base+memory": np.load(PROCESSED_DIR / "oof_org" / "lgbm__base+memory.npy")[:, TP],
-              "org-free chain": z["proba__org-free_chain"][:, TP].astype(float)}
+              "org-free chain": z["proba__org-free_chain"][:, TP].astype(float),
+              # the headline org-free comparator since docs/stage4_comparator_design.md (section 8), added after
+              "LR chain": z["proba__LR_chain"][:, TP].astype(float)}
     out = {"n": int(proper.sum()), "tp_share": round(float(t.mean()), 4), "scores": {}}
     for name, s in scores.items():
         r = {"pooled_most_lenient_closed_share": {str(a): round(most_lenient_closure(s, t, a, delta), 4) for a in alphas},

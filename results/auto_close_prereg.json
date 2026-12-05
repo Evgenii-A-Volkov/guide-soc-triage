@@ -956,27 +956,27 @@
     ],
     "significantly_over_alpha": false,
     "per_day": {
-     "June 13": {
+     "2024-06-13": {
       "closed": 3386,
       "tp_closed": 0,
       "realized_risk": 0.0
      },
-     "June 14": {
+     "2024-06-14": {
       "closed": 2197,
       "tp_closed": 0,
       "realized_risk": 0.0
      },
-     "June 15": {
+     "2024-06-15": {
       "closed": 809,
       "tp_closed": 0,
       "realized_risk": 0.0
      },
-     "June 16": {
+     "2024-06-16": {
       "closed": 745,
       "tp_closed": 0,
       "realized_risk": 0.0
      },
-     "June 17": {
+     "2024-06-17": {
       "closed": 194,
       "tp_closed": 0,
       "realized_risk": 0.0
@@ -1030,27 +1030,27 @@
     ],
     "significantly_over_alpha": false,
     "per_day": {
-     "June 13": {
+     "2024-06-13": {
       "closed": 45625,
       "tp_closed": 155,
       "realized_risk": 0.0034
      },
-     "June 14": {
+     "2024-06-14": {
       "closed": 27026,
       "tp_closed": 58,
       "realized_risk": 0.00215
      },
-     "June 15": {
+     "2024-06-15": {
       "closed": 11452,
       "tp_closed": 16,
       "realized_risk": 0.0014
      },
-     "June 16": {
+     "2024-06-16": {
       "closed": 10268,
       "tp_closed": 20,
       "realized_risk": 0.00195
      },
-     "June 17": {
+     "2024-06-17": {
       "closed": 3147,
       "tp_closed": 8,
       "realized_risk": 0.00254
@@ -1297,27 +1297,27 @@
     ],
     "significantly_over_alpha": false,
     "per_day": {
-     "June 13": {
+     "2024-06-13": {
       "closed": 52839,
       "tp_closed": 390,
       "realized_risk": 0.00738
      },
-     "June 14": {
+     "2024-06-14": {
       "closed": 30529,
       "tp_closed": 235,
       "realized_risk": 0.0077
      },
-     "June 15": {
+     "2024-06-15": {
       "closed": 12692,
       "tp_closed": 63,
       "realized_risk": 0.00496
      },
-     "June 16": {
+     "2024-06-16": {
       "closed": 11466,
       "tp_closed": 58,
       "realized_risk": 0.00506
      },
-     "June 17": {
+     "2024-06-17": {
       "closed": 3451,
       "tp_closed": 14,
       "realized_risk": 0.00406
@@ -2049,11 +2049,9 @@
       0.00473,
       0.00834
      ],
-     "org_ci": [
-      0.0,
-      0.00635
-     ],
-     "significantly_over_alpha": false
+     "org_ci": null,
+     "significantly_over_alpha": false,
+     "flag_rule": "exact interval only (one organization)"
     }
    },
    "3": {
@@ -2070,11 +2068,9 @@
       0.0,
       0.00092
      ],
-     "org_ci": [
-      0.0,
-      0.0
-     ],
-     "significantly_over_alpha": false
+     "org_ci": null,
+     "significantly_over_alpha": false,
+     "flag_rule": "exact interval only (one organization)"
     },
     "global_threshold": {
      "n": 3999,
@@ -2088,11 +2084,9 @@
       0.0,
       0.00092
      ],
-     "org_ci": [
-      0.0,
-      0.0
-     ],
-     "significantly_over_alpha": false
+     "org_ci": null,
+     "significantly_over_alpha": false,
+     "flag_rule": "exact interval only (one organization)"
     }
    },
    "18": {
@@ -2109,11 +2103,9 @@
       0.00121,
       0.00432
      ],
-     "org_ci": [
-      0.0,
-      0.00241
-     ],
-     "significantly_over_alpha": false
+     "org_ci": null,
+     "significantly_over_alpha": false,
+     "flag_rule": "exact interval only (one organization)"
     },
     "global_threshold": {
      "n": 4555,
@@ -2127,11 +2119,9 @@
       0.00036,
       0.00257
      ],
-     "org_ci": [
-      0.0,
-      0.0011
-     ],
-     "significantly_over_alpha": false
+     "org_ci": null,
+     "significantly_over_alpha": false,
+     "flag_rule": "exact interval only (one organization)"
     }
    },
    "16": {
@@ -2148,11 +2138,9 @@
       0.0,
       0.00104
      ],
-     "org_ci": [
-      0.0,
-      0.0
-     ],
-     "significantly_over_alpha": false
+     "org_ci": null,
+     "significantly_over_alpha": false,
+     "flag_rule": "exact interval only (one organization)"
     },
     "global_threshold": {
      "n": 3541,
@@ -2166,11 +2154,9 @@
       0.0,
       0.00104
      ],
-     "org_ci": [
-      0.0,
-      0.0
-     ],
-     "significantly_over_alpha": false
+     "org_ci": null,
+     "significantly_over_alpha": false,
+     "flag_rule": "exact interval only (one organization)"
     }
    },
    "24": {
@@ -2194,11 +2180,9 @@
       0.03114,
       0.07222
      ],
-     "org_ci": [
-      0.0,
-      0.04873
-     ],
-     "significantly_over_alpha": false
+     "org_ci": null,
+     "significantly_over_alpha": true,
+     "flag_rule": "exact interval only (one organization)"
     }
    },
    "48": {
@@ -2215,11 +2199,9 @@
       0.00035,
       0.00489
      ],
-     "org_ci": [
-      0.0,
-      0.00168
-     ],
-     "significantly_over_alpha": false
+     "org_ci": null,
+     "significantly_over_alpha": false,
+     "flag_rule": "exact interval only (one organization)"
     },
     "global_threshold": {
      "n": 1791,
@@ -2233,11 +2215,9 @@
       0.00035,
       0.00489
      ],
-     "org_ci": [
-      0.0,
-      0.00168
-     ],
-     "significantly_over_alpha": false
+     "org_ci": null,
+     "significantly_over_alpha": false,
+     "flag_rule": "exact interval only (one organization)"
     }
    },
    "34": {
@@ -2254,11 +2234,9 @@
       0.00368,
       0.01126
      ],
-     "org_ci": [
-      0.0,
-      0.00673
-     ],
-     "significantly_over_alpha": false
+     "org_ci": null,
+     "significantly_over_alpha": false,
+     "flag_rule": "exact interval only (one organization)"
     },
     "global_threshold": {
      "n": 2081,
@@ -2272,11 +2250,9 @@
       0.00334,
       0.01068
      ],
-     "org_ci": [
-      0.0,
-      0.00626
-     ],
-     "significantly_over_alpha": false
+     "org_ci": null,
+     "significantly_over_alpha": false,
+     "flag_rule": "exact interval only (one organization)"
     }
    },
    "45": {
@@ -2300,11 +2276,9 @@
       0.0,
       0.00469
      ],
-     "org_ci": [
-      0.0,
-      0.0
-     ],
-     "significantly_over_alpha": false
+     "org_ci": null,
+     "significantly_over_alpha": false,
+     "flag_rule": "exact interval only (one organization)"
     }
    },
    "62": {
@@ -2328,11 +2302,9 @@
       0.0,
       0.20591
      ],
-     "org_ci": [
-      0.0,
-      0.0
-     ],
-     "significantly_over_alpha": false
+     "org_ci": null,
+     "significantly_over_alpha": false,
+     "flag_rule": "exact interval only (one organization)"
     }
    },
    "38": {
@@ -2349,11 +2321,9 @@
       0.0,
       0.0044
      ],
-     "org_ci": [
-      0.0,
-      0.0
-     ],
-     "significantly_over_alpha": false
+     "org_ci": null,
+     "significantly_over_alpha": false,
+     "flag_rule": "exact interval only (one organization)"
     },
     "global_threshold": {
      "n": 2301,
@@ -2367,11 +2337,9 @@
       0.0,
       0.00359
      ],
-     "org_ci": [
-      0.0,
-      0.0
-     ],
-     "significantly_over_alpha": false
+     "org_ci": null,
+     "significantly_over_alpha": false,
+     "flag_rule": "exact interval only (one organization)"
     }
    }
   }
@@ -3255,8 +3223,53 @@
       "0.05": 0.0027
      }
     }
+   },
+   "LR chain": {
+    "pooled_most_lenient_closed_share": {
+     "0.001": 0.0,
+     "0.005": 0.0,
+     "0.01": 0.0009,
+     "0.05": 0.0043
+    },
+    "tp_share_lowest": {
+     "0.01": 0.0986,
+     "0.05": 0.1354,
+     "0.1": 0.1654
+    },
+    "lofo_calibration_most_lenient_closed_share": {
+     "0": {
+      "0.001": 0.0,
+      "0.005": 0.0,
+      "0.01": 0.0014,
+      "0.05": 0.0104
+     },
+     "1": {
+      "0.001": 0.0,
+      "0.005": 0.0,
+      "0.01": 0.0,
+      "0.05": 0.0013
+     },
+     "2": {
+      "0.001": 0.0,
+      "0.005": 0.0,
+      "0.01": 0.001,
+      "0.05": 0.0049
+     },
+     "3": {
+      "0.001": 0.0,
+      "0.005": 0.0,
+      "0.01": 0.001,
+      "0.05": 0.004
+     },
+     "4": {
+      "0.001": 0.0,
+      "0.005": 0.0,
+      "0.01": 0.0011,
+      "0.05": 0.0077
+     }
+    }
    }
   }
  },
- "seconds": 309.7
+ "seconds": 626.4
 }

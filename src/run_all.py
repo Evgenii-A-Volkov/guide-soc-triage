@@ -92,6 +92,8 @@ STEPS = [
     ("few_labels_org", [sys.executable, "-m", "src.few_labels", "org"]),
     ("few_labels_certify_org", [sys.executable, "-m", "src.few_labels", "certify_org"]),
     ("few_labels_test_column", [sys.executable, "-m", "src.few_labels", "test_column"]),
+    # post hoc (docs/stage4_comparator_design.md section 9.2): + LR chain + k on the same test queries
+    ("few_labels_test_column_lr", [sys.executable, "-m", "src.few_labels", "test_column_lr"]),
     ("stage4_figures", [sys.executable, "-m", "src.stage4_figures"]),
     # stage 4, LIFECYCLE: switching auto-closing on per organization (design in docs/stage4_lifecycle_design.md)
     ("lifecycle_check", [sys.executable, "-m", "src.lifecycle", "check"]),
@@ -114,6 +116,9 @@ STEPS = [
     ("lifecycle_c_devcheck", [sys.executable, "-m", "src.lifecycle", "c_devcheck"]),
     ("lifecycle_c_devcheck_thin", [sys.executable, "-m", "src.lifecycle", "c_devcheck_thin"]),
     ("lifecycle_c_smoke", [sys.executable, "-m", "src.lifecycle", "c_smoke"]),   # synthetic test labels
+    # sensitivity arm (docs/stage4_comparator_design.md section 9.3): LR chain + k as the score
+    ("lifecycle_lr", [sys.executable, "-m", "src.lifecycle", "lr"]),
+    ("lifecycle_c_devcheck_lr", [sys.executable, "-m", "src.lifecycle", "c_devcheck_lr"]),
     ("lifecycle_figures", [sys.executable, "-m", "src.stage4_figures", "lifecycle"]),   # test panel reads the committed lifecycle_test.json
     # the registered test run (once): python -m src.lifecycle test_run
     # stage 4, (g): attack-level coverage of missed TPs (design in docs/stage4_attack_coverage_design.md)

@@ -169,6 +169,33 @@ The pre-registered explanation D (conflicting conventions on shared detector set
 side. The common cause on both sides is a comparator that assigns a single-grade organization one grade, mostly the
 majority grade.
 
+Note added 2026-12-04, after `docs/stage4_comparator_design.md` (sections 8-10). The paragraphs above read the
+counting chain, which was then the organization-free comparator. The headline comparator is now the likelihood-ratio
+chain, and the same readouts were rerun against it (`R1_LR_chain`, and the R0 rows marked "(LR chain)" in
+`results/typology.json`; the counting-chain numbers are unchanged).
+
+The concentration persists:
+- 18 distinct organizations decide the gap, 14 of them single-grade (counting chain: 17 and 12).
+- The ten detector sets with the most changed incidents carry 51-63% of them (counting chain: 39-61%).
+
+The gap itself is smaller: 0.027 / 0.012 / 0.014 against 0.050 / 0.013 / 0.043 in the three draws.
+
+The losing side reads as before. The chain gives single-grade organizations their own grade, and the model, which
+spreads its predictions, loses:
+- BenignPositive organizations: OrgId 13, 16, 31, 52;
+- FalsePositive organizations: OrgId 11, 124.
+
+The gaining side changed. The counting chain's error there was almost always BenignPositive. The likelihood-ratio
+chain's errors also go to TruePositive or FalsePositive:
+- OrgId 18 (99.7% FalsePositive) is graded 78% TruePositive in draw 0;
+- OrgId 48 (99.5% BenignPositive) is graded 42-43% FalsePositive and 46-47% TruePositive in draws 1 and 2;
+- OrgId 5 is graded 35-62% FalsePositive.
+
+BenignPositive remains the error only for OrgId 79 and for OrgId 18 in draw 2. Among single-grade deciders whose
+grade is not BenignPositive, the chain gives at least 89% BenignPositive in at least one draw to 2 of 9 (OrgId 18,
+79; counting chain: 5 of 8). Over all deciders, counted as in the paragraphs above: 7 of 18 (counting chain: 11 of
+17).
+
 ### Types
 
 Clustering 1,162 organizations (at least 50 labeled training incidents) gave no partition that meets the
