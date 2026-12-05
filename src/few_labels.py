@@ -6,7 +6,7 @@ Usage (from the repository root, after python -m src.auto_close test and python 
     python -m src.few_labels certify_org       # organization-level certification re-draws (train only)
     python -m src.few_labels certify_lofo_dev  # the test column's certificate design on development queries
     python -m src.few_labels test_column       # the registered official-test column (scored once; a rerun recomputes
-                                               # it from the same code and must reproduce the committed numbers)
+                                               # it from the same code, it does not assert the committed numbers)
     python -m src.few_labels test_column_lr    # post hoc: + LR chain + k on the same test queries (cached predictions)
     (figures: python -m src.stage4_figures)
 
@@ -668,7 +668,8 @@ def test_column(seed=0, lr=False):
     few_labels_org_test_lr.json, the registered file is not rewritten).
 
     The organization-protocol TEST column (the registered run, made after docs/stage4_f3_preregistration.md was
-    committed; a rerun recomputes it and must reproduce the committed numbers, so it is not a new look at the test):
+    committed; a rerun recomputes it from the same code and inputs, so it is not a new look at the test; it does not
+    assert the committed numbers, the clean-clone reruns reproduced them):
     official-test incidents of the organizations held out in each fold_org fold, with the same support (the org's
     earliest k TRAIN incidents) and the same pool and models as the development run; query = test incidents of the
     development fixed-set organizations starting after the day of their 25th support incident. Plus the test

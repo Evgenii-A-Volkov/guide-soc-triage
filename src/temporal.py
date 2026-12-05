@@ -262,7 +262,8 @@ def fit_calibration():
     earlier, at day CUT - CAL_DAYS: training rows are train-proper incidents whose grade is known by then. The model
     scores (a) the calibration slice: train-proper incidents starting in the CAL_DAYS days before the cut, and (b)
     unchanged, the post-cut incidents of train and test - a SOC that calibrates on its last two days and then deploys.
-    Scored rows get rolling past-only memory (memory_delay<d>), as in the main protocol. Test labels are never used.
+    Scored rows get rolling past-only memory (memory_delay<d>), as in the main protocol. Test labels are never references
+    or training rows; train post and test post are scored (docs/test_set_use.md row 8b).
     Label availability: a SOC deploying on the first post day knows a calibration incident's grade only if
     last_day + d < CUT. The deployable calibration slice is filtered by that rule (cal_rows_d<d>.npy). At d = 0 it
     keeps almost all of June 11-12; at d >= 3 it is EMPTY (no June 11-12 grade is known by June 13), so for d = 7 the

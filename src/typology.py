@@ -3,7 +3,8 @@
 Usage (from the repository root, after the stage-2 steps and src.org_protocol):
     python -m src.typology          # every readout -> results/typology.json
 
-Design: docs/stage4_typology_design.md (committed before any number). Saved predictions only; no refit; no new test read.
+Design: docs/stage4_typology_design.md (committed before any number). Saved predictions only; no refit; post hoc on test
+labels already read (docs/test_set_use.md row 18).
 
 Readouts (design section 3):
     R0  net incidents corrected by the model over the smoothed content + entity chain (c+e) and changed incidents,

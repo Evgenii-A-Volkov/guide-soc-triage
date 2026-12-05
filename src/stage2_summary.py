@@ -1,4 +1,5 @@
-"""Stage-2 summary: memory vs learning by protocol, from saved predictions only (no fitting, no new test look).
+"""Stage-2 summary: memory vs learning by protocol, from saved predictions only (no fitting; post hoc
+on test labels already read, plus the new test readouts listed in docs/test_set_use.md row 8).
 
 Usage (from the repository root, after src.entity_lookup, src.org_protocol summary and src.combiner):
     python -m src.stage2_summary
