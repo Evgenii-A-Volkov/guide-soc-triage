@@ -32,7 +32,6 @@ Feature groups
 Near-duplicate columns (|corr| >= 0.999 on a train sample) and constant columns are dropped by rule; the list of
 model inputs is results/features_schema.json["model_features"].
 """
-import json
 import time
 
 import duckdb
@@ -40,7 +39,7 @@ import numpy as np
 
 from src.build_data import sql_path
 from src.clean import ENTITY_ID_COLS
-from src.config import DB_PATH, PROCESSED_DIR, RESULTS_DIR
+from src.config import DB_PATH, PROCESSED_DIR, RESULTS_DIR, to_json
 
 KEY_COLS = ["split", "OrgId", "IncidentId", "IncidentGrade", "Usage"]
 # Day identity is metadata, not a model input: some days are storms (June 13: 46.5% FP), so a model would learn
@@ -206,7 +205,7 @@ def main():
               "model_features": [c for g, v in groups.items() if g not in ("keys", "metadata", "signature") for c in v],
               "groups": groups, "dropped_near_duplicates": dropped, "dropped_constant": constant, "vocabularies": vocab}
     RESULTS_DIR.mkdir(exist_ok=True)
-    (RESULTS_DIR / "features_schema.json").write_text(json.dumps(schema, indent=1, default=str), encoding="utf-8")
+    (RESULTS_DIR / "features_schema.json").write_text(to_json(schema, indent=1, default=str), encoding="utf-8")
     print(f"features: {dict(n)}, {len(cols)} columns -> {target.name} in {time.time() - start:.0f} s")
     print({k: len(v) for k, v in groups.items()})
 

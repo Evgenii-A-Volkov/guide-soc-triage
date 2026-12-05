@@ -73,7 +73,7 @@ from scipy.stats import binom
 from src.auto_close import (ALPHAS, DELTA, PRIMARY_ALPHA, Q_MAX, Q_STEP, TP, certify, choose_k, closed_counts,
                             hard_rule_closed, orgsig_counts)
 from src.baselines import codes
-from src.config import PROCESSED_DIR, RESULTS_DIR
+from src.config import PROCESSED_DIR, RESULTS_DIR, to_json
 from src.models import load_common
 
 DEPTH_EDGES = [1, 5, 50]                  # references: 0 | 1-4 | 5-49 | 50+
@@ -358,8 +358,8 @@ def design():
                         for i in range(len(bins) - 1) if (b == i).any()}
         out["reliability"][part] = {"columns": ["n", "mean P(TP)", "TP share"], **tab}
     out["seconds"] = round(time.time() - start, 1)
-    (RESULTS_DIR / "group_close_design.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
-    print(json.dumps(out, indent=1)[:6000])
+    (RESULTS_DIR / "group_close_design.json").write_text(to_json(out, indent=1), encoding="utf-8")
+    print(to_json(out, indent=1)[:6000])
 
 
 def redraws(n_draws=None):
@@ -385,9 +385,9 @@ def redraws(n_draws=None):
                 print(kind, i + 1, round(time.time() - start), "s", flush=True)
         out[kind] = {"parts_cal_dev_eval_min_median_max": np.percentile(np.array(n_parts), [0, 50, 100], axis=0).astype(int).tolist(),
                      **{p: {str(a): summarize(per[(p, a)], a) for a in ALPHAS} for p in POLICIES}}
-        (RESULTS_DIR / "group_close_redraws.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+        (RESULTS_DIR / "group_close_redraws.json").write_text(to_json(out, indent=1), encoding="utf-8")
     out["seconds"] = round(time.time() - start, 1)
-    (RESULTS_DIR / "group_close_redraws.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+    (RESULTS_DIR / "group_close_redraws.json").write_text(to_json(out, indent=1), encoding="utf-8")
     print("done", out["seconds"], "s")
 
 
@@ -437,14 +437,14 @@ def certify_main():
     """Thresholds on the calibration slice; written once, later runs must reproduce them."""
     from src.auto_close import same_thresholds
     P = Pool()
-    th = json.loads(json.dumps(official_thresholds(P)))
+    th = json.loads(to_json(official_thresholds(P)))
     if REGISTERED.exists():
         same_thresholds(json.loads(REGISTERED.read_text(encoding="utf-8")), th)
         print("thresholds reproduce", REGISTERED.name)
     else:
-        REGISTERED.write_text(json.dumps(th, indent=1), encoding="utf-8")
+        REGISTERED.write_text(to_json(th, indent=1), encoding="utf-8")
         print("thresholds written to", REGISTERED.name)
-    print(json.dumps({a: {p: {k: v for k, v in r.items() if not k.startswith("info")} for p, r in d.items()}
+    print(to_json({a: {p: {k: v for k, v in r.items() if not k.startswith("info")} for p, r in d.items()}
                       for a, d in th.items()}, indent=1))
 
 
@@ -501,7 +501,7 @@ def posthoc():
         r["pairs"] = {f"{p} - global s3 (frozen)": paired_share_diff(pol[p], pol["global s3 (frozen)"], tp, org)
                       for p in pol if p != "global s3 (frozen)"}
         out["alphas"][str(a)] = r
-    (RESULTS_DIR / "group_close_posthoc.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+    (RESULTS_DIR / "group_close_posthoc.json").write_text(to_json(out, indent=1), encoding="utf-8")
     for a, r in out["alphas"].items():
         for name, v in r.items():
             if name == "pairs":

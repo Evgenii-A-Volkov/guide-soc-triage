@@ -25,7 +25,7 @@ Memories
     window d           rolling d = 0 but only references whose last day is >= first busy day + d: the same NUMBER of
                        history days as delay d gives, but fresh labels - separates staleness from history length
     frozen d           only labels of train-proper incidents that started AND ended before the cut (June 12),
-                       also d days old: a system frozen at the cut, the temporal protocol of PLAN.md
+                       also d days old: a system frozen at the cut, the temporal protocol of the project
 Evaluation sets
     train post         train-proper incidents that start June 13-17 (development numbers)
     train post w/o Jun 13   the same without the June 13 detector-0 storm day (sensitivity)
@@ -45,7 +45,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 from src.baselines import K, codes, evaluate, hierarchy, level_counts, majority_backoff  # noqa: E402
-from src.config import PROCESSED_DIR, RESULTS_DIR  # noqa: E402
+from src.config import PROCESSED_DIR, RESULTS_DIR, to_json  # noqa: E402
 from src.memory import build_links, incident_index, past_counts, past_prior  # noqa: E402
 from src.metrics import CLASSES, macro_f1, paired_bootstrap  # noqa: E402
 from src.splits import DAY0, TEMPORAL_CUT_DAY  # noqa: E402
@@ -198,7 +198,7 @@ def main():
                           "accuracy", "log_loss"]].round(4).to_dict(orient="records"),
            "paired_official_minus_past": pr.to_dict(orient="records"),
            "coverage": cov.to_dict(orient="records")}
-    (RESULTS_DIR / "label_delay.json").write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
+    (RESULTS_DIR / "label_delay.json").write_text(to_json(out, indent=1, default=float), encoding="utf-8")
 
     fig, ax = plt.subplots(figsize=(8, 4.2))
     colors = ["#000000", "#0072B2", "#009E73", "#E69F00", "#D55E00"]

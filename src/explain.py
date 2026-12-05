@@ -38,7 +38,6 @@ score up" means relative to the other classes' scores; a block's |sum| hides can
 credit among correlated features (memory aggregates are themselves functions of org and detector set), so a small
 content share is the model's attribution, not a measure of the information content carries.
 """
-import json
 import sys
 import time
 
@@ -50,7 +49,7 @@ import pandas as pd
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
-from src.config import MODELS_DIR, PROCESSED_DIR, RESULTS_DIR, SEED  # noqa: E402
+from src.config import MODELS_DIR, PROCESSED_DIR, RESULTS_DIR, SEED, to_json  # noqa: E402
 from src.metrics import CLASSES, SHORT, macro_f1, paired_bootstrap, per_class_cm, confusion  # noqa: E402
 from src.models import feature_columns, load_common  # noqa: E402
 
@@ -178,7 +177,7 @@ def perm():
                                                                                          "f1_TP"]].round(4).to_dict()
                          for m in MODELS},
            "block_sizes": sizes, "summary": summ, "seconds": round(time.time() - start, 1)}
-    (RESULTS_DIR / "explain_perm.json").write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
+    (RESULTS_DIR / "explain_perm.json").write_text(to_json(out, indent=1, default=float), encoding="utf-8")
     s = pd.DataFrame(summ)
     print(s.to_string())
     s = s[s["model"] == MODELS[0]]
@@ -233,8 +232,8 @@ def shap_values():
         top = np.argsort(-imp)[:20]
         out["top_features"][SHORT[c]] = [{"feature": cols[j], "block": str(blocks[j]),
                                           "mean_abs": round(float(imp[j]), 4)} for j in top]
-    (RESULTS_DIR / "explain_shap.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
-    print(json.dumps(out["blocks"], indent=1))
+    (RESULTS_DIR / "explain_shap.json").write_text(to_json(out, indent=1), encoding="utf-8")
+    print(to_json(out["blocks"], indent=1))
     # block bars per class
     fig, ax = plt.subplots(figsize=(7.5, 3.4))
     w = 0.25

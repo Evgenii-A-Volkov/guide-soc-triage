@@ -30,7 +30,7 @@ import numpy as np
 import pandas as pd
 
 from src.baselines import codes
-from src.config import PROCESSED_DIR, RESULTS_DIR, SEED
+from src.config import PROCESSED_DIR, RESULTS_DIR, SEED, to_json
 from src.final import lookups
 from src.memory_sets import load_inc
 from src.metrics import bootstrap_ci, macro_f1, paired_bootstrap
@@ -120,8 +120,8 @@ def main():
     seeds = [out["results"][k]["macro_f1"] for k in out["results"] if k.startswith("full")]
     out["full_seed_spread"] = {"values": seeds, "std": round(float(np.std(seeds, ddof=1)), 4)}
     out["seconds"] = round(time.time() - start, 1)
-    (RESULTS_DIR / "check_memorization.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
-    print(json.dumps(out, indent=1))
+    (RESULTS_DIR / "check_memorization.json").write_text(to_json(out, indent=1), encoding="utf-8")
+    print(to_json(out, indent=1))
 
 
 if __name__ == "__main__":

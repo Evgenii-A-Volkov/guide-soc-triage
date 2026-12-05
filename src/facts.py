@@ -15,7 +15,6 @@ Definitions:
 Chance levels: "habit" statistics (detector flips between orgs, within-org detector order) are compared with the
 same statistic after permuting labels, so a number is read against what sampling alone would give.
 """
-import json
 import time
 
 import duckdb
@@ -23,7 +22,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import spearmanr
 
-from src.config import DB_PATH, RESULTS_DIR, SEED
+from src.config import DB_PATH, RESULTS_DIR, SEED, to_json
 from src.metrics import CLASSES
 
 LABEL_COLS = ("IncidentGrade", "ActionGrouped", "ActionGranular", "Usage")
@@ -204,8 +203,8 @@ def main():
 
     con.close()
     RESULTS_DIR.mkdir(exist_ok=True)
-    (RESULTS_DIR / "facts.json").write_text(json.dumps(facts, indent=2, default=str), encoding="utf-8")
-    (RESULTS_DIR / "facts.txt").write_text("\n".join(f"{k}: {json.dumps(v, default=str)}" for k, v in facts.items()) + "\n",
+    (RESULTS_DIR / "facts.json").write_text(to_json(facts, indent=2, default=str), encoding="utf-8")
+    (RESULTS_DIR / "facts.txt").write_text("\n".join(f"{k}: {to_json(v, default=str)}" for k, v in facts.items()) + "\n",
                                            encoding="utf-8")
     print(f"\nwritten results/facts.json and facts.txt in {time.time() - start:.0f} s")
 

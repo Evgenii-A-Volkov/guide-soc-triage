@@ -41,7 +41,6 @@ Concentration over organizations: net error reduction per org = incidents the mo
 minus the reverse; share of the total from the top 5 orgs, the share of orgs (with any net change) that gain, and the
 margin without the top 5 orgs (selected on the outcome: a concentration measure, not an estimate).
 """
-import json
 import time
 
 import duckdb
@@ -53,7 +52,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 from src.baselines import codes  # noqa: E402
-from src.config import DB_PATH, PROCESSED_DIR, RESULTS_DIR  # noqa: E402
+from src.config import DB_PATH, PROCESSED_DIR, RESULTS_DIR, to_json  # noqa: E402
 from src.final import lookups  # noqa: E402
 from src.label_delay import CUT  # noqa: E402
 from src.memory_sets import load_inc  # noqa: E402
@@ -301,7 +300,7 @@ def main():
                               "temporal: train-proper graded by the cut at delay d); temporal d0/d7 also against "
                               "rolling-memory references and with the official slices",
            "tp_thresholds": thr_info, "n_boot": N_BOOT, "table": rows, "seconds": round(time.time() - start, 1)}
-    (RESULTS_DIR / "by_slice.json").write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
+    (RESULTS_DIR / "by_slice.json").write_text(to_json(out, indent=1, default=float), encoding="utf-8")
     plot(res[res["slicing"] == "training"])
     wide = res.assign(cellv=res.apply(lambda r: "" if r["n"] == 0 else
                                       f"{r['lookup_f1']:.3f}/{r['model_f1']:.3f} {r['margin']:+.3f}", axis=1))

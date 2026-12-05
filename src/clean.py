@@ -28,7 +28,7 @@ import time
 import duckdb
 
 from src.build_data import sql_path
-from src.config import DB_PATH, PROCESSED_DIR, RESULTS_DIR
+from src.config import DB_PATH, PROCESSED_DIR, RESULTS_DIR, to_json
 
 ENTITY_ID_COLS = (
     "DeviceId", "Sha256", "IpAddress", "Url", "AccountSid", "AccountUpn", "AccountObjectId", "AccountName",
@@ -111,8 +111,8 @@ def main():
     con.close()
 
     RESULTS_DIR.mkdir(exist_ok=True)
-    (RESULTS_DIR / "cleaning.json").write_text(json.dumps(log, indent=2, default=str), encoding="utf-8")
-    print(json.dumps(log, indent=2, default=str))
+    (RESULTS_DIR / "cleaning.json").write_text(to_json(log, indent=2, default=str), encoding="utf-8")
+    print(to_json(log, indent=2, default=str))
     print(f"done in {time.time() - start:.0f} s")
 
 

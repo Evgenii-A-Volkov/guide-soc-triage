@@ -37,13 +37,12 @@ labels of the incident's alert-component neighbours far more than the (OrgId, si
 is an upper bound for the rule. They are reported with the same-visibility pairings next to it: plain model vs plain
 rule (like-for-like on the official split), blind vs blind (a lower bound for the rule); CV OOF is the clean comparison.
 """
-import json
 import time
 
 import numpy as np
 import pandas as pd
 
-from src.config import PROCESSED_DIR, RESULTS_DIR
+from src.config import PROCESSED_DIR, RESULTS_DIR, to_json
 from src.memory import build_links, incident_index
 from src.metrics import CLASSES, bootstrap_ci, report
 
@@ -197,7 +196,7 @@ def main():
            "information_bits_train_oof": info,
            "table": res[["model", "eval", "slice", "n", "macro_f1", "macro_f1_ci_low", "macro_f1_ci_high",
                          "accuracy", "log_loss"]].round(4).to_dict(orient="records")}
-    (RESULTS_DIR / "baselines.json").write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
+    (RESULTS_DIR / "baselines.json").write_text(to_json(out, indent=1, default=float), encoding="utf-8")
     show = res[res["slice"] == "all"].pivot(index="model", columns="eval", values="macro_f1").round(4)
     print(show.to_string())
     print("information (bits, train OOF):", info)

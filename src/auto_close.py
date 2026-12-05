@@ -46,7 +46,7 @@ import pandas as pd
 from scipy.stats import beta, binom
 
 from src.baselines import codes, hierarchy, level_counts
-from src.config import PROCESSED_DIR, RESULTS_DIR
+from src.config import PROCESSED_DIR, RESULTS_DIR, to_json
 from src.label_delay import CUT, STORM_DAY, past_levels
 from src.splits import DAY0
 from src.metrics import CLASSES
@@ -762,12 +762,12 @@ def same_thresholds(a, b, path="thresholds"):
 
 def freeze(th):
     """Write the thresholds once; on any later run check that they are reproduced instead of overwriting them."""
-    th = json.loads(json.dumps(th))
+    th = json.loads(to_json(th))
     if REGISTERED.exists():
         same_thresholds(json.loads(REGISTERED.read_text(encoding="utf-8")), th)
         print("thresholds reproduce", REGISTERED.name, flush=True)
     else:
-        REGISTERED.write_text(json.dumps(th, indent=1), encoding="utf-8")
+        REGISTERED.write_text(to_json(th, indent=1), encoding="utf-8")
         print("thresholds written to", REGISTERED.name, flush=True)
 
 
@@ -824,7 +824,7 @@ def prereg():
                                          np.load(PROCESSED_DIR / "oof" / "lgbm__base.npy")[:, TP], "official_cv", {})}
     out["org_protocol"] = org_infeasibility(c.sp, c.y, ALPHAS + [0.05], DELTA)
     out["seconds"] = round(time.time() - start, 1)
-    (RESULTS_DIR / "auto_close_prereg.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+    (RESULTS_DIR / "auto_close_prereg.json").write_text(to_json(out, indent=1), encoding="utf-8")
     print("done", out["seconds"], "s")
 
 
@@ -869,7 +869,7 @@ def test():
     c = Context()
     th = thresholds(c)
     assert REGISTERED.exists(), "run prereg first: the thresholds must be frozen before the test run"
-    same_thresholds(json.loads(REGISTERED.read_text(encoding="utf-8")), json.loads(json.dumps(th)))
+    same_thresholds(json.loads(REGISTERED.read_text(encoding="utf-8")), json.loads(to_json(th)))
     out = {"design": pre["design"], "thresholds": th}
     flat = []
     # ---- official test
@@ -913,7 +913,7 @@ def test():
     # validation rows next to the test rows in the flat table
     flat += flat_rows("temporal d0", "train post (validation)", pre["temporal_train_post"])
     out["seconds"] = round(time.time() - start, 1)
-    (RESULTS_DIR / "auto_close.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+    (RESULTS_DIR / "auto_close.json").write_text(to_json(out, indent=1), encoding="utf-8")
     pd.DataFrame(flat).to_csv(RESULTS_DIR / "auto_close.csv", index=False)
     figures()
     print("done", out["seconds"], "s")
@@ -1108,8 +1108,8 @@ def posthoc():
                                    for nm, r in [("calibration", c.calib), ("official test", c.test),
                                                  ("temporal calibration", c.cal_rows[c.t_cal]),
                                                  ("temporal test post", c.post["test post"])]}
-    (RESULTS_DIR / "auto_close_posthoc.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
-    print(json.dumps(out, indent=1)[:4000])
+    (RESULTS_DIR / "auto_close_posthoc.json").write_text(to_json(out, indent=1), encoding="utf-8")
+    print(to_json(out, indent=1)[:4000])
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["prereg"]:

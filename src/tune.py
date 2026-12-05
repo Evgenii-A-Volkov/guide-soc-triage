@@ -13,7 +13,6 @@ seen by the search, so the tuned-minus-untuned difference on folds 2-4 is an hon
 then checked on the calibration slice before the official test (src.final).
 Feature set: base + all memory (the best untuned rung). Decision: argmax.
 """
-import json
 import sys
 import time
 
@@ -22,7 +21,7 @@ import numpy as np
 import optuna
 import pandas as pd
 
-from src.config import PROCESSED_DIR, RESULTS_DIR, SEED
+from src.config import PROCESSED_DIR, RESULTS_DIR, SEED, to_json
 from src.metrics import macro_f1
 from src.models import feature_columns, load_common
 
@@ -84,8 +83,8 @@ def main():
            "trials": [{"number": t.number, "value": round(t.value, 4), "params": t.params, **t.user_attrs}
                       for t in study.trials],
            "seconds": round(time.time() - start, 1)}
-    (RESULTS_DIR / "tune_lgbm.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
-    print(json.dumps({k: v for k, v in out.items() if k != "trials"}, indent=1))
+    (RESULTS_DIR / "tune_lgbm.json").write_text(to_json(out, indent=1), encoding="utf-8")
+    print(to_json({k: v for k, v in out.items() if k != "trials"}, indent=1))
 
 
 if __name__ == "__main__":

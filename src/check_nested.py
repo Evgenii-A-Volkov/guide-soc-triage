@@ -34,7 +34,7 @@ import numpy as np
 import pandas as pd
 
 from src.baselines import codes, level_counts, majority_backoff
-from src.config import PROCESSED_DIR, RESULTS_DIR, SEED
+from src.config import PROCESSED_DIR, RESULTS_DIR, SEED, to_json
 from src.memory import incident_index
 from src.memory_sets import all_links, load_inc, nested_official
 from src.metrics import CLASSES, bootstrap_ci, macro_f1, paired_bootstrap
@@ -87,8 +87,8 @@ def main():
     out["mean_m_orgsig_n_train_rows"] = {"standard": round(float(np.expm1(mem.loc[tr, "m_orgsig_n_log"]).mean()), 2),
                                          "nested": round(float(np.expm1(nested.loc[tr, "m_orgsig_n_log"]).mean()), 2)}
     out["seconds"] = round(time.time() - start, 1)
-    (RESULTS_DIR / "check_nested.json").write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
-    print(json.dumps(out, indent=1, default=float))
+    (RESULTS_DIR / "check_nested.json").write_text(to_json(out, indent=1, default=float), encoding="utf-8")
+    print(to_json(out, indent=1, default=float))
 
 
 if __name__ == "__main__":

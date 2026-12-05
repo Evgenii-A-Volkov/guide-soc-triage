@@ -115,7 +115,7 @@
      "burst": false,
      "precursor": false,
      "quiet": true,
-     "z": NaN
+     "z": null
     },
     {
      "org": 85,
@@ -145,7 +145,7 @@
      "burst": false,
      "precursor": false,
      "quiet": true,
-     "z": NaN
+     "z": null
     }
    ],
    "burst_days_by_org": {

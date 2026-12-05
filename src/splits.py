@@ -9,7 +9,7 @@ number) and results/splits.json (sizes, class shares, checks).
 Roles. train-proper = labeled train minus the calibration slice: the only rows that are fitted on and the only
 memory references. Calibration and test rows are apply-only: every fold column is -1 for them.
 
-Protocols (PLAN.md section 2: develop inside official train, score once on the matching test slice)
+Protocols (develop inside official train, score once on the matching test slice)
     official   train-proper -> test. The calibration slice (10% of labeled train incidents, stratified by
                OrgId x grade, like Microsoft's random split) is never used for fitting or selection.
                fold_official: 5 folds over ALERT COMPONENTS (incidents linked by a shared (OrgId, AlertId) end
@@ -34,7 +34,6 @@ Test slices (label-free definitions, against TRAIN-PROPER, the reference set of 
     seen_org_sig   its (OrgId, detector set) occurs in train-proper;  seen_org  its OrgId does
     memory_free    neither shares_alert nor duplicate
 """
-import json
 import time
 
 import duckdb
@@ -45,7 +44,7 @@ from scipy.sparse.csgraph import connected_components
 from sklearn.model_selection import GroupKFold, StratifiedGroupKFold, StratifiedKFold, train_test_split
 
 from src.build_data import sql_path
-from src.config import DB_PATH, PROCESSED_DIR, RESULTS_DIR, SEED
+from src.config import DB_PATH, PROCESSED_DIR, RESULTS_DIR, SEED, to_json
 
 N_FOLDS = 5
 CALIB_SHARE = 0.10
@@ -201,8 +200,8 @@ def main():
                "memory_free"]]
     out.to_parquet(PROCESSED_DIR / "splits.parquet", index=False)
     RESULTS_DIR.mkdir(exist_ok=True)
-    (RESULTS_DIR / "splits.json").write_text(json.dumps(log, indent=1, default=str), encoding="utf-8")
-    print(json.dumps(log, indent=1, default=str))
+    (RESULTS_DIR / "splits.json").write_text(to_json(log, indent=1, default=str), encoding="utf-8")
+    print(to_json(log, indent=1, default=str))
     print(f"done in {time.time() - start:.0f} s")
 
 

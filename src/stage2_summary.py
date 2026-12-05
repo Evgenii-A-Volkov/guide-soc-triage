@@ -43,7 +43,7 @@ from sklearn.metrics import average_precision_score, f1_score, roc_auc_score
 
 from src.baselines import codes
 from src.by_slice import TP, load_anchors, threshold_at_precision, tp_precision
-from src.config import PROCESSED_DIR, RESULTS_DIR
+from src.config import PROCESSED_DIR, RESULTS_DIR, to_json
 from src.label_delay import CUT
 from src.metrics import CLASSES, log_loss, macro_f1, paired_bootstrap
 from src.models import load_common
@@ -389,7 +389,7 @@ def main():
         out[name] = fn(c)
         print(f"{name} done {time.time() - start:.0f} s", flush=True)
     out["seconds"] = round(time.time() - start, 1)
-    (RESULTS_DIR / "stage2_summary.json").write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
+    (RESULTS_DIR / "stage2_summary.json").write_text(to_json(out, indent=1, default=float), encoding="utf-8")
     cols = ["protocol", "evaluation", "pairing", "n", "lookup_f1", "rule_f1", "model_f1", "model_minus_lookup",
             "model_minus_rule", "model_minus_rule_ci_org"]
     print(pd.DataFrame(out["table"])[cols].to_string())

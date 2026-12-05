@@ -25,7 +25,7 @@ import pandas as pd
 from sklearn.metrics import roc_auc_score
 
 from src.baselines import ALPHAS, K, codes, level_counts
-from src.config import PROCESSED_DIR, RESULTS_DIR
+from src.config import PROCESSED_DIR, RESULTS_DIR, to_json
 from src.entity_lookup import counted_levels
 from src.memory import FAMILIES, build_links, incident_index
 from src.memory_sets import load_inc, org_fold_column
@@ -174,8 +174,8 @@ def main():
                         "lr_higher_in_draws": int((lr > cu).sum()), "headline_switches_to_lr_chain": switch,
                         "headline_rule": "LR chain" if switch else "current chain"}
     res["seconds"] = round(time.time() - t0, 1)
-    (RESULTS_DIR / "comparator.json").write_text(json.dumps(res, indent=1, default=int), encoding="utf-8")
-    print(json.dumps(res["three_draw"], indent=1), json.dumps(res["selection"]), "done", res["seconds"], "s")
+    (RESULTS_DIR / "comparator.json").write_text(to_json(res, indent=1, default=int), encoding="utf-8")
+    print(to_json(res["three_draw"], indent=1), to_json(res["selection"]), "done", res["seconds"], "s")
 
 
 if __name__ == "__main__":

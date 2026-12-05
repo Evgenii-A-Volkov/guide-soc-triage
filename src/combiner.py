@@ -32,7 +32,6 @@ computed once over all folds and would leak fold k's labels into the training in
 Comparisons (paired, same rows): combiner vs chain, vs LightGBM memory and vs LightGBM base+memory, org-cluster CIs (official also by alert
 component); argmax, plus class weights chosen leave-one-fold-out (src.org_protocol) on the org protocol.
 """
-import json
 import sys
 import time
 
@@ -40,7 +39,7 @@ import numpy as np
 import pandas as pd
 
 from src.baselines import codes, level_counts
-from src.config import PROCESSED_DIR, RESULTS_DIR
+from src.config import PROCESSED_DIR, RESULTS_DIR, to_json
 from src.entity_lookup import counted_levels, entity_links
 from src.memory import FAMILIES, build_links, incident_index
 from src.memory_sets import load_inc
@@ -187,8 +186,8 @@ def main():
             print(res["pairs"][-1], flush=True)
         res["counts_log_loss"] = round(log_loss(yp, pc), 4)
     res["seconds"] = round(time.time() - start, 1)
-    (RESULTS_DIR / f"combiner_{tag}.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
-    print(json.dumps({k: v for k, v in res.items() if k != "folds"}, indent=1))
+    (RESULTS_DIR / f"combiner_{tag}.json").write_text(to_json(res, indent=1), encoding="utf-8")
+    print(to_json({k: v for k, v in res.items() if k != "folds"}, indent=1))
 
 
 if __name__ == "__main__":

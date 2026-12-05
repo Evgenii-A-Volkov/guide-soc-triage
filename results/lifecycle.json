@@ -819,7 +819,7 @@
     "audit_ceiling_median": 0.0,
     "audit_ceiling_share_ge1": 0.0,
     "multi_share_closed": 0.0224,
-    "pre_top_sig_share_median": NaN,
+    "pre_top_sig_share_median": null,
     "risk_closed_seen_sig": 0.0,
     "risk_closed_unseen_sig": 0.0138,
     "closed_unseen_share": 1.0
@@ -857,7 +857,7 @@
     "audit_ceiling_median": 0.0,
     "audit_ceiling_share_ge1": 0.0,
     "multi_share_closed": 0.0268,
-    "pre_top_sig_share_median": NaN,
+    "pre_top_sig_share_median": null,
     "risk_closed_seen_sig": 0.0,
     "risk_closed_unseen_sig": 0.01126,
     "closed_unseen_share": 1.0
@@ -895,7 +895,7 @@
     "audit_ceiling_median": 0.0,
     "audit_ceiling_share_ge1": 0.0,
     "multi_share_closed": 0.0229,
-    "pre_top_sig_share_median": NaN,
+    "pre_top_sig_share_median": null,
     "risk_closed_seen_sig": 0.0,
     "risk_closed_unseen_sig": 0.00686,
     "closed_unseen_share": 1.0
@@ -933,7 +933,7 @@
     "audit_ceiling_median": 0.0,
     "audit_ceiling_share_ge1": 0.0,
     "multi_share_closed": 0.0241,
-    "pre_top_sig_share_median": NaN,
+    "pre_top_sig_share_median": null,
     "risk_closed_seen_sig": 0.0,
     "risk_closed_unseen_sig": 0.00291,
     "closed_unseen_share": 1.0
@@ -971,7 +971,7 @@
     "audit_ceiling_median": 0.0,
     "audit_ceiling_share_ge1": 0.0,
     "multi_share_closed": 0.0238,
-    "pre_top_sig_share_median": NaN,
+    "pre_top_sig_share_median": null,
     "risk_closed_seen_sig": 0.0,
     "risk_closed_unseen_sig": 0.00375,
     "closed_unseen_share": 1.0
@@ -1009,7 +1009,7 @@
     "audit_ceiling_median": 0.0,
     "audit_ceiling_share_ge1": 0.0,
     "multi_share_closed": 0.024,
-    "pre_top_sig_share_median": NaN,
+    "pre_top_sig_share_median": null,
     "risk_closed_seen_sig": 0.0,
     "risk_closed_unseen_sig": 0.00499,
     "closed_unseen_share": 1.0
@@ -1739,7 +1739,7 @@
     "audit_ceiling_median": 0.0,
     "audit_ceiling_share_ge1": 0.0,
     "multi_share_closed": 0.0222,
-    "pre_top_sig_share_median": NaN,
+    "pre_top_sig_share_median": null,
     "risk_closed_seen_sig": 0.0,
     "risk_closed_unseen_sig": 0.0168,
     "closed_unseen_share": 1.0
@@ -1777,7 +1777,7 @@
     "audit_ceiling_median": 0.0,
     "audit_ceiling_share_ge1": 0.0,
     "multi_share_closed": 0.0267,
-    "pre_top_sig_share_median": NaN,
+    "pre_top_sig_share_median": null,
     "risk_closed_seen_sig": 0.0,
     "risk_closed_unseen_sig": 0.01609,
     "closed_unseen_share": 1.0
@@ -1815,7 +1815,7 @@
     "audit_ceiling_median": 0.0,
     "audit_ceiling_share_ge1": 0.0,
     "multi_share_closed": 0.0224,
-    "pre_top_sig_share_median": NaN,
+    "pre_top_sig_share_median": null,
     "risk_closed_seen_sig": 0.0,
     "risk_closed_unseen_sig": 0.00844,
     "closed_unseen_share": 1.0
@@ -1853,7 +1853,7 @@
     "audit_ceiling_median": 0.0,
     "audit_ceiling_share_ge1": 0.0,
     "multi_share_closed": 0.024,
-    "pre_top_sig_share_median": NaN,
+    "pre_top_sig_share_median": null,
     "risk_closed_seen_sig": 0.0,
     "risk_closed_unseen_sig": 0.00322,
     "closed_unseen_share": 1.0
@@ -1891,7 +1891,7 @@
     "audit_ceiling_median": 0.0,
     "audit_ceiling_share_ge1": 0.0,
     "multi_share_closed": 0.0237,
-    "pre_top_sig_share_median": NaN,
+    "pre_top_sig_share_median": null,
     "risk_closed_seen_sig": 0.0,
     "risk_closed_unseen_sig": 0.00433,
     "closed_unseen_share": 1.0
@@ -1929,7 +1929,7 @@
     "audit_ceiling_median": 0.0,
     "audit_ceiling_share_ge1": 0.0,
     "multi_share_closed": 0.0239,
-    "pre_top_sig_share_median": NaN,
+    "pre_top_sig_share_median": null,
     "risk_closed_seen_sig": 0.0,
     "risk_closed_unseen_sig": 0.00603,
     "closed_unseen_share": 1.0
@@ -4245,7 +4245,7 @@
     "audit_ceiling_median": 0.0,
     "audit_ceiling_share_ge1": 0.0,
     "multi_share_closed": 0.0299,
-    "pre_top_sig_share_median": NaN,
+    "pre_top_sig_share_median": null,
     "risk_closed_seen_sig": 0.0,
     "risk_closed_unseen_sig": 0.06317,
     "closed_unseen_share": 1.0
@@ -4283,7 +4283,7 @@
     "audit_ceiling_median": 0.0,
     "audit_ceiling_share_ge1": 0.0,
     "multi_share_closed": 0.0354,
-    "pre_top_sig_share_median": NaN,
+    "pre_top_sig_share_median": null,
     "risk_closed_seen_sig": 0.0,
     "risk_closed_unseen_sig": 0.0453,
     "closed_unseen_share": 1.0
@@ -4321,7 +4321,7 @@
     "audit_ceiling_median": 0.0,
     "audit_ceiling_share_ge1": 0.0,
     "multi_share_closed": 0.0265,
-    "pre_top_sig_share_median": NaN,
+    "pre_top_sig_share_median": null,
     "risk_closed_seen_sig": 0.0,
     "risk_closed_unseen_sig": 0.02978,
     "closed_unseen_share": 1.0
@@ -4359,7 +4359,7 @@
     "audit_ceiling_median": 0.0,
     "audit_ceiling_share_ge1": 0.0,
     "multi_share_closed": 0.0238,
-    "pre_top_sig_share_median": NaN,
+    "pre_top_sig_share_median": null,
     "risk_closed_seen_sig": 0.0,
     "risk_closed_unseen_sig": 0.01404,
     "closed_unseen_share": 1.0
@@ -4397,7 +4397,7 @@
     "audit_ceiling_median": 0.0,
     "audit_ceiling_share_ge1": 0.0,
     "multi_share_closed": 0.0244,
-    "pre_top_sig_share_median": NaN,
+    "pre_top_sig_share_median": null,
     "risk_closed_seen_sig": 0.0,
     "risk_closed_unseen_sig": 0.01769,
     "closed_unseen_share": 1.0
@@ -4435,7 +4435,7 @@
     "audit_ceiling_median": 0.0,
     "audit_ceiling_share_ge1": 0.0,
     "multi_share_closed": 0.0261,
-    "pre_top_sig_share_median": NaN,
+    "pre_top_sig_share_median": null,
     "risk_closed_seen_sig": 0.0,
     "risk_closed_unseen_sig": 0.02472,
     "closed_unseen_share": 1.0
@@ -5171,7 +5171,7 @@
     "audit_ceiling_median": 0.0,
     "audit_ceiling_share_ge1": 0.0,
     "multi_share_closed": 0.0297,
-    "pre_top_sig_share_median": NaN,
+    "pre_top_sig_share_median": null,
     "risk_closed_seen_sig": 0.0,
     "risk_closed_unseen_sig": 0.08922,
     "closed_unseen_share": 1.0
@@ -5209,7 +5209,7 @@
     "audit_ceiling_median": 0.0,
     "audit_ceiling_share_ge1": 0.0,
     "multi_share_closed": 0.0342,
-    "pre_top_sig_share_median": NaN,
+    "pre_top_sig_share_median": null,
     "risk_closed_seen_sig": 0.0,
     "risk_closed_unseen_sig": 0.07888,
     "closed_unseen_share": 1.0
@@ -5247,7 +5247,7 @@
     "audit_ceiling_median": 0.0,
     "audit_ceiling_share_ge1": 0.0,
     "multi_share_closed": 0.0263,
-    "pre_top_sig_share_median": NaN,
+    "pre_top_sig_share_median": null,
     "risk_closed_seen_sig": 0.0,
     "risk_closed_unseen_sig": 0.06472,
     "closed_unseen_share": 1.0
@@ -5285,7 +5285,7 @@
     "audit_ceiling_median": 0.0,
     "audit_ceiling_share_ge1": 0.0,
     "multi_share_closed": 0.0234,
-    "pre_top_sig_share_median": NaN,
+    "pre_top_sig_share_median": null,
     "risk_closed_seen_sig": 0.0,
     "risk_closed_unseen_sig": 0.04241,
     "closed_unseen_share": 1.0
@@ -5323,7 +5323,7 @@
     "audit_ceiling_median": 0.0,
     "audit_ceiling_share_ge1": 0.0,
     "multi_share_closed": 0.0241,
-    "pre_top_sig_share_median": NaN,
+    "pre_top_sig_share_median": null,
     "risk_closed_seen_sig": 0.0,
     "risk_closed_unseen_sig": 0.04761,
     "closed_unseen_share": 1.0
@@ -5361,7 +5361,7 @@
     "audit_ceiling_median": 0.0,
     "audit_ceiling_share_ge1": 0.0,
     "multi_share_closed": 0.0257,
-    "pre_top_sig_share_median": NaN,
+    "pre_top_sig_share_median": null,
     "risk_closed_seen_sig": 0.0,
     "risk_closed_unseen_sig": 0.05463,
     "closed_unseen_share": 1.0

@@ -45,7 +45,7 @@ from scipy.special import betainc
 from scipy.stats import binom
 
 from src.auto_close import ALPHAS, DELTA, Q_MAX, Q_STEP, TP, closed_counts
-from src.config import RESULTS_DIR
+from src.config import RESULTS_DIR, to_json
 from src import group_close as G
 
 DEFF_MIN_TP = 30
@@ -202,10 +202,10 @@ def redraws(n_draws=300):
         out[kind] = {p: {str(a): G.summarize(per[(p, a)], a) for a in ALPHAS} for p in POLICIES}
         out[kind]["deff_median_by_policy"] = {f"{p} {a}": np.median(np.array([x for d in v for x in d] or [np.nan])).round(2).item()
                                               for (p, a), v in deffs.items()}
-        (RESULTS_DIR / "cluster_close_redraws.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+        (RESULTS_DIR / "cluster_close_redraws.json").write_text(to_json(out, indent=1), encoding="utf-8")
     out["noise_floor_org_draws"] = noise_floor(P, n_draws)
     out["seconds"] = round(time.time() - start, 1)
-    (RESULTS_DIR / "cluster_close_redraws.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+    (RESULTS_DIR / "cluster_close_redraws.json").write_text(to_json(out, indent=1), encoding="utf-8")
     print("done", out["seconds"], "s")
 
 
@@ -229,14 +229,14 @@ def certify_main():
                                    DELTA / (2 * len(G.DEPTH_LABELS)), rng)
             th[str(a)]["depth groups deff"][lab] = t
             th[str(a)]["depth groups deff"][f"info {lab}"] = info
-    th = json.loads(json.dumps(th))
+    th = json.loads(to_json(th))
     if REGISTERED.exists():
         same_thresholds(json.loads(REGISTERED.read_text(encoding="utf-8")), th)
         print("thresholds reproduce", REGISTERED.name)
     else:
-        REGISTERED.write_text(json.dumps(th, indent=1), encoding="utf-8")
+        REGISTERED.write_text(to_json(th, indent=1), encoding="utf-8")
         print("thresholds written to", REGISTERED.name)
-    print(json.dumps(th, indent=1))
+    print(to_json(th, indent=1))
 
 
 if __name__ == "__main__":

@@ -30,7 +30,7 @@ from sklearn.mixture import GaussianMixture
 
 from src.auto_close import TP
 from src.baselines import codes
-from src.config import PROCESSED_DIR, RESULTS_DIR
+from src.config import PROCESSED_DIR, RESULTS_DIR, to_json
 from src.label_delay import CUT
 from src.metrics import CLASSES
 from src.models import load_common
@@ -549,7 +549,7 @@ def main():
                                                       and v["ari_kmeans_vs_gmm"] >= 0.6) for k, v in ks.items()}
     res["posthoc"] = ph
     res["seconds"] = round(time.time() - t0, 1)
-    (RESULTS_DIR / "typology.json").write_text(json.dumps(res, indent=1, default=int), encoding="utf-8")
+    (RESULTS_DIR / "typology.json").write_text(to_json(res, indent=1, default=int), encoding="utf-8")
     print("done", res["seconds"], "s")
 
 

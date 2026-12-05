@@ -16,14 +16,13 @@ The difference (matched - mismatched) on the same rows, paired bootstrap cluster
 the count shift costs or helps. It is also a test of one explanation of "learned key-only model < hard lookup"
 (open question in the model ladder). Model: LightGBM, the fixed settings of src.models.
 """
-import json
 import sys
 import time
 
 import numpy as np
 import pandas as pd
 
-from src.config import PROCESSED_DIR, RESULTS_DIR, SEED
+from src.config import PROCESSED_DIR, RESULTS_DIR, SEED, to_json
 from src.memory import incident_index
 from src.memory_sets import all_links, build, load_inc, official_folds
 from src.metrics import macro_f1, paired_bootstrap
@@ -97,8 +96,8 @@ def main():
                              "matched_minus_mismatched": round(d["estimate"], 4),
                              "ci": [round(d["ci_low"], 4), round(d["ci_high"], 4)]}
     out["seconds"] = round(time.time() - start, 1)
-    (RESULTS_DIR / "check_mismatch.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
-    print(json.dumps(out, indent=1))
+    (RESULTS_DIR / "check_mismatch.json").write_text(to_json(out, indent=1), encoding="utf-8")
+    print(to_json(out, indent=1))
 
 
 if __name__ == "__main__":

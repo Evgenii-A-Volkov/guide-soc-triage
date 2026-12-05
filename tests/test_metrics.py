@@ -57,3 +57,13 @@ def test_slice_contributions_add_up(data):
     st = slice_table(t, p, rng.integers(0, 3, N), proba=pr)
     assert np.isclose(st["acc_contribution"].sum(), accuracy(t, p))
     assert np.isclose(st["loss_contribution"].sum(), log_loss(t, pr))
+
+
+def test_to_json_writes_null_for_undefined_values():
+    import json
+    from src.config import to_json
+    obj = {"a": float("nan"), "b": [np.float32("nan"), np.float64(np.inf), -np.inf], "c": (1, 2.5, np.int64(3)),
+           "d": {"e": None, "f": "NaN", "g": True}}
+    s = to_json(obj, default=float)
+    assert "NaN" not in s.replace('"NaN"', "") and "Infinity" not in s
+    assert json.loads(s) == {"a": None, "b": [None, None, None], "c": [1, 2.5, 3.0], "d": {"e": None, "f": "NaN", "g": True}}

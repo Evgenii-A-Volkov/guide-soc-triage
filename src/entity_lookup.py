@@ -68,7 +68,7 @@ import pandas as pd
 
 from src.baselines import ALPHAS, K, codes, hierarchy, level_counts, majority_backoff, smooth
 from src.by_slice import SLICES, TP, Slicer, cell, load_anchors, threshold_at_precision, tp_precision
-from src.config import PROCESSED_DIR, RESULTS_DIR
+from src.config import PROCESSED_DIR, RESULTS_DIR, to_json
 from src.label_delay import CUT, STORM_DAY, past_levels
 from src.memory import FAMILIES, build_links, incident_index, memory_features
 from src.memory_sets import load_inc
@@ -354,7 +354,7 @@ def main():
            "rungs": {**RUNGS, "smoothed": "src.baselines", "smoothed c+e": CHAIN, "smoothed all": CHAIN_ALL},
            "n_boot": N_BOOT, "rung_table": rows, "model_vs_rung": cmp_rows, "oof_pairs": oof_pairs,
            "seconds": round(time.time() - start, 1)}
-    (RESULTS_DIR / "entity_lookup.json").write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
+    (RESULTS_DIR / "entity_lookup.json").write_text(to_json(out, indent=1, default=float), encoding="utf-8")
     wide = cmp.assign(v=cmp.apply(lambda r: f"{r['rung_f1']:.3f} {r['margin']:+.4f}", axis=1))
     print(wide.pivot_table(index=["protocol", "model", "pairing", "rung"], columns="slice", values="v", aggfunc="first",
                            sort=False).to_string())

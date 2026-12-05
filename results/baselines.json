@@ -57,7 +57,7 @@
    "macro_f1_ci_low": 0.9022,
    "macro_f1_ci_high": 0.9122,
    "accuracy": 0.918,
-   "log_loss": NaN
+   "log_loss": null
   },
   {
    "model": "smoothed",
@@ -112,7 +112,7 @@
    "macro_f1_ci_low": 0.925,
    "macro_f1_ci_high": 0.9313,
    "accuracy": 0.936,
-   "log_loss": NaN
+   "log_loss": null
   },
   {
    "model": "smoothed",
@@ -167,7 +167,7 @@
    "macro_f1_ci_low": 0.9041,
    "macro_f1_ci_high": 0.9152,
    "accuracy": 0.9205,
-   "log_loss": NaN
+   "log_loss": null
   },
   {
    "model": "smoothed",
@@ -222,7 +222,7 @@
    "macro_f1_ci_low": 0.9245,
    "macro_f1_ci_high": 0.9298,
    "accuracy": 0.9353,
-   "log_loss": NaN
+   "log_loss": null
   },
   {
    "model": "smoothed",
@@ -244,7 +244,7 @@
    "macro_f1_ci_low": 0.9506,
    "macro_f1_ci_high": 0.954,
    "accuracy": 0.9576,
-   "log_loss": NaN
+   "log_loss": null
   },
   {
    "model": "global",
@@ -288,7 +288,7 @@
    "macro_f1_ci_low": 0.8948,
    "macro_f1_ci_high": 0.9094,
    "accuracy": 0.9082,
-   "log_loss": NaN
+   "log_loss": null
   },
   {
    "model": "smoothed",
@@ -310,7 +310,7 @@
    "macro_f1_ci_low": 0.9885,
    "macro_f1_ci_high": 0.9937,
    "accuracy": 0.9924,
-   "log_loss": NaN
+   "log_loss": null
   },
   {
    "model": "global",
@@ -354,7 +354,7 @@
    "macro_f1_ci_low": 0.9091,
    "macro_f1_ci_high": 0.924,
    "accuracy": 0.9283,
-   "log_loss": NaN
+   "log_loss": null
   },
   {
    "model": "smoothed",
@@ -376,7 +376,7 @@
    "macro_f1_ci_low": 0.9598,
    "macro_f1_ci_high": 0.966,
    "accuracy": 0.9669,
-   "log_loss": NaN
+   "log_loss": null
   },
   {
    "model": "global",
@@ -420,7 +420,7 @@
    "macro_f1_ci_low": 0.9297,
    "macro_f1_ci_high": 0.9338,
    "accuracy": 0.9422,
-   "log_loss": NaN
+   "log_loss": null
   },
   {
    "model": "smoothed",
@@ -442,7 +442,7 @@
    "macro_f1_ci_low": 0.9305,
    "macro_f1_ci_high": 0.9344,
    "accuracy": 0.943,
-   "log_loss": NaN
+   "log_loss": null
   },
   {
    "model": "global",
@@ -486,7 +486,7 @@
    "macro_f1_ci_low": 0.5834,
    "macro_f1_ci_high": 0.6078,
    "accuracy": 0.6146,
-   "log_loss": NaN
+   "log_loss": null
   },
   {
    "model": "smoothed",
@@ -508,7 +508,7 @@
    "macro_f1_ci_low": 0.7487,
    "macro_f1_ci_high": 0.7694,
    "accuracy": 0.7699,
-   "log_loss": NaN
+   "log_loss": null
   },
   {
    "model": "global",
@@ -552,7 +552,7 @@
    "macro_f1_ci_low": 0.904,
    "macro_f1_ci_high": 0.9146,
    "accuracy": 0.9201,
-   "log_loss": NaN
+   "log_loss": null
   },
   {
    "model": "smoothed",
@@ -607,7 +607,7 @@
    "macro_f1_ci_low": 0.8493,
    "macro_f1_ci_high": 0.8714,
    "accuracy": 0.8707,
-   "log_loss": NaN
+   "log_loss": null
   },
   {
    "model": "smoothed",
@@ -662,7 +662,7 @@
    "macro_f1_ci_low": 0.8792,
    "macro_f1_ci_high": 0.9067,
    "accuracy": 0.9087,
-   "log_loss": NaN
+   "log_loss": null
   },
   {
    "model": "smoothed",
@@ -717,7 +717,7 @@
    "macro_f1_ci_low": 0.9223,
    "macro_f1_ci_high": 0.9282,
    "accuracy": 0.9371,
-   "log_loss": NaN
+   "log_loss": null
   },
   {
    "model": "smoothed",
@@ -772,7 +772,7 @@
    "macro_f1_ci_low": 0.5772,
    "macro_f1_ci_high": 0.6018,
    "accuracy": 0.6093,
-   "log_loss": NaN
+   "log_loss": null
   },
   {
    "model": "smoothed",

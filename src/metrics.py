@@ -15,7 +15,6 @@ cell counts of a resample are Multinomial(n, observed cell shares), which is exa
 bootstrap. With clusters, each cluster's cell counts are added with multinomial cluster weights. This is
 fast for hundreds of thousands of incidents and thousands of organizations.
 """
-import json
 import pickle
 import subprocess
 import time
@@ -24,7 +23,7 @@ from contextlib import contextmanager
 import numpy as np
 import pandas as pd
 
-from src.config import RESULTS_DIR, ROOT, SEED
+from src.config import RESULTS_DIR, ROOT, SEED, to_json
 
 CLASSES = ("BenignPositive", "FalsePositive", "TruePositive")
 SHORT = {"BenignPositive": "BP", "FalsePositive": "FP", "TruePositive": "TP"}
@@ -333,5 +332,5 @@ def log_run(record, path=RESULTS_DIR / "runs.jsonl", seed=SEED):
     record = {"logged_at": time.strftime("%Y-%m-%d %H:%M:%S"), "seed": seed, "git": git_hash(), **record}
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "a", encoding="utf-8") as f:
-        f.write(json.dumps(record, default=float) + "\n")
+        f.write(to_json(record, default=float) + "\n")
     return record

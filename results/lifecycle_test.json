@@ -246,8 +246,8 @@
       {
        "org": 11,
        "n": 12245,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -256,7 +256,7 @@
        "org": 18,
        "n": 7867,
        "on_day": 5.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 6379,
        "tpc": 8,
        "tp_hidden": 8
@@ -264,8 +264,8 @@
       {
        "org": 33,
        "n": 917,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -273,8 +273,8 @@
       {
        "org": 43,
        "n": 882,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -283,7 +283,7 @@
        "org": 85,
        "n": 786,
        "on_day": 6.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 291,
        "tpc": 43,
        "tp_hidden": 43
@@ -291,8 +291,8 @@
       {
        "org": 92,
        "n": 651,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -300,8 +300,8 @@
       {
        "org": 174,
        "n": 411,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -309,8 +309,8 @@
       {
        "org": 201,
        "n": 527,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -318,8 +318,8 @@
       {
        "org": 220,
        "n": 408,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -555,8 +555,8 @@
       {
        "org": 11,
        "n": 12245,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -565,7 +565,7 @@
        "org": 18,
        "n": 7867,
        "on_day": 5.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 6428,
        "tpc": 13,
        "tp_hidden": 13
@@ -573,8 +573,8 @@
       {
        "org": 33,
        "n": 917,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -582,8 +582,8 @@
       {
        "org": 43,
        "n": 882,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -592,7 +592,7 @@
        "org": 85,
        "n": 786,
        "on_day": 6.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 429,
        "tpc": 55,
        "tp_hidden": 55
@@ -600,8 +600,8 @@
       {
        "org": 92,
        "n": 651,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -609,8 +609,8 @@
       {
        "org": 174,
        "n": 411,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -618,8 +618,8 @@
       {
        "org": 201,
        "n": 527,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -627,8 +627,8 @@
       {
        "org": 220,
        "n": 408,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -864,8 +864,8 @@
       {
        "org": 11,
        "n": 12245,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -874,7 +874,7 @@
        "org": 18,
        "n": 7867,
        "on_day": 5.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 6221,
        "tpc": 5,
        "tp_hidden": 5
@@ -882,8 +882,8 @@
       {
        "org": 33,
        "n": 917,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -891,8 +891,8 @@
       {
        "org": 43,
        "n": 882,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -909,8 +909,8 @@
       {
        "org": 92,
        "n": 651,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -918,8 +918,8 @@
       {
        "org": 174,
        "n": 411,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -927,8 +927,8 @@
       {
        "org": 201,
        "n": 527,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -936,8 +936,8 @@
       {
        "org": 220,
        "n": 408,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -1192,7 +1192,7 @@
        "org": 11,
        "n": 12245,
        "on_day": -1.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 6476,
        "tpc": 63,
        "tp_hidden": 63
@@ -1201,7 +1201,7 @@
        "org": 18,
        "n": 7867,
        "on_day": -1.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 7457,
        "tpc": 9,
        "tp_hidden": 9
@@ -1210,7 +1210,7 @@
        "org": 33,
        "n": 917,
        "on_day": -1.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 393,
        "tpc": 1,
        "tp_hidden": 1
@@ -1219,7 +1219,7 @@
        "org": 43,
        "n": 882,
        "on_day": -1.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 415,
        "tpc": 1,
        "tp_hidden": 1
@@ -1228,7 +1228,7 @@
        "org": 85,
        "n": 786,
        "on_day": -1.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 580,
        "tpc": 43,
        "tp_hidden": 43
@@ -1237,7 +1237,7 @@
        "org": 92,
        "n": 651,
        "on_day": -1.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 528,
        "tpc": 10,
        "tp_hidden": 10
@@ -1246,7 +1246,7 @@
        "org": 174,
        "n": 411,
        "on_day": -1.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 232,
        "tpc": 3,
        "tp_hidden": 3
@@ -1255,7 +1255,7 @@
        "org": 201,
        "n": 527,
        "on_day": -1.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 513,
        "tpc": 8,
        "tp_hidden": 8
@@ -1264,7 +1264,7 @@
        "org": 220,
        "n": 408,
        "on_day": -1.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 295,
        "tpc": 1,
        "tp_hidden": 1
@@ -1519,7 +1519,7 @@
        "org": 11,
        "n": 12245,
        "on_day": -1.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 6305,
        "tpc": 81,
        "tp_hidden": 81
@@ -1528,7 +1528,7 @@
        "org": 18,
        "n": 7867,
        "on_day": -1.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 7500,
        "tpc": 14,
        "tp_hidden": 14
@@ -1537,7 +1537,7 @@
        "org": 33,
        "n": 917,
        "on_day": -1.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 320,
        "tpc": 2,
        "tp_hidden": 2
@@ -1546,7 +1546,7 @@
        "org": 43,
        "n": 882,
        "on_day": -1.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 362,
        "tpc": 1,
        "tp_hidden": 1
@@ -1555,7 +1555,7 @@
        "org": 85,
        "n": 786,
        "on_day": -1.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 718,
        "tpc": 55,
        "tp_hidden": 55
@@ -1564,7 +1564,7 @@
        "org": 92,
        "n": 651,
        "on_day": -1.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 531,
        "tpc": 11,
        "tp_hidden": 11
@@ -1573,7 +1573,7 @@
        "org": 174,
        "n": 411,
        "on_day": -1.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 276,
        "tpc": 49,
        "tp_hidden": 49
@@ -1582,7 +1582,7 @@
        "org": 201,
        "n": 527,
        "on_day": -1.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 507,
        "tpc": 8,
        "tp_hidden": 8
@@ -1591,7 +1591,7 @@
        "org": 220,
        "n": 408,
        "on_day": -1.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 291,
        "tpc": 1,
        "tp_hidden": 1
@@ -1836,8 +1836,8 @@
       {
        "org": 11,
        "n": 12245,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -1846,7 +1846,7 @@
        "org": 18,
        "n": 7867,
        "on_day": 5.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 6379,
        "tpc": 8,
        "tp_hidden": 8
@@ -1854,8 +1854,8 @@
       {
        "org": 33,
        "n": 917,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -1863,8 +1863,8 @@
       {
        "org": 43,
        "n": 882,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -1873,7 +1873,7 @@
        "org": 85,
        "n": 786,
        "on_day": 6.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 291,
        "tpc": 43,
        "tp_hidden": 43
@@ -1881,8 +1881,8 @@
       {
        "org": 92,
        "n": 651,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -1890,8 +1890,8 @@
       {
        "org": 174,
        "n": 411,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -1899,8 +1899,8 @@
       {
        "org": 201,
        "n": 527,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -1908,8 +1908,8 @@
       {
        "org": 220,
        "n": 408,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -2145,8 +2145,8 @@
       {
        "org": 11,
        "n": 12245,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -2155,7 +2155,7 @@
        "org": 18,
        "n": 7867,
        "on_day": 5.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 6379,
        "tpc": 8,
        "tp_hidden": 8
@@ -2163,8 +2163,8 @@
       {
        "org": 33,
        "n": 917,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -2172,8 +2172,8 @@
       {
        "org": 43,
        "n": 882,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -2181,8 +2181,8 @@
       {
        "org": 85,
        "n": 786,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -2190,8 +2190,8 @@
       {
        "org": 92,
        "n": 651,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -2199,8 +2199,8 @@
       {
        "org": 174,
        "n": 411,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -2208,8 +2208,8 @@
       {
        "org": 201,
        "n": 527,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -2217,8 +2217,8 @@
       {
        "org": 220,
        "n": 408,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -2454,8 +2454,8 @@
       {
        "org": 11,
        "n": 12245,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -2464,7 +2464,7 @@
        "org": 18,
        "n": 7867,
        "on_day": 5.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 6379,
        "tpc": 8,
        "tp_hidden": 8
@@ -2472,8 +2472,8 @@
       {
        "org": 33,
        "n": 917,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -2481,8 +2481,8 @@
       {
        "org": 43,
        "n": 882,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -2490,8 +2490,8 @@
       {
        "org": 85,
        "n": 786,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -2499,8 +2499,8 @@
       {
        "org": 92,
        "n": 651,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -2508,8 +2508,8 @@
       {
        "org": 174,
        "n": 411,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -2517,8 +2517,8 @@
       {
        "org": 201,
        "n": 527,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -2526,8 +2526,8 @@
       {
        "org": 220,
        "n": 408,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -2782,8 +2782,8 @@
       {
        "org": 11,
        "n": 12245,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -2792,7 +2792,7 @@
        "org": 18,
        "n": 7867,
        "on_day": 4.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 6940,
        "tpc": 9,
        "tp_hidden": 9
@@ -2800,8 +2800,8 @@
       {
        "org": 33,
        "n": 917,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -2809,8 +2809,8 @@
       {
        "org": 43,
        "n": 882,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -2819,7 +2819,7 @@
        "org": 85,
        "n": 786,
        "on_day": 7.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 205,
        "tpc": 43,
        "tp_hidden": 43
@@ -2827,8 +2827,8 @@
       {
        "org": 92,
        "n": 651,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -2836,8 +2836,8 @@
       {
        "org": 174,
        "n": 411,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -2845,8 +2845,8 @@
       {
        "org": 201,
        "n": 527,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -2854,8 +2854,8 @@
       {
        "org": 220,
        "n": 408,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -3091,8 +3091,8 @@
       {
        "org": 11,
        "n": 12245,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -3101,7 +3101,7 @@
        "org": 18,
        "n": 7867,
        "on_day": 4.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 6987,
        "tpc": 14,
        "tp_hidden": 14
@@ -3109,8 +3109,8 @@
       {
        "org": 33,
        "n": 917,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -3118,8 +3118,8 @@
       {
        "org": 43,
        "n": 882,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -3128,7 +3128,7 @@
        "org": 85,
        "n": 786,
        "on_day": 7.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 343,
        "tpc": 55,
        "tp_hidden": 55
@@ -3136,8 +3136,8 @@
       {
        "org": 92,
        "n": 651,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -3145,8 +3145,8 @@
       {
        "org": 174,
        "n": 411,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -3154,8 +3154,8 @@
       {
        "org": 201,
        "n": 527,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -3163,8 +3163,8 @@
       {
        "org": 220,
        "n": 408,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -3400,8 +3400,8 @@
       {
        "org": 11,
        "n": 12245,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -3410,7 +3410,7 @@
        "org": 18,
        "n": 7867,
        "on_day": 4.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 6706,
        "tpc": 1,
        "tp_hidden": 1
@@ -3418,8 +3418,8 @@
       {
        "org": 33,
        "n": 917,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -3427,8 +3427,8 @@
       {
        "org": 43,
        "n": 882,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -3445,8 +3445,8 @@
       {
        "org": 92,
        "n": 651,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -3454,8 +3454,8 @@
       {
        "org": 174,
        "n": 411,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -3463,8 +3463,8 @@
       {
        "org": 201,
        "n": 527,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -3472,8 +3472,8 @@
       {
        "org": 220,
        "n": 408,
-       "on_day": NaN,
-       "off_day": NaN,
+       "on_day": null,
+       "off_day": null,
        "closed": 0,
        "tpc": 0,
        "tp_hidden": 0
@@ -3740,7 +3740,7 @@
        "org": 11,
        "n": 12245,
        "on_day": 3.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 10844,
        "tpc": 154,
        "tp_hidden": 154
@@ -3749,7 +3749,7 @@
        "org": 18,
        "n": 7867,
        "on_day": 4.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 6986,
        "tpc": 14,
        "tp_hidden": 14
@@ -3758,7 +3758,7 @@
        "org": 33,
        "n": 917,
        "on_day": 0.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 416,
        "tpc": 7,
        "tp_hidden": 7
@@ -3767,7 +3767,7 @@
        "org": 43,
        "n": 882,
        "on_day": 5.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 317,
        "tpc": 1,
        "tp_hidden": 1
@@ -3776,7 +3776,7 @@
        "org": 85,
        "n": 786,
        "on_day": 4.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 602,
        "tpc": 55,
        "tp_hidden": 55
@@ -3785,7 +3785,7 @@
        "org": 92,
        "n": 651,
        "on_day": 5.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 464,
        "tpc": 12,
        "tp_hidden": 12
@@ -3794,7 +3794,7 @@
        "org": 174,
        "n": 411,
        "on_day": 6.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 185,
        "tpc": 4,
        "tp_hidden": 4
@@ -3803,7 +3803,7 @@
        "org": 201,
        "n": 527,
        "on_day": 8.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 325,
        "tpc": 7,
        "tp_hidden": 7
@@ -3812,7 +3812,7 @@
        "org": 220,
        "n": 408,
        "on_day": 6.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 190,
        "tpc": 1,
        "tp_hidden": 1
@@ -4058,7 +4058,7 @@
        "org": 11,
        "n": 12245,
        "on_day": 3.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 10878,
        "tpc": 167,
        "tp_hidden": 167
@@ -4067,7 +4067,7 @@
        "org": 18,
        "n": 7867,
        "on_day": 4.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 6991,
        "tpc": 14,
        "tp_hidden": 14
@@ -4076,7 +4076,7 @@
        "org": 33,
        "n": 917,
        "on_day": 0.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 382,
        "tpc": 5,
        "tp_hidden": 5
@@ -4085,7 +4085,7 @@
        "org": 43,
        "n": 882,
        "on_day": 5.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 296,
        "tpc": 1,
        "tp_hidden": 1
@@ -4094,7 +4094,7 @@
        "org": 85,
        "n": 786,
        "on_day": 4.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 617,
        "tpc": 55,
        "tp_hidden": 55
@@ -4103,7 +4103,7 @@
        "org": 92,
        "n": 651,
        "on_day": 5.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 462,
        "tpc": 11,
        "tp_hidden": 11
@@ -4112,7 +4112,7 @@
        "org": 174,
        "n": 411,
        "on_day": 6.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 184,
        "tpc": 4,
        "tp_hidden": 4
@@ -4121,7 +4121,7 @@
        "org": 201,
        "n": 527,
        "on_day": 8.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 325,
        "tpc": 7,
        "tp_hidden": 7
@@ -4130,7 +4130,7 @@
        "org": 220,
        "n": 408,
        "on_day": 6.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 193,
        "tpc": 1,
        "tp_hidden": 1
@@ -4376,7 +4376,7 @@
        "org": 11,
        "n": 12245,
        "on_day": 3.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 10869,
        "tpc": 164,
        "tp_hidden": 158
@@ -4385,7 +4385,7 @@
        "org": 18,
        "n": 7867,
        "on_day": 4.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 6707,
        "tpc": 1,
        "tp_hidden": 1
@@ -4394,7 +4394,7 @@
        "org": 33,
        "n": 917,
        "on_day": 0.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 29,
        "tpc": 0,
        "tp_hidden": 0
@@ -4403,7 +4403,7 @@
        "org": 43,
        "n": 882,
        "on_day": 5.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 296,
        "tpc": 1,
        "tp_hidden": 1
@@ -4412,7 +4412,7 @@
        "org": 85,
        "n": 786,
        "on_day": 4.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 589,
        "tpc": 53,
        "tp_hidden": 49
@@ -4421,7 +4421,7 @@
        "org": 92,
        "n": 651,
        "on_day": 5.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 448,
        "tpc": 11,
        "tp_hidden": 10
@@ -4430,7 +4430,7 @@
        "org": 174,
        "n": 411,
        "on_day": 6.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 139,
        "tpc": 2,
        "tp_hidden": 2
@@ -4439,7 +4439,7 @@
        "org": 201,
        "n": 527,
        "on_day": 8.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 316,
        "tpc": 7,
        "tp_hidden": 7
@@ -4448,7 +4448,7 @@
        "org": 220,
        "n": 408,
        "on_day": 6.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 193,
        "tpc": 1,
        "tp_hidden": 1
@@ -4703,7 +4703,7 @@
        "org": 11,
        "n": 12245,
        "on_day": -1.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 12081,
        "tpc": 190,
        "tp_hidden": 190
@@ -4712,7 +4712,7 @@
        "org": 18,
        "n": 7867,
        "on_day": -1.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 7578,
        "tpc": 15,
        "tp_hidden": 15
@@ -4721,7 +4721,7 @@
        "org": 33,
        "n": 917,
        "on_day": -1.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 647,
        "tpc": 27,
        "tp_hidden": 27
@@ -4730,7 +4730,7 @@
        "org": 43,
        "n": 882,
        "on_day": -1.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 605,
        "tpc": 26,
        "tp_hidden": 26
@@ -4739,7 +4739,7 @@
        "org": 85,
        "n": 786,
        "on_day": -1.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 771,
        "tpc": 55,
        "tp_hidden": 55
@@ -4748,7 +4748,7 @@
        "org": 92,
        "n": 651,
        "on_day": -1.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 627,
        "tpc": 18,
        "tp_hidden": 18
@@ -4757,7 +4757,7 @@
        "org": 174,
        "n": 411,
        "on_day": -1.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 296,
        "tpc": 5,
        "tp_hidden": 5
@@ -4766,7 +4766,7 @@
        "org": 201,
        "n": 527,
        "on_day": -1.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 522,
        "tpc": 8,
        "tp_hidden": 8
@@ -4775,7 +4775,7 @@
        "org": 220,
        "n": 408,
        "on_day": -1.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 369,
        "tpc": 6,
        "tp_hidden": 6
@@ -5030,7 +5030,7 @@
        "org": 11,
        "n": 12245,
        "on_day": -1.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 11551,
        "tpc": 203,
        "tp_hidden": 203
@@ -5039,7 +5039,7 @@
        "org": 18,
        "n": 7867,
        "on_day": -1.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 7587,
        "tpc": 16,
        "tp_hidden": 16
@@ -5048,7 +5048,7 @@
        "org": 33,
        "n": 917,
        "on_day": -1.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 556,
        "tpc": 11,
        "tp_hidden": 11
@@ -5057,7 +5057,7 @@
        "org": 43,
        "n": 882,
        "on_day": -1.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 567,
        "tpc": 30,
        "tp_hidden": 30
@@ -5066,7 +5066,7 @@
        "org": 85,
        "n": 786,
        "on_day": -1.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 783,
        "tpc": 55,
        "tp_hidden": 55
@@ -5075,7 +5075,7 @@
        "org": 92,
        "n": 651,
        "on_day": -1.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 599,
        "tpc": 11,
        "tp_hidden": 11
@@ -5084,7 +5084,7 @@
        "org": 174,
        "n": 411,
        "on_day": -1.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 409,
        "tpc": 118,
        "tp_hidden": 118
@@ -5093,7 +5093,7 @@
        "org": 201,
        "n": 527,
        "on_day": -1.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 522,
        "tpc": 8,
        "tp_hidden": 8
@@ -5102,7 +5102,7 @@
        "org": 220,
        "n": 408,
        "on_day": -1.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 377,
        "tpc": 8,
        "tp_hidden": 8
@@ -5357,7 +5357,7 @@
        "org": 11,
        "n": 12245,
        "on_day": 3.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 10844,
        "tpc": 154,
        "tp_hidden": 154
@@ -5366,7 +5366,7 @@
        "org": 18,
        "n": 7867,
        "on_day": 4.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 6986,
        "tpc": 14,
        "tp_hidden": 14
@@ -5375,7 +5375,7 @@
        "org": 33,
        "n": 917,
        "on_day": 0.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 416,
        "tpc": 7,
        "tp_hidden": 7
@@ -5384,7 +5384,7 @@
        "org": 43,
        "n": 882,
        "on_day": 0.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 356,
        "tpc": 1,
        "tp_hidden": 1
@@ -5393,7 +5393,7 @@
        "org": 85,
        "n": 786,
        "on_day": 4.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 602,
        "tpc": 55,
        "tp_hidden": 55
@@ -5402,7 +5402,7 @@
        "org": 92,
        "n": 651,
        "on_day": 4.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 513,
        "tpc": 12,
        "tp_hidden": 12
@@ -5411,7 +5411,7 @@
        "org": 174,
        "n": 411,
        "on_day": 5.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 218,
        "tpc": 5,
        "tp_hidden": 5
@@ -5420,7 +5420,7 @@
        "org": 201,
        "n": 527,
        "on_day": 8.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 325,
        "tpc": 7,
        "tp_hidden": 7
@@ -5429,7 +5429,7 @@
        "org": 220,
        "n": 408,
        "on_day": 5.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 283,
        "tpc": 6,
        "tp_hidden": 6
@@ -5675,7 +5675,7 @@
        "org": 11,
        "n": 12245,
        "on_day": 3.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 10844,
        "tpc": 154,
        "tp_hidden": 154
@@ -5684,7 +5684,7 @@
        "org": 18,
        "n": 7867,
        "on_day": 4.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 6986,
        "tpc": 14,
        "tp_hidden": 14
@@ -5693,7 +5693,7 @@
        "org": 33,
        "n": 917,
        "on_day": 1.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 401,
        "tpc": 7,
        "tp_hidden": 7
@@ -5702,7 +5702,7 @@
        "org": 43,
        "n": 882,
        "on_day": 7.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 257,
        "tpc": 0,
        "tp_hidden": 0
@@ -5711,7 +5711,7 @@
        "org": 85,
        "n": 786,
        "on_day": 5.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 508,
        "tpc": 55,
        "tp_hidden": 55
@@ -5720,7 +5720,7 @@
        "org": 92,
        "n": 651,
        "on_day": 5.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 464,
        "tpc": 12,
        "tp_hidden": 12
@@ -5729,7 +5729,7 @@
        "org": 174,
        "n": 411,
        "on_day": 10.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 46,
        "tpc": 1,
        "tp_hidden": 1
@@ -5738,7 +5738,7 @@
        "org": 201,
        "n": 527,
        "on_day": 8.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 325,
        "tpc": 7,
        "tp_hidden": 7
@@ -5747,7 +5747,7 @@
        "org": 220,
        "n": 408,
        "on_day": 6.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 190,
        "tpc": 1,
        "tp_hidden": 1
@@ -5993,7 +5993,7 @@
        "org": 11,
        "n": 12245,
        "on_day": 3.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 10844,
        "tpc": 154,
        "tp_hidden": 154
@@ -6002,7 +6002,7 @@
        "org": 18,
        "n": 7867,
        "on_day": 4.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 6986,
        "tpc": 14,
        "tp_hidden": 14
@@ -6011,7 +6011,7 @@
        "org": 33,
        "n": 917,
        "on_day": 0.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 416,
        "tpc": 7,
        "tp_hidden": 7
@@ -6020,7 +6020,7 @@
        "org": 43,
        "n": 882,
        "on_day": 5.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 317,
        "tpc": 1,
        "tp_hidden": 1
@@ -6029,7 +6029,7 @@
        "org": 85,
        "n": 786,
        "on_day": 4.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 602,
        "tpc": 55,
        "tp_hidden": 55
@@ -6038,7 +6038,7 @@
        "org": 92,
        "n": 651,
        "on_day": 5.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 464,
        "tpc": 12,
        "tp_hidden": 12
@@ -6047,7 +6047,7 @@
        "org": 174,
        "n": 411,
        "on_day": 6.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 185,
        "tpc": 4,
        "tp_hidden": 4
@@ -6056,7 +6056,7 @@
        "org": 201,
        "n": 527,
        "on_day": 8.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 325,
        "tpc": 7,
        "tp_hidden": 7
@@ -6065,7 +6065,7 @@
        "org": 220,
        "n": 408,
        "on_day": 6.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 190,
        "tpc": 1,
        "tp_hidden": 1
@@ -6330,7 +6330,7 @@
        "org": 11,
        "n": 12245,
        "on_day": 3.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 10844,
        "tpc": 154,
        "tp_hidden": 154
@@ -6339,7 +6339,7 @@
        "org": 18,
        "n": 7867,
        "on_day": 4.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 6986,
        "tpc": 14,
        "tp_hidden": 14
@@ -6348,7 +6348,7 @@
        "org": 33,
        "n": 917,
        "on_day": 1.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 396,
        "tpc": 6,
        "tp_hidden": 6
@@ -6357,7 +6357,7 @@
        "org": 43,
        "n": 882,
        "on_day": 5.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 316,
        "tpc": 0,
        "tp_hidden": 0
@@ -6366,7 +6366,7 @@
        "org": 85,
        "n": 786,
        "on_day": 4.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 602,
        "tpc": 55,
        "tp_hidden": 55
@@ -6375,7 +6375,7 @@
        "org": 92,
        "n": 651,
        "on_day": 5.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 464,
        "tpc": 12,
        "tp_hidden": 12
@@ -6384,7 +6384,7 @@
        "org": 174,
        "n": 411,
        "on_day": 6.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 185,
        "tpc": 4,
        "tp_hidden": 4
@@ -6393,7 +6393,7 @@
        "org": 201,
        "n": 527,
        "on_day": 8.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 325,
        "tpc": 7,
        "tp_hidden": 7
@@ -6402,7 +6402,7 @@
        "org": 220,
        "n": 408,
        "on_day": 6.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 190,
        "tpc": 1,
        "tp_hidden": 1
@@ -6648,7 +6648,7 @@
        "org": 11,
        "n": 12245,
        "on_day": 3.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 10878,
        "tpc": 167,
        "tp_hidden": 167
@@ -6657,7 +6657,7 @@
        "org": 18,
        "n": 7867,
        "on_day": 4.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 6991,
        "tpc": 14,
        "tp_hidden": 14
@@ -6666,7 +6666,7 @@
        "org": 33,
        "n": 917,
        "on_day": 1.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 368,
        "tpc": 4,
        "tp_hidden": 4
@@ -6675,7 +6675,7 @@
        "org": 43,
        "n": 882,
        "on_day": 5.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 296,
        "tpc": 0,
        "tp_hidden": 0
@@ -6684,7 +6684,7 @@
        "org": 85,
        "n": 786,
        "on_day": 4.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 617,
        "tpc": 55,
        "tp_hidden": 55
@@ -6693,7 +6693,7 @@
        "org": 92,
        "n": 651,
        "on_day": 5.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 463,
        "tpc": 12,
        "tp_hidden": 12
@@ -6702,7 +6702,7 @@
        "org": 174,
        "n": 411,
        "on_day": 6.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 184,
        "tpc": 4,
        "tp_hidden": 4
@@ -6711,7 +6711,7 @@
        "org": 201,
        "n": 527,
        "on_day": 8.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 325,
        "tpc": 7,
        "tp_hidden": 7
@@ -6720,7 +6720,7 @@
        "org": 220,
        "n": 408,
        "on_day": 6.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 195,
        "tpc": 1,
        "tp_hidden": 1
@@ -6966,7 +6966,7 @@
        "org": 11,
        "n": 12245,
        "on_day": 3.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 10869,
        "tpc": 164,
        "tp_hidden": 158
@@ -6975,7 +6975,7 @@
        "org": 18,
        "n": 7867,
        "on_day": 4.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 6707,
        "tpc": 1,
        "tp_hidden": 1
@@ -6984,7 +6984,7 @@
        "org": 33,
        "n": 917,
        "on_day": 1.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 14,
        "tpc": 0,
        "tp_hidden": 0
@@ -6993,7 +6993,7 @@
        "org": 43,
        "n": 882,
        "on_day": 5.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 295,
        "tpc": 0,
        "tp_hidden": 0
@@ -7002,7 +7002,7 @@
        "org": 85,
        "n": 786,
        "on_day": 4.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 589,
        "tpc": 53,
        "tp_hidden": 49
@@ -7011,7 +7011,7 @@
        "org": 92,
        "n": 651,
        "on_day": 5.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 448,
        "tpc": 11,
        "tp_hidden": 10
@@ -7020,7 +7020,7 @@
        "org": 174,
        "n": 411,
        "on_day": 6.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 139,
        "tpc": 2,
        "tp_hidden": 2
@@ -7029,7 +7029,7 @@
        "org": 201,
        "n": 527,
        "on_day": 8.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 316,
        "tpc": 7,
        "tp_hidden": 7
@@ -7038,7 +7038,7 @@
        "org": 220,
        "n": 408,
        "on_day": 6.0,
-       "off_day": NaN,
+       "off_day": null,
        "closed": 196,
        "tpc": 1,
        "tp_hidden": 1

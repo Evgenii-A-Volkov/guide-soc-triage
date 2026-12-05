@@ -61,7 +61,7 @@ from scipy.stats import binom
 
 from src.auto_close import n_min
 from src.baselines import codes, smooth
-from src.config import PROCESSED_DIR, RESULTS_DIR
+from src.config import PROCESSED_DIR, RESULTS_DIR, to_json
 from src.config import ROOT as ROOT_DIR
 from src.metrics import CLASSES
 
@@ -524,7 +524,7 @@ def simulate_main(only=None):
         pd.concat([x["orgs"].assign(fold=F.f) for F, x in zip(folds, res)]).to_parquet(RUN_DIR / f"{key}.parquet")
         on = sum(x["orgs"]["on_day"].notna().sum() for x in res)
         print(key, f"{time.time() - t:.0f} s, switched on {on}", flush=True)
-    (OUT_DIR / "grids.json").write_text(json.dumps({str(a): {"grids": {str(k): v for k, v in g.items()},
+    (OUT_DIR / "grids.json").write_text(to_json({str(a): {"grids": {str(k): v for k, v in g.items()},
                                                              "global": {str(k): v for k, v in gl.items()}}
                                                     for a, (g, gl) in grids.items()}, indent=1), encoding="utf-8")
     print("done", round(time.time() - t0), "s")
@@ -762,7 +762,7 @@ def readout_main():
     if semi.exists():
         out["semisynthetic"] = json.loads(semi.read_text(encoding="utf-8"))
     out["seconds"] = round(time.time() - t0, 1)
-    (RESULTS_DIR / "lifecycle.json").write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
+    (RESULTS_DIR / "lifecycle.json").write_text(to_json(out, indent=1, default=float), encoding="utf-8")
     pd.concat([t.assign(run=k) for k, (_, _, _, t) in tables.items()]).to_parquet(OUT_DIR / "org_tables.parquet")
     for k, v in out["runs"].items():
         b = v[f"n {BIG}+"]
@@ -801,7 +801,7 @@ def synthetic_main(n_streams=10000, looks=20, seed=0):
                                             "betting_median_n": float(np.nanmedian(first_b)) if (~np.isnan(first_b)).any() else None,
                                             "T": T}
             print(a, f, out["alpha"][str(a)][str(f)], flush=True)
-    (RESULTS_DIR / "lifecycle_synthetic.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+    (RESULTS_DIR / "lifecycle_synthetic.json").write_text(to_json(out, indent=1), encoding="utf-8")
 
 
 def semisynthetic_main(seed=0):
@@ -854,7 +854,7 @@ def semisynthetic_main(seed=0):
             out["alpha"][str(a)][str(f)] = {m: round(h / tot, 4) for m, h in hits.items()}
             out["alpha"][str(a)][str(f)]["mc_se_at_0.1"] = round(float(np.sqrt(0.09 / tot)), 4)
             print(a, f, out["alpha"][str(a)][str(f)], flush=True)
-    (RESULTS_DIR / "lifecycle_semisynthetic.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+    (RESULTS_DIR / "lifecycle_semisynthetic.json").write_text(to_json(out, indent=1), encoding="utf-8")
 
 
 # ---------------------------------------------------------------- post hoc (after the claim check; not in the design)
@@ -869,7 +869,7 @@ def posthoc_main():
     R = Rows(folds)
     df = R.df
     opn = {F.f: np.load(OUT_DIR / f"open_fold{F.f}.npz") for F in folds}
-    out = {"note": "post hoc, after the observer claim check of the lifecycle results; not part of the design note"}
+    out = {"note": "post hoc, after an independent claim check of the lifecycle results; not part of the design note"}
     tp_org = df.groupby("org")["tp"].mean()
     for a in ALPHAS:
         c = C_BET[a]
@@ -951,8 +951,8 @@ def posthoc_main():
                 "closed_designed": int(tab_d["closed"].sum()), "closed_small": int(tab["closed"].sum())}
             print(a, e, "small bets: switched off", len(offs), f"{time.time() - t:.0f} s", flush=True)
     out["seconds"] = round(time.time() - t0, 1)
-    (RESULTS_DIR / "lifecycle_posthoc.json").write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
-    print(json.dumps(out, indent=1, default=float))
+    (RESULTS_DIR / "lifecycle_posthoc.json").write_text(to_json(out, indent=1, default=float), encoding="utf-8")
+    print(to_json(out, indent=1, default=float))
 
 
 # ---------------------------------------------------------------- iteration 2: laws (data-free)
@@ -1032,12 +1032,12 @@ def law_main():
     for a in ALPHAS:
         out["switch_on"][str(a)] = switch_on_law(a, C_BET[a])
         out["monitoring"][str(a)] = monitoring_law(a)
-        print(a, json.dumps(out["switch_on"][str(a)]), flush=True)
+        print(a, to_json(out["switch_on"][str(a)]), flush=True)
         print(a, "grid", [round(g, 4) for g in out["monitoring"][str(a)]["grid"]], flush=True)
         for k, v in out["monitoring"][str(a)]["cells"].items():
             print("  ", k, {x: (round(y, 4) if isinstance(y, float) else y) for x, y in v.items()}, flush=True)
     out["seconds"] = round(time.time() - t0, 1)
-    (RESULTS_DIR / "lifecycle_law.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+    (RESULTS_DIR / "lifecycle_law.json").write_text(to_json(out, indent=1), encoding="utf-8")
 
 
 # ---------------------------------------------------------------- iteration 2: switch-on forecast and projection
@@ -1196,8 +1196,8 @@ def forecast_main(seed=0):
                              "share_r_differs_p05": round(float((t["p_r"] < 0.05).mean()), 4),
                              "share_rate_differs_p05": round(float((t["p_rate"] < 0.05).mean()), 4)}}
         t.to_parquet(OUT_DIR / f"forecast_a{a}.parquet")
-        print(a, json.dumps(out["alpha"][str(a)]), f"{time.time() - t0:.0f} s", flush=True)
-    (RESULTS_DIR / "lifecycle_forecast.json").write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
+        print(a, to_json(out["alpha"][str(a)]), f"{time.time() - t0:.0f} s", flush=True)
+    (RESULTS_DIR / "lifecycle_forecast.json").write_text(to_json(out, indent=1, default=float), encoding="utf-8")
 
 
 def forecast_split_main(seed=1):
@@ -1233,8 +1233,8 @@ def forecast_split_main(seed=1):
                                                       "within_30_90_365_days": [int((days <= h).sum()) for h in (30, 90, 365)],
                                                       "note": "projection under a stationary rate, r = 0"}
         out["alpha"][str(a)] = res
-        print(a, json.dumps(res), flush=True)
-    (RESULTS_DIR / "lifecycle_forecast_split.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+        print(a, to_json(res), flush=True)
+    (RESULTS_DIR / "lifecycle_forecast_split.json").write_text(to_json(out, indent=1), encoding="utf-8")
 
 
 # ---------------------------------------------------------------- iteration 2: switch-on variants (A2)
@@ -1282,7 +1282,7 @@ def a2_main():
             b = out["alpha"][str(a)][name]
             print(a, name, b["n 300+"]["switched_on"], b["n 300+"]["risk_pooled"], b["n 300+"]["risk_org_ci"],
                   b["n 0+"]["switched_on"], b["missed"], f"{time.time() - t0:.0f} s", flush=True)
-    (RESULTS_DIR / "lifecycle_a2.json").write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
+    (RESULTS_DIR / "lifecycle_a2.json").write_text(to_json(out, indent=1, default=float), encoding="utf-8")
 
 
 # ---------------------------------------------------------------- iteration 2: monitoring after switch-on (B)
@@ -1485,7 +1485,7 @@ def b_readout():
             rot.append({"held_out_fold": int(f), "picked": pick, "picked_score_held_out": round(score(pick, [f]), 3),
                         "best_on_held_out": oracle, "best_score_held_out": round(score(oracle, [f]), 3)})
         A["fold_rotation"] = rot
-    (RESULTS_DIR / "lifecycle_b.json").write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
+    (RESULTS_DIR / "lifecycle_b.json").write_text(to_json(out, indent=1, default=float), encoding="utf-8")
     for a, A in out["alpha"].items():
         print("alpha", a, "selected", A["selected"])
         for k, v in A["configs"].items():
@@ -1540,9 +1540,9 @@ def detector_main():
                                 "alarm_rate_quiet_z3": round(float((t.loc[quiet, "z"] > 3).mean()), 4),
                                 "alarm_rate_burst_z3": round(float((t.loc[burst, "z"] > 3).mean()), 4) if burst.any() else None,
                                 "burst_days_list": t[burst].sort_values("tps", ascending=False).head(10).round(3).to_dict("records")}
-        print(a, json.dumps({k: v for k, v in out["alpha"][str(a)].items() if k != "burst_days_list"}), flush=True)
+        print(a, to_json({k: v for k, v in out["alpha"][str(a)].items() if k != "burst_days_list"}), flush=True)
         print("  ", out["alpha"][str(a)]["burst_days_list"], flush=True)
-    (RESULTS_DIR / "lifecycle_detector.json").write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
+    (RESULTS_DIR / "lifecycle_detector.json").write_text(to_json(out, indent=1, default=float), encoding="utf-8")
 
 
 DET_MIN_DAY = 20            # a day enters the baseline or is scored only with >= this many incidents
@@ -1605,9 +1605,9 @@ def detector2_main():
         res["org85"] = t[t["org"] == 85].round(3).to_dict("records")
         res["burst_days_by_org"] = s[s["burst"]].groupby("org").size().to_dict()
         out["alpha"][str(a)] = res
-        print(a, json.dumps({k: v for k, v in res.items() if k not in ("org85",)}, default=float), flush=True)
+        print(a, to_json({k: v for k, v in res.items() if k not in ("org85",)}, default=float), flush=True)
         print("  org 85:", [(r["day"], r["n"], r["tps"], r["z"]) for r in res["org85"]], flush=True)
-    (RESULTS_DIR / "lifecycle_detector.json").write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
+    (RESULTS_DIR / "lifecycle_detector.json").write_text(to_json(out, indent=1, default=float), encoding="utf-8")
 
 
 TRIGGER_Z = 5.0
@@ -1659,7 +1659,7 @@ def trigger_main():
                                                    "missed_org85": int(missed[o85].sum()),
                                                    "missed_without_org85": int(missed[~o85].sum())}
             print(a, L, A["none" if L is None else f"L{L}"], flush=True)
-    (RESULTS_DIR / "lifecycle_trigger_posthoc.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+    (RESULTS_DIR / "lifecycle_trigger_posthoc.json").write_text(to_json(out, indent=1), encoding="utf-8")
 
 
 # ---------------------------------------------------------------- registered run on the official TEST streams (C)
@@ -1824,7 +1824,7 @@ def c_main(mode="test", lr=False):
                 A[name] = {"bands": bands, "known_dev_events": t[t["org"].isin(KNOWN_DEV_EVENTS)][
                     ["org", "n", "on_day", "off_day", "closed", "tpc", "tp_hidden"]].to_dict("records")}
                 if loud:
-                    print(mode, arm, a, name, json.dumps(bands["n 300+"]), f"{time.time() - t0:.0f} s", flush=True)
+                    print(mode, arm, a, name, to_json(bands["n 300+"]), f"{time.time() - t0:.0f} s", flush=True)
             # PRIMARY: selected monitor minus iteration-1 closed loop, missed TPs per 1,000 incidents (org-cluster)
             t1, t2 = store["betting closed eps0 m0 (iteration 1)"], store["betting closed eps5 m1 law (selected)"]
             A["PRIMARY paired selected minus iteration-1 missed per 1000"] = {
@@ -1834,7 +1834,7 @@ def c_main(mode="test", lr=False):
     name = C_MODES[mode].replace(".json", "_lr.json") if lr else C_MODES[mode]
     if lr:
         out["note"] = "sensitivity arm, docs/stage4_comparator_design.md section 9.3: LR chain + k score"
-    (RESULTS_DIR / name).write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
+    (RESULTS_DIR / name).write_text(to_json(out, indent=1, default=float), encoding="utf-8")
     pd.concat(org_tabs).to_csv(RESULTS_DIR / name.replace(".json", "_orgs.csv.gz"), index=False)
     print("done", mode, out["seconds"], "s, written", name)
 
@@ -1928,10 +1928,10 @@ def lr_main():
                               "worst_org_40_60pct": lr_["worst_org_share_of_closed_tps"] is not None
                               and 0.4 <= lr_["worst_org_share_of_closed_tps"] <= 0.6}
             A["text_rule"]["C1_holds_with_lr"] = all(A["text_rule"].values())
-        print(a, json.dumps(A), f"{time.time() - t0:.0f} s", flush=True)
+        print(a, to_json(A), f"{time.time() - t0:.0f} s", flush=True)
     assert digest() == before, "frozen open-loop scores changed"
     out["seconds"] = round(time.time() - t0, 1)
-    (RESULTS_DIR / "lifecycle_lr.json").write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
+    (RESULTS_DIR / "lifecycle_lr.json").write_text(to_json(out, indent=1, default=float), encoding="utf-8")
     print("done", out["seconds"], "s")
 
 if __name__ == "__main__":

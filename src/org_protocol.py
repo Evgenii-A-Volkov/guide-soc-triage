@@ -63,7 +63,7 @@ import pandas as pd
 from sklearn.metrics import roc_auc_score
 
 from src.baselines import ALPHAS, K, codes, level_counts, smooth
-from src.config import PROCESSED_DIR, RESULTS_DIR
+from src.config import PROCESSED_DIR, RESULTS_DIR, to_json
 from src.entity_lookup import backoff, counted_levels
 from src.memory import FAMILIES, build_links, incident_index
 from src.memory_sets import load_inc, org_fold_column
@@ -390,7 +390,7 @@ def main():
            "fit_seconds": None if fit is None else {f"{m} {f}": round(float(s), 1) for (m, f), s in fit.items()},
            "n_boot": N_BOOT, "seconds": round(time.time() - start, 1)}
     name = "org_protocol" if seed == 0 else f"org_protocol_s{seed}"
-    (RESULTS_DIR / f"{name}.json").write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
+    (RESULTS_DIR / f"{name}.json").write_text(to_json(out, indent=1, default=float), encoding="utf-8")
     pd.DataFrame(rows).to_csv(RESULTS_DIR / f"{name}.csv", index=False)
     print(pd.DataFrame(rows).drop(columns=[f"fold{k}" for k in range(5)] + ["weights_fp_tp_per_fold"],
                                   errors="ignore").to_string())
@@ -441,14 +441,14 @@ def summary():
                                          "top3_gainers": [[o["OrgId"] for o in c["top_gainers"][:3]] for c in cs],
                                          "top3_losers": [[o["OrgId"] for o in c["top_losers"][:3]] for c in cs],
                                          "per_fold": [c["per_fold"] for c in cs]}
-    (RESULTS_DIR / "org_protocol_seeds.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+    (RESULTS_DIR / "org_protocol_seeds.json").write_text(to_json(out, indent=1), encoding="utf-8")
     for n, v in out["scores"].items():
         extra = "".join(f"  {m} {v[m]['per_seed']}" for m in ["tp_auc", "tp_auc_within_org"] if m in v)
         print(f"{n:45s} F1 {v['macro_f1']['mean']:.4f} +- {v['macro_f1']['std']}  {v['macro_f1']['per_seed']}{extra}")
     for part in ["pairs", "tp_auc_pairs"]:
         for k, v in out[part].items():
             print(f"{part}: {k:75s} {v['mean']:+.4f} +- {v['std']}  {v['ci_org_per_seed']}")
-    print(json.dumps(out["concentration"], indent=1))
+    print(to_json(out["concentration"], indent=1))
 
 
 if __name__ == "__main__":

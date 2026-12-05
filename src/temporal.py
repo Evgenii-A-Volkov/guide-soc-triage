@@ -49,7 +49,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 from src.baselines import K, codes, majority_backoff  # noqa: E402
-from src.config import PROCESSED_DIR, RESULTS_DIR  # noqa: E402
+from src.config import PROCESSED_DIR, RESULTS_DIR, to_json  # noqa: E402
 from src.final import lookups  # noqa: E402
 from src.label_delay import CUT, STORM_DAY, past_levels  # noqa: E402
 from src.memory import incident_index  # noqa: E402
@@ -163,7 +163,7 @@ def fit_all():
     res.to_csv(RESULTS_DIR / "temporal_models.csv", index=False)
     out = {"delays": DELAYS, "first_post_day": CUT, "train_rows": "train-proper with last_day + d < first post day",
            "info": info, "table": rows, "seconds": round(time.time() - start, 1)}
-    (RESULTS_DIR / "temporal_models.json").write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
+    (RESULTS_DIR / "temporal_models.json").write_text(to_json(out, indent=1, default=float), encoding="utf-8")
     print(res[["delay", "eval", "model", "train_memory", "features", "macro_f1", "minus_lookup"]].to_string())
 
 
@@ -216,7 +216,7 @@ def analyze():
             r["per_class_model"] = per_class_f1(yl, pred[m])
             res[es] = r
         out["delays"][f"d{d}"] = res
-        print(d, json.dumps(res["test post"]), flush=True)
+        print(d, to_json(res["test post"]), flush=True)
         for es in ["train post", "test post"]:
             for day in sorted(np.unique(fd[sets[es]])):
                 m = sets[es] & (fd == day)
@@ -237,7 +237,7 @@ def analyze():
     print("official, same rows:", out["official_same_rows_test_post"])
     days = pd.DataFrame(day_rows)
     days.to_csv(RESULTS_DIR / "temporal_days.csv", index=False)
-    (RESULTS_DIR / "temporal_analysis.json").write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
+    (RESULTS_DIR / "temporal_analysis.json").write_text(to_json(out, indent=1, default=float), encoding="utf-8")
     fig, axes = plt.subplots(1, 2, figsize=(10, 3.6), sharey=True)
     for ax, d in zip(axes, [0, 7]):
         t = days[(days["delay"] == d) & (days["eval"] == "test post")]
@@ -318,7 +318,7 @@ def fit_calibration():
         print(d, res, flush=True)
         del X, Xt
     out["seconds"] = round(time.time() - start, 1)
-    (RESULTS_DIR / "temporal_calibration.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+    (RESULTS_DIR / "temporal_calibration.json").write_text(to_json(out, indent=1), encoding="utf-8")
 
 
 if __name__ == "__main__":

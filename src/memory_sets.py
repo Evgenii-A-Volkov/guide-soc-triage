@@ -45,7 +45,7 @@ import time
 import numpy as np
 import pandas as pd
 
-from src.config import PROCESSED_DIR, RESULTS_DIR
+from src.config import PROCESSED_DIR, RESULTS_DIR, to_json
 from src.memory import FAMILIES, build_links, incident_index, memory_features, past_counts
 
 ALPHA = 10.0
@@ -170,7 +170,7 @@ def main():
     allres = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
     allres[out_name] = {"blocks": log, "n_columns": tab.shape[1], "alpha": ALPHA,
                         "seconds": round(time.time() - start, 1)}
-    path.write_text(json.dumps(allres, indent=1), encoding="utf-8")
+    path.write_text(to_json(allres, indent=1), encoding="utf-8")
     print(f"{out_name}: {tab.shape} in {time.time() - start:.0f} s")
 
 

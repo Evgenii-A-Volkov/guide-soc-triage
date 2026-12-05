@@ -17,7 +17,6 @@ Comparison rule (src.baselines docstring): model vs the lookup's PLAIN score on 
 clusters = alert component, and organization); the blind lookup is shown for reference only.
 Slices on test: all, shares_alert, duplicate, memory_free, unseen (OrgId, signature).
 """
-import json
 import sys
 import time
 
@@ -27,7 +26,7 @@ import numpy as np
 import pandas as pd
 
 from src.baselines import codes, level_counts, majority_backoff
-from src.config import MODELS_DIR, PROCESSED_DIR, RESULTS_DIR
+from src.config import MODELS_DIR, PROCESSED_DIR, RESULTS_DIR, to_json
 from src.memory import incident_index
 from src.memory_sets import all_links, build, load_inc, official_folds
 from src.metrics import CLASSES, bootstrap_ci, macro_f1, paired_bootstrap
@@ -127,7 +126,7 @@ def main():
            "model_file_mb": model_mb,
            "comparison_rule": "model vs lookup PLAIN on the same rows; blind lookup for reference",
            "table": rows, "seconds": round(time.time() - start, 1)}
-    (RESULTS_DIR / f"final_{stage}.json").write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
+    (RESULTS_DIR / f"final_{stage}.json").write_text(to_json(out, indent=1, default=float), encoding="utf-8")
     print(res[["slice", "model", "memory", "n", "macro_f1"] +
               [c for c in res.columns if c.startswith("minus")]].to_string())
 

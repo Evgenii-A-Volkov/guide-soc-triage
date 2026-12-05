@@ -33,7 +33,7 @@ development operating point, not a certificate for new data.
 
 Candidate flags (label-free: they use which incidents are graded references, never their grades):
     orgsig_unseen       the (org, detector set) has no reference
-    orgsig_lt5          fewer than 5 references (the familiarity rule of the observer's bar)
+    orgsig_lt5          fewer than 5 references (the familiarity rule of the F4-0 bar)
     detset_unseen       the detector set has no reference in any organization
     new_<family>        the incident carries values of an entity family and none of them has a reference in the org
     new_any             new_<family> for some family
@@ -71,7 +71,7 @@ from src.auto_close import TP, certify, official_scores, ratio_ci
 from src.baselines import codes
 from pathlib import Path
 
-from src.config import DB_PATH, PROCESSED_DIR, RESULTS_DIR
+from src.config import DB_PATH, PROCESSED_DIR, RESULTS_DIR, to_json
 from src.group_close import DEPTH_LABELS, groups
 from src.memory import FAMILIES, build_links, incident_index
 from src.models import load_common
@@ -115,7 +115,7 @@ def link_counts():
         print(f"  links {fam}: {time.time() - t:.0f} s", flush=True)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     out.to_parquet(path)
-    stamp_path.write_text(json.dumps(input_stamp(inputs), indent=1), encoding="utf-8")
+    stamp_path.write_text(to_json(input_stamp(inputs), indent=1), encoding="utf-8")
     return out
 
 
@@ -301,7 +301,7 @@ def bar():
         res["alphas"][str(a)] = r
         print(f"alpha {a}: lambda {lam:.4g}, closed {r['closed_share']}, TPs {r['tp_closed']}", flush=True)
     res["seconds"] = round(time.time() - t0, 1)
-    (RESULTS_DIR / "novelty_bar.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
+    (RESULTS_DIR / "novelty_bar.json").write_text(to_json(res, indent=1), encoding="utf-8")
     print("done", res["seconds"], "s")
 
 
@@ -322,8 +322,8 @@ def deciles():
                         "tp_share": round(float(tp[s <= t].mean()), 5)}
                for t in [0.01, 0.03, 0.0819, 0.2017, 0.5, 0.801]}
         out["sets"][name] = {"n": int(len(s)), "deciles": rows, "below_threshold": cum}
-    (RESULTS_DIR / "novelty_deciles.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
-    print(json.dumps({k: v["below_threshold"] for k, v in out["sets"].items()}, indent=1))
+    (RESULTS_DIR / "novelty_deciles.json").write_text(to_json(out, indent=1), encoding="utf-8")
+    print(to_json({k: v["below_threshold"] for k, v in out["sets"].items()}, indent=1))
 
 
 IF_ARMS = {"i-c": ("non_tp", "content"), "i-cf": ("non_tp", "content+fam"),
@@ -382,7 +382,7 @@ def gate_scores():
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     np.savez(path, **scores)
     meta = {"fits": info, "familiarity_columns": fam, "n_content": len(base_cols), "inputs": input_stamp(inputs)}
-    (OUT_DIR / "gate_scores.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
+    (OUT_DIR / "gate_scores.json").write_text(to_json(meta, indent=1), encoding="utf-8")
     return scores, meta
 
 
@@ -448,7 +448,7 @@ def gates():
     res["stop_rule_fires"] = not any(res["alphas"][str(a)]["decision"][arm]["beats_stripe_at_points"]
                                      for a in BAR_ALPHAS for arm in if_arms)
     res["seconds"] = round(time.time() - t0, 1)
-    (RESULTS_DIR / "novelty_gates.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
+    (RESULTS_DIR / "novelty_gates.json").write_text(to_json(res, indent=1), encoding="utf-8")
     print("stop rule fires:", res["stop_rule_fires"], "| done", res["seconds"], "s")
 
 
@@ -491,7 +491,7 @@ def loto_feasibility():
                    "a group = incidents with the technique / category on any alert; *_seen = share of the group's "
                    "incidents that still look familiar after the whole group is removed).",
            "n_pool": int(len(sig)), "groups": rows}
-    (RESULTS_DIR / "novelty_loto_feasibility.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+    (RESULTS_DIR / "novelty_loto_feasibility.json").write_text(to_json(out, indent=1), encoding="utf-8")
     print(pd.DataFrame(rows).to_string())
 
 
@@ -549,7 +549,7 @@ def loto_scores(group, folds=range(5), cache=True):
     if cache:
         OUT_DIR.mkdir(parents=True, exist_ok=True)
         np.save(path, out)
-        (OUT_DIR / f"loto_{group}.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
+        (OUT_DIR / f"loto_{group}.json").write_text(to_json(meta, indent=1), encoding="utf-8")
     return out, meta
 
 
@@ -563,7 +563,7 @@ def loto_null():
     d = np.abs(arr[f0, 0].astype(float) - off[f0])
     out = {"fold": 0, "n": int(f0.sum()), "max_abs_diff": float(d.max()), "mean_abs_diff": float(d.mean()),
            "fits": meta["fits"]}
-    (RESULTS_DIR / "novelty_loto_null.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+    (RESULTS_DIR / "novelty_loto_null.json").write_text(to_json(out, indent=1), encoding="utf-8")
     print(out)
 
 
@@ -649,7 +649,7 @@ def loto():
         print(g, {a: (r[str(a)]["seen"]["tp_closed"], r[str(a)]["held_out"]["tp_closed"],
                       r[str(a)]["held_out"]["after_detset_rule_tp_closed"]) for a in BAR_ALPHAS}, flush=True)
     res["seconds"] = round(time.time() - t0, 1)
-    (RESULTS_DIR / "novelty_loto.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
+    (RESULTS_DIR / "novelty_loto.json").write_text(to_json(res, indent=1), encoding="utf-8")
     print("done", res["seconds"], "s")
 
 
@@ -782,7 +782,7 @@ def f4b_runs():
     ev = pd.DataFrame(rows_ev)
     ev.to_parquet(OUT_DIR / "f4b_events.parquet")
     pd.DataFrame(rows_adm).to_parquet(OUT_DIR / "f4b_admitted.parquet")
-    (OUT_DIR / "f4b_skipped.json").write_text(json.dumps({str(k): v for k, v in skipped.items()}), encoding="utf-8")
+    (OUT_DIR / "f4b_skipped.json").write_text(to_json({str(k): v for k, v in skipped.items()}), encoding="utf-8")
     print("runs done", round(time.time() - t0), "s")
 
 
@@ -939,10 +939,10 @@ def f4b_readout():
             ph["old_plan_missed_by_scope"][arm] = {str(sc): int(x["missed_injected"].sum())
                                                    for sc, x in old[old["arm"] == arm].groupby("scope")}
         A["posthoc"] = ph
-        print(a, json.dumps({k: (v["E"], v["E_ci"], v["recovered_share"], v["better_way_to_recover_closing"])
+        print(a, to_json({k: (v["E"], v["E_ci"], v["recovered_share"], v["better_way_to_recover_closing"])
                              for k, v in tests.items()}), flush=True)
-    (RESULTS_DIR / "novelty_f4b.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
-    print(json.dumps(res["reproduction"]))
+    (RESULTS_DIR / "novelty_f4b.json").write_text(to_json(res, indent=1), encoding="utf-8")
+    print(to_json(res["reproduction"]))
 
 
 def f4b():
@@ -1078,8 +1078,8 @@ def loto_cause():
                                        for lo, hi in zip(bands[:-1], bands[1:]) if (pool & (s >= lo) & (s < hi)).any()]}
         res["groups"][g] = r
     res["seconds"] = round(time.time() - t0, 1)
-    (RESULTS_DIR / "novelty_loto_cause.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
-    print(json.dumps({k: v for k, v in res.items() if k != "groups"}, indent=1))
+    (RESULTS_DIR / "novelty_loto_cause.json").write_text(to_json(res, indent=1), encoding="utf-8")
+    print(to_json({k: v for k, v in res.items() if k != "groups"}, indent=1))
 
 
 if __name__ == "__main__":

@@ -67,7 +67,7 @@ import pandas as pd
 
 from src.auto_close import ALPHAS, DELTA as DELTA_ORG, evaluate
 from src.baselines import codes, smooth
-from src.config import PROCESSED_DIR, RESULTS_DIR, ROOT
+from src.config import PROCESSED_DIR, RESULTS_DIR, ROOT, to_json
 from src.memory import incident_index
 from src.memory_sets import all_links, build, load_inc
 from src.metrics import CLASSES, bootstrap_ci, macro_f1, paired_bootstrap
@@ -441,7 +441,7 @@ def epita_main():
                                   for m in ["lgbm + k", "lgbm episodic + k", "lgbm episodic + org"]}
     out["seconds"] = round(time.time() - start, 1)
     same_as_committed(RESULTS_DIR / "few_labels_epita.json", out)
-    (RESULTS_DIR / "few_labels_epita.json").write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
+    (RESULTS_DIR / "few_labels_epita.json").write_text(to_json(out, indent=1, default=float), encoding="utf-8")
     for m in METHODS + [LR_METHOD]:
         print(m, [out["methods"][m][str(k)]["macro_f1"] for k in K_EPITA])
     print("first-half majority", out["first_half_majority"]["macro_f1"], "done", out["seconds"], "s")
@@ -461,7 +461,7 @@ def same_as_committed(path, out):
                     assert key in b, f"{where}/{key} missing in the new run"
                     check(v, b[key], f"{where}/{key}")
         else:
-            assert json.loads(json.dumps(b, default=float)) == a, f"{where}: {a} -> {b}"
+            assert json.loads(to_json(b, default=float)) == a, f"{where}: {a} -> {b}"
     check(old, out, path.name)
 
 
@@ -552,7 +552,7 @@ def org_main(seed=0):
                         **{f"noshare_k{k}": np.concatenate(noshare[k]) for k in ks})
     path = RESULTS_DIR / f"few_labels_org{'' if seed == 0 else f'_s{seed}'}.json"
     same_as_committed(path, out)
-    path.write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
+    path.write_text(to_json(out, indent=1, default=float), encoding="utf-8")
     for m in methods:
         print(m, [out["methods"][m][str(k)]["macro_f1"] for k in ks])
     print("done", out["seconds"], "s")
@@ -595,7 +595,7 @@ def certify_org(seed=0, n_draws=300):
                             for (p, a), v in res.items()}
         print(k, {kk: (v["violation_rate"], v["mean_closed_share"]) for kk, v in out["k"][str(k)].items()}, flush=True)
     (RESULTS_DIR / f"few_labels_org_certify{'' if seed == 0 else f'_s{seed}'}.json").write_text(
-        json.dumps(out, indent=1), encoding="utf-8")
+        to_json(out, indent=1), encoding="utf-8")
 
 
 PTP_KEY = {"lgbm + k": "plain", "lgbm episodic + k": "episodic", "lgbm episodic + org": "episodic_org"}
@@ -656,7 +656,7 @@ def certify_lofo_dev(seed=0):
            "readouts": apply_certificates(certs, dev_fold, {k: z[f"ptp_plain_k{k}"] for k in K_ORG}, z["y"], z["org"]),
            "thresholds": {str(f): {f"k{k} {a}": c[(k, a)] for k in K_ORG for a in ALPHAS} for f, c in certs.items()}}
     name = "few_labels_org_certify_lofo" + ("" if seed == 0 else f"_s{seed}") + ".json"
-    (RESULTS_DIR / name).write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
+    (RESULTS_DIR / name).write_text(to_json(out, indent=1, default=float), encoding="utf-8")
     for key, r in out["readouts"].items():
         print(key, r["closed_share"], r.get("realized_risk"), r.get("org_ci"), r["folds_certified"])
 
@@ -758,7 +758,7 @@ def test_column(seed=0, lr=False):
     if lr:
         same_as_committed(path, out)
         path = RESULTS_DIR / "few_labels_org_test_lr.json"
-    path.write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
+    path.write_text(to_json(out, indent=1, default=float), encoding="utf-8")
     for m in methods:
         print(m, [out["methods"][m][str(k)]["macro_f1"] for k in ks])
     print("done", out["seconds"], "s")

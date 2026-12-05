@@ -18,7 +18,7 @@ import duckdb
 import numpy as np
 import pandas as pd
 
-from src.config import DB_PATH, PROCESSED_DIR, RESULTS_DIR
+from src.config import DB_PATH, PROCESSED_DIR, RESULTS_DIR, to_json
 from src.memory import FAMILIES
 from src.metrics import CLASSES
 
@@ -379,7 +379,7 @@ def main():
                 out["R0"]["windows"][str(w)] = r
         print("R2", mode, f"{time.time() - t0:.0f} s", flush=True)
     out["seconds"] = round(time.time() - t0, 1)
-    (RESULTS_DIR / "attack_coverage.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+    (RESULTS_DIR / "attack_coverage.json").write_text(to_json(out, indent=1), encoding="utf-8")
     print("written results/attack_coverage.json", flush=True)
 
 
@@ -457,8 +457,8 @@ def posthoc():
         k = int(miss["comp"].isin(handled_tp_comps).sum())
         out["d_R1_missed_with_handled_tp_in_component"][a] = {"missed": int(len(miss)), "with": k,
                                                               "share": _share(k, len(miss))}
-    (RESULTS_DIR / "attack_coverage_posthoc.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
-    print(json.dumps(out, indent=1))
+    (RESULTS_DIR / "attack_coverage_posthoc.json").write_text(to_json(out, indent=1), encoding="utf-8")
+    print(to_json(out, indent=1))
 
 
 def cause():
@@ -538,8 +538,8 @@ def cause():
         int(k): {"score_min": round(float(x["score"].min()), 4), "score_max": round(float(x["score"].max()), 4),
                  "closed": int(x["closed"].sum()), "c24": round(float(x["c24"].mean()), 4),
                  "train_tp_history": round(float(x["hist"].mean()), 4)} for k, x in df.groupby("dec")}
-    (RESULTS_DIR / "attack_coverage_cause.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
-    print(json.dumps(out, indent=1))
+    (RESULTS_DIR / "attack_coverage_cause.json").write_text(to_json(out, indent=1), encoding="utf-8")
+    print(to_json(out, indent=1))
 
 
 if __name__ == "__main__":

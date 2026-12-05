@@ -58,7 +58,7 @@ from sklearn.preprocessing import FunctionTransformer, StandardScaler
 from sklearn.tree import DecisionTreeClassifier
 
 from src.baselines import codes, level_counts, majority_backoff
-from src.config import PROCESSED_DIR, RESULTS_DIR, SEED
+from src.config import PROCESSED_DIR, RESULTS_DIR, SEED, to_json
 from src.metrics import CLASSES, bootstrap_ci, log_loss, macro_f1, model_size_mb, paired_bootstrap
 
 K = len(CLASSES)
@@ -140,7 +140,7 @@ def run_iforest(fset="base+memory"):
             out[f"tp_auc_{ref}"] = round(roc_auc_score(yp == tp, np.load(path)[:, tp]), 4)
     (PROCESSED_DIR / "iforest").mkdir(exist_ok=True)
     np.save(PROCESSED_DIR / "iforest" / f"{file_tag(fset)}.npy", score[proper].astype(np.float32))
-    (RESULTS_DIR / f"iforest_{file_tag(fset)}.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+    (RESULTS_DIR / f"iforest_{file_tag(fset)}.json").write_text(to_json(out, indent=1), encoding="utf-8")
     print(out)
 
 

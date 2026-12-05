@@ -1,20 +1,21 @@
 """Run the whole pipeline from the raw CSVs and log the time of every step.
 
 Usage (from the repository root):
-    python -m src.run_all            # everything, including the data build (about 4 hours, mostly model CV and tuning)
+    python -m src.run_all            # everything, including the data build (about 21 hours wall-clock in the last
+                                     # clean run, on a 24-thread desktop shared with other long jobs; mostly model CV,
+                                     # tuning and the stage-4 simulations; step times in results/pipeline_times.json)
     python -m src.run_all --from clean
 
 Output: results/pipeline_times.json (step, seconds, machine). Each step is the module's own command, so a step can
 also be run alone (see README).
 """
-import json
 import os
 import platform
 import subprocess
 import sys
 import time
 
-from src.config import RESULTS_DIR, ROOT
+from src.config import RESULTS_DIR, ROOT, to_json
 
 STEPS = [
     ("build_data", [sys.executable, "-m", "src.build_data"]),
@@ -161,8 +162,8 @@ def main():
         print(f"=== {name} done in {time.time() - start:.0f} s", flush=True)
     log["total_seconds"] = round(time.time() - total, 1)
     RESULTS_DIR.mkdir(exist_ok=True)
-    (RESULTS_DIR / "pipeline_times.json").write_text(json.dumps(log, indent=1), encoding="utf-8")
-    print(json.dumps(log, indent=1))
+    (RESULTS_DIR / "pipeline_times.json").write_text(to_json(log, indent=1), encoding="utf-8")
+    print(to_json(log, indent=1))
 
 
 if __name__ == "__main__":
