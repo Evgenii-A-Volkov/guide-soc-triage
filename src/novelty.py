@@ -365,11 +365,11 @@ def gate_scores():
         Xf = np.hstack([base, mem[fam].to_numpy(dtype=np.float32)])
         del mem
         ev = proper[fold[proper] == k]
-        for arm, (rows, inputs) in IF_ARMS.items():
+        for arm, (rows, feats) in IF_ARMS.items():
             tr = proper[fold[proper] != k]
             if rows == "non_tp":
                 tr = tr[y[tr] != TP]
-            X = Xf[:, :len(base_cols)] if inputs == "content" else Xf
+            X = Xf[:, :len(base_cols)] if feats == "content" else Xf
             t = time.time()
             imp = SimpleImputer(strategy="median").fit(X[tr])
             model = IsolationForest(n_estimators=300, random_state=IF_SEED, n_jobs=16).fit(imp.transform(X[tr]))
