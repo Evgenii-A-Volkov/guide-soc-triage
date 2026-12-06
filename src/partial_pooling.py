@@ -441,6 +441,9 @@ def official_comparators(sp, y, fold, rows, p_full):
                               "pp_minus_macro_f1": [round(d["estimate"], 4), round(d["ci_low"], 4), round(d["ci_high"], 4)],
                               "pp_minus_log_loss": [round(dl["estimate"], 4), round(dl["ci_low"], 4), round(dl["ci_high"], 4)]}
     look = z["pred__lookup"].astype(int)
+    if len(look) != len(rows):                  # the hard lookup is stored full-length (-1 = not scored)
+        look = look[rows]
+    assert (look >= 0).all()
     d = paired_bootstrap(yr, p_full.argmax(1), look, clusters=org, n_boot=N_BOOT)
     out["pairs"]["lookup (hard)"] = {"macro_f1": round(macro_f1(yr, look), 4),
                                      "pp_minus_macro_f1": [round(d["estimate"], 4), round(d["ci_low"], 4), round(d["ci_high"], 4)]}
@@ -509,5 +512,20 @@ def org_protocol():
     print("org done", round(time.time() - t0), "s")
 
 
+def official_comparators_only():
+    """Rerun of section C alone (the first official run stopped at the hard-lookup row after A and B were written):
+    the full model's out-of-fold predictions with the stored scales, then the comparator rows."""
+    sp, y, sig = load()
+    fold = sp["fold_official"].to_numpy()
+    rows = np.flatnonzero(fold >= 0)
+    keys = Keys(sp["OrgId"].to_numpy(), sig)
+    res = json.loads(OUT.read_text(encoding="utf-8"))
+    sc = res["official"]["A_decomposition"]["scales_per_subset"]["org+det+pair"]
+    p_full, _ = oof(keys, y, fold, rows, BLOCKS, sc)
+    assert abs(float(bits(y[rows], p_full).mean()) - res["official"]["A_decomposition"]["full_model_bits"]) < 1e-4
+    res["official"]["C_comparators"] = official_comparators(sp, y, fold, rows, p_full)
+    OUT.write_text(to_json(res, indent=1, default=float), encoding="utf-8")
+
+
 if __name__ == "__main__":
-    {"official": official, "org": org_protocol}[sys.argv[1]]()
+    {"official": official, "org": org_protocol, "official_comparators": official_comparators_only}[sys.argv[1]]()

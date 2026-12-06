@@ -175,3 +175,11 @@ H4's comparator sentence is restated against this model (stated, not silently sw
 ## 6. Test use
 
 None.
+
+## 7. Run record
+
+The first `official` run wrote sections A (decomposition, offset arm) and B (recovery) and stopped at the last
+comparator row: the hard lookup's predictions are stored full-length, not in train-proper order (`ValueError` in
+`paired_bootstrap`). Fixed (rows selected, assert); section C is computed by `python -m src.partial_pooling
+official_comparators`, which refits the full model's out-of-fold predictions with the stored scales and asserts they
+reproduce the stored out-of-fold bits. Sections A and B are not rerun.
