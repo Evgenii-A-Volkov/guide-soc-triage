@@ -50,6 +50,7 @@ STEPS = [
     ("models_summary", [sys.executable, "-m", "src.models", "summary"]),
     ("final_calib", [sys.executable, "-m", "src.final", "calib"]),
     ("final_test", [sys.executable, "-m", "src.final", "test"]),
+    ("final_extra", [sys.executable, "-m", "src.final", "extra"]),   # post hoc test column (docs/test_set_use.md row 23)
     ("check_memorization", [sys.executable, "-m", "src.check_memorization"]),
     ("memory_delay7", [sys.executable, "-m", "src.memory_sets", "delay", "7"]),
     ("temporal_models", [sys.executable, "-m", "src.temporal"]),

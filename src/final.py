@@ -3,6 +3,9 @@
 Usage (from the repository root, after python -m src.memory_sets official and python -m src.tune):
     python -m src.final calib      # the check before test: calibration slice only
     python -m src.final test       # the official test set (pre-registered in the project log before the first run)
+    python -m src.final extra      # post hoc (docs/stage5_test_column_design.md, ledger row 23): calibration and
+                                   # test columns for lr, lr_l1, xgb, et, dt and the Isolation Forest row; not used
+                                   # for any selection; results/final_extra.csv / .json
 
 Output: results/final_<stage>.csv / .json, data/processed/final/<stage>__<model>__<arm>.npy (probabilities),
 models/final_<model>.joblib (written by the calib stage; sizes in final_calib.json).
@@ -26,7 +29,7 @@ import numpy as np
 import pandas as pd
 
 from src.baselines import codes, level_counts, majority_backoff
-from src.config import MODELS_DIR, PROCESSED_DIR, RESULTS_DIR, to_json
+from src.config import MODELS_DIR, PROCESSED_DIR, RESULTS_DIR, SEED, to_json
 from src.memory import incident_index
 from src.memory_sets import all_links, build, load_inc, official_folds
 from src.metrics import CLASSES, bootstrap_ci, macro_f1, paired_bootstrap
@@ -50,9 +53,28 @@ def lookups(sp, y, sig, apply_rows):
     return majority_backoff(plain, prior), majority_backoff(blind, prior)
 
 
+EXTRA_MODELS = ["lr", "lr_l1", "xgb", "et", "dt"]
+L1_SAMPLE = 150000                                # as the CV row of lr_l1 (src.models --sample)
+
+
 def main():
     stage = sys.argv[1]
-    assert stage in ("calib", "test")
+    assert stage in ("calib", "test", "extra")
+    if stage == "extra":
+        rows = []
+        for st in ["calib", "test"]:
+            rows += run(st, EXTRA_MODELS, tag="extra")
+        iforest = iforest_columns()
+        out = {"note": "post hoc (docs/stage5_test_column_design.md, docs/test_set_use.md row 23); not used for "
+                       "selection; registered stage-2 results are results/final_test.json", "feature_set": FSET,
+               "l1_sample": L1_SAMPLE, "table": rows, "isolation_forest": iforest}
+        pd.DataFrame(rows).to_csv(RESULTS_DIR / "final_extra.csv", index=False)
+        (RESULTS_DIR / "final_extra.json").write_text(to_json(out, indent=1, default=float), encoding="utf-8")
+        return
+    rows = run(stage, MODELS)
+
+
+def run(stage, models, tag=None):
     start = time.time()
     sp, y, base_cols = load_common()
     _, sig = load_inc()
@@ -84,12 +106,17 @@ def main():
     preds = {("lookup", "plain"): look_plain, ("lookup", "blind"): look_blind}
     fit_info, model_mb = {}, {}
     OUT_DIR.mkdir(exist_ok=True)
-    for name in MODELS:
+    for name in models:
         t = time.time()
-        model = make_model(name).fit(X["blind"][tr], y[tr])     # training rows identical in both tables
+        rows_fit = tr
+        if name == "lr_l1":                     # its CV row is fitted on a sample per fold
+            rows_fit = np.sort(np.random.default_rng(SEED).choice(tr, size=L1_SAMPLE, replace=False))
+        model = make_model(name).fit(X["blind"][rows_fit], y[rows_fit])     # training rows identical in both tables
         fit_info[name] = round(time.time() - t, 1)
         if stage == "calib":                    # the same fit as in the test stage (same rows, settings, seed)
-            path = MODELS_DIR / f"final_{name}.joblib"
+            mdir = MODELS_DIR if tag is None else PROCESSED_DIR / "final_models"     # extra: untracked, sizes only
+            mdir.mkdir(exist_ok=True)
+            path = mdir / f"final_{name}.joblib"
             joblib.dump(model, path, compress=3)
             model_mb[name] = round(path.stat().st_size / 2**20, 1)
         for arm in ["blind", "plain"]:
@@ -120,6 +147,12 @@ def main():
                         r[f"minus_lookup_{ref_name}_ci_{cl_name}"] = [round(d["ci_low"], 4), round(d["ci_high"], 4)]
             rows.append(r)
             print({k: v for k, v in r.items() if not k.startswith("f1_")}, flush=True)
+    if tag == "extra":
+        for r in rows:
+            r["kind"] = "post hoc (ledger row 23), not used for selection"
+            if r["model"] in model_mb:
+                r["model_file_mb"] = model_mb[r["model"]]
+        return rows
     res = pd.DataFrame(rows)
     res.to_csv(RESULTS_DIR / f"final_{stage}.csv", index=False)
     out = {"stage": stage, "feature_set": FSET, "n_features": len(cols), "n_train": len(tr), "fit_seconds": fit_info,
@@ -129,6 +162,39 @@ def main():
     (RESULTS_DIR / f"final_{stage}.json").write_text(to_json(out, indent=1, default=float), encoding="utf-8")
     print(res[["slice", "model", "memory", "n", "macro_f1"] +
               [c for c in res.columns if c.startswith("minus")]].to_string())
+    return rows
+
+
+def iforest_columns():
+    """The Isolation Forest row of src.models.run_iforest refitted on all non-TP train-proper incidents (official
+    out-of-fold memory), scored on the calibration slice and the test (blind memory): TP-vs-rest ROC-AUC, next to the
+    tuned LightGBM's saved P(TP) on the same rows."""
+    from sklearn.ensemble import IsolationForest
+    from sklearn.impute import SimpleImputer
+    from sklearn.metrics import roc_auc_score
+    from src.models import model_size_mb
+    sp, y, base_cols = load_common()
+    fold = sp["fold_official"].to_numpy()
+    tr_all = np.flatnonzero(fold >= 0)
+    tp = CLASSES.index("TruePositive")
+    base = pd.read_parquet(PROCESSED_DIR / "features.parquet", columns=base_cols).astype("float32")
+    mem = pd.read_parquet(PROCESSED_DIR / "memory_official.parquet")
+    cols = [c for c in feature_columns(FSET, base_cols, list(mem.columns))
+            if c in base_cols or mem.loc[tr_all, c].notna().any()]
+    X = pd.concat([base, mem], axis=1)[cols].to_numpy(dtype=np.float32)
+    tr = tr_all[y[tr_all] != tp]
+    imp = SimpleImputer(strategy="median").fit(X[tr])
+    model = IsolationForest(n_estimators=300, random_state=SEED, n_jobs=16).fit(imp.transform(X[tr]))
+    out = {"n_train_non_tp": int(len(tr)), "size_mb": round(model_size_mb(model), 1),
+           "kind": "post hoc (ledger row 23), not used for selection"}
+    for st, mask in [("calib", sp["calib"].to_numpy()), ("test", (sp["split"] == "test").to_numpy())]:
+        ev = np.flatnonzero(mask)
+        score = -model.score_samples(imp.transform(X[ev]))
+        ref = np.load(OUT_DIR / f"{st}__lgbm_tuned__blind.npy")[:, tp]
+        out[st] = {"n": int(len(ev)), "tp_auc_iforest": round(float(roc_auc_score(y[ev] == tp, score)), 4),
+                   "tp_auc_lgbm_tuned_blind": round(float(roc_auc_score(y[ev] == tp, ref)), 4)}
+        print("iforest", st, out[st], flush=True)
+    return out
 
 
 if __name__ == "__main__":
