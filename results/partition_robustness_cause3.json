@@ -1,0 +1,50 @@
+{
+ "note": "third post hoc readout, docs/stage5_partition_robustness_design.md section 9",
+ "cells": {
+  "5-49 x < 200": {
+   "L0_oracle_mean_size": 0.401,
+   "L1_oracle_draw_size": 0.4028,
+   "L2_power_at_development_start": 0.1421,
+   "L3_observed": 0.1133,
+   "share_draws_no_start": 0.5567,
+   "components": {
+    "calibration-size variation": -0.0018,
+    "start chosen on development data": 0.2607
+   },
+   "residual": 0.0287,
+   "residual_se": 0.0169,
+   "decomposition_complete": true,
+   "main_source": "start chosen on development data"
+  },
+  "5-49 x 200-1,999": {
+   "L0_oracle_mean_size": 0.885,
+   "L1_oracle_draw_size": 0.8877,
+   "L2_power_at_development_start": 0.7521,
+   "L3_observed": 0.7067,
+   "share_draws_no_start": 0.0,
+   "components": {
+    "calibration-size variation": -0.0027,
+    "start chosen on development data": 0.1356
+   },
+   "residual": 0.0454,
+   "residual_se": 0.0257,
+   "decomposition_complete": true,
+   "main_source": "start chosen on development data"
+  },
+  "5-49 x >= 2,000": {
+   "L0_oracle_mean_size": 0.573,
+   "L1_oracle_draw_size": 0.5435,
+   "L2_power_at_development_start": 0.2419,
+   "L3_observed": 0.1533,
+   "share_draws_no_start": 0.36,
+   "components": {
+    "calibration-size variation": 0.0295,
+    "start chosen on development data": 0.3016
+   },
+   "residual": 0.0886,
+   "residual_se": 0.0201,
+   "decomposition_complete": false,
+   "main_source": "residual unread"
+  }
+ }
+}

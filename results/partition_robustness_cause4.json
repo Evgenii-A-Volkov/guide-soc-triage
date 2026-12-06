@@ -1,0 +1,35 @@
+{
+ "note": "fourth post hoc readout, docs/stage5_partition_robustness_design.md section 10",
+ "cells": {
+  "5-49 x < 200": {
+   "L2": 0.1421,
+   "L2b_realized_closed_count": 0.1358,
+   "L3_observed": 0.11333333333333333,
+   "closed_count_realization": 0.0063,
+   "tp_count_realization": 0.0224,
+   "tp_count_realization_se": 0.0168,
+   "within_2se": true
+  },
+  "5-49 x 200-1,999": {
+   "L2": 0.7521,
+   "L2b_realized_closed_count": 0.7456,
+   "L3_observed": 0.7066666666666667,
+   "closed_count_realization": 0.0065,
+   "tp_count_realization": 0.0389,
+   "tp_count_realization_se": 0.0256,
+   "within_2se": true
+  },
+  "5-49 x >= 2,000": {
+   "L2": 0.2419,
+   "L2b_realized_closed_count": 0.2142,
+   "L3_observed": 0.15333333333333332,
+   "closed_count_realization": 0.0277,
+   "tp_count_realization": 0.0609,
+   "tp_count_realization_se": 0.0191,
+   "within_2se": false
+  }
+ },
+ "reading": {
+  "decomposition_complete_all_cells": false
+ }
+}

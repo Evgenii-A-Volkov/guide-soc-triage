@@ -560,6 +560,98 @@ def cause5():
     print(to_json(out, indent=1))
 
 
+def cause6():
+    """Sixth post hoc readout (design section 12): oracle start rule (L1r) between L1 and L2; SEs of every step."""
+    from scipy.stats import binom as _binom
+    from src.auto_close import closed_counts
+    from src.group_close import reject_count
+    prev = {k_: json.loads((RESULTS_DIR / f"partition_robustness_{k_}.json").read_text(encoding="utf-8"))
+            for k_ in ("cause2", "cause3", "cause4", "cause5")}
+    P = Pool()
+    parts, _ = build_partitions(P.n_ref[P.proper], P.grp["size"])
+    g, labs = parts["D4 x size"]
+    a, dg = 0.01, DELTA / len(labs)
+    pool = {}
+    for lab in CAUSE_CELLS:
+        m = g == labs.index(lab)
+        s_c, tp_c = P.s[m], P.tp[m]
+        grid = np.unique(np.quantile(s_c, np.arange(Q_STEP, Q_MAX + 1e-12, Q_STEP)))
+        n, k = closed_counts(s_c, tp_c, grid)
+        order = np.argsort(s_c)
+        pool[lab] = {"s_raw": s_c, "tp_raw": tp_c, "grid": grid, "share": n / len(s_c),
+                     "r": np.where(n > 0, k / np.maximum(n, 1), 1.0), "s": s_c[order], "tp": tp_c[order], "N": len(s_c)}
+
+    def power(mm, r):
+        mm = np.maximum(np.asarray(mm, int), 0)
+        cc = reject_count(mm, a, dg)
+        return np.where((cc >= 0) & (mm > 0), _binom.cdf(np.maximum(cc, 0), np.maximum(mm, 1), r), 0.0)
+
+    keys = ("L1", "L1r", "L2", "L2b", "L2c", "L3")
+    rec = {lab: {k_: [] for k_ in keys} for lab in CAUSE_CELLS}
+    rng = np.random.default_rng(SEED)
+    for _ in range(N_DRAWS["incident"]):
+        cal, dev, ev = split_draw(rng, len(P.s), None)
+        for lab in CAUSE_CELLS:
+            v = labs.index(lab)
+            cell = g == v
+            cm, dm = cal & cell, dev & cell
+            n_cal = int(cm.sum())
+            pc = pool[lab]
+            R = rec[lab]
+            R["L1"].append(float(power(np.round(pc["share"] * n_cal), pc["r"]).max()))
+            jr = start_index(pc["s_raw"], pc["tp_raw"], pc["grid"], n_cal, a, dg)
+            R["L1r"].append(float(power(round(pc["share"][jr] * n_cal), pc["r"][jr])) if jr >= 0 else 0.0)
+            t, _ = certify_dev(P.s[cm], P.tp[cm], P.s[dm], P.tp[dm], a, dg)
+            R["L3"].append(1.0 if t is not None else 0.0)
+            ds, dt = P.s[dm], P.tp[dm]
+            grid = np.unique(np.quantile(ds, np.arange(Q_STEP, Q_MAX + 1e-12, Q_STEP)))
+            j0 = start_index(ds, dt, grid, n_cal, a, dg)
+            if j0 < 0:
+                for k_ in ("L2", "L2b", "L2c"):
+                    R[k_].append(0.0)
+                continue
+            th = grid[j0]
+            n_t = int(np.searchsorted(pc["s"], th, side="right"))
+            r_t = float(pc["tp"][:n_t].mean()) if n_t else 1.0
+            R["L2"].append(float(power(round(n_t / pc["N"] * n_cal), r_t)))
+            m_real = int((P.s[cm] <= th).sum())
+            c = int(reject_count(m_real, a, dg))
+            below_rest = cell & (P.s <= th) & ~dev
+            r_rest = float(P.tp[below_rest].mean()) if below_rest.any() else r_t
+            for k_, r in (("L2b", r_t), ("L2c", r_rest)):
+                R[k_].append(float(_binom.cdf(c, m_real, r)) if c >= 0 and m_real > 0 else 0.0)
+    out = {"note": "sixth post hoc readout, docs/stage5_partition_robustness_design.md section 12", "cells": {}}
+    steps = [("calibration size", None, "L1"), ("start rule", "L1", "L1r"), ("development noise", "L1r", "L2"),
+             ("realized closed count", "L2", "L2b"), ("finite-pool selection", "L2b", "L2c"), ("remaining", "L2c", "L3")]
+    for lab in CAUSE_CELLS:
+        R = {k_: np.array(v_) for k_, v_ in rec[lab].items()}
+        mean = {k_: float(v_.mean()) for k_, v_ in R.items()}
+        assert round(mean["L1"], 4) == prev["cause3"]["cells"][lab]["L1_oracle_draw_size"], lab
+        assert round(mean["L2"], 4) == prev["cause3"]["cells"][lab]["L2_power_at_development_start"], lab
+        assert round(mean["L2b"], 4) == prev["cause4"]["cells"][lab]["L2b_realized_closed_count"], lab
+        assert round(mean["L2c"], 4) == prev["cause5"]["cells"][lab]["L2c_non_development_share"], lab
+        L0 = prev["cause2"]["cells"][lab]["oracle_max_power"]
+        se = lambda x: float(x.std(ddof=1) / np.sqrt(len(x)))
+        st = {}
+        for name, a_, b_ in steps:
+            if a_ is None:
+                st[name] = {"loss": round(L0 - mean[b_], 4), "se": round(se(R[b_]), 4)}
+            else:
+                d = R[a_] - R[b_]
+                st[name] = {"loss": round(float(d.mean()), 4), "se": round(se(d), 4)}
+        diff = (R["L1"] - R["L1r"]) - (R["L1r"] - R["L2"])
+        rule, noise = st["start rule"]["loss"], st["development noise"]["loss"]
+        if abs(abs(rule) - abs(noise)) > 2 * se(diff):
+            main = "start rule" if abs(rule) > abs(noise) else "development noise"
+        else:
+            main = "both"
+        out["cells"][lab] = {"levels": {"L0": L0, **{k_: round(v_, 4) for k_, v_ in mean.items()}}, "steps": st,
+                             "share_draws_oracle_rule_no_start": round(float(np.mean(R["L1r"] == 0)), 4),
+                             "main_part_of_start_step": main}
+    (RESULTS_DIR / "partition_robustness_cause6.json").write_text(to_json(out, indent=1), encoding="utf-8")
+    print(to_json(out, indent=1))
+
+
 if __name__ == "__main__":
     import sys
     if len(sys.argv) > 1 and sys.argv[1] == "cause":
@@ -572,5 +664,7 @@ if __name__ == "__main__":
         cause4()
     elif len(sys.argv) > 1 and sys.argv[1] == "cause5":
         cause5()
+    elif len(sys.argv) > 1 and sys.argv[1] == "cause6":
+        cause6()
     else:
         main()

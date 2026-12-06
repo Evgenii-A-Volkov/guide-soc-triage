@@ -241,3 +241,19 @@ remaining = L2c - L3 with its Monte Carlo SE. Reading fixed here: if L2c - L3 is
 gap is fully decomposed (calibration-size variation, development start, realized closed count, finite-pool selection,
 TP count); otherwise the remaining part stays unread. Finite-pool selection would not exist in an unbounded tenant
 population; it is a property of re-drawing one pool.
+
+## 12. Sixth post hoc readout: start rule vs development noise, and SEs of every step (before computing)
+
+The section-9 step L1 -> L2 mixes two things: the start rule itself (a start only where predicted power >= 0.5, then
+the point with the most expected closings; `src.group_close.start_index`) and development-sample noise. L1 is the
+best power over the grid, which the rule does not aim at. `python -m src.partition_robustness cause6` ->
+`results/partition_robustness_cause6.json`, same cells and draws. New level L1r: per draw, `start_index` applied to the
+cell's whole pool (exact TP shares) at the draw's calibration size, and the power at that start (0 without a start).
+Steps, each with the Monte Carlo SE of its per-draw difference: calibration size L0 -> L1 (L0 is fixed, so its SE is
+that of L1), start rule L1 -> L1r, development noise L1r -> L2, realized closed count L2 -> L2b, finite-pool selection
+L2b -> L2c, remaining L2c -> L3. The means of L1, L2, L2b, L2c, L3 must reproduce sections 9-11 exactly. Reading fixed
+here: in each cell, the start-rule and development-noise steps are reported with their SEs; the larger in absolute
+value is named as the main part of the start step if it exceeds the other by more than 2 SE of their difference,
+otherwise both are named. The last step closes by construction (L2c is the certification probability given the
+development part and the realized calibration closed count, up to a binomial approximation), so "complete" describes
+the chain, not a finding.
