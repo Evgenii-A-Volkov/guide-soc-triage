@@ -141,7 +141,17 @@ the anticipated quantile failures, the cross partition and the organization draw
 > < 200 group exceeds alpha in 0% of draws, against 98% under D4 on the same draws, and closes 14.5% of its incidents
 > instead of 35.1%. The cross certificate costs 14.0 points against the global threshold, 5.8 more than D4. About 5.4
 > of those come from the 5-49-reference cells: that bin closes 19.5% instead of 48.8%, and its < 200 and >= 2,000 cells
-> close anything in only 11% and 15% of draws (why they are seldom certified has not been read). Sharing delta only
+> close anything in only 11% and 15% of draws (post hoc, section 7, incident draws: in the >= 2,000 cell the low end
+> of the scores is low-risk in the pool - 0.08% / 0.13% / 0.27% TP among the cell's lowest-scored 10% / 25% / 50% - but
+> its calibration part holds only about 1,300 incidents. At the most-closing development point with a TP share <=
+> alpha / 2, the predicted calibration closed count is below the 477 a zero-TP certificate at delta / 12 needs, or the
+> predicted rejection probability is below 0.5. All 254 uncertified draws fall in this sample-size category. In the
+> < 200 cell (about 6,900 calibration incidents) neither category has a majority of the 266 uncertified draws, so its
+> cause stays unread: in 97 no development grid point closing >= 5% of the cell has a TP share <= alpha / 2; in 121
+> such a point has too few predicted calibration closings or too little predicted power; in 48 it has enough of both
+> but the calibration test did not reject. Its pool shares lie just above alpha / 2 (0.66% / 0.54% / 1.21% among the
+> lowest-scored 10% / 25% / 50%). The 200-1,999 cell, with about 4,900 calibration incidents, is certified in 71% of
+> draws). Sharing delta only
 > among cells that get a start (pruned variant, 13.4 points) recovers 0.7 points. Under organization-level re-draws,
 > every partition's closed set still exceeds alpha in 51-78% of draws (2 delta = 20%); no partition of incidents
 > addresses calibration-customer shift."

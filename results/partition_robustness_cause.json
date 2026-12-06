@@ -1,0 +1,84 @@
+{
+ "note": "post hoc, docs/stage5_partition_robustness_design.md section 7",
+ "alpha": 0.01,
+ "delta_cell": 0.008333333333333333,
+ "zero_tp_min": 477,
+ "pool": {
+  "5-49 x < 200": {
+   "n": 61807,
+   "tp_share": 0.2492,
+   "tp_share_lowest_10pct": 0.0066,
+   "tp_share_lowest_25pct": 0.0054,
+   "tp_share_lowest_50pct": 0.0121
+  },
+  "5-49 x 200-1,999": {
+   "n": 44198,
+   "tp_share": 0.2017,
+   "tp_share_lowest_10pct": 0.0038,
+   "tp_share_lowest_25pct": 0.0024,
+   "tp_share_lowest_50pct": 0.0044
+  },
+  "5-49 x >= 2,000": {
+   "n": 11910,
+   "tp_share": 0.1579,
+   "tp_share_lowest_10pct": 0.0008,
+   "tp_share_lowest_25pct": 0.0013,
+   "tp_share_lowest_50pct": 0.0027
+  }
+ },
+ "draws": {
+  "5-49 x < 200": {
+   "share_certified": 0.1133,
+   "uncertified": 266,
+   "categories": {
+    "risk": 97,
+    "sample size": 121,
+    "other": 48
+   },
+   "cause": "unread",
+   "outcomes": {
+    "no start": 167,
+    "certified": 34,
+    "start not rejected": 99
+   },
+   "mean_n_cal_cell": 6868.6,
+   "median_min_dev_risk_5pct": 0.0045,
+   "median_pred_cal_closed_at_low_risk": 1611.0
+  },
+  "5-49 x 200-1,999": {
+   "share_certified": 0.7067,
+   "uncertified": 88,
+   "categories": {
+    "risk": 0,
+    "sample size": 1,
+    "other": 87
+   },
+   "cause": "other",
+   "outcomes": {
+    "certified": 212,
+    "start not rejected": 88
+   },
+   "mean_n_cal_cell": 4909.7,
+   "median_min_dev_risk_5pct": 0.0019,
+   "median_pred_cal_closed_at_low_risk": 2935.0
+  },
+  "5-49 x >= 2,000": {
+   "share_certified": 0.1533,
+   "uncertified": 254,
+   "categories": {
+    "risk": 0,
+    "sample size": 254,
+    "other": 0
+   },
+   "cause": "sample size",
+   "outcomes": {
+    "certified": 46,
+    "no start": 104,
+    "start not rejected": 150
+   },
+   "mean_n_cal_cell": 1327.1,
+   "median_min_dev_risk_5pct": 0.0,
+   "median_pred_cal_closed_at_low_risk": 954.5
+  }
+ }
+}
