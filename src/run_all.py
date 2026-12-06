@@ -152,6 +152,10 @@ STEPS = [
     ("novelty_f4b", [sys.executable, "-m", "src.novelty", "f4b"]),   # needs the lifecycle steps (open-loop runs, b)
     # stage 4, TYPOLOGY (design in docs/stage4_typology_design.md); saved predictions only
     ("typology", [sys.executable, "-m", "src.typology"]),
+    # leave-organizations-out robustness of the headlines (docs/stage5_influence_design.md); development first,
+    # then the post hoc test recomputations (docs/test_set_use.md rows 20-22)
+    ("influence_dev", [sys.executable, "-m", "src.influence", "dev"]),
+    ("influence_test", [sys.executable, "-m", "src.influence", "test"]),
     ("tests", [sys.executable, "-m", "pytest", "-q"]),
     ("eda_notebook", [sys.executable, "-m", "jupyter", "nbconvert", "--to", "notebook", "--execute", "--inplace",
                       "--ExecutePreprocessor.timeout=3600", "notebooks/01_eda.ipynb"]),
