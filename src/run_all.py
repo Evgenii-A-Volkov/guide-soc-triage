@@ -88,6 +88,8 @@ STEPS = [
     ("cluster_close_redraws", [sys.executable, "-m", "src.cluster_close", "redraws"]),
     ("cluster_close_certify", [sys.executable, "-m", "src.cluster_close", "certify"]),
     ("group_close_posthoc", [sys.executable, "-m", "src.group_close", "posthoc"]),
+    # memory-depth partition robustness, development re-draws (docs/stage5_partition_robustness_design.md)
+    ("partition_robustness", [sys.executable, "-m", "src.partition_robustness"]),
     # stage 4, F3: own labels for new organizations (EpiTA's locked protocol; our organization folds; the
     # organization-protocol test column, registered in docs/stage4_f3_preregistration.md)
     ("few_labels_epita", [sys.executable, "-m", "src.few_labels", "epita"]),

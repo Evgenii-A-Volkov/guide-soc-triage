@@ -1,0 +1,260 @@
+"""Memory-depth partition robustness of the per-group auto-closing certificates, and the depth x organization-size
+cross partition.
+
+Usage (from the repository root, after src.group_close redraws):
+    python -m src.partition_robustness          # -> results/partition_robustness.json
+
+Design: docs/stage5_partition_robustness_design.md (committed before the run). Development data only: train-proper
+out-of-fold scores of lgbm_tuned base+memory and the re-draw scheme of src.group_close (same seed, same draws);
+no calibration-slice certificate, no test label.
+
+Partitions of the visible (organization, detector set) reference count n_ref (the zero group is its own group in
+each): D4 (the stage-4 cut points 1, 5, 50), log-spaced D3-log / D4-log / D5-log, quantile D3-q / D4-q / D5-q (the
+zero group plus equal-count groups of n_ref >= 1, cut points from train-proper n_ref, label-free), and the cross
+partition D4 x organization size (12 cells). Each is certified alone with delta / b per group (src.group_close
+certify_dev); references on the same draws: the stage-3 global threshold and D4 with the stage-4 split delta / (2 b),
+which must reproduce results/group_close_redraws.json "depth groups".
+
+Readouts per partition, alpha and draw kind: R1 the gradient under the global threshold (closed share, mean P(TP)
+among closed, realized TP share among closed per group); R2 the per-group certificate (closed share, TP loss share,
+violation rates per group and in any group, cost against the global threshold); R3 realized share and violation rate
+per organization-size group; R3b realized share and violation rate per D4 bin under every certificate. A pruned
+variant of every partition (delta shared among the groups with a development start) is reported next to it. The
+stability criterion S1, S2, S3b (design section 3) is evaluated in code; S3a and S4 are reported.
+"""
+import json
+import time
+
+import numpy as np
+
+from src.auto_close import ALPHAS, DELTA, Q_MAX, Q_STEP, certify
+from src.config import RESULTS_DIR, to_json
+from src.group_close import DEPTH_EDGES, N_DRAWS, SEED, SIZE_LABELS, Pool, certify_dev, split_draw, start_index
+
+LOG_EDGES = {"D3-log": [1, 10], "D4-log": [1, 10, 100], "D5-log": [1, 4, 16, 64]}
+QUANT_GROUPS = {"D3-q": 2, "D4-q": 3, "D5-q": 4}
+ALTERNATIVES = list(LOG_EDGES) + list(QUANT_GROUPS)
+MC_NOISE = 0.035
+S1_RATIO, S1_SHARE, S2_LO, S2_HI, S3B_RATE = 2.0, 0.9, 0.5, 1.5, 0.1
+QUANT_EDGES_EXPECTED = {"D3-q": [1, 305], "D4-q": [1, 94, 986], "D5-q": [1, 48, 305, 1731]}
+
+
+def labels_from_edges(edges):
+    """Group labels for np.digitize(n_ref, edges) with edges starting at 1: '0', 'a-b', ..., 'last+'."""
+    out = ["0"]
+    for lo, hi in zip(edges[:-1], edges[1:]):
+        out.append(f"{lo}-{hi - 1}" if hi - 1 > lo else f"{lo}")
+    return out + [f"{edges[-1]}+"]
+
+
+def quantile_edges(n_ref, q):
+    """Cut points: 1, then the q-quantiles of n_ref among incidents with n_ref >= 1 (integers, strictly increasing)."""
+    pos = n_ref[n_ref >= 1]
+    inner = np.unique(np.ceil(np.quantile(pos, np.arange(1, q) / q)).astype(int))
+    return [1] + [int(e) for e in inner if e > 1]
+
+
+def build_partitions(n_ref, size_code):
+    """{name: (codes, labels)} for every partition of the design."""
+    parts = {"D4": (np.digitize(n_ref, DEPTH_EDGES), labels_from_edges(DEPTH_EDGES))}
+    edges_used = {"D4": DEPTH_EDGES}
+    for name, edges in LOG_EDGES.items():
+        parts[name] = (np.digitize(n_ref, edges), labels_from_edges(edges))
+        edges_used[name] = edges
+    for name, q in QUANT_GROUPS.items():
+        edges = quantile_edges(n_ref, q)
+        parts[name] = (np.digitize(n_ref, edges), labels_from_edges(edges))
+        edges_used[name] = edges
+    d4 = parts["D4"][0]
+    labs = [f"{d} x {s}" for d in parts["D4"][1] for s in SIZE_LABELS]
+    parts["D4 x size"] = (d4 * len(SIZE_LABELS) + size_code, labs)
+    return parts, edges_used
+
+
+def certify_groups(s, tp, g, b, cal, dev, ev, alpha, delta_group):
+    """Closed mask over ev for per-group certificates with delta_group each."""
+    closed = np.zeros(ev.sum(), bool)
+    for v in range(b):
+        t, _ = certify_dev(s[cal & (g == v)], tp[cal & (g == v)], s[dev & (g == v)], tp[dev & (g == v)],
+                           alpha, delta_group)
+        if t is not None:
+            closed |= (g[ev] == v) & (s[ev] <= t)
+    return closed
+
+
+def certify_groups_pruned(s, tp, g, b, cal, dev, ev, alpha, delta_total):
+    """As certify_groups, with delta_total shared only among the groups whose development data gives a start at
+    delta_total / b (decided on development data alone; src.group_close.depth_pruned for any partition)."""
+    live = []
+    for v in range(b):
+        ds, dt = s[dev & (g == v)], tp[dev & (g == v)]
+        if len(ds) == 0:
+            continue
+        grid = np.unique(np.quantile(ds, np.arange(Q_STEP, Q_MAX + 1e-12, Q_STEP)))
+        if start_index(ds, dt, grid, int((cal & (g == v)).sum()), alpha, delta_total / b) >= 0:
+            live.append(v)
+    closed = np.zeros(ev.sum(), bool)
+    for v in live:
+        t, _ = certify_dev(s[cal & (g == v)], tp[cal & (g == v)], s[dev & (g == v)], tp[dev & (g == v)],
+                           alpha, delta_total / len(live))
+        if t is not None:
+            closed |= (g[ev] == v) & (s[ev] <= t)
+    return closed
+
+
+def group_counts(closed, tp, g, b):
+    """Per group: [closed, TP closed, n] on the evaluation rows."""
+    return [[int((closed & (g == v)).sum()), int((closed & tp & (g == v)).sum()), int((g == v).sum())]
+            for v in range(b)]
+
+
+def summarize_groups(draws, labels, alpha):
+    a = np.array(draws, float)                               # draws x groups x (closed, tp closed, n)
+    r = np.where(a[..., 0] > 0, a[..., 1] / np.maximum(a[..., 0], 1), 0.0)
+    over = r > alpha
+    out = {lab: {"violation_rate": round(float(over[:, v].mean()), 4),
+                 "mean_closed_share": round(float((a[:, v, 0] / np.maximum(a[:, v, 2], 1)).mean()), 4),
+                 "pooled_realized": (round(float(a[:, v, 1].sum() / a[:, v, 0].sum()), 5)
+                                     if a[:, v, 0].sum() > 0 else None),
+                 "share_of_draws_closing": round(float((a[:, v, 0] > 0).mean()), 4),
+                 "mean_closed_count": round(float(a[:, v, 0].mean()), 1)}
+           for v, lab in enumerate(labels)}
+    out["any_group_violation_rate"] = round(float(over.any(axis=1).mean()), 4)
+    return out
+
+
+def main():
+    start = time.time()
+    P = Pool()
+    parts, edges_used = build_partitions(P.n_ref[P.proper], P.grp["size"])
+    for name, e in QUANT_EDGES_EXPECTED.items():
+        assert edges_used[name] == e, (name, edges_used[name])
+    size_g = P.grp["size"]
+    d4 = parts["D4"][0]
+    out = {"design": {"pool": int(len(P.s)), "delta": DELTA, "alphas": ALPHAS, "draws": N_DRAWS,
+                      "edges": edges_used, "group_sizes": {n: {lab: int((g == v).sum()) for v, lab in enumerate(labs)}
+                                                           for n, (g, labs) in parts.items()}}}
+    ref = json.loads((RESULTS_DIR / "group_close_redraws.json").read_text(encoding="utf-8"))
+    for kind in ["incident", "org"]:
+        rng = np.random.default_rng(SEED)
+        acc = {}                                              # key -> list of per-draw records
+        for i in range(N_DRAWS[kind]):
+            cal, dev, ev = split_draw(rng, len(P.s), None if kind == "incident" else P.org)
+            tp_ev, s_ev = P.tp[ev], P.s[ev]
+            for a in ALPHAS:
+                # global stage-3 threshold: R1 gradient per partition group and R3 size groups
+                t = certify(P.s[cal], P.tp[cal], P.s[dev], a)["threshold"]
+                closed = (s_ev <= t) if t is not None else np.zeros(ev.sum(), bool)
+                acc.setdefault(("global s3", a, "total"), []).append([int(closed.sum()), int((closed & tp_ev).sum()),
+                                                                      int(ev.sum()), int(tp_ev.sum())])
+                acc.setdefault(("global s3", a, "size"), []).append(group_counts(closed, tp_ev, size_g[ev], 3))
+                for name, (g, labs) in parts.items():
+                    ge = g[ev]
+                    acc.setdefault(("global s3", a, name), []).append(group_counts(closed, tp_ev, ge, len(labs)))
+                    acc.setdefault(("global s3 mean p", a, name), []).append(
+                        [[float(s_ev[closed & (ge == v)].sum()), int((closed & (ge == v)).sum())]
+                         for v in range(len(labs))])
+                # per-group certificates per partition (alone: delta / b), plus the stage-4 reproduction of D4
+                runs = [(name, name, DELTA / len(labs), False) for name, (_, labs) in parts.items()]
+                runs += [(f"{name} pruned", name, DELTA, True) for name in parts]
+                runs.append(("D4 (stage-4 delta split)", "D4", DELTA / (2 * len(parts["D4"][1])), False))
+                for key, name, dg, pruned in runs:
+                    g, labs = parts[name]
+                    if pruned:
+                        closed = certify_groups_pruned(P.s, P.tp, g, len(labs), cal, dev, ev, a, dg)
+                    else:
+                        closed = certify_groups(P.s, P.tp, g, len(labs), cal, dev, ev, a, dg)
+                    acc.setdefault((key, a, "total"), []).append([int(closed.sum()), int((closed & tp_ev).sum()),
+                                                                 int(ev.sum()), int(tp_ev.sum())])
+                    acc.setdefault((key, a, "groups"), []).append(group_counts(closed, tp_ev, g[ev], len(labs)))
+                    acc.setdefault((key, a, "size"), []).append(group_counts(closed, tp_ev, size_g[ev], 3))
+                    acc.setdefault((key, a, "d4"), []).append(group_counts(closed, tp_ev, d4[ev], 4))
+            if (i + 1) % 25 == 0:
+                print(kind, i + 1, round(time.time() - start), "s", flush=True)
+
+        # ---- summaries
+        res = {}
+        for a in ALPHAS:
+            ra = {}
+            tot = np.array(acc[("global s3", a, "total")], float)
+            g_closed = (tot[:, 0] / tot[:, 2]).mean()
+            ra["global s3"] = {"mean_closed_share": round(float(g_closed), 4),
+                               "mean_tp_loss_share": round(float((tot[:, 1] / tot[:, 3]).mean()), 5),
+                               "size": summarize_groups(acc[("global s3", a, "size")], SIZE_LABELS, a),
+                               "gradient": {}}
+            for name, (_, labs) in parts.items():
+                cnt = np.array(acc[("global s3", a, name)], float)
+                mp = np.array(acc[("global s3 mean p", a, name)], float)
+                per_draw = np.where(cnt[..., 0] > 0, cnt[..., 1] / np.maximum(cnt[..., 0], 1), np.nan)
+                with np.errstate(divide="ignore", invalid="ignore"):
+                    ratio0 = per_draw[:, 0] / per_draw[:, -1]
+                    ratio1 = per_draw[:, 1] / per_draw[:, -1]
+                ra["global s3"]["gradient"][name] = {
+                    lab: {"closed_share": round(float(cnt[:, v, 0].sum() / cnt[:, v, 2].sum()), 4),
+                          "mean_p_tp_closed": round(float(mp[:, v, 0].sum() / max(mp[:, v, 1].sum(), 1)), 5),
+                          "pooled_realized": round(float(cnt[:, v, 1].sum() / max(cnt[:, v, 0].sum(), 1)), 5)}
+                    for v, lab in enumerate(labs)}
+                grad = ra["global s3"]["gradient"][name]
+                grad["share_draws_zero_ge_3x_deepest"] = round(float(np.mean(np.nan_to_num(ratio0, nan=0.0) >= 3)), 4)
+                grad["share_draws_shallowest_nonzero_ge_2x_deepest"] = round(
+                    float(np.mean(np.nan_to_num(ratio1, nan=0.0) >= S1_RATIO)), 4)
+                grad["adjacent_inversions"] = {
+                    f"{labs[v]} < {labs[v + 1]}": {"share_of_draws": round(float(np.mean(per_draw[:, v + 1] > per_draw[:, v])), 4),
+                                                  "pooled": [grad[labs[v]]["pooled_realized"],
+                                                             grad[labs[v + 1]]["pooled_realized"]]}
+                    for v in range(len(labs) - 1)}
+            for key in [*parts, *[f"{n} pruned" for n in parts], "D4 (stage-4 delta split)"]:
+                name = "D4" if key.startswith("D4 (") else key.removesuffix(" pruned")
+                tot = np.array(acc[(key, a, "total")], float)
+                risk = np.where(tot[:, 0] > 0, tot[:, 1] / np.maximum(tot[:, 0], 1), 0.0)
+                closed_share = (tot[:, 0] / tot[:, 2]).mean()
+                ra[key] = {"mean_closed_share": round(float(closed_share), 4),
+                           "cost_vs_global_s3": round(float(g_closed - closed_share), 4),
+                           "mean_tp_loss_share": round(float((tot[:, 1] / tot[:, 3]).mean()), 5),
+                           "violation_rate": round(float((risk > a).mean()), 4),
+                           "groups": summarize_groups(acc[(key, a, "groups")], parts[name][1], a),
+                           "size": summarize_groups(acc[(key, a, "size")], SIZE_LABELS, a),
+                           "d4_bins": summarize_groups(acc[(key, a, "d4")], parts["D4"][1], a)}
+            res[str(a)] = ra
+        # implementation check: D4 with the stage-4 delta split and global s3 reproduce group_close_redraws.json;
+        # written to the results file before the run stops on a mismatch
+        checks = {}
+        for a in ALPHAS:
+            mine, theirs = res[str(a)]["D4 (stage-4 delta split)"], ref[kind]["depth groups"][str(a)]
+            checks[str(a)] = {
+                "closed_share": mine["mean_closed_share"] == theirs["mean_closed_share"],
+                "violation_rate": mine["violation_rate"] == theirs["violation_rate"],
+                "any_group": mine["groups"]["any_group_violation_rate"] == theirs["depth"]["any_group_violation_rate"],
+                "global_s3_closed_share": (res[str(a)]["global s3"]["mean_closed_share"]
+                                           == ref[kind]["global s3"][str(a)]["mean_closed_share"])}
+        out[kind] = {**res, "reproduction_check": checks}
+        (RESULTS_DIR / "partition_robustness.json").write_text(to_json(out, indent=1), encoding="utf-8")
+        if not all(all(c.values()) for c in checks.values()):
+            raise AssertionError(f"reproduction check failed ({kind}): {checks}")
+
+    # ---- stability criterion S1, S2, S3b (incident draws, alpha 1%); S3a reported; S4
+    inc = out["incident"]
+    crit = {}
+    d4_cost = inc["0.01"]["D4"]["cost_vs_global_s3"]
+    for name in ALTERNATIVES:
+        grad = inc["0.01"]["global s3"]["gradient"][name]
+        s1 = bool(grad["share_draws_shallowest_nonzero_ge_2x_deepest"] >= S1_SHARE
+                  and all(v["share_of_draws"] < S1_SHARE for v in grad["adjacent_inversions"].values()))
+        cost = inc["0.01"][name]["cost_vs_global_s3"]
+        s2 = bool(S2_LO * d4_cost <= cost <= S2_HI * d4_cost)
+        s3b = bool(inc["0.01"][name]["d4_bins"]["1-4"]["violation_rate"] <= S3B_RATE)
+        s3a = bool(all(inc[str(a)][name]["groups"]["0"]["share_of_draws_closing"] <= 0.1 for a in (0.001, 0.005)))
+        crit[name] = {"S1_gradient": s1, "S2_price": s2, "S3b_thin_memory_1_4": s3b, "cost_vs_global_s3": cost,
+                      "S3a_zero_group_closes_nothing_reported": s3a}
+    s4 = {f"{name} @ alpha {a}": bool(inc[str(a)][name]["groups"]["any_group_violation_rate"] <= DELTA + MC_NOISE)
+          for name in parts for a in ALPHAS}
+    out["criterion"] = {"per_partition": crit, "d4_cost_vs_global_s3": d4_cost,
+                        "stable": bool(all(v["S1_gradient"] and v["S2_price"] and v["S3b_thin_memory_1_4"]
+                                           for v in crit.values())),
+                        "S4_implementation": s4}
+    (RESULTS_DIR / "partition_robustness.json").write_text(to_json(out, indent=1), encoding="utf-8")
+    print(to_json(out["criterion"], indent=1))
+
+
+if __name__ == "__main__":
+    main()
