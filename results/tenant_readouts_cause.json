@@ -118,5 +118,45 @@
    "org_mean_auc_ties_half": 0.6664,
    "org_mean_auc_optimistic": 0.7024
   }
+ },
+ "size >= 1000": {
+  "n_orgs": 128,
+  "org_mean_absent_grades_predicted": {
+   "lgbm base+memory": 0.354,
+   "detset lookup": 0.25
+  },
+  "lgbm base+memory - detset lookup, macro_f1": {
+   "mean": -0.0319,
+   "ci": [
+    -0.0588,
+    -0.006
+   ],
+   "n_orgs": 128,
+   "share_higher": 0.422,
+   "share_lower": 0.578,
+   "share_tied": 0.0
+  },
+  "lgbm base+memory - detset lookup, macro_f1_true_grades_only": {
+   "mean": -0.0075,
+   "ci": [
+    -0.0292,
+    0.0155
+   ],
+   "n_orgs": 128,
+   "share_higher": 0.438,
+   "share_lower": 0.562,
+   "share_tied": 0.0
+  },
+  "lgbm base+memory - detset lookup, absent_grades_predicted": {
+   "mean": 0.1042,
+   "ci": [
+    0.0547,
+    0.1641
+   ],
+   "n_orgs": 128,
+   "share_higher": 0.141,
+   "share_lower": 0.016,
+   "share_tied": 0.844
+  }
  }
 }

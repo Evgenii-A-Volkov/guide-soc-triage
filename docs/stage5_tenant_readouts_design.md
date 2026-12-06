@@ -161,7 +161,8 @@ H4, per tenant:
 > organizations (post hoc; a first candidate cause, more predictions outside the dominant grade, was not supported:
 > 33.2% vs 34.0% of incidents). On the 128 organizations with at least 1,000 incidents, the per-organization macro-F1
 > difference against the lookup (absent grades counted) is -0.032 [-0.059, -0.006], with accuracy +0.004 [-0.032,
-> 0.041]; that cause has not been read. The largest gap relative to its interval is in ranking true positives inside
+> 0.041]; the same readout gives the same picture there (0.354 vs 0.250 absent grades predicted per organization,
+> difference +0.104 [0.055, 0.164]; over true grades only -0.008 [-0.029, 0.016]; post hoc, readout (a3)). The largest gap relative to its interval is in ranking true positives inside
 > an organization: within-organization TP-AUC is +0.055 [0.043, 0.068] over the likelihood-ratio chain (similar at its
 > log-loss alpha), higher in 65-66% of 676 organizations (at least 5 TP and 5 non-TP), and +0.028 [0.020, 0.037] over
 > the learned combiner. Ties do not explain the whole gap over the chain: even with every tied pair counted as a win,
