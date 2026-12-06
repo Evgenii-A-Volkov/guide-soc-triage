@@ -128,6 +128,11 @@ post hoc; `python -m src.tenant_readouts cause` -> `results/tenant_readouts_caus
   these organizations shrinks to within its interval when computed over the true grades only, the loss comes from
   how the metric counts errors spread over absent grades, not from more errors; otherwise the cause stays unread.
 
+- (a3) Added after section 6 was adopted, before computing: the same (a2) readout (predicted grades absent from the
+  organization, macro-F1 over true grades only, model minus lookup with an organization interval) on the 128
+  organizations with at least 1,000 incidents. Reading rule as (a2): if the model has clearly more absent predicted
+  grades and the true-grades-only difference has an interval including 0, the size-band loss has the same cause;
+  otherwise it stays unread. Written to `results/tenant_readouts_cause.json` under "size >= 1000".
 ## 6. Results and adopted wording (after two claim checks)
 
 Results: `results/tenant_readouts.json` (sections 2-4) and `results/tenant_readouts_cause.json` (section 5, post hoc).

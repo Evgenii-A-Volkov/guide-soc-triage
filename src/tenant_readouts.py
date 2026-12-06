@@ -371,6 +371,30 @@ def cause():
     # model minus lookup on these organizations: per-organization macro-F1 over true grades only, with an interval
     for metric, col in [("macro_f1", 8), ("macro_f1_true_grades_only", 7), ("absent_grades_predicted", 6)]:
         out["minority"][f"{MODEL} - detset lookup, {metric}"] = paired_orgs(acc[MODEL][:, col] - acc["detset lookup"][:, col])
+    # (a3): the same absent-grade readout on organizations with at least 1,000 incidents
+    big = [o for o in f1_set if len(groups[o]) >= 1000]
+    per_big = {m: [] for m in (MODEL, "detset lookup")}
+    for seed in SEEDS:
+        rows = load_rows(seed, proper)
+        for m in per_big:
+            pred = rows[m][0]
+            vals = []
+            for o in big:
+                g = groups[o]
+                present = np.bincount(yp[g], minlength=K) > 0
+                cm = np.bincount(yp[g] * K + pred[g], minlength=K * K).reshape(K, K).astype(float)
+                denom = cm.sum(0) + cm.sum(1)
+                f1_k = np.where(denom > 0, 2 * np.diag(cm) / np.maximum(denom, 1), 0.0)
+                vals.append([int(((np.bincount(pred[g], minlength=K) > 0) & ~present).sum()), f1_k[present].mean(),
+                             macro_f1(yp[g], pred[g])])
+            per_big[m].append(np.array(vals, float))
+    b_m, b_l = np.mean(per_big[MODEL], axis=0), np.mean(per_big["detset lookup"], axis=0)
+    out["size >= 1000"] = {"n_orgs": len(big),
+                           "org_mean_absent_grades_predicted": {MODEL: round(float(b_m[:, 0].mean()), 3),
+                                                                "detset lookup": round(float(b_l[:, 0].mean()), 3)},
+                           **{f"{MODEL} - detset lookup, {metric}": paired_orgs(b_m[:, c] - b_l[:, c])
+                              for metric, c in [("macro_f1", 2), ("macro_f1_true_grades_only", 1),
+                                                ("absent_grades_predicted", 0)]}}
     (RESULTS_DIR / "tenant_readouts_cause.json").write_text(to_json(out, indent=1), encoding="utf-8")
     print(to_json(out, indent=1))
 
