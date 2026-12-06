@@ -511,6 +511,55 @@ def cause4():
     print(to_json(out, indent=1))
 
 
+def cause5():
+    """Fifth post hoc readout (design section 11): L2b with the TP share among the draw's non-development incidents."""
+    from scipy.stats import binom as _binom
+    from src.group_close import reject_count
+    fourth = json.loads((RESULTS_DIR / "partition_robustness_cause4.json").read_text(encoding="utf-8"))
+    P = Pool()
+    parts, _ = build_partitions(P.n_ref[P.proper], P.grp["size"])
+    g, labs = parts["D4 x size"]
+    a, dg = 0.01, DELTA / len(labs)
+    rng = np.random.default_rng(SEED)
+    rec = {lab: {"L2b": [], "L2c": [], "L3": []} for lab in CAUSE_CELLS}
+    for _ in range(N_DRAWS["incident"]):
+        cal, dev, ev = split_draw(rng, len(P.s), None)
+        for lab in CAUSE_CELLS:
+            v = labs.index(lab)
+            cell = g == v
+            cm, dm = cal & cell, dev & cell
+            t, _ = certify_dev(P.s[cm], P.tp[cm], P.s[dm], P.tp[dm], a, dg)
+            rec[lab]["L3"].append(1.0 if t is not None else 0.0)
+            ds, dt = P.s[dm], P.tp[dm]
+            grid = np.unique(np.quantile(ds, np.arange(Q_STEP, Q_MAX + 1e-12, Q_STEP)))
+            j0 = start_index(ds, dt, grid, int(cm.sum()), a, dg)
+            if j0 < 0:
+                rec[lab]["L2b"].append(0.0)
+                rec[lab]["L2c"].append(0.0)
+                continue
+            th = grid[j0]
+            m_real = int((P.s[cm] <= th).sum())
+            c = int(reject_count(m_real, a, dg))
+            below_pool = cell & (P.s <= th)
+            below_rest = below_pool & ~dev
+            r_pool = float(P.tp[below_pool].mean())
+            r_rest = float(P.tp[below_rest].mean()) if below_rest.any() else r_pool
+            for key, r in (("L2b", r_pool), ("L2c", r_rest)):
+                rec[lab][key].append(float(_binom.cdf(c, m_real, r)) if c >= 0 and m_real > 0 else 0.0)
+    out = {"note": "fifth post hoc readout, docs/stage5_partition_robustness_design.md section 11", "cells": {}}
+    for lab in CAUSE_CELLS:
+        L2b, L2c, L3 = (float(np.mean(rec[lab][x])) for x in ("L2b", "L2c", "L3"))
+        assert round(L2b, 4) == fourth["cells"][lab]["L2b_realized_closed_count"], lab
+        d = np.array(rec[lab]["L2c"]) - np.array(rec[lab]["L3"])
+        se = float(d.std(ddof=1) / np.sqrt(len(d)))
+        out["cells"][lab] = {"L2b": round(L2b, 4), "L2c_non_development_share": round(L2c, 4), "L3_observed": round(L3, 4),
+                             "finite_pool_selection": round(L2b - L2c, 4), "remaining": round(L2c - L3, 4),
+                             "remaining_se": round(se, 4), "within_2se": bool(abs(L2c - L3) <= 2 * se)}
+    out["reading"] = {"decomposition_complete_all_cells": all(c["within_2se"] for c in out["cells"].values())}
+    (RESULTS_DIR / "partition_robustness_cause5.json").write_text(to_json(out, indent=1), encoding="utf-8")
+    print(to_json(out, indent=1))
+
+
 if __name__ == "__main__":
     import sys
     if len(sys.argv) > 1 and sys.argv[1] == "cause":
@@ -521,5 +570,7 @@ if __name__ == "__main__":
         cause3()
     elif len(sys.argv) > 1 and sys.argv[1] == "cause4":
         cause4()
+    elif len(sys.argv) > 1 and sys.argv[1] == "cause5":
+        cause5()
     else:
         main()

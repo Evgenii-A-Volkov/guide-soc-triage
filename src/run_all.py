@@ -95,6 +95,7 @@ STEPS = [
     ("partition_robustness_cause2", [sys.executable, "-m", "src.partition_robustness", "cause2"]),   # post hoc, section 8
     ("partition_robustness_cause3", [sys.executable, "-m", "src.partition_robustness", "cause3"]),   # post hoc, section 9
     ("partition_robustness_cause4", [sys.executable, "-m", "src.partition_robustness", "cause4"]),   # post hoc, section 10
+    ("partition_robustness_cause5", [sys.executable, "-m", "src.partition_robustness", "cause5"]),   # post hoc, section 11
     # tenant-level tolerance certificate, organization re-draws (docs/stage5_tenant_certificate_preregistration.md)
     ("tenant_certificate", [sys.executable, "-m", "src.tenant_certificate"]),
     ("tenant_certificate_conformal_check", [sys.executable, "-m", "src.tenant_certificate", "conformal_check"]),   # post hoc, section 9

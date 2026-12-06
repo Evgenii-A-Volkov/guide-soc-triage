@@ -228,3 +228,16 @@ TP-count realization = L2b - L3, with the Monte Carlo SE of the per-draw differe
 indicator). Reading fixed here: if L2b - L3 is within 2 SE of 0 in every cell, the residual is the closed-count
 realization and the decomposition is complete for all three cells; otherwise the remaining part stays unread for
 that cell.
+
+## 11. Fifth post hoc readout: selection on a finite pool (before computing)
+
+Section 10 left part of the >= 2,000 cell's residual unread (L2b - L3 = 0.061, SE 0.019). Below its start thresholds
+the whole pool holds only a few TPs (TP share about 0.1%); the start is picked where the development part looks clean,
+so the few TPs of that region are then more likely to sit in the calibration and evaluation parts (draws re-split one
+finite pool). `python -m src.partition_robustness cause5` -> `results/partition_robustness_cause5.json`. L2c = as L2b
+(realized calibration closed count at the development-chosen start), but with the TP share at that threshold among
+the cell's non-development incidents of the draw instead of the whole pool. Selection component = L2b - L2c;
+remaining = L2c - L3 with its Monte Carlo SE. Reading fixed here: if L2c - L3 is within 2 SE of 0 in every cell, the
+gap is fully decomposed (calibration-size variation, development start, realized closed count, finite-pool selection,
+TP count); otherwise the remaining part stays unread. Finite-pool selection would not exist in an unbounded tenant
+population; it is a property of re-drawing one pool.
