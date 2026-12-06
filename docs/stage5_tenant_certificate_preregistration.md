@@ -143,3 +143,60 @@ certifiable" branch is therefore arithmetic; the labels decide only whether V is
 Never "safe", "guaranteed for every customer". A tolerance certificate is "with probability >= 90% over the
 calibration draw, at most 10% of new tenants that close at least 50 incidents see a TP share above alpha among their
 closed incidents, for tenants exchangeable with the calibration tenants, over the data window".
+
+## 8. Results and adopted wording (after the claim check)
+
+Results: `results/tenant_certificate.json` (the reproduction check against the stage-4 organization re-draws passed).
+Expectations: E1 holds in the seen scope at both calibration sizes and alphas (102 / 118 / 210 / 230 closing draws);
+not exercised in the new scope (no closing draw). E2 right. E3 right (known in advance). E4: its first half was wrong
+(conformal selection's mean realized TP share is above alpha in all four seen cells), its second half right. At the
+official calibration size the "not certifiable in most draws" branch of section 6 applies.
+
+> "Tenant-level tolerance certificate (development data: train-proper out-of-fold scores, 300 re-draws of whole
+> organizations into calibration / development / evaluation; design pre-registered before the run). The certificate
+> states: with probability >= 90% over the calibration draw, at most 10% of new tenants that close at least 50
+> incidents see a TP share above alpha among their closed incidents, for tenants exchangeable with the calibration
+> tenants, over the data window.
+>
+> Seen tenants (the scoring model was trained on every organization; re-draws change which tenants calibrate),
+> calibration set the size of the official calibration slice (70,711 incidents; 49 / 59 eligible calibration tenants
+> on average at the certified threshold, range 25-114). At alpha 0.5% / 1% the certificate closes nothing in 66% / 61%
+> of draws: with about 50 eligible calibration tenants a tenant-level tolerance is mostly not certifiable. It closes in
+> 34% / 39% of draws, 16% / 21% of incidents averaged over all draws (47% / 53% in the draws where it closes), losing
+> 0.10% / 0.17% of TPs. Validity (pre-registered, 102 / 118 closing draws): the violation share among non-calibration
+> tenants exceeds 10% in 3.3% / 1.7% of all draws (bound 13.5%; 9.8% / 4.2% of the closing draws). In closing draws
+> 5.9% / 5.7% of eligible evaluation tenants exceed alpha; tenants of the same sizes with equal risk would show 5.7% /
+> 3.3%, so at alpha 0.5% the violations are what binomial discreteness alone produces and at 1% tenant heterogeneity
+> adds about 2 points. The certificate reaches its target by closing at a pooled TP share of 0.12% / 0.16%, about a
+> quarter / a sixth of alpha.
+>
+> The incident-level threshold on the same draws closes in 49% / 52% of draws, 34% / 39% of incidents averaged over
+> all draws, at a mean realized TP share of 0.63% / 1.23% among its closing draws (above its own alpha under
+> organization re-draws); in 147 of 148 / 155 of 155 of its closing draws more than 10% of non-calibration tenants
+> exceed alpha (27% / 33% of eligible evaluation tenants on average). That is fewer than equal-risk tenants at the
+> same pooled TP share would show (43% / 48%): its tenant violations come from a pooled TP share near alpha and
+> binomial discreteness, not from tenant heterogeneity. Price of the tenant unit (pre-registered: mean over all draws
+> of the closed-share difference, a policy that closes nothing counting 0): 18.5 / 18.0 points (Monte Carlo SE 2.3 /
+> 2.7; per-draw 5th-95th percentile -51 to +73 / -59 to +77 points, since each policy closes either about half the
+> incidents or nothing); 21.5 / 21.2 points in the 55 / 57 draws where both close.
+>
+> With 250,000 calibration incidents (209 / 242 eligible calibration tenants) the certificate closes in 70% / 77% of
+> draws, more often than the incident-level threshold (63% / 65%), 39% / 46% of incidents on average; the
+> non-calibration violation share exceeds 10% in 10.7% / 11.0% of draws (within the pre-registered bound 13.5%, at the
+> nominal 10% rather than below it; 15% / 14% of the closing draws). The all-draws price is 4.7 / 1.6 points (SE 2.5 /
+> 2.4, not distinguishable from zero) because the certificate closes in more draws; in the 131 / 154 draws where both
+> close it is 14.3 / 13.3 points.
+>
+> Conformal selection (Benjamini-Hochberg at level alpha on conformal p-values; not designed for the tenant target)
+> closes in every draw, 70% / 75% of incidents at N_CAL 70,711, at a mean incident-level realized TP share of 0.64% /
+> 1.21% (0.58% / 1.04% at 250,000). This is above alpha: the pre-registered expectation that it stays at or below
+> alpha was wrong. Organization re-draws break the exchangeability it assumes (the incident-level threshold shows the
+> same excess); this cause was not tested. More than 10% of tenants exceed alpha in 298 / 300 and 300 / 300 draws.
+>
+> New tenants (organization-protocol scores: every incident scored by a model trained without its organization; 3
+> fold draws x 100 re-draws): the certificate closes nothing in any draw, at either calibration size and alpha
+> (validity not exercised on real data; at these calibration sizes it could only certify thresholds closing about 20%
+> or more, where new-organization TP shares are far above alpha). At N_CAL 70,711 the incident-level threshold closes
+> in 3.7% / 10.7% of draws (11 / 32 draws), about 3% of incidents in those draws, at a realized 19% / 22% TP among
+> closed; conformal selection closes in 49% / 76% of draws, 1.1% / 2.6% of incidents averaged over all draws, at 18% /
+> 16% TP among closed (14-31% across fold draws)."
