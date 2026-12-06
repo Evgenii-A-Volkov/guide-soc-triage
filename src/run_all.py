@@ -91,6 +91,8 @@ STEPS = [
     ("group_close_posthoc", [sys.executable, "-m", "src.group_close", "posthoc"]),
     # memory-depth partition robustness, development re-draws (docs/stage5_partition_robustness_design.md)
     ("partition_robustness", [sys.executable, "-m", "src.partition_robustness"]),
+    # tenant-level tolerance certificate, organization re-draws (docs/stage5_tenant_certificate_preregistration.md)
+    ("tenant_certificate", [sys.executable, "-m", "src.tenant_certificate"]),
     # stage 4, F3: own labels for new organizations (EpiTA's locked protocol; our organization folds; the
     # organization-protocol test column, registered in docs/stage4_f3_preregistration.md)
     ("few_labels_epita", [sys.executable, "-m", "src.few_labels", "epita"]),
