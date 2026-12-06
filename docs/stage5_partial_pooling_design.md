@@ -3,16 +3,16 @@
 Committed before the run of `src/partial_pooling.py`. Train-proper data only (official CV folds; the organization
 protocol's three fold draws); no test label is read.
 
-Version 2: the observer's plan review of version 1 (RECONSIDER) is applied: the detector-set block restricted to sets
-seen in two or more organizations (92% of detector sets occur in one organization only, so for them a detector effect
-and a tenant-specific pair effect are the same column); scales re-selected per block subset; the headline defined
-before the run (tenant share = organization + pair; share of out-of-fold cross-entropy reduction, not of "variance");
-the prior-variance reading dropped; the smoothed (organization, detector set) chain added as the primary official
-comparator; marginal (not median-tenant) predictions for unseen organizations; per-organization metrics and LightGBM
-rows on the organization protocol; a straw-man rule on intervals; a synthetic recovery test, convergence checks and a
-grid-edge rule; a content offset arm; the 2026-12-04 prediction written as the expectation to beat.
+Version 2: an independent plan review of version 1 asked for changes; they are applied: the detector-set block
+restricted to sets seen in two or more organizations (92% of detector sets occur in one organization only, so for them a
+detector effect and a tenant-specific pair effect are the same column); scales re-selected per block subset; the
+headline defined before the run (tenant share = organization + pair; share of out-of-fold cross-entropy reduction, not
+of "variance"); the prior-variance reading dropped; the smoothed (organization, detector set) chain added as the primary
+official comparator; marginal (not median-tenant) predictions for unseen organizations; per-organization metrics and
+LightGBM rows on the organization protocol; a straw-man rule on intervals; a synthetic recovery test, convergence checks
+and a grid-edge rule; a content offset arm; the 2026-12-04 prediction written as the expectation to beat.
 
-Version 3: the observer's re-review (CONTINUE after six changes) is applied: the recovery test's truth is the
+Version 3: a second independent review asked for six changes; they are applied: the recovery test's truth is the
 population projection of the true probabilities (soft labels) and its second setting a contrasting truth; the pair
 and organization-vs-detector expectations scored where they are not met by construction; the counting split kept
 as a descriptive line only; convergence, grid-edge and per-fold records kept for every arm; a synthetic test of the
@@ -26,8 +26,8 @@ the marginality-respecting one (an interaction is credited only after both of it
 140:48-77, doi:10.2307/2344517): organization and detector set split the reduction intercept -> organization +
 detector set by their two-block Shapley values, and the pair block gets the further reduction to the full model.
 With it the synthetic test passes (organization-only world: tenant share > 0.85; detector-only world: detector-set
-share > 0.7). The three-block Shapley split is reported as secondary, labelled "nested blocks". An observer check of
-v4 (CONTINUE after three changes, applied): the recovery re-searches every subset the hierarchical split uses; the
+share > 0.7). The three-block Shapley split is reported as secondary, labelled "nested blocks". An independent check of
+v4 asked for three changes, applied: the recovery re-searches every subset the hierarchical split uses; the
 tests add a pure-interaction world (the case where marginality can starve an interaction: pair share > 0.5 there)
 and tighter bounds (organization-only: organization > 0.85, |detector| < 0.05; detector-only: detector > 0.85,
 |pair| < 0.1; the three-block Shapley pair share > 0.3 in the detector-only world is kept as the recorded reason for

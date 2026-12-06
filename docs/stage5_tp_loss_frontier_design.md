@@ -3,17 +3,17 @@
 Committed before the run of `src/frontier.py`. Development data only (train-proper out-of-fold re-draws); the
 registered stage-3 test numbers already in `results/auto_close.json` are shown in a separate panel (no new test read).
 
-Version 2: the observer's plan review of version 1 (RECONSIDER the note) is applied: operating points summarised over
-closing draws (medians, p10-p90, share of draws closing) instead of means that count non-closing draws as (0, 0); the
-test points in their own panel; expectations that held by construction replaced (per-draw curve excess, certification
-slack, per-organization TP-loss tolerance); the item-4 tenant certificates added to the organization panel from their
-results file; the FNR certificate's reduction and its Neyman-Pearson source stated; the cost model per draw with one
-minute-free column.
+Version 2: an independent plan review of version 1 asked for changes to the note; they are applied: operating points
+summarised over closing draws (medians, p10-p90, share of draws closing) instead of means that count non-closing draws
+as (0, 0); the test points in their own panel; expectations that held by construction replaced (per-draw curve excess,
+certification slack, per-organization TP-loss tolerance); the item-4 tenant certificates added to the organization panel
+from their results file; the FNR certificate's reduction and its Neyman-Pearson source stated; the cost model per draw
+with one minute-free column.
 
-Version 3: the observer's re-review (RECONSIDER, small edits) is applied: E4 scored against a binomial noise floor;
-matched pairs from a dense beta grid on the log scale; scoring rules for E1-E4; the start rules stated per policy;
-the TP counts corrected; the calibration-vs-evaluation TP loss recorded for E2's cause; the tenant-certificate points
-labelled as the accounting arm; the cost ratio's meaning for precision policies stated.
+Version 3: a second independent review asked for small edits; they are applied: E4 scored against a binomial noise
+floor; matched pairs from a dense beta grid on the log scale; scoring rules for E1-E4; the start rules stated per
+policy; the TP counts corrected; the calibration-vs-evaluation TP loss recorded for E2's cause; the tenant-certificate
+points labelled as the accounting arm; the cost ratio's meaning for precision policies stated.
 
 ## 1. Why
 

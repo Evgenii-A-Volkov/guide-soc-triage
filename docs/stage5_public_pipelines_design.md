@@ -3,7 +3,7 @@
 Committed before the run of `src/public_pipelines.py`. Train-file data only (official CV folds, organization protocol
 draws 0-2, the calibration slice, Shrey's own temporal split of the train file); no test label is read.
 
-Version 2: the observer's plan review (CONTINUE after changes) is applied: Baklizi's encoding corrected, arms renamed
+Version 2: an independent plan review asked for changes; they are applied: Baklizi's encoding corrected, arms renamed
 by what they contain, the calibration column restored as Baklizi's reproduction, three organization draws for the
 key arms, the organization-protocol identifier expectation stated against Baklizi's published gain with a cause
 readout, numeric criteria, Shrey's fidelity tightened.

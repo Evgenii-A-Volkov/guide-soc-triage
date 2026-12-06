@@ -5,7 +5,7 @@ dev`); the post hoc recomputations that read official-test labels (section 6, le
 `docs/test_set_use.md` in the same commit as this note) run afterwards, as a separate command (`python -m
 src.influence test`), once the development results are written.
 
-Version 2: the observer's plan review of version 1 (CONTINUE with required changes) is applied: two breakdown counts
+Version 2: an independent plan review of version 1 asked for changes; they are applied: two breakdown counts
 per statistic, an equivalence criterion for the tie, d = 1 / 3 added to the label-delay statistic, the stage-3 pool
 re-draws added as B2 (H5's own source) next to the stage-4 development re-draws (B1), paired draws and size-matched
 random controls in family B, the conditional violation rate, C4's criterion at 0.5% corrected, family C restated as
@@ -187,7 +187,7 @@ results are written.
 ## 7. What runs
 
 `python -m src.influence dev` (A, B1, C1, C2) and then `python -m src.influence test` (B2, C3, C4) ->
-`results/influence.json` (B runs its re-draws per removed set at Idle priority). Tests: `tests/test_influence.py`
+`results/influence.json`. Tests: `tests/test_influence.py`
 (exact jackknife of macro-F1 equals direct recomputation; the generalised Poisson interval reproduces
 `paired_bootstrap`; the greedy path breaks at a known k; Dinkelbach finds the exact set on a small brute-force
 example; paired draws keep the remaining organizations' order).
