@@ -156,7 +156,8 @@ the anticipated quantile failures, the cross partition and the organization draw
 > chosen from development data could certify the cell in most draws; power 0.8 at that point would need 2.25 times the
 > cell's calibration size. The same oracle power is 0.89 for the 200-1,999 cell (certified in 71% of draws) and 0.57
 > for the >= 2,000 cell (certified in 15%), whose best point has an expected 481 calibration closings, just above the
-> 477 a zero-TP certificate needs, and would need twice its calibration size for power 0.8. Four further readouts (sections 9-12, each labelled post hoc, with its rule written before it was computed) split
+> 477 a zero-TP certificate needs, and would need twice its calibration size for power 0.8.
+> Four further readouts (sections 9-12, each labelled post hoc, with its rule written before it was computed) split
 > the gap between this ceiling and the observed share into consecutive steps, taken in this order (another order would
 > split them differently). Each value is the mean loss in certification probability over the 300 draws (negative =
 > gain), with its Monte Carlo SE; every step except the last is beyond 2 SE of zero. The steps are: calibration size
