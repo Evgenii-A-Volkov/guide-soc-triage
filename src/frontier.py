@@ -362,5 +362,115 @@ def figure():
     print("saved", FIG)
 
 
+# ---------------------------------------------------------------- post hoc cause readouts (design section 8)
+
+
+def cause():
+    from scipy.stats import binomtest, spearmanr
+    from src.group_close import DEPTH_LABELS
+    t0 = time.time()
+    P = Pool()
+    n = len(P.s)
+    fr = json.loads((RESULTS_DIR / "frontier.json").read_text(encoding="utf-8"))
+    pairs = {a: v["beta"] for a, v in fr["matched_pairs_alpha_to_beta"].items()}
+    out = {"note": "docs/stage5_tp_loss_frontier_design.md section 8; post hoc; development data only"}
+    # (1) E1 at alpha 0.1%: depth groups vs the global threshold closing the same count, per depth group
+    rng = np.random.default_rng(SEED)
+    g = P.grp["depth"]
+    rows = {v: {"closed_depth": 0, "tp_depth": 0, "closed_global": 0, "tp_global": 0} for v in range(len(DEPTH_LABELS))}
+    for i in range(50):
+        cal, dev, ev = split_draw(rng, n, None)
+        closed, _ = policy_closed("depth groups", 0.001, P.s, P.tp, P.grp, P.counts, cal, dev, ev)
+        k = int(closed.sum())
+        if k == 0:
+            continue
+        s_ev, tp_ev, g_ev = P.s[ev], P.tp[ev], g[ev]
+        glob = np.zeros(len(s_ev), bool)
+        glob[np.argsort(s_ev, kind="stable")[:k]] = True
+        for v in rows:
+            m = g_ev == v
+            rows[v]["closed_depth"] += int((closed & m).sum())
+            rows[v]["tp_depth"] += int((closed & m & tp_ev).sum())
+            rows[v]["closed_global"] += int((glob & m).sum())
+            rows[v]["tp_global"] += int((glob & m & tp_ev).sum())
+    saving = {v: r["tp_global"] - r["tp_depth"] for v, r in rows.items()}
+    tot = sum(saving.values())
+    from_fewer = sum(sv for v, sv in saving.items() if rows[v]["closed_depth"] < rows[v]["closed_global"])
+    out["1 E1 alpha 0.1%"] = {"per_depth_group_50_draws": {DEPTH_LABELS[v]: r for v, r in rows.items()},
+                              "tp_saving_total": tot, "tp_saving_from_groups_closing_fewer": from_fewer,
+                              "reading_met": bool(tot > 0 and from_fewer / tot >= 0.7)}
+    out["1 E1 alpha 0.1%"]["reading"] = ("per-depth thresholds move closures away from groups whose lowest scores hold TPs"
+                                         if out["1 E1 alpha 0.1%"]["reading_met"] else "unread")
+    # (2) E4 direction: whole pool at the threshold with pooled TP loss = the 1% pair's beta
+    beta = pairs["0.01"]
+    s_tp = np.sort(P.s[P.tp])
+    t = s_tp[int(np.floor(beta * len(s_tp)))]
+    closed = P.s <= t
+    L = float((closed & P.tp).sum() / P.tp.sum())
+    n_tp = np.bincount(P.org, weights=P.tp.astype(float))
+    lost = np.bincount(P.org, weights=(closed & P.tp).astype(float), minlength=len(n_tp))
+    e = n_tp >= MIN_ORG_TP
+    exp_ = n_tp[e] * L
+    chi = float((((lost[e] - exp_) ** 2) / (exp_ * (1 - L))).sum() / max(e.sum() - 1, 1))
+    zero_obs, zero_exp = float((lost[e] == 0).mean()), float(((1 - L) ** n_tp[e]).mean())
+    rho = float(spearmanr(lost[e] / n_tp[e], n_tp[e]).correlation)
+    r2 = {"beta": beta, "pooled_loss": round(L, 5), "orgs": int(e.sum()), "chi2_per_df": round(chi, 2),
+          "zero_loss_share_observed": round(zero_obs, 4), "zero_loss_share_expected": round(zero_exp, 4),
+          "spearman_loss_rate_vs_tps": round(rho, 3)}
+    reads = []
+    if chi >= 2 and zero_obs > zero_exp:
+        reads.append("over-dispersion")
+    if abs(rho) >= 0.3:
+        reads.append("size-correlated loss")
+    r2["reading"] = " and ".join(reads) if reads else "unread"
+    out["2 E4 direction"] = r2
+    # (3) FNR incident violation: simulation with uniform TP scores
+    rs = np.random.default_rng(1)
+    b, n_cal, n_ev, draws = 0.0025, 14559, 85590, 2000
+    grid = np.arange(0.0001, 0.05, 0.0001)
+    real, pop = [], []
+    for _ in range(draws):
+        sc, se = rs.random(n_cal), rs.random(n_ev)
+        k = np.searchsorted(np.sort(sc), grid, side="right")
+        p = binom.cdf(k, n_cal, b)
+        fail = np.flatnonzero(p > DELTA)
+        last = (fail[0] if len(fail) else len(grid)) - 1
+        lam = grid[last] if last >= 0 else 0.0
+        pop.append(lam > b)
+        real.append((se <= lam).mean() > b)
+    pv, rv = float(np.mean(pop)), float(np.mean(real))
+    se_ = np.sqrt(0.1 * 0.9 / draws)
+    out["3 FNR incident violation"] = {"beta": b, "draws": draws, "population_violation": round(pv, 4),
+                                       "realized_violation": round(rv, 4), "observed_in_frontier": 0.12,
+                                       "reading_met": bool(pv <= 0.10 + 2 * se_ and abs(rv - 0.12) <= 0.02)}
+    out["3 FNR incident violation"]["reading"] = ("explained by evaluation sampling" if
+                                                  out["3 FNR incident violation"]["reading_met"] else "check the code")
+    # (4) E3: paired per-draw slack difference on incident draws at the matched pairs
+    rng = np.random.default_rng(SEED)
+    diffs = {a: [] for a in pairs}
+    for i in range(N_DRAWS["incident"]):
+        cal, dev, ev = split_draw(rng, n, None)
+        E = EvalPart(P.s[ev], P.tp[ev], P.org[ev])
+        for a, b2 in pairs.items():
+            cl, _ = policy_closed("global s3", float(a), P.s, P.tp, P.grp, P.counts, cal, dev, ev)
+            s3 = E.best_precision_share(float(a)) - cl.sum() / E.n
+            t2 = certify_fnr(P.s[cal], P.tp[cal], P.s[dev], b2)
+            cf = (E.s <= t2).sum() if t2 is not None else 0
+            fn = E.best_fnr_share(b2) - cf / E.n
+            diffs[a].append(fn - s3)
+    r4 = {}
+    for a, d in diffs.items():
+        d = np.array(d)
+        smaller, nz = int((d < 0).sum()), int((d != 0).sum())
+        p = float(binomtest(smaller, nz, 0.5).pvalue) if nz else 1.0
+        r4[a] = {"beta": pairs[a], "median_diff": round(float(np.median(d)), 5), "share_fnr_smaller": round(smaller / len(d), 3),
+                 "sign_test_p": round(p, 4),
+                 "reading": "smaller beyond draw noise" if smaller / len(d) >= 0.6 and p < 0.05 else "not distinguishable"}
+    out["4 E3 paired"] = r4
+    (RESULTS_DIR / "frontier_cause.json").write_text(to_json(out, indent=1), encoding="utf-8")
+    print(to_json(out, indent=1))
+    print("done", round(time.time() - t0), "s")
+
+
 if __name__ == "__main__":
-    figure() if sys.argv[1:] == ["figure"] else main()
+    {"figure": figure, "cause": cause}.get(sys.argv[1] if len(sys.argv) > 1 else "", main)()

@@ -233,3 +233,25 @@ different score, data and grid start, and the development curve does not apply.
 
 The figure's layout was redrawn after the run (fewer labels, legend below the panels, the test panel's points labelled
 with their values); its data are unchanged.
+
+## 8. Post hoc cause readouts (rules written before computing; `python -m src.frontier cause`)
+
+`results/frontier_cause.json`; development data only.
+1. **E1 at alpha 0.1%.** The first 50 incident draws of the stored sequence: per depth group, closed incidents and TPs
+   under the depth-groups policy and under the global threshold that closes the same number of evaluation incidents.
+   Reading: "per-depth thresholds move closures away from groups whose lowest scores hold TPs" if at least 70% of the
+   TP saving (global minus depth TPs among closed, summed over draws) comes from groups where the depth policy closes
+   fewer incidents than the matched global threshold; otherwise unread.
+2. **E4 direction.** On the whole pool, at the threshold whose pooled TP loss equals the 1% pair's beta (3.42%): per
+   organization with at least 20 TPs, TPs lost vs n_o L. Reported: Pearson chi-square / df of lost vs n_o L, the share
+   of organizations losing no TP vs the mean of (1 - L)^n_o, and the Spearman correlation of the loss rate with n_o.
+   Reading: "over-dispersion" if chi-square / df >= 2 and the zero-loss share exceeds its expectation; "size-correlated
+   loss" if |Spearman| >= 0.3; both can hold; otherwise unread.
+3. **FNR incident violation 0.12.** Simulation, 2,000 draws: TP scores uniform (TP loss at lambda = lambda), 14,559
+   calibration and 85,590 evaluation TPs, grid step 0.0001 in TP loss, beta 0.25%, delta 0.1, the same certificate
+   code. Reported: realized violation (evaluation TP loss > beta) and population violation (lambda > beta). Reading:
+   "explained by evaluation sampling" if the population violation is <= 0.10 + 2 SE and the realized violation within
+   0.02 of 0.12; otherwise the certificate code is checked for a bug.
+4. **E3 at alpha 1-5%.** Per incident draw, the paired difference (FNR slack - global s3 slack) at each matched pair.
+   Reported: median, share of draws with the FNR slack smaller, sign-test p. Reading: "smaller beyond draw noise" at a
+   pair if that share is >= 0.6 and p < 0.05; otherwise "not distinguishable" at that pair.
