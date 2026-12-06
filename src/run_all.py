@@ -168,6 +168,7 @@ STEPS = [
     # partial pooling of organization / detector-set conventions (docs/stage5_partial_pooling_design.md)
     ("partial_pooling_official", [sys.executable, "-m", "src.partial_pooling", "official"]),
     ("partial_pooling_org", [sys.executable, "-m", "src.partial_pooling", "org"]),
+    ("partial_pooling_cause", [sys.executable, "-m", "src.partial_pooling", "cause"]),   # post hoc, section 9
     # leave-organizations-out robustness of the headlines (docs/stage5_influence_design.md); development first,
     # then the post hoc test recomputations (docs/test_set_use.md rows 20-22)
     ("influence_dev", [sys.executable, "-m", "src.influence", "dev"]),

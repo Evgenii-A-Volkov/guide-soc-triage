@@ -527,5 +527,108 @@ def official_comparators_only():
     OUT.write_text(to_json(res, indent=1, default=float), encoding="utf-8")
 
 
+# ---------------------------------------------------------------- post hoc cause readouts (design section 9)
+
+
+def contribution(y, a, b, part, names):
+    """Each part's contribution to macro-F1(a) - macro-F1(b): the difference when only that part uses a (others b)."""
+    out = {}
+    for k in names:
+        mix = np.where(part == k, a, b)
+        out[k] = round(macro_f1(y, mix) - macro_f1(y, b), 5)
+    return out
+
+
+def cause():
+    from src.memory_sets import org_fold_column
+    from src.tenant_readouts import load_rows
+    t0 = time.time()
+    res = json.loads(OUT.read_text(encoding="utf-8"))
+    A = res["official"]["A_decomposition"]
+    sc_sub = {tuple(k.split("+")) if k != "intercept" else (): v for k, v in A["scales_per_subset"].items()}
+    sp, y, sig = load()
+    org_ids = sp["OrgId"].to_numpy()
+    keys = Keys(org_ids, sig)
+    fold = sp["fold_official"].to_numpy()
+    rows = np.flatnonzero(fold >= 0)
+    fit0, val0 = rows[fold[rows] != 0], rows[fold[rows] == 0]
+    out = {"note": "docs/stage5_partial_pooling_design.md section 9; post hoc; train-proper only"}
+    # (1) offset arm, fold 0, offset scale 1, max_iter 2000
+    global OFFSET_SCALE
+    keys.offset = np.log(np.clip(np.nan_to_num(full_rows(sp, np.load(PROCESSED_DIR / "oof" / "lgbm__base.npy"), fold)), 1e-9, 1))
+    old_scale, OFFSET_SCALE = OFFSET_SCALE, 1.0
+    ll, conv = {}, {}
+    for sub in SUBSETS:
+        f = Fit(keys, y, fit0, sub, sc_sub[sub], offset=True, max_iter=2000)
+        ll[sub] = float(bits(y[val0], f.proba(val0)).mean())
+        conv["+".join(sub) or "intercept"] = [f.iterations, f.converged]
+    OFFSET_SCALE = old_scale
+    keys.offset = None
+    mono = all(ll[BLOCKS] <= ll[s] + 1e-9 for s in SUBSETS)
+    r1 = {"fold0_bits": {"+".join(s) or "intercept": round(v, 5) for s, v in ll.items()}, "fits": conv,
+          "full_below_every_subset": bool(mono), "all_converged": bool(all(c[1] for c in conv.values()))}
+    r1["reading_met"] = bool(mono and r1["all_converged"])
+    if r1["reading_met"]:
+        r1["hierarchical_fold0_net_of_content"] = {b: round(v, 4) for b, v in hierarchical_from(ll).items()}
+    r1["reading"] = "the arm's failure was numerical" if r1["reading_met"] else "unread (arm stays unreported)"
+    out["1 offset arm"] = r1
+    print("1", r1, flush=True)
+    # (4) main-effect convergence
+    r4 = {}
+    for sub in [("det",), ("org", "det")]:
+        b5 = float(bits(y[val0], Fit(keys, y, fit0, sub, sc_sub[sub]).proba(val0)).mean())
+        f10 = Fit(keys, y, fit0, sub, sc_sub[sub], max_iter=1000)
+        b10 = float(bits(y[val0], f10.proba(val0)).mean())
+        r4["+".join(sub)] = {"bits_500": round(b5, 6), "bits_1000": round(b10, 6), "diff": round(b5 - b10, 7),
+                             "iterations_1000": f10.iterations, "converged_1000": f10.converged}
+    r4["reading_met"] = bool(all(abs(v["diff"]) <= 1e-4 for v in r4.values() if isinstance(v, dict)))
+    r4["reading"] = "the cap does not matter" if r4["reading_met"] else "flagged"
+    out["4 main-effect convergence"] = r4
+    print("4", r4, flush=True)
+    # (3) official +0.0033 over the smoothed chain, by the pair's reference count in the fitting folds
+    p_full, _ = oof(keys, y, fold, rows, BLOCKS, sc_sub[BLOCKS])
+    z = np.load(PROCESSED_DIR / "lookups" / "train_OOF.npz")
+    yr = y[rows]
+    chain = z["proba__smoothed"].astype(float).argmax(1)
+    refs = np.zeros(len(rows), int)
+    pr = keys.pair[rows]
+    for k in range(5):
+        tr = fold[rows] != k
+        cnt = np.bincount(pr[tr], minlength=keys.pair.max() + 1)
+        refs[fold[rows] == k] = cnt[pr[fold[rows] == k]]
+    band = np.select([refs == 0, refs < 5, refs < 50], ["0", "1-4", "5-49"], "50+")
+    c3 = contribution(yr, p_full.argmax(1), chain, band, ["0", "1-4", "5-49", "50+"])
+    tot = macro_f1(yr, p_full.argmax(1)) - macro_f1(yr, chain)
+    thin = c3["0"] + c3["1-4"]
+    out["3 official gain over the smoothed chain"] = {
+        "total": round(tot, 5), "contribution_by_pair_refs": c3, "incidents_by_band": {k: int((band == k).sum()) for k in c3},
+        "reading_met": bool(tot > 0 and thin / tot >= 0.7),
+        "reading": "the gain is the per-block shrinkage at thin pairs" if tot > 0 and thin / tot >= 0.7 else "unread"}
+    print("3", out["3 official gain over the smoothed chain"], flush=True)
+    # (2) organization protocol draw 0, deficit against the detector-set lookup by detector-set status
+    fo = sp[org_fold_column(0)].to_numpy()
+    s_org = res["org"]["scales_draw0_inner"]
+    p_org, _ = oof(keys, y, fo, rows, BLOCKS, s_org)
+    look = load_rows(0, fold >= 0)["detset lookup"][0]
+    status = np.empty(len(rows), object)
+    for k in range(5):
+        tr, te = rows[fo[rows] != k], fo[rows] == k
+        pairs = np.unique(np.stack([keys.det[tr], keys.org[tr]], 1), axis=0)
+        n_org = np.bincount(pairs[:, 0], minlength=keys.det.max() + 1)
+        d = keys.det[rows[te]]
+        status[te] = np.select([n_org[d] >= 2, n_org[d] == 1], ["2+ organizations", "1 organization"], "unseen")
+    c2 = contribution(yr, p_org.argmax(1), look, status, ["2+ organizations", "1 organization", "unseen"])
+    tot2 = macro_f1(yr, p_org.argmax(1)) - macro_f1(yr, look)
+    out["2 organization protocol deficit vs detector-set lookup (draw 0)"] = {
+        "total": round(tot2, 5), "contribution_by_status": c2,
+        "incidents_by_status": {k: int((status == k).sum()) for k in c2},
+        "reading_met": bool(tot2 < 0 and c2["1 organization"] / tot2 >= 0.7),
+        "reading": ("the restriction convention causes it" if tot2 < 0 and c2["1 organization"] / tot2 >= 0.7 else "unread")}
+    print("2", out["2 organization protocol deficit vs detector-set lookup (draw 0)"], flush=True)
+    (RESULTS_DIR / "partial_pooling_cause.json").write_text(to_json(out, indent=1, default=float), encoding="utf-8")
+    print("done", round(time.time() - t0), "s")
+
+
 if __name__ == "__main__":
-    {"official": official, "org": org_protocol, "official_comparators": official_comparators_only}[sys.argv[1]]()
+    {"official": official, "org": org_protocol, "official_comparators": official_comparators_only,
+     "cause": cause}[sys.argv[1]]()

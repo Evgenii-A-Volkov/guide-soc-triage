@@ -235,3 +235,24 @@ Convergence: the selected official full fit reached the 500-iteration cap; with 
 moves by 2.6e-5 bits (shares by about 2e-5). The main-effect subsets (det, org + det) hit the cap in every fold; not yet
 checked (section 9). The organization-protocol arm has no extended-edge flag in the file; its scales (0.03) are stated
 here.
+
+## 9. Post hoc cause readouts (rules written before computing; `python -m src.partial_pooling cause`)
+
+`results/partial_pooling_cause.json`; train-proper only.
+1. **Offset arm non-monotonicity.** Official fold 0 (fit folds 1-4): every block subset with the content offset at
+   scale 1 (instead of 30) and max_iter 2,000, the main decomposition's scales. Reading: "the arm's failure was
+   numerical" if the full model's fold-0 bits are <= every sub-model's and every fit converges; then the fold-0
+   hierarchical shares net of content are reported (descriptive, one fold); otherwise the arm stays unreported.
+2. **Organization protocol, pooled deficit against the detector-set lookup.** Draw 0 out-of-fold predictions with the
+   stored scales; the paired pooled macro-F1 difference model minus detector-set lookup split by the scored incident's
+   detector set status in its fitting folds: seen in 2+ organizations / in exactly 1 / unseen (each part's
+   contribution = the difference computed with the other parts' predictions set equal to the lookup's). Reading:
+   "the restriction convention (single-organization sets get no column) causes it" if at least 70% of the deficit
+   comes from sets seen in exactly one fitting organization; otherwise unread.
+3. **Official +0.0033 over the smoothed (organization, detector set) chain.** The full model's official out-of-fold
+   predictions with the stored scales; the paired macro-F1 difference split (same contribution rule) by the pair's
+   reference count in the fitting folds: 0 / 1-4 / 5-49 / 50+. Reading: "the gain is the per-block shrinkage at thin
+   pairs" if at least 70% of the net gain comes from pairs with 0-4 references; otherwise unread.
+4. **Main-effect convergence.** Official fold 0: the org + det subset and the det subset refitted with max_iter 1,000
+   vs 500. Reading: "the cap does not matter" if fold-0 bits change by <= 1e-4 for both; otherwise the decomposition is
+   flagged and the shares are recomputed with those subsets refitted at 1,000 (fold 0, descriptive).
