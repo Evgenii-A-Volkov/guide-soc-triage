@@ -39,3 +39,14 @@ def test_per_org_scores_match_direct_computation():
                                                            roc_auc_score(y[100:] == 2, p[100:])])
     pred = rng.integers(0, 3, 200)
     assert np.allclose(per_org_f1(y, pred, groups, [1]), [macro_f1(y[100:], pred[100:])])
+
+
+def test_tie_bounds_against_roc_auc():
+    from sklearn.metrics import roc_auc_score
+    from src.tenant_readouts import tie_bounds
+    rng = np.random.default_rng(1)
+    t = rng.random(300) < 0.3
+    s = np.round(rng.random(300), 1)                         # coarse scores -> many ties
+    tied, strict, opt = tie_bounds(t, s)
+    assert strict <= roc_auc_score(t, s) <= opt
+    assert np.isclose(strict + tied / 2, roc_auc_score(t, s)) and np.isclose(opt - strict, tied)

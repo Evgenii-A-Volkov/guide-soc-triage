@@ -99,3 +99,22 @@ shares higher / lower.
   ...). Otherwise the variant's gap goes into the limitation sentence. In neither case are the section-6 reruns of the
   comparator design triggered. If both X qualify, the higher-mean variant is quoted, with the note that it is the best
   of 2 X values x 5 alphas chosen on the same rows (this favours the comparator). The flag is computed in code.
+
+## 5. Post hoc cause readouts (added after the run and its claim check, before they were computed)
+
+The claim check of the results left two causes unread. Both readouts use the saved predictions only and are labelled
+post hoc; `python -m src.tenant_readouts cause` -> `results/tenant_readouts_cause.json`.
+
+- (a) Organizations grading at least 90% of incidents one way (533 of the 1,162 eligible): per method (model,
+  detector-set lookup, LR chain, counting chain, combiner), the share of incidents predicted as a grade other than the
+  organization's dominant grade, recall of the dominant grade, and accuracy on the dominant-grade and on the minority
+  incidents; organization-averaged and pooled, averaged over the three draws. Reading fixed here: if the model
+  predicts a non-dominant grade clearly more often than the lookup while its accuracy on the dominant-grade incidents
+  is lower and on the minority incidents higher, the macro-F1 loss is the minority-prediction penalty of
+  per-organization macro-F1 (design section 1), not worse triage; otherwise the cause stays unread.
+- (b) Ties: within each of the 676 organizations of the within-organization TP-AUC, the share of (TP, non-TP) pairs
+  with equal scores, and two bounds of the AUC - ties counted as losses (strict) and as wins (optimistic) - per method.
+  Reading fixed here: if the model's AUC is above the comparator's optimistic bound, ties do not explain the gap;
+  if the comparator's optimistic bound reaches the model's AUC, part of the gap is score resolution, stated as such.
+  The rule probabilities are stored as float32, which can only add ties (their effect on the AUC was <= 7e-5 in the
+  reproduction check).

@@ -21,6 +21,7 @@ B. The likelihood-ratio chain rebuilt with cross-organization keys carried by mo
    removes, and the comparator's switch rule as a flag (the variants are never the headline comparator).
 """
 import json
+import sys
 
 import numpy as np
 import pandas as pd
@@ -300,5 +301,69 @@ def main():
     print(to_json(flags, indent=1))
 
 
+def tie_bounds(t, s):
+    """Within one organization: share of (TP, non-TP) pairs with equal scores, and the AUC with ties counted as
+    losses (strict) and as wins (optimistic)."""
+    vals, inv = np.unique(s, return_inverse=True)
+    pos = np.bincount(inv, weights=t.astype(float), minlength=len(vals))
+    neg = np.bincount(inv, weights=(~t).astype(float), minlength=len(vals))
+    below = np.cumsum(neg) - neg                              # non-TP strictly below each value
+    pairs = pos.sum() * neg.sum()
+    strict, ties = float((pos * below).sum()), float((pos * neg).sum())
+    return ties / pairs, strict / pairs, (strict + ties) / pairs
+
+
+def cause():
+    """Post hoc cause readouts (design section 5): minority predictions in nearly single-grade organizations and ties
+    in the within-organization TP-AUC; saved predictions only."""
+    sp, y, _ = load_common()
+    proper = sp["fold_official"].to_numpy() >= 0
+    yp = y[proper]
+    groups = org_groups(codes(sp["OrgId"].to_numpy()[proper]))
+    f1_set, auc_set = eligible(yp, groups)
+    dom = {o: int(np.bincount(yp[groups[o]], minlength=K).argmax()) for o in f1_set}
+    pure = [o for o in f1_set if (yp[groups[o]] == dom[o]).mean() >= PURE]
+    methods = [MODEL, "detset lookup", "LR chain", "org-free chain", "combiner (learned, shares)"]
+    auc_methods = [MODEL, "LR chain", "LR chain (alpha by log-loss)", "org-free chain", "combiner (learned, shares)"]
+    acc = {m: [] for m in methods}
+    ties = {m: [] for m in auc_methods}
+    for seed in SEEDS:
+        rows = load_rows(seed, proper)
+        for m in methods:
+            pred = rows[m][0]
+            per = []
+            for o in pure:
+                g = groups[o]
+                yd, pd_ = yp[g] == dom[o], pred[g]
+                per.append([(pd_ != dom[o]).mean(), (pd_[yd] == dom[o]).mean(),
+                            (pd_[~yd] == yp[g][~yd]).mean() if (~yd).any() else np.nan, (~yd).sum(),
+                            (pd_ != dom[o]).sum(), len(g)])
+            acc[m].append(np.array(per, float))
+        for m in auc_methods:
+            p = rows[m][1][:, TP]
+            ties[m].append(np.array([tie_bounds(yp[groups[o]] == TP, p[groups[o]]) for o in auc_set]))
+    out = {"note": "post hoc, docs/stage5_tenant_readouts_design.md section 5; saved predictions, no test.",
+           "pure_orgs": len(pure), "auc_orgs": len(auc_set), "minority": {}, "ties": {}}
+    for m in methods:
+        a = np.mean(acc[m], axis=0)                           # orgs x fields, averaged over draws
+        out["minority"][m] = {
+            "org_mean_share_predicted_non_dominant": round(float(a[:, 0].mean()), 4),
+            "org_mean_recall_dominant": round(float(a[:, 1].mean()), 4),
+            "org_mean_accuracy_on_minority_incidents": round(float(np.nanmean(a[:, 2])), 4),
+            "pooled_share_predicted_non_dominant": round(float(a[:, 4].sum() / a[:, 5].sum()), 4),
+            "minority_incidents_share": round(float(a[:, 3].sum() / a[:, 5].sum()), 4)}
+    for m in auc_methods:
+        a = np.mean(ties[m], axis=0)
+        out["ties"][m] = {"org_mean_tied_pair_share": round(float(a[:, 0].mean()), 4),
+                          "org_mean_auc_strict": round(float(a[:, 1].mean()), 4),
+                          "org_mean_auc_ties_half": round(float((a[:, 1] + a[:, 0] / 2).mean()), 4),
+                          "org_mean_auc_optimistic": round(float(a[:, 2].mean()), 4)}
+    (RESULTS_DIR / "tenant_readouts_cause.json").write_text(to_json(out, indent=1), encoding="utf-8")
+    print(to_json(out, indent=1))
+
+
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) > 1 and sys.argv[1] == "cause":
+        cause()
+    else:
+        main()
