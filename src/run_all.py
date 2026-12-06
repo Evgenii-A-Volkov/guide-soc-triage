@@ -72,6 +72,8 @@ STEPS = [
     ("combiner_org_s1_shares", [sys.executable, "-m", "src.combiner", "org_s1", "--shares"]),
     ("combiner_org_s2_shares", [sys.executable, "-m", "src.combiner", "org_s2", "--shares"]),
     ("comparator", [sys.executable, "-m", "src.comparator"]),   # docs/stage4_comparator_design.md
+    # per-organization readouts of the organization protocol (docs/stage5_tenant_readouts_design.md)
+    ("tenant_readouts", [sys.executable, "-m", "src.tenant_readouts"]),
     ("temporal_calibration", [sys.executable, "-m", "src.temporal", "calibration"]),
     ("stage2_summary", [sys.executable, "-m", "src.stage2_summary"]),
     ("auto_close_prereg", [sys.executable, "-m", "src.auto_close", "prereg"]),

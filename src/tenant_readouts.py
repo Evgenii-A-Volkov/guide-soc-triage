@@ -1,0 +1,298 @@
+"""Organization protocol per tenant: paired per-organization readouts and the likelihood-ratio chain without widely
+shared keys.
+
+Usage (from the repository root, after src.org_protocol for the 3 fold draws, src.combiner org[_s1|_s2] --shares and
+src.comparator):
+    python -m src.tenant_readouts          # -> results/tenant_readouts.json
+
+Design: docs/stage5_tenant_readouts_design.md (committed before the run). Organization protocol only (train-proper
+incidents, organization folds, 3 fold draws); no test label is read.
+
+A. Saved predictions only. Per draw and row: pooled macro-F1, organization-averaged macro-F1 and accuracy
+   (organizations with at least 50 incidents), organization-averaged accuracy over all organizations, and mean
+   within-organization TP-vs-rest ROC-AUC (organizations with at least 50 incidents and at least 5 TP and 5 non-TP, as
+   src.org_protocol.within_org_auc); argmax and leave-one-fold-out class weights. Paired model minus comparator:
+   mean per-organization difference with a percentile interval from re-sampling organizations and the shares of
+   organizations where the model is higher / lower / tied; primary = the difference averaged over the three draws
+   (same organizations in every draw), per-draw intervals secondary; splits by purity and size band.
+B. The likelihood-ratio chain rebuilt with cross-organization keys carried by more than X organizations of the
+   reference folds dropped (X in {10, 100}; src.comparator.drop_shared_keys), one alpha by pooled out-of-fold
+   macro-F1, with the readouts of A, the paired pooled macro-F1 (organization-cluster bootstrap), what the drop
+   removes, and the comparator's switch rule as a flag (the variants are never the headline comparator).
+"""
+import json
+
+import numpy as np
+import pandas as pd
+from sklearn.metrics import roc_auc_score
+
+from src.baselines import K, codes, level_counts
+from src.comparator import TIE_MARGIN, X_SENS, choose_alpha, drop_shared_keys, fold_prior, pair
+from src.config import PROCESSED_DIR, RESULTS_DIR, to_json
+from src.entity_lookup import counted_levels
+from src.memory import FAMILIES, build_links, incident_index
+from src.memory_sets import load_inc, org_fold_column
+from src.metrics import macro_f1
+from src.models import load_common
+from src.org_protocol import MIN_ORG, lofo_weights, lr_chain
+
+TP = 2
+SEEDS = [0, 1, 2]
+N_BOOT_ORG = 2000
+MIN_CLASS = 5
+PURE = 0.9                      # largest grade share at or above this = a nearly single-grade organization
+SIZE_BANDS = [(50, 200), (200, 1000), (1000, None)]
+NAMED_ORGS = [62, 121, 243]
+MODEL = "lgbm base+memory"
+# comparators of the paired readouts: name for the decision readouts, names for TP-AUC (both alphas of a chain)
+PAIRED = {"detset lookup": [],
+          "org-free chain": ["org-free chain", "org-free chain (alpha by log-loss)"],
+          "LR chain": ["LR chain", "LR chain (alpha by log-loss)"],
+          "combiner (learned, shares)": ["combiner (learned, shares)"]}
+for _x in X_SENS:
+    PAIRED[f"LR chain without keys of > {_x} orgs"] = [f"LR chain without keys of > {_x} orgs",
+                                                       f"LR chain without keys of > {_x} orgs (alpha by log-loss)"]
+
+
+def org_groups(org):
+    """Row indices of each organization code (org codes are 0..n-1)."""
+    order = np.argsort(org, kind="stable")
+    bounds = np.searchsorted(org[order], np.arange(org.max() + 2))
+    return [order[bounds[o]:bounds[o + 1]] for o in range(org.max() + 1)]
+
+
+def eligible(y, groups):
+    """Organizations entering the organization-averaged macro-F1 and the within-organization TP-AUC."""
+    f1_set = [o for o, g in enumerate(groups) if len(g) >= MIN_ORG]
+    auc_set = [o for o in f1_set if MIN_CLASS <= (y[groups[o]] == TP).sum() <= len(groups[o]) - MIN_CLASS]
+    return f1_set, auc_set
+
+
+def per_org_f1(y, pred, groups, orgs):
+    return np.array([macro_f1(y[groups[o]], pred[groups[o]]) for o in orgs])
+
+
+def per_org_acc(y, pred, groups, orgs):
+    return np.array([(y[groups[o]] == pred[groups[o]]).mean() for o in orgs])
+
+
+def per_org_auc(y, p_tp, groups, orgs):
+    return np.array([roc_auc_score(y[groups[o]] == TP, p_tp[groups[o]]) for o in orgs])
+
+
+def paired_orgs(diff, seed=0):
+    """Mean per-organization difference with a percentile interval over re-sampled organizations."""
+    rng = np.random.default_rng(seed)
+    means = diff[rng.integers(0, len(diff), (N_BOOT_ORG, len(diff)))].mean(axis=1)
+    lo, hi = np.percentile(means, [2.5, 97.5])
+    return {"mean": round(float(diff.mean()), 4), "ci": [round(float(lo), 4), round(float(hi), 4)],
+            "n_orgs": int(len(diff)), "share_higher": round(float((diff > 0).mean()), 3),
+            "share_lower": round(float((diff < 0).mean()), 3), "share_tied": round(float((diff == 0).mean()), 3)}
+
+
+def readouts(y, pred, proba, groups, f1_set, auc_set):
+    out = {"macro_f1": round(macro_f1(y, pred), 4),
+           "org_mean_macro_f1": round(float(per_org_f1(y, pred, groups, f1_set).mean()), 4),
+           "org_mean_accuracy": round(float(per_org_acc(y, pred, groups, f1_set).mean()), 4),
+           "org_mean_accuracy_all": round(float(per_org_acc(y, pred, groups, range(len(groups))).mean()), 4)}
+    if proba is not None:
+        out["tp_auc"] = round(float(roc_auc_score(y == TP, proba[:, TP])), 4)
+        out["tp_auc_within_org"] = round(float(per_org_auc(y, proba[:, TP], groups, auc_set).mean()), 4)
+    return out
+
+
+def load_rows(seed, proper):
+    """Saved organization-protocol predictions of one draw: {name: (pred, proba or None)} on train-proper rows."""
+    suffix = "" if seed == 0 else f"_s{seed}"
+    z = np.load(PROCESSED_DIR / "lookups" / f"org{suffix}_oof.npz")
+    assert (z["rows"] == np.flatnonzero(proper)).all()
+    rows = {"detset lookup": (z["pred__detset_lookup"].astype(int), None)}
+    for name in ["smoothed detset", "org-free chain", "LR chain", "org-free chain (alpha by log-loss)",
+                 "LR chain (alpha by log-loss)"]:
+        p = z[f"proba__{name.replace(' ', '_')}"].astype(float)
+        rows[name] = (p.argmax(1), p)
+    for tag, name in [("base+memory", MODEL), ("memory", "lgbm memory"), ("base", "lgbm base")]:
+        p = np.load(PROCESSED_DIR / f"oof_org{suffix}" / f"lgbm__{tag}.npy")
+        rows[name] = (p.argmax(1), p)
+    p = np.load(PROCESSED_DIR / "combiner" / f"org{suffix}-shares.npy")
+    rows["combiner (learned, shares)"] = (p.argmax(1), p)
+    return rows
+
+
+def what_drop_removes(sp, links, lv_full, lv_k, proper, fold, org_ids, x):
+    """Keys dropped per family (summed over the 5 scored folds) and the share of scored incidents that lose a level
+    (references before, none after) or whose counts change."""
+    keys = {name: 0 for name in links}
+    lost = np.zeros(len(sp), bool)
+    changed = np.zeros(len(sp), bool)
+    for k in range(5):
+        m = fold == k
+        kept = drop_shared_keys(links, org_ids, proper & (fold != k), x)
+        for name, lk in links.items():
+            keys[name] += int(lk["key"].nunique() - kept[name]["key"].nunique())
+            before, after = lv_full[name][m].sum(1) > 0, lv_k[k][name][m].sum(1) > 0
+            lost[np.flatnonzero(m)[before & ~after]] = True
+            changed[np.flatnonzero(m)[np.abs(lv_full[name][m] - lv_k[k][name][m]).sum(1) > 0]] = True
+    return {"keys_dropped_over_folds": keys, "share_lose_a_level": round(float(lost[proper].mean()), 4),
+            "share_counts_change": round(float(changed[proper].mean()), 4)}
+
+
+def main():
+    sp, y, _ = load_common()
+    _, sig = load_inc()
+    idx = incident_index()
+    assert (idx["iid"].to_numpy() == sp["iid"].to_numpy()).all()
+    y0 = np.maximum(y, 0)
+    proper = sp["fold_official"].to_numpy() >= 0
+    org_ids = sp["OrgId"].to_numpy()
+    links = {f"xorg_{f}": build_links("entity", idx, cols) for f, cols in FAMILIES.items()}
+    comp = json.loads((RESULTS_DIR / "comparator.json").read_text(encoding="utf-8"))["draws"]
+    res = {"note": "docs/stage5_tenant_readouts_design.md; organization protocol, 3 fold draws, train-proper; no test.",
+           "min_org_incidents": MIN_ORG, "min_class_auc": MIN_CLASS, "n_boot_org": N_BOOT_ORG, "pure_share": PURE,
+           "draws": {}}
+    diffs = {}                          # (comparison, metric) -> list of per-organization difference arrays per draw
+    yp = y[proper]
+    org = codes(org_ids[proper])
+    oid = org_ids[proper]
+    groups = org_groups(org)
+    f1_set, auc_set = eligible(yp, groups)
+    all_set = list(range(len(groups)))
+    for seed in SEEDS:
+        suffix = "" if seed == 0 else f"_s{seed}"
+        fold = sp[org_fold_column(seed)].to_numpy()
+        assert (proper == (fold >= 0)).all()
+        fp = fold[proper]
+        rows = load_rows(seed, proper)
+        saved_alpha = json.loads((RESULTS_DIR / f"org_protocol{suffix}.json").read_text(encoding="utf-8"))["alpha"]
+        assert round(macro_f1(yp, rows["LR chain"][0]), 4) == comp[str(seed)]["rows"]["LR chain"]["macro_f1"]
+
+        # ---- B: LR chain without widely shared keys; the rebuild without a drop must reproduce the saved chain
+        lv_sig = level_counts(codes(sig), y0, proper, fold, np.zeros(len(sp), bool))
+        prior = fold_prior(y, proper, fold)
+        lv_full = counted_levels(sp, links, fold)
+        rebuilt = lr_chain({"sig": lv_sig, **lv_full}, prior, saved_alpha["LR chain"])[proper]
+        assert np.allclose(rebuilt, rows["LR chain"][1], atol=1e-5), "LR chain not reproduced"
+        sens = {}
+        for x in X_SENS:
+            lv_k = {k: counted_levels(sp, drop_shared_keys(links, org_ids, proper & (fold != k), x), fold)
+                    for k in range(5)}
+
+            def fn(a, lv_k=lv_k):
+                out = np.zeros((len(sp), K))
+                for k in range(5):
+                    m = fold == k
+                    out[m] = lr_chain({"sig": lv_sig, **lv_k[k]}, prior, a)[m]
+                return out
+            a_f1, a_ll, grid = choose_alpha(fn, yp, proper)
+            name = f"LR chain without keys of > {x} orgs"
+            p, p_ll = fn(a_f1)[proper], fn(a_ll)[proper]
+            rows[name] = (p.argmax(1), p)
+            rows[f"{name} (alpha by log-loss)"] = (p_ll.argmax(1), p_ll)
+            sens[name] = {"alpha": a_f1, "alpha_log_loss": a_ll, "alpha_grid": grid,
+                          **what_drop_removes(sp, links, lv_full, lv_k, proper, fold, org_ids, x)}
+            print(seed, name, sens[name], flush=True)
+
+        # ---- readouts per row: argmax and leave-one-fold-out class weights
+        saved = {r["name"]: r for r in json.loads((RESULTS_DIR / f"org_protocol{suffix}.json")
+                                                  .read_text(encoding="utf-8"))["scores"]}
+        out_rows, weighted = {}, {}
+        for name, (pred, proba) in rows.items():
+            out_rows[name] = readouts(yp, pred, proba, groups, f1_set, auc_set)
+            # rows that src.org_protocol scored must reproduce its organization-averaged numbers
+            if name in saved:
+                assert out_rows[name]["org_mean_macro_f1"] == saved[name]["org_mean_macro_f1"], name
+                assert out_rows[name]["org_mean_accuracy_all"] == saved[name]["org_mean_accuracy"], name
+                if proba is not None:
+                    assert out_rows[name]["tp_auc_within_org"] == saved[name]["tp_auc_within_org"]["mean"], name
+            if proba is not None and "log-loss" not in name:
+                weighted[name], _ = lofo_weights(yp, proba, fp)
+                out_rows[name]["lofo_weights"] = readouts(yp, weighted[name], None, groups, f1_set, auc_set)
+        d = {"n_orgs_f1": len(f1_set), "n_orgs_auc": len(auc_set), "n_orgs_all": len(all_set),
+             "lr_without_shared": sens, "rows": out_rows}
+
+        # ---- paired model minus comparator, per organization (argmax and LOFO class weights)
+        m_pred, m_proba = rows[MODEL]
+        paired = {}
+        for comp_name, auc_names in PAIRED.items():
+            c_pred = rows[comp_name][0]
+            per = {"org_macro_f1": per_org_f1(yp, m_pred, groups, f1_set) - per_org_f1(yp, c_pred, groups, f1_set),
+                   "org_accuracy": per_org_acc(yp, m_pred, groups, f1_set) - per_org_acc(yp, c_pred, groups, f1_set),
+                   "org_accuracy_all": (per_org_acc(yp, m_pred, groups, all_set)
+                                        - per_org_acc(yp, c_pred, groups, all_set))}
+            if comp_name in weighted:
+                per["org_macro_f1_lofo"] = (per_org_f1(yp, weighted[MODEL], groups, f1_set)
+                                            - per_org_f1(yp, weighted[comp_name], groups, f1_set))
+                per["org_accuracy_lofo"] = (per_org_acc(yp, weighted[MODEL], groups, f1_set)
+                                            - per_org_acc(yp, weighted[comp_name], groups, f1_set))
+            m_auc = per_org_auc(yp, m_proba[:, TP], groups, auc_set)
+            for a_name in auc_names:
+                tag = "tp_auc_within_org" + (" (log-loss alpha)" if "log-loss" in a_name else "")
+                per[tag] = m_auc - per_org_auc(yp, rows[a_name][1][:, TP], groups, auc_set)
+            key = f"{MODEL} - {comp_name}"
+            paired[key] = {metric: paired_orgs(v) for metric, v in per.items()}
+            for metric, v in per.items():
+                diffs.setdefault((key, metric), []).append(v)
+            if comp_name.startswith("LR chain without"):
+                paired[key]["pooled_macro_f1"] = {"argmax": pair(yp, m_pred, c_pred, org),
+                                                  "lofo": pair(yp, weighted[MODEL], weighted[comp_name], org)}
+        d["paired"] = paired
+        d["named_orgs"] = {int(o): {name: {c: round(float((rows[name][0][oid == o] == k).mean()), 3)
+                                           for k, c in enumerate(["BP", "FP", "TP"])}
+                                    for name in ["LR chain", *[f"LR chain without keys of > {x} orgs" for x in X_SENS],
+                                                 MODEL]}
+                           for o in NAMED_ORGS if (oid == o).any()}
+        res["draws"][str(seed)] = d
+        print(seed, pd.DataFrame(out_rows).T[["macro_f1", "org_mean_macro_f1", "org_mean_accuracy", "tp_auc",
+                                              "tp_auc_within_org"]], flush=True)
+
+    # ---- PRIMARY: per-organization differences averaged over the three draws, one organization bootstrap
+    sets = {"org_macro_f1": f1_set, "org_accuracy": f1_set, "org_accuracy_all": all_set,
+            "org_macro_f1_lofo": f1_set, "org_accuracy_lofo": f1_set}
+    size = np.array([len(g) for g in groups])
+    purity = np.array([np.bincount(yp[g], minlength=K).max() / len(g) for g in groups])
+    primary = {}
+    for (key, metric), v in diffs.items():
+        mean_diff = np.mean(v, axis=0)
+        r = paired_orgs(mean_diff)
+        orgs = np.array(sets.get(metric, auc_set))
+        if metric in ("org_macro_f1", "org_accuracy"):
+            pure = purity[orgs] >= PURE
+            r["by_purity"] = {f">= {PURE}": paired_orgs(mean_diff[pure]), f"< {PURE}": paired_orgs(mean_diff[~pure])}
+            r["by_size"] = {}
+            for lo, hi in SIZE_BANDS:
+                m = (size[orgs] >= lo) & ((size[orgs] < hi) if hi else True)
+                r["by_size"][f"{lo}-{hi - 1}" if hi else f">= {lo}"] = paired_orgs(mean_diff[m])
+        primary.setdefault(key, {})[metric] = r
+    res["primary_three_draw_per_org"] = primary
+
+    # ---- three-draw summary of the rows, the pooled key-drop gaps and the comparator's switch rule as a flag
+    res["three_draw"] = {}
+    for name in res["draws"]["0"]["rows"]:
+        s = {}
+        for metric in ["macro_f1", "org_mean_macro_f1", "org_mean_accuracy", "org_mean_accuracy_all", "tp_auc",
+                       "tp_auc_within_org"]:
+            v = [res["draws"][str(sd)]["rows"][name].get(metric) for sd in SEEDS]
+            if all(x is not None for x in v):
+                s[metric] = {"draws": v, "mean": round(float(np.mean(v)), 4), "sd": round(float(np.std(v, ddof=1)), 4)}
+        res["three_draw"][name] = s
+    lr = np.array(res["three_draw"]["LR chain"]["macro_f1"]["draws"])
+    flags = {}
+    for x in X_SENS:
+        name = f"LR chain without keys of > {x} orgs"
+        v = np.array(res["three_draw"][name]["macro_f1"]["draws"])
+        gaps = [res["draws"][str(sd)]["paired"][f"{MODEL} - {name}"]["pooled_macro_f1"]["argmax"]["diff"]
+                for sd in SEEDS]
+        flags[name] = {"minus_lr_chain_mean": round(float(v.mean() - lr.mean()), 4),
+                       "higher_than_lr_chain_in_draws": int((v > lr).sum()),
+                       "meets_switch_rule": bool(v.mean() - lr.mean() >= TIE_MARGIN and (v > lr).sum() >= 2),
+                       "model_gap_pooled_argmax": {"draws": gaps, "mean": round(float(np.mean(gaps)), 4),
+                                                   "sd": round(float(np.std(gaps, ddof=1)), 4)}}
+    res["key_drop_switch_rule"] = flags
+    (RESULTS_DIR / "tenant_readouts.json").write_text(to_json(res, indent=1, default=int), encoding="utf-8")
+    print(to_json({k: {m: {kk: r[kk] for kk in ("mean", "ci", "share_higher", "share_lower")} for m, r in v.items()}
+                   for k, v in primary.items()}, indent=1))
+    print(to_json(flags, indent=1))
+
+
+if __name__ == "__main__":
+    main()
