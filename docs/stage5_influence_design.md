@@ -191,3 +191,76 @@ results are written.
 (exact jackknife of macro-F1 equals direct recomputation; the generalised Poisson interval reproduces
 `paired_bootstrap`; the greedy path breaks at a known k; Dinkelbach finds the exact set on a small brute-force
 example; paired draws keep the remaining organizations' order).
+
+## 8. Results and adopted wording (after the claim check; sections above unchanged)
+
+Results: `results/influence.json` (development part: A, B1, C1, C2; post hoc test part: B2, C3, C4, ledger rows
+20-22). Step 0 reproduces the source number in every statistic (asserted in code where the source value is stored).
+Counts below are greedy upper bounds on the smallest breaking set ("not broken by the greedy top k"; other sets are
+not excluded); intervals after removal are descriptive. A and C are evaluation-side drops; B re-certifies on
+proxy-ranked nested sets of 1 / 3 / 5 / 10 / 25 organizations (the score is not refit).
+
+Adopted wording per headline:
+- **H1 memory:** The memory gain (+0.018 [0.011, 0.030]) is not broken by removing the 25 organizations that contribute
+  most to it (greedy; 0.48% of organizations, 6.4% of incidents; evaluation-side), but it falls to +0.008 [0.007,
+  0.010], and organization 24 alone carries a quarter of it.
+- **H1 tie:** The counts-only learner's tie (+0.0003 [-0.0022, 0.0032]) stays within +-0.004 on both 25-organization
+  greedy paths, but its interval leaves the +-0.005 tie margin after 8 removals (0.15% of organizations, 8.4% of
+  incidents; evaluation-side), and removing 6-9 organizations moves the interval off 0 in either direction: the tie is
+  a balance of organizations favouring each learner.
+- **H2:** The cross-validation margin over the rule (+0.0053 [0.003, 0.008]) stays positive after the greedy top 25
+  (+0.0015), and its interval reaches 0 after 21 (0.40% of organizations, 6.7% of incidents); on the opposite path it
+  stays below 0.01 through 25 (0.0099; 16.5% of incidents) (evaluation-side).
+- **H3 (replaces "does not grow"):** Growth of the margin over 0 days is not detected and not excluded: -0.0021
+  [-0.0058, 0.0015] at 1 day, +0.0033 [-0.0010, 0.0087] at 3 days (margin +0.0068 [0.0021, 0.0133]), -0.0005 [-0.0082,
+  0.0071] at 7 days (organization intervals, 3,048 organizations); removing 3 organizations makes the 3-day growth
+  interval exclude 0 (0.10% of organizations, 6.8% of incidents; 12 at 7 days, 22 at 1 day; evaluation-side).
+- **H4 per organization:** The per-organization leads over the LR chain rest on a few organizations: the accuracy
+  interval reaches 0 after removing 16 of 1,162 organizations (1.4%; 1.2% of incidents) and the macro-F1 interval after
+  9 (0.8%; 0.25%); the within-organization TP-AUC edge (+0.055 [0.043, 0.068]) is not broken by removing 25 of 676
+  (3.7%; 3.3%), and it is +0.038 [0.027, 0.050] then (evaluation-side).
+- **H4 pooled:** The pooled +0.017 lead rests on two organizations (18 and 48; 0.04% of organizations, 3.9% of
+  incidents; organization 18 alone carries three quarters of it); without the greedy top 25 the LR chain leads by
+  0.030 (evaluation-side).
+- **H5 at 1%:** "Within alpha on average" (0.967%) rests on one organization: without organization 3 (3.4% of closed
+  test incidents, about 1 TP among them) the realized share is 1.0007% (post hoc, evaluation-side, thresholds not
+  re-certified, ledger row 20). The 1% share was never shown to be within alpha beyond noise (incident interval
+  [0.928, 1.008]%).
+- **H5 at 0.5%:** The excess beyond incident noise rests on organization 24 (0.7% of closed incidents): without it
+  0.500% [0.471, 0.530]%; without organizations 24 and 11, 0.490% (post hoc, ledger row 20).
+- **H5 re-draws:** Removing the organizations with the largest excess below the threshold and re-certifying leaves the
+  violation rate above the nominal 10%: official pool 16-27% (lowest 15.8% [13.6, 18.2] at 1% without 3
+  organizations, 2.9% of pool incidents; size-matched random removals 19-33%; post hoc, ledger row 22), development
+  pool 20-33% (random 24-40%) (re-certified; proxy-ranked sets of 1-25 organizations; the score is not refit). At 0.5%
+  on the development pool the top 1-5 removals raise the rate (0.280 -> 0.330) before it falls (0.197 at top 25).
+- **H6:** At 1% the rise rests on 5 of 119 organizations (4.2%; 19.7% of their incidents; organizations 18 and 85 take
+  82% of it); at 5% it stays above 0, with its interval above 0, after the 19 most contributing of 399 organizations
+  (4.8%; 18.5%), shrinking from +0.24 to +0.02 points (development, evaluation-side).
+- **H7:** At 1% the cut comes from the 10 organizations in which the two monitors differ (0.25% of organizations, 8.3%
+  of incidents), and its interval reaches 0 after 7 (0.18%; 6.1%); organization 85 holds 45 of the 67 misses but a
+  quarter of the cut. At 5% the cut is not broken by removing 25 organizations (0.63%; 15.3%; -0.18 [-0.25, -0.12])
+  (post hoc, evaluation-side, ledger row 21; the development analogue, which is in-sample: 19 / 16 at 1%, not broken by
+  25 at 5%). Once the 1% point reaches 0 the remaining path removes organizations in OrgId order (ties at 0
+  difference); those steps are not reported or plotted.
+- **H8:** the section-3 arithmetic bound; not recomputed.
+- **H9:** The held-out minus seen excess of closed TPs is not broken by removing the 25 most contributing
+  organizations: T1566 +17,424 -> +7,105 [5,831, 8,418] (14% of the group's incidents), SuspiciousActivity +32,228 ->
+  +5,035 [4,103, 6,195] (32%); the held-out closed share stays at 98-99% (development, evaluation-side).
+
+The greedy path equals the exact most influential set (Dinkelbach) at every step for C2-C4; for A5 the equality is
+trivial (an unweighted mean is broken most by its top values).
+
+Expectations of section 4, scored: right - A1; A2; A3 upper side (by 0.00006); A4 "d3 starts nearer its bound"; A5
+TP-AUC; A5 macro-F1 breaks; A6; B1 / B2 above 0.1 at k = 5 (through top 25, lowest lower bound 0.136); C3 at 5%.
+Wrong - A3 lower side within 10 (21); A4 holds at d1 and d7 (interval at 22 and 12, point at 4 and 1); A5 accuracy
+holds (interval at 16); C1 at 5% breaks within 5 (> 19); C2 at 1% as C3 (16 / 19); C4 at 1% holds (k = 1). Partial -
+"the rate falls with top-k removal" (right for B2 and B1 at 1%; wrong for B1 at 0.5% top 1-5; never monotone in k);
+random controls within two binomial SEs (4 of 75 configurations exceed it, all B2 at 1% seed 0). Known items: C4 at
+0.5% (organization 24) confirmed; A7 confirmed; C1 and C3 at 1% "break within 1-2" wrong - the premise took an
+organization's share of the level (organization 85: 45 of 67 misses) for its share of the difference (a quarter of
+the cut, because both monitors miss there).
+
+Unread causes (for the report): (1) C4 at 1%, organization 3 - read as dilution by a large clean organization (about 1
+TP in 7,887 closed), unconfirmed; (2) A4 at 3 days - the d1 < d0 < d3 > d7 pattern is not monotone (S / jackknife SE
+1.5; organization 11, 5.7% of incidents, 99% one grade, drives the interval break), cause unread, consistent with
+noise; (3) B1 at 0.5%, top 1-5 raising the violation rate (mean closed share 0.344 -> 0.357), unread.
