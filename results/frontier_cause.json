@@ -1,0 +1,125 @@
+{
+ "note": "docs/stage5_tp_loss_frontier_design.md section 8; post hoc; development data only",
+ "1 E1 alpha 0.1%": {
+  "per_depth_group_50_draws": {
+   "0": {
+    "closed_depth": 0,
+    "tp_depth": 0,
+    "closed_global": 16488,
+    "tp_global": 4
+   },
+   "1-4": {
+    "closed_depth": 0,
+    "tp_depth": 0,
+    "closed_global": 12361,
+    "tp_global": 32
+   },
+   "5-49": {
+    "closed_depth": 0,
+    "tp_depth": 0,
+    "closed_global": 171830,
+    "tp_global": 1001
+   },
+   "50+": {
+    "closed_depth": 7352514,
+    "tp_depth": 4536,
+    "closed_global": 7151835,
+    "tp_global": 3949
+   }
+  },
+  "tp_saving_total": 450,
+  "tp_saving_from_groups_closing_fewer": 1037,
+  "reading_met": true,
+  "reading": "per-depth thresholds move closures away from groups whose lowest scores hold TPs"
+ },
+ "2 E4 direction": {
+  "beta": 0.0342,
+  "pooled_loss": 0.0342,
+  "orgs": 591,
+  "chi2_per_df": 83.14,
+  "zero_loss_share_observed": 0.4873,
+  "zero_loss_share_expected": 0.1818,
+  "spearman_loss_rate_vs_tps": -0.036,
+  "reading": "over-dispersion"
+ },
+ "3 FNR incident violation": {
+  "beta": 0.0025,
+  "draws": 2000,
+  "population_violation": 0.068,
+  "realized_violation": 0.0975,
+  "observed_in_frontier": 0.12,
+  "reading_met": false,
+  "reading": "check the code",
+  "added_after_rule_not_met": {
+   "note": "exact expectations of the simulation's own design (grid 0.0001 with a point at beta) and of a continuous grid (closer to the real one, about 0.00003 TP loss per 0.25% step at this beta); seeds 2-4 of the simulation; the simulation inlines certify_fnr's steps",
+   "exact_simulation_grid": {
+    "k_star": 28,
+    "population": 0.0589,
+    "realized": 0.0902
+   },
+   "exact_continuous_grid": {
+    "k_star": 28,
+    "population": 0.091,
+    "realized": 0.1089
+   },
+   "simulation_seeds_2_4": {
+    "2": [
+     0.054,
+     0.084
+    ],
+    "3": [
+     0.058,
+     0.092
+    ],
+    "4": [
+     0.0605,
+     0.089
+    ]
+   }
+  }
+ },
+ "4 E3 paired": {
+  "0.001": {
+   "beta": 0.001939,
+   "median_diff": -0.03125,
+   "share_fnr_smaller": 0.937,
+   "sign_test_p": 0.0,
+   "reading": "smaller beyond draw noise"
+  },
+  "0.0025": {
+   "beta": 0.007293,
+   "median_diff": -0.00373,
+   "share_fnr_smaller": 0.813,
+   "sign_test_p": 0.0,
+   "reading": "smaller beyond draw noise"
+  },
+  "0.005": {
+   "beta": 0.017636,
+   "median_diff": -0.00355,
+   "share_fnr_smaller": 0.867,
+   "sign_test_p": 0.0,
+   "reading": "smaller beyond draw noise"
+  },
+  "0.01": {
+   "beta": 0.0342,
+   "median_diff": -0.00012,
+   "share_fnr_smaller": 0.593,
+   "sign_test_p": 0.0012,
+   "reading": "not distinguishable"
+  },
+  "0.02": {
+   "beta": 0.082704,
+   "median_diff": -0.0006,
+   "share_fnr_smaller": 0.86,
+   "sign_test_p": 0.0,
+   "reading": "smaller beyond draw noise"
+  },
+  "0.05": {
+   "beta": 0.2,
+   "median_diff": 0.00058,
+   "share_fnr_smaller": 0.427,
+   "sign_test_p": 0.0129,
+   "reading": "not distinguishable"
+  }
+ }
+}

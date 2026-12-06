@@ -107,6 +107,7 @@ STEPS = [
     ("frontier", [sys.executable, "-m", "src.frontier"]),
     ("frontier_figure", [sys.executable, "-m", "src.frontier", "figure"]),
     ("frontier_cause", [sys.executable, "-m", "src.frontier", "cause"]),   # post hoc, design section 8
+    ("frontier_cause_fnr_exact", [sys.executable, "-m", "src.frontier", "cause_fnr_exact"]),   # added after rule 3
     # stage 4, F3: own labels for new organizations (EpiTA's locked protocol; our organization folds; the
     # organization-protocol test column, registered in docs/stage4_f3_preregistration.md)
     ("few_labels_epita", [sys.executable, "-m", "src.few_labels", "epita"]),

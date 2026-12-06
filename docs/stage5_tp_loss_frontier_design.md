@@ -255,3 +255,54 @@ with their values); its data are unchanged.
 4. **E3 at alpha 1-5%.** Per incident draw, the paired difference (FNR slack - global s3 slack) at each matched pair.
    Reported: median, share of draws with the FNR slack smaller, sign-test p. Reading: "smaller beyond draw noise" at a
    pair if that share is >= 0.6 and p < 0.05; otherwise "not distinguishable" at that pair.
+
+## 9. Cause readouts (post hoc; rules in section 8, committed before computing; `results/frontier_cause.json`; adopted after the claim check)
+
+These answer the "cause unread" (E1), "not measured" (E4), "Reading, not checked by a run" (FNR violation) and "within
+the pairing tolerance" (E3) clauses of section 7; the corrections to section 7 are listed at the end (section 7 itself
+is left as written).
+
+1. **E1 at alpha 0.1% (rule met).** In the closing draws among the first 50 incident draws, the depth-groups policy
+   closes only in the 50+ group; no 0, 1-4 or 5-49 group is certified at this level. The global threshold that closes
+   the same number of evaluation incidents closes 200,679 incidents in those three groups, holding 1,037 TPs (0.52%).
+   Of these TPs, 1,001 are in the 5-49 group (0.58% of its 171,830 closures). The depth policy instead closes as many
+   further 50+ incidents, holding 587 TPs (0.29%). Net: 450 fewer TPs closed, about 9 per draw, the excess of section
+   7. The gain at the strictest level comes from leaving the 5-49 group unclosed, whose lowest scores hold about twice
+   the TP rate of the deep incidents closed instead. It is a group exclusion, not a better ranking within groups; deep
+   only 50 shows the same excess (-0.014 points). Why the score under-ranks TPs of the 5-49 group at its lowest scores
+   is unread.
+2. **E4 (reading: over-dispersion).** On the whole pool at the threshold with pooled TP loss 3.42% (the alpha 1% pair),
+   over the 591 organizations with at least 20 TPs: 48.7% lose no TP, against 18.2% expected if every organization
+   lost TPs at the pooled rate. Pearson chi-square / df of TPs lost against n_o L is 83.1 (about 1 expected), and the
+   loss rate does not depend on the organization's TP count (Spearman -0.04). The below-floor shares of section 7
+   therefore come from TP losses concentrated in fewer organizations, not from small or large organizations as a class.
+   This is read at one pair on the pool, not per draw. It does not separate a between-organization shift of TP scores
+   (the E2 cause) from clustered, near-repeated incidents within an organization.
+3. **FNR violation 0.12 at beta 0.25% under incident draws (rule not met).** The simulation gave population violation
+   0.068 and realized 0.0975 (uniform TP scores, 14,559 calibration and 85,590 evaluation TPs, TP-loss grid step 0.0001,
+   2,000 draws). The realized value is not within 0.02 of 0.12, so, per the rule, the certificate code was checked. No
+   bug was found. The simulation repeats `certify_fnr`'s steps and matches the exact expectation of its own design
+   (population 0.059, realized 0.090; seeds 2-4: 0.054-0.061 / 0.084-0.092), and `tests/test_frontier.py` confirms
+   population validity on independent synthetic data. Beyond the rule (added after it was not met; `python -m
+   src.frontier cause_fnr_exact`): the rule's 0.12 came from section 7's normal approximation, which ignores the
+   binomial's discreteness, and the simulated grid is about three times coarser in TP loss than the real one at this
+   beta (0.0001 vs about 0.00003 per 0.25% step) with a point exactly at beta. For a continuous grid the exact
+   expectation (population 0.091, realized 0.109) puts the observed 36 of 300 draws within one binomial SE (0.018). The
+   evaluation-minus-calibration TP loss at the certified threshold (p10-p90 [-0.04, +0.07] points) has the width an
+   exact certificate produces. The dense-grid betas below 0.5% (0.07-0.13) use the same draws and are not independent
+   evidence. Reading: consistent with evaluation sampling noise on a valid certificate.
+4. **E3, paired over 300 incident draws (sign test).** The FNR slack is smaller in 0.94 / 0.81 / 0.87 / 0.86 of draws
+   at the 0.1 / 0.25 / 0.5 / 2% pairs (p < 0.0001): smaller beyond draw noise. At the 1% pair it is smaller in 0.593
+   (p 0.001), the same direction but below the rule's 0.6 bar. At the 5% pair (beta 20%, the end of the dense grid) it
+   is smaller in only 0.427 (p 0.013, median paired difference +0.06 points): E3 is wrong there. At 1-5% the median
+   paired differences are at most 0.06 points of incidents (0.6 per 1,000) either way, practically equal. This fits
+   E3's own mechanism: at large alpha the precision certificate rests on many TPs in the closed set. The cause of the
+   reversal at 5% is unread.
+
+Corrections to section 7 (to be used in the report instead of the section-7 sentences):
+- E3: "right under incident draws at all six pairs" -> "right at the 0.1-0.5% and 2% pairs by the paired readout
+  (9.4), same direction below the rule's bar at 1%, wrong at 5%".
+- FNR check reading: "from 0.10 to about 0.12" -> "from 0.091 to about 0.109" (9.3).
+- E1: "per-depth thresholds rank the lowest-score tail slightly better than the global score ... cause is unread" ->
+  see 9.1 (a group exclusion of the 5-49 group).
+- E4: "but it is not measured" -> "(9.2)".

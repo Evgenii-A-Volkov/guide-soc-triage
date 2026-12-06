@@ -472,5 +472,55 @@ def cause():
     print("done", round(time.time() - t0), "s")
 
 
+def fnr_exact(n_cal=14559, n_ev=85590, beta=0.0025, delta=DELTA, step=None):
+    """Exact expectation of the FNR certificate for uniform TP scores (TP loss at lambda = lambda): k* = the largest k
+    with P(Bin(n_cal, beta) <= k) <= delta; the certified lambda is just below the (k* + 1)-th calibration order
+    statistic U ~ Beta(k* + 1, n_cal - k*) (continuous grid), or the largest grid point below it (grid step `step`).
+    Returns the population violation P(lambda > beta) and the realized one P(evaluation TP loss > beta)."""
+    from scipy.stats import beta as beta_dist
+    ks = np.arange(0, 200)
+    k_star = int(ks[binom.cdf(ks, n_cal, beta) <= delta].max())
+    if step is None:
+        lam = np.linspace(1e-6, 0.02, 40001)
+        w = beta_dist.pdf(lam, k_star + 1, n_cal - k_star)
+        w = w / w.sum()
+    else:
+        lam = np.arange(step, 0.02, step)
+        cdf = beta_dist.cdf(np.append(lam, 1.0), k_star + 1, n_cal - k_star)
+        w = np.diff(cdf)                         # U in [lam_j, lam_j+1) -> certified lam_j
+    pop = float(w[lam > beta + 1e-12].sum())
+    real = float((w * binom.sf(np.floor(beta * n_ev), n_ev, lam)).sum())
+    return {"k_star": k_star, "population": round(pop, 4), "realized": round(real, 4)}
+
+
+def fnr_sim(seed, b=0.0025, n_cal=14559, n_ev=85590, draws=2000, step=0.0001):
+    """The section-8 simulation (certify_fnr's steps inlined) with another seed."""
+    rs = np.random.default_rng(seed)
+    grid = np.arange(step, 0.05, step)
+    real, pop = [], []
+    for _ in range(draws):
+        sc, se = rs.random(n_cal), rs.random(n_ev)
+        k = np.searchsorted(np.sort(sc), grid, side="right")
+        fail = np.flatnonzero(binom.cdf(k, n_cal, b) > DELTA)
+        last = (fail[0] if len(fail) else len(grid)) - 1
+        lam = grid[last] if last >= 0 else 0.0
+        pop.append(lam > b)
+        real.append((se <= lam).mean() > b)
+    return round(float(np.mean(pop)), 4), round(float(np.mean(real)), 4)
+
+
+def cause_fnr_exact():
+    """Added after readout (3)'s rule was not met (claim check): exact expectations and further seeds."""
+    res = json.loads((RESULTS_DIR / "frontier_cause.json").read_text(encoding="utf-8"))
+    res["3 FNR incident violation"]["added_after_rule_not_met"] = {
+        "note": "exact expectations of the simulation's own design (grid 0.0001 with a point at beta) and of a continuous "
+                "grid (closer to the real one, about 0.00003 TP loss per 0.25% step at this beta); seeds 2-4 of the "
+                "simulation; the simulation inlines certify_fnr's steps",
+        "exact_simulation_grid": fnr_exact(step=0.0001), "exact_continuous_grid": fnr_exact(step=None),
+        "simulation_seeds_2_4": {str(sd): fnr_sim(sd) for sd in [2, 3, 4]}}
+    (RESULTS_DIR / "frontier_cause.json").write_text(to_json(res, indent=1), encoding="utf-8")
+    print(to_json(res["3 FNR incident violation"], indent=1))
+
+
 if __name__ == "__main__":
-    {"figure": figure, "cause": cause}.get(sys.argv[1] if len(sys.argv) > 1 else "", main)()
+    {"figure": figure, "cause": cause, "cause_fnr_exact": cause_fnr_exact}.get(sys.argv[1] if len(sys.argv) > 1 else "", main)()
