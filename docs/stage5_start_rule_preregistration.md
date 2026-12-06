@@ -100,3 +100,43 @@ The adopted rule (or R0) is the start rule for any later per-group certificate; 
 (`results/group_close_registered.json`) are not changed: they were certified on the calibration slice with R0, and a
 new calibration-slice certificate would need its own note. The report states the comparison, the adoption by this
 rule and its confirmation on fresh draws.
+
+## 7. Results and adopted wording (after the claim check)
+
+Results: `results/start_rule.json` (reproduction checks against the stage-4 re-draws and the partition-robustness
+cross partition passed; R0's start power reproduces the partition note's L2). The adoption followed section 4; R4 was
+adopted for all policies and confirmed. Start-rule work stops here.
+
+> "Start rule (development re-draws). The stage-4 rule and four alternatives were pre-registered with an adoption
+> rule, selected on 300 incident re-draws and confirmed on 300 fresh re-draws of the same pool (fresh draws control
+> draw noise, not selection on this pool). The adopted rule is R4, the fallback procedure of Wiens (2003): delta is
+> split between a maximum-power start and the stage-4 start, and the first half is carried to the stage-4 start only
+> if every earlier test rejects. It is adopted for all three policies and confirmed. On the fresh draws, on the depth x
+> size cross partition at alpha 1%, it closes 1.08 points more than the stage-4 rule (paired SE 0.22), while TP loss
+> rises from 2.13% to 2.16% of TPs. Every policy's any-group violation rate stays within the pre-registered bound
+> (largest 0.08 against 0.135). It is not below the stage-4 rule for any policy or alpha; at 0.1% on the cross
+> partition the gain is nil (+0.12, SE 0.41). At alpha 0.1% it also closes 1.8 points more for the depth groups (SE
+> 0.6) and 1.9 more for the single global threshold (SE 0.5); these are descriptive, since the confirmation test was
+> registered for the cross partition at 1% only. By construction R4 can close more than the stage-4 rule in a group
+> only where that rule has no start or its first test fails. The cross-partition gain splits accordingly. About half
+> (47% on the selection draws, 43% on the fresh draws) comes from the 5-49 x < 200 cell, where the stage-4 rule mostly
+> has no start; the cell is certified in 25% of fresh draws instead of 9% (selection draws: 28% instead of 11%). Most
+> of the rest (48% / 52%) comes from the 50+ cells, where the stage-4 rule always starts but closes nothing in 1-6% of
+> draws and R4 closes in all. Under organization re-draws the adopted rule closes more and fails alpha more often:
+> cross partition at 1%, closed 45% -> 54%, any-cell violation 89% -> 93%, 5-49 x < 200 cell 35% -> 46%; global
+> threshold 53% -> 60%; depth groups 69% -> 74% (300 draws, descriptive). It does not address calibration-customer
+> shift, under which no start rule keeps the certificate valid. Expectations: E2 met for R3 and R4 (27% and 25% of
+> fresh draws certify the cell; 29% and 28% on the selection draws) and missed for R1 (22% / 24%). E3 wrong, and its
+> 'direction by construction' note in the pre-registration was an error: section 2 of the same note gives the route by
+> which the maximum-power start R2 can gain (cells where the stage-4 rule has no start or its first test fails). R2
+> closes 0.5-0.9 points more for the depth groups at 0.5% and 1% (beyond 2 SE on both draw sets) and less at 0.1%
+> (-1.2 selection, -2.7 fresh, SE about 1). For the global threshold it closes 0.2-1.1 points more at every alpha,
+> mostly within 2 SE. E4 right only for the 5-49 x < 200 cell (R2-R4 +6 to +12 points; R1 +0.3). The 50+ x < 200 cell
+> is unchanged (17%), and the 0 x < 200 cell never closes. E5 right: the < 200 cell contributes 0.50 point, and the
+> rest comes from the 50+ cells, not the 5-49 x 200-1,999 cell (-0.04). R2's fresh-draw gain (1.16, SE 0.24) cannot be
+> told apart from R4's. By the registered rule R2 was not eligible: on the selection draws it was 0.55 point below the
+> stage-4 rule on the cross partition at 0.1% (a point estimate within its SE of 0.60), and on the fresh draws it was
+> 2.7 points below on the depth groups at 0.1%."
+
+The registered stage-4 certificates (`results/group_close_registered.json`) are unchanged (certified with R0 on the
+calibration slice).
