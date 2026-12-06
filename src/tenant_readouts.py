@@ -40,6 +40,7 @@ TP = 2
 SEEDS = [0, 1, 2]
 N_BOOT_ORG = 2000
 MIN_CLASS = 5
+TP_AUC_TOL = 0.001
 PURE = 0.9                      # largest grade share at or above this = a nearly single-grade organization
 SIZE_BANDS = [(50, 200), (200, 1000), (1000, None)]
 NAMED_ORGS = [62, 121, 243]
@@ -195,19 +196,24 @@ def main():
         # ---- readouts per row: argmax and leave-one-fold-out class weights
         saved = {r["name"]: r for r in json.loads((RESULTS_DIR / f"org_protocol{suffix}.json")
                                                   .read_text(encoding="utf-8"))["scores"]}
-        out_rows, weighted = {}, {}
+        out_rows, weighted, repro = {}, {}, {}
         for name, (pred, proba) in rows.items():
             out_rows[name] = readouts(yp, pred, proba, groups, f1_set, auc_set)
-            # rows that src.org_protocol scored must reproduce its organization-averaged numbers
+            # rows that src.org_protocol scored must reproduce its organization-averaged numbers; the rule
+            # probabilities are stored as float32 (ties can move a within-organization AUC in the 4th decimal),
+            # so TP-AUC is checked to TP_AUC_TOL and the difference is recorded
             if name in saved:
                 assert out_rows[name]["org_mean_macro_f1"] == saved[name]["org_mean_macro_f1"], name
                 assert out_rows[name]["org_mean_accuracy_all"] == saved[name]["org_mean_accuracy"], name
                 if proba is not None:
-                    assert out_rows[name]["tp_auc_within_org"] == saved[name]["tp_auc_within_org"]["mean"], name
+                    diff = out_rows[name]["tp_auc_within_org"] - saved[name]["tp_auc_within_org"]["mean"]
+                    repro[name] = round(float(diff), 4)
+                    assert abs(diff) <= TP_AUC_TOL, (name, diff)
             if proba is not None and "log-loss" not in name:
                 weighted[name], _ = lofo_weights(yp, proba, fp)
                 out_rows[name]["lofo_weights"] = readouts(yp, weighted[name], None, groups, f1_set, auc_set)
         d = {"n_orgs_f1": len(f1_set), "n_orgs_auc": len(auc_set), "n_orgs_all": len(all_set),
+             "within_org_tp_auc_minus_saved": repro,
              "lr_without_shared": sens, "rows": out_rows}
 
         # ---- paired model minus comparator, per organization (argmax and LOFO class weights)
