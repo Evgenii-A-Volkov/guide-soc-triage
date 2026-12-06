@@ -639,8 +639,10 @@ def cause6():
             else:
                 d = R[a_] - R[b_]
                 st[name] = {"loss": round(float(d.mean()), 4), "se": round(se(d), 4)}
-        diff = (R["L1"] - R["L1r"]) - (R["L1r"] - R["L2"])
         rule, noise = st["start rule"]["loss"], st["development noise"]["loss"]
+        # SE of |rule| - |noise|: with opposite signs this is the SE of the sum of the two steps (L1 - L2)
+        sign = 1.0 if rule * noise >= 0 else -1.0
+        diff = (R["L1"] - R["L1r"]) - sign * (R["L1r"] - R["L2"])
         if abs(abs(rule) - abs(noise)) > 2 * se(diff):
             main = "start rule" if abs(rule) > abs(noise) else "development noise"
         else:

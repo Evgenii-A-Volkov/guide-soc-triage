@@ -156,9 +156,34 @@ the anticipated quantile failures, the cross partition and the organization draw
 > chosen from development data could certify the cell in most draws; power 0.8 at that point would need 2.25 times the
 > cell's calibration size. The same oracle power is 0.89 for the 200-1,999 cell (certified in 71% of draws) and 0.57
 > for the >= 2,000 cell (certified in 15%), whose best point has an expected 481 calibration closings, just above the
-> 477 a zero-TP certificate needs, and would need twice its calibration size for power 0.8. In every cell the observed
-> share is below this ceiling; the gap (start chosen on development data, calibration size varying by draw) is not
-> decomposed.) Sharing delta only
+> 477 a zero-TP certificate needs, and would need twice its calibration size for power 0.8. Four further readouts (sections 9-12, each labelled post hoc, with its rule written before it was computed) split
+> the gap between this ceiling and the observed share into consecutive steps, taken in this order (another order would
+> split them differently). Each value is the mean loss in certification probability over the 300 draws (negative =
+> gain), with its Monte Carlo SE; every step except the last is beyond 2 SE of zero. The steps are: calibration size
+> varying by draw; the start rule itself, applied to the pool's exact TP shares (a start only where predicted power is
+> at least 0.5, then the point with the most expected closings, so the rule does not aim at the highest power);
+> development-sample noise in the start; the realized calibration closed count; and re-drawing one finite pool. The
+> last level, the certification probability given the development part and the realized calibration closed count,
+> equals the observed outcome's expectation up to a binomial approximation, so the chain closes by construction
+> (remaining term at most 0.021 in absolute value, within 1.1 SE). < 200: calibration size 0.00, start rule 0.40 (with
+> exact TP shares the rule finds no start in any draw: the best power, 0.40, is below its 0.5 gate), development noise
+> -0.14, a gain (SE 0.01: noisy development estimates open the gate in 44% of draws; mean power at those starts, over
+> all draws, 0.14), closed count 0.01, finite pool 0.03 (SE 0.002); observed 0.11. 200-1,999: calibration size 0.00,
+> start rule 0.11 (SE 0.001; it picks a point with more expected closings, at mean power 0.77 instead of the best
+> 0.89), development noise 0.02 (SE 0.004), closed count 0.01, finite pool 0.03 (SE 0.003); observed 0.71. >= 2,000:
+> calibration size 0.03, start rule 0.09 (SE 0.010; no start with exact TP shares in the 18% of draws with smaller
+> calibration parts: at the mean calibration size the best point expects 481 calibration closings, barely above the
+> 477 a zero-TP certificate needs), development noise 0.21 (SE 0.016; the certificate finds no start in 35% of draws),
+> closed count 0.03, finite pool 0.04 (SE 0.002); observed 0.15. Below the ceiling, then, the < 200 cell loses mainly
+> at the start rule's power gate, which with exact TP shares would never open; its 11% comes only from draws where
+> development noise opens it. The 200-1,999 cell loses mainly because the rule trades certification probability for
+> expected closings by design (the closings gained are not measured here). The >= 2,000 cell loses mainly to
+> development noise; this is consistent with the arithmetic of its development part (about 2,800 of the cell's
+> incidents per draw, with about one expected TP below the best point, so the development risk estimate there rests on
+> zero to two TPs), which is not decomposed further. About 3-4 points in every cell come from re-drawing one finite
+> pool: when the development part looks clean below the start, the pool's few TPs there sit in the calibration and
+> evaluation parts more often. Independent samples would not have this effect, so by this readout's arithmetic (not
+> simulated) the observed shares are about that much lower than such samples would give.) Sharing delta only
 > among cells that get a start (pruned variant, 13.4 points) recovers 0.7 points. Under organization-level re-draws,
 > every partition's closed set still exceeds alpha in 51-78% of draws (2 delta = 20%); no partition of incidents
 > addresses calibration-customer shift."
