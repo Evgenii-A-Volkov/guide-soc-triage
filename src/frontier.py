@@ -1,5 +1,5 @@
 """TP-loss frontier of the auto-closing policies, a TP-loss (FNR) certificate as a baseline, and a cost model
-(docs/stage5_tp_loss_frontier_design.md, version 2). Development data only.
+(docs/stage5_tp_loss_frontier_design.md, version 3). Development data only.
 
 Usage (from the repository root, after python -m src.group_close redraws, python -m src.tenant_certificate and
 python -m src.auto_close test):
@@ -286,7 +286,7 @@ def figure():
     import matplotlib.pyplot as plt
     from src.stage4_figures import INK, INK2, PALETTE, style
     d = json.loads((RESULTS_DIR / "frontier.json").read_text(encoding="utf-8"))
-    fig, axes = plt.subplots(1, 3, figsize=(13, 4.6), gridspec_kw={"width_ratios": [1, 1, 0.55]})
+    fig, axes = plt.subplots(1, 3, figsize=(13, 5.0), gridspec_kw={"width_ratios": [1, 1, 0.55]})
     cols = dict(zip(FIG_POLICIES + ["T-tol", "conformal selection"], PALETTE))
     marks = dict(zip(FIG_POLICIES + ["T-tol", "conformal selection"], ["o", "s", "D", "^", "v", "P"]))
     for ax, kind, title in [(axes[0], "incident", "Development, incident re-draws"),
@@ -304,13 +304,13 @@ def figure():
                 if "closed_share_median_p10_p90" not in s:
                     continue
                 x, y = 100 * np.array(s["closed_share_median_p10_p90"]), 100 * np.maximum(s["tp_loss_median_p10_p90"], 1e-4)
-                ax.plot([x[1], x[2]], [y[0], y[0]], color=cols[p], linewidth=1, alpha=0.6, zorder=2)
-                ax.plot([x[0], x[0]], [y[1], y[2]], color=cols[p], linewidth=1, alpha=0.6, zorder=2)
+                ax.plot([x[1], x[2]], [y[0], y[0]], color=cols[p], linewidth=0.8, alpha=0.35, zorder=2)
+                ax.plot([x[0], x[0]], [y[1], y[2]], color=cols[p], linewidth=0.8, alpha=0.35, zorder=2)
                 xs.append(x[0]); ys.append(y[0])
                 if s["tp_loss_median_p10_p90"][0] == 0:            # a zero TP loss sits at the axis floor, hollow
                     ax.plot(x[0], y[0], marks[p], markerfacecolor="white", markeredgecolor=cols[p], markersize=9,
                             zorder=5)
-                if s["share_of_draws_closing"] < 0.9:
+                if s["share_of_draws_closing"] < 0.9 and p == "global s3":
                     ax.text(x[0], y[0], f" {100 * s['share_of_draws_closing']:.0f}%", color=INK2, fontsize=6,
                             va="top", ha="left")
             ax.plot(xs, ys, color=cols[p], linewidth=2, marker=marks[p], markersize=6, markeredgecolor="white",
@@ -324,34 +324,39 @@ def figure():
                         continue
                     ax.plot(100 * s["closed_share_among_closing_mean"], 100 * max(s["tp_loss_among_closing_mean"], 1e-4),
                             marks[p], color=cols[p], markersize=7, markeredgecolor="white", markeredgewidth=1.2,
-                            label=f"{p} (mean over closing draws, no bars)" if a == "0.005" else None, zorder=4)
-                    ax.text(100 * s["closed_share_among_closing_mean"], 100 * s["tp_loss_among_closing_mean"],
-                            f" {p} {100 * float(a):g}% ({100 * s['share_of_draws_closing']:.0f}%)", color=INK2,
-                            fontsize=6, va="bottom")
+                            label=f"{p}, alpha 0.5 / 1% (mean over closing draws; closes in "
+                                  f"{100 * v['0.005']['share_of_draws_closing']:.0f} / "
+                                  f"{100 * v['0.01']['share_of_draws_closing']:.0f}% of draws)" if a == "0.005" else None,
+                            zorder=4)
         ax.set_yscale("log")
         ax.set_ylim(bottom=0.008)
         style(ax)
         ax.set_xlabel("incidents auto-closed, % (median over closing draws; bars p10-p90)", color=INK2, fontsize=8)
         ax.set_title(title, fontsize=9, color=INK, loc="left")
     axes[0].set_ylabel("true positives auto-closed (TP loss), %, log scale", color=INK2, fontsize=8)
-    axes[1].legend(fontsize=7, frameon=False, loc="upper left")
+    handles, labels = axes[1].get_legend_handles_labels()
+    fig.legend(handles, labels, fontsize=7, frameon=False, loc="lower center", ncol=3, bbox_to_anchor=(0.4, 0.0))
     ax = axes[2]
     t = d["registered_test_points"]
     xs = [100 * t[a]["closed_share"] for a in ["0.001", "0.005", "0.01"]]
     ys = [100 * t[a]["tp_loss_share"] for a in ["0.001", "0.005", "0.01"]]
     ax.plot(xs, ys, color=cols["global s3"], linewidth=2, marker="o", markersize=6, markeredgecolor="white")
     for a, x, y in zip(["0.1%", "0.5%", "1%"], xs, ys):
-        ax.text(x, y, f"  alpha {a}", color=INK2, fontsize=7, va="center")
+        ax.text(x, y, f"  alpha {a}: {x:.1f}% closed, TP loss {y:.2f}%", color=INK2, fontsize=7, va="center")
     ax.set_yscale("log")
+    from matplotlib.ticker import FuncFormatter, NullFormatter
+    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
+    ax.yaxis.set_minor_formatter(NullFormatter())
+    ax.set_ylabel("TP loss, %, log scale", color=INK2, fontsize=8)
     style(ax)
     ax.set_xlabel("incidents auto-closed, %", color=INK2, fontsize=8)
     ax.set_title("Registered stage-3 test run (global s3)", fontsize=9, color=INK, loc="left")
     ax.text(0.0, -0.3, "different score, data and grid start;\nthe development curve does not apply",
             transform=ax.transAxes, color=INK2, fontsize=7, va="top")
-    fig.suptitle("Auto-closing: incidents closed vs true positives closed (labels %: share of re-draws that close "
-                 "anything, shown when below 90%; hollow markers: TP loss 0, drawn at 0.01%)", fontsize=10, color=INK,
+    fig.suptitle("Fig 5. Incidents auto-closed vs true positives auto-closed (labels %: share of re-draws in which "
+                 "global s3 closes anything, when below 90%; zero TP losses drawn at 0.01%)", fontsize=10, color=INK,
                  x=0.01, ha="left")
-    fig.tight_layout()
+    fig.tight_layout(rect=(0, 0.06, 1, 1))
     FIG.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(FIG, dpi=160)
     print("saved", FIG)

@@ -144,3 +144,92 @@ report adds one sentence placing them next to the FNR baseline and AACT's level,
 
 None. The registered stage-3 points are read from `results/auto_close.json` (ledger row 9); item 6 is added to the
 ledger's "Not test uses" paragraph.
+
+## 7. Results (development only; `results/frontier.json`; no test read; adopted after the claim check)
+
+Checks. `results/group_close_redraws.json` is reproduced at alpha 0.1 / 0.5 / 1% (assert). Global s3 and global dev
+have curve excess 0 in every closing draw, as constructed. Under incident draws the FNR baseline violates beta in 0.12
+/ 0.11 / 0.08 / 0.093 / 0.047 / 0.023 of draws at beta 0.25 / 0.5 / 1 / 2 / 5 / 10%. All are within delta + 2 SE
+(0.135), but the two strictest are above delta, and so are six of the eight dense-grid betas below 0.5% (0.11-0.13).
+Reading, not checked by a run: the certificate bounds the threshold's TP loss in the population, while the check counts
+the realized loss on about 85,600 evaluation TPs. That sampling noise lifts the expected realized violation of an exact
+test from 0.10 to about 0.12 (variance ratio n_cal / n_eval about 0.17). The coarse grid (0.25% of incidents per step,
+up to about 2 calibration SEs at beta 10%) makes the certificate conservative at large beta.
+
+Matched pairs (alpha -> beta, |log ratio|): 0.1 -> 0.19% (0.042), 0.25 -> 0.73% (0.019), 0.5 -> 1.76% (0.059), 1 ->
+3.42% (0.050), 2 -> 8.27% (0.092), 5 -> 20.0% (0.004, the end of the dense grid).
+
+E1 (group policies and the hard rule at or above the score's curve): wrong at alpha 0.1%. There, depth groups, depth
+groups pruned and deep only 50 lie below the curve in more than 90% of closing draws (median excess -0.011 / -0.014 /
+-0.014 percentage points of all TPs, about 9 fewer TPs per draw at the same closed count). In the other 33 of 36 cells
+the excess is at or above 0 and grows with alpha: depth groups +0.15 / +0.68 / +1.56 / +3.0 / +7.5 points at alpha
+0.25-5%, deep only 50 +13.3 points at 5%, hard rule +0.04 to +1.36 points at every alpha. At the strictest level the
+per-depth thresholds rank the lowest-score tail slightly better than the global score. This is the mechanism the
+falsification clause named, but the cause is unread. Ties are ruled out: the tie block near the operating point is 43
+incidents.
+
+E2 (FNR baseline fails under organization draws): right. Violation is 0.48 / 0.46 / 0.46 at beta 0.25 / 0.5 / 1% and
+0.44-0.49 at every level, against delta 0.1. The baseline closes in every draw. At beta 1% its TP loss has median 0.95%
+and p90 1.92%. Evaluation minus calibration TP loss at the certified threshold:
+- incident draws: median about 0, p10-p90 [-0.11, +0.11] points at beta 1%, the binomial spread of the two parts;
+- organization draws: median +0.08 points, p10-p90 [-0.51, +1.03], 4.4 / 5.4 / 7.1 times wider at beta 0.25 / 0.5 / 1%.
+
+The calibration organizations' TP scores do not represent the evaluated organizations'. A "smaller effective
+calibration size" is the same fact in other units, not a separate cause.
+
+E3 (FNR slack below global s3's): right under incident draws at all six pairs (median slack over all draws 0.049 vs
+0.082 at the alpha 0.1% pair, 0.015 vs 0.020, 0.0038 vs 0.0087, then 0.0057 vs 0.0063, 0.0028 vs 0.0034, 0.0025 vs
+0.0027). Clear only at alpha <= 0.5%; at 1-5% the gap (<= 0.07 points of incidents) is within the pairing tolerance.
+Under organization draws global s3's slack is dominated by the 41-61% of draws in which it closes nothing. Among
+closing draws its median slack is negative at every pair, meaning it over-closes.
+
+E4 (organizations over beta above the binomial noise floor): wrong. At pairs up to alpha 1% the observed share is below
+the floor in most closing draws (organization draws, 1% pair: global s3 0.345 vs 0.590, 10% of draws above; FNR 0.290
+vs 0.477, 21%). It is above the floor in about half of the draws only at the 2% and 5% pairs. Incident draws show the
+same pattern (0% of draws above up to the 1% pair, 82-87% at the 5% pair). So it is not an organization-shift effect. At
+small loss an organization with 20 TPs is "over beta" after one lost TP, so the floor is mostly the chance of losing at
+least one TP. Below the floor means more organizations lose none than a uniform rate predicts. That is consistent with
+TP losses concentrated in fewer organizations, but it is not measured. The share of organizations over beta is
+therefore not a harm-beyond-noise measure here. What it does show: at the 1% pair, 24-35% of organizations with at
+least 20 evaluation TPs lose more than beta of their TPs while the pooled loss sits near beta.
+
+Frontier (Fig 5). Global s3 and the FNR baseline are single thresholds of one score, so they lie on the same operating
+curve. The FNR baseline is a different control target (share of TPs lost instead of TP share among closed), not a
+better frontier. Depth groups lie above the curve except at alpha 0.1% (E1). The hard rule lies above it at every
+alpha; from alpha 1% its k rule saturates at 55.9% closed / 1.77% TP loss, and at alpha 0.1-0.5% it violates its
+precision level in 24-38% of incident draws (it has no guarantee). Under organization draws every policy spreads widely
+(global s3 at alpha 1%: TP loss p10-p90 2.3-6.2%, closing in 52% of draws). T-tol at alpha 0.5 / 1% closes 45.7 /
+50.9% of incidents with TP loss 0.24 / 0.36%, as means over the 34 / 39% of draws in which it closes. Conformal
+selection closes 66.0 / 70.3% with TP loss 1.88 / 3.61% in every draw.
+
+Cost (incident draws, medians over closing draws; a sensitivity grid, not a measured cost). Global s3 at alpha 1%
+auto-closes 738 of 1,000 incidents and with them 6.9 true positives: 108 closures per missed TP, which is 1 / realized
+precision by design. The FNR baseline at beta 1% closes 642 and misses 1.8: 355 per missed TP. At 5 / 10 / 20 minutes
+per review that is 9 / 18 / 36 and 30 / 59 / 118 analyst hours saved per missed TP. The averages hide the margin (post
+hoc, from the medians): moving global s3 from alpha 0.5% to 1% closes 49 more incidents per 1,000 for 3.8 more missed
+TPs, about 13 closures (about 2 analyst hours at 10 minutes) per extra missed TP; from 1% to 2% it is about 6. Caveats:
+"missed" means graded TP by GUIDE's analysts, and the review arm is treated as perfect (the analysts' own miss rate is
+unknown), which overstates the harm. GUIDE has no severity, so every TP counts the same. No review time is measured for
+GUIDE. These are development (train-proper out-of-fold) numbers; under organization draws global s3 at alpha 1% closes
+in only 52% of draws, at 81 closures per missed TP.
+
+H5 context. At a TP loss of the order of AACT's reported 1.36% false-negative rate (61% fewer alerts shown, a real SOC,
+alerts rather than incidents; Turcotte et al. 2025), the development curve closes about 67-69% of incidents (FNR
+baseline at beta 1.41 / 1.76%: TP loss 1.27 / 1.60%, closed 67.5 / 69.4%). The registered test run at alpha 0.5% closed
+74.0% with TP loss 1.94%. These are different data, units and review processes: a scale reference, not a comparison.
+
+**Fig 5 caption.** Incidents auto-closed (x) against true positives auto-closed (TP loss, y, log scale). Development
+data only: out-of-fold scores of the tuned LightGBM base+memory model, 636,397 incidents, 300 re-draws (calibration
+70,711 / development 150,000 / evaluation the rest). Left: incidents drawn at random. Middle: whole organizations
+drawn. Points are medians over draws that close anything (x and y medians taken separately), with p10-p90 bars.
+Precision levels alpha 0.1-5% for global s3, depth groups and the hard rule (no guarantee; saturates from alpha 1%);
+TP-loss levels beta 0.25-10% for the FNR baseline (delta 0.1). Percent labels show the share of draws in which global
+s3 closes anything, when below 90%; other policies' shares are in the results file (depth groups closes in 64-86% of
+organization draws at alpha 0.1-1%). Dashed line: the score's operating curve on the evaluation part (median over
+draws); single-threshold policies lie on it by construction; zero TP losses are drawn at 0.01% (the flat start of the
+curve). Middle panel: T-tol and conformal selection (alpha 0.5 / 1%, means over closing draws, no bars). Right:
+registered stage-3 test run, 61.0 / 74.0 / 76.9% closed with TP loss 0.26 / 1.94 / 3.60% at alpha 0.1 / 0.5 / 1%;
+different score, data and grid start, and the development curve does not apply.
+
+The figure's layout was redrawn after the run (fewer labels, legend below the panels, the test panel's points labelled
+with their values); its data are unchanged.
