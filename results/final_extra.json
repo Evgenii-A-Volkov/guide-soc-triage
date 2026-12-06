@@ -1,0 +1,2024 @@
+{
+ "note": "post hoc (docs/stage5_test_column_design.md, docs/test_set_use.md row 23); not used for selection; registered stage-2 results are results/final_test.json",
+ "feature_set": "base+memory",
+ "l1_sample": 150000,
+ "table": [
+  {
+   "stage": "calib",
+   "slice": "all",
+   "model": "lookup",
+   "memory": "plain",
+   "n": 70711,
+   "macro_f1": 0.9282,
+   "ci": [
+    0.925,
+    0.9313
+   ],
+   "f1_BenignPositive": 0.9545,
+   "f1_FalsePositive": 0.9281,
+   "f1_TruePositive": 0.9019,
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "calib",
+   "slice": "all",
+   "model": "lookup",
+   "memory": "blind",
+   "n": 70711,
+   "macro_f1": 0.91,
+   "ci": [
+    0.9041,
+    0.9152
+   ],
+   "f1_BenignPositive": 0.945,
+   "f1_FalsePositive": 0.9098,
+   "f1_TruePositive": 0.8753,
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "calib",
+   "slice": "all",
+   "model": "lr",
+   "memory": "blind",
+   "n": 70711,
+   "macro_f1": 0.928,
+   "ci": [
+    0.9247,
+    0.9311
+   ],
+   "f1_BenignPositive": 0.9544,
+   "f1_FalsePositive": 0.9237,
+   "f1_TruePositive": 0.9058,
+   "minus_lookup_plain": -0.0002,
+   "minus_lookup_plain_ci_comp": [
+    -0.0027,
+    0.0024
+   ],
+   "minus_lookup_plain_ci_org": [
+    -0.0085,
+    0.0144
+   ],
+   "minus_lookup_blind": 0.0179,
+   "minus_lookup_blind_ci_comp": [
+    0.0136,
+    0.0236
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection",
+   "model_file_mb": 0.0
+  },
+  {
+   "stage": "calib",
+   "slice": "all",
+   "model": "lr",
+   "memory": "plain",
+   "n": 70711,
+   "macro_f1": 0.9493,
+   "ci": [
+    0.947,
+    0.9514
+   ],
+   "f1_BenignPositive": 0.967,
+   "f1_FalsePositive": 0.9443,
+   "f1_TruePositive": 0.9364,
+   "minus_lookup_plain": 0.0211,
+   "minus_lookup_plain_ci_comp": [
+    0.0188,
+    0.0234
+   ],
+   "minus_lookup_plain_ci_org": [
+    0.0107,
+    0.0398
+   ],
+   "minus_lookup_blind": 0.0392,
+   "minus_lookup_blind_ci_comp": [
+    0.034,
+    0.0451
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection",
+   "model_file_mb": 0.0
+  },
+  {
+   "stage": "calib",
+   "slice": "all",
+   "model": "lr_l1",
+   "memory": "blind",
+   "n": 70711,
+   "macro_f1": 0.9271,
+   "ci": [
+    0.9236,
+    0.9305
+   ],
+   "f1_BenignPositive": 0.9534,
+   "f1_FalsePositive": 0.9231,
+   "f1_TruePositive": 0.9047,
+   "minus_lookup_plain": -0.0011,
+   "minus_lookup_plain_ci_comp": [
+    -0.004,
+    0.0017
+   ],
+   "minus_lookup_plain_ci_org": [
+    -0.0092,
+    0.013
+   ],
+   "minus_lookup_blind": 0.0171,
+   "minus_lookup_blind_ci_comp": [
+    0.0132,
+    0.0224
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection",
+   "model_file_mb": 0.0
+  },
+  {
+   "stage": "calib",
+   "slice": "all",
+   "model": "lr_l1",
+   "memory": "plain",
+   "n": 70711,
+   "macro_f1": 0.9491,
+   "ci": [
+    0.9469,
+    0.9512
+   ],
+   "f1_BenignPositive": 0.9671,
+   "f1_FalsePositive": 0.9445,
+   "f1_TruePositive": 0.9355,
+   "minus_lookup_plain": 0.0209,
+   "minus_lookup_plain_ci_comp": [
+    0.0184,
+    0.0233
+   ],
+   "minus_lookup_plain_ci_org": [
+    0.0105,
+    0.0401
+   ],
+   "minus_lookup_blind": 0.0391,
+   "minus_lookup_blind_ci_comp": [
+    0.0339,
+    0.0452
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection",
+   "model_file_mb": 0.0
+  },
+  {
+   "stage": "calib",
+   "slice": "all",
+   "model": "xgb",
+   "memory": "blind",
+   "n": 70711,
+   "macro_f1": 0.9435,
+   "ci": [
+    0.9408,
+    0.9462
+   ],
+   "f1_BenignPositive": 0.963,
+   "f1_FalsePositive": 0.9413,
+   "f1_TruePositive": 0.9263,
+   "minus_lookup_plain": 0.0153,
+   "minus_lookup_plain_ci_comp": [
+    0.0128,
+    0.018
+   ],
+   "minus_lookup_plain_ci_org": [
+    0.0063,
+    0.031
+   ],
+   "minus_lookup_blind": 0.0335,
+   "minus_lookup_blind_ci_comp": [
+    0.0286,
+    0.0393
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection",
+   "model_file_mb": 3.5
+  },
+  {
+   "stage": "calib",
+   "slice": "all",
+   "model": "xgb",
+   "memory": "plain",
+   "n": 70711,
+   "macro_f1": 0.9571,
+   "ci": [
+    0.9548,
+    0.9595
+   ],
+   "f1_BenignPositive": 0.9713,
+   "f1_FalsePositive": 0.9532,
+   "f1_TruePositive": 0.9469,
+   "minus_lookup_plain": 0.029,
+   "minus_lookup_plain_ci_comp": [
+    0.0263,
+    0.0317
+   ],
+   "minus_lookup_plain_ci_org": [
+    0.0176,
+    0.0491
+   ],
+   "minus_lookup_blind": 0.0471,
+   "minus_lookup_blind_ci_comp": [
+    0.0419,
+    0.0529
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection",
+   "model_file_mb": 3.5
+  },
+  {
+   "stage": "calib",
+   "slice": "all",
+   "model": "et",
+   "memory": "blind",
+   "n": 70711,
+   "macro_f1": 0.9411,
+   "ci": [
+    0.9385,
+    0.9436
+   ],
+   "f1_BenignPositive": 0.9624,
+   "f1_FalsePositive": 0.9387,
+   "f1_TruePositive": 0.9222,
+   "minus_lookup_plain": 0.0129,
+   "minus_lookup_plain_ci_comp": [
+    0.0105,
+    0.0152
+   ],
+   "minus_lookup_plain_ci_org": [
+    0.0044,
+    0.0276
+   ],
+   "minus_lookup_blind": 0.0311,
+   "minus_lookup_blind_ci_comp": [
+    0.0264,
+    0.0369
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection",
+   "model_file_mb": 99.4
+  },
+  {
+   "stage": "calib",
+   "slice": "all",
+   "model": "et",
+   "memory": "plain",
+   "n": 70711,
+   "macro_f1": 0.9534,
+   "ci": [
+    0.9509,
+    0.9556
+   ],
+   "f1_BenignPositive": 0.9697,
+   "f1_FalsePositive": 0.9488,
+   "f1_TruePositive": 0.9415,
+   "minus_lookup_plain": 0.0252,
+   "minus_lookup_plain_ci_comp": [
+    0.0229,
+    0.0274
+   ],
+   "minus_lookup_plain_ci_org": [
+    0.0143,
+    0.0448
+   ],
+   "minus_lookup_blind": 0.0434,
+   "minus_lookup_blind_ci_comp": [
+    0.0383,
+    0.0493
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection",
+   "model_file_mb": 99.4
+  },
+  {
+   "stage": "calib",
+   "slice": "all",
+   "model": "dt",
+   "memory": "blind",
+   "n": 70711,
+   "macro_f1": 0.9313,
+   "ci": [
+    0.9282,
+    0.9343
+   ],
+   "f1_BenignPositive": 0.9565,
+   "f1_FalsePositive": 0.9274,
+   "f1_TruePositive": 0.91,
+   "minus_lookup_plain": 0.0031,
+   "minus_lookup_plain_ci_comp": [
+    -0.0,
+    0.006
+   ],
+   "minus_lookup_plain_ci_org": [
+    -0.0061,
+    0.0185
+   ],
+   "minus_lookup_blind": 0.0213,
+   "minus_lookup_blind_ci_comp": [
+    0.0161,
+    0.0274
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection",
+   "model_file_mb": 0.2
+  },
+  {
+   "stage": "calib",
+   "slice": "all",
+   "model": "dt",
+   "memory": "plain",
+   "n": 70711,
+   "macro_f1": 0.9455,
+   "ci": [
+    0.9431,
+    0.9482
+   ],
+   "f1_BenignPositive": 0.9648,
+   "f1_FalsePositive": 0.9399,
+   "f1_TruePositive": 0.932,
+   "minus_lookup_plain": 0.0174,
+   "minus_lookup_plain_ci_comp": [
+    0.015,
+    0.02
+   ],
+   "minus_lookup_plain_ci_org": [
+    0.0064,
+    0.0374
+   ],
+   "minus_lookup_blind": 0.0355,
+   "minus_lookup_blind_ci_comp": [
+    0.0299,
+    0.0416
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection",
+   "model_file_mb": 0.2
+  },
+  {
+   "stage": "test",
+   "slice": "all",
+   "model": "lookup",
+   "memory": "plain",
+   "n": 303220,
+   "macro_f1": 0.9272,
+   "ci": [
+    0.9245,
+    0.9298
+   ],
+   "f1_BenignPositive": 0.9542,
+   "f1_FalsePositive": 0.9282,
+   "f1_TruePositive": 0.8991,
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "all",
+   "model": "lookup",
+   "memory": "blind",
+   "n": 303220,
+   "macro_f1": 0.9095,
+   "ci": [
+    0.904,
+    0.9146
+   ],
+   "f1_BenignPositive": 0.9451,
+   "f1_FalsePositive": 0.9101,
+   "f1_TruePositive": 0.8734,
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "all",
+   "model": "lr",
+   "memory": "blind",
+   "n": 303220,
+   "macro_f1": 0.9284,
+   "ci": [
+    0.9256,
+    0.9311
+   ],
+   "f1_BenignPositive": 0.9547,
+   "f1_FalsePositive": 0.9243,
+   "f1_TruePositive": 0.9062,
+   "minus_lookup_plain": 0.0012,
+   "minus_lookup_plain_ci_comp": [
+    -0.001,
+    0.0032
+   ],
+   "minus_lookup_plain_ci_org": [
+    -0.0068,
+    0.0149
+   ],
+   "minus_lookup_blind": 0.0189,
+   "minus_lookup_blind_ci_comp": [
+    0.0146,
+    0.024
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "all",
+   "model": "lr",
+   "memory": "plain",
+   "n": 303220,
+   "macro_f1": 0.9491,
+   "ci": [
+    0.9474,
+    0.9506
+   ],
+   "f1_BenignPositive": 0.9666,
+   "f1_FalsePositive": 0.9452,
+   "f1_TruePositive": 0.9355,
+   "minus_lookup_plain": 0.0219,
+   "minus_lookup_plain_ci_comp": [
+    0.0201,
+    0.0238
+   ],
+   "minus_lookup_plain_ci_org": [
+    0.0114,
+    0.0403
+   ],
+   "minus_lookup_blind": 0.0396,
+   "minus_lookup_blind_ci_comp": [
+    0.0348,
+    0.045
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "all",
+   "model": "lr_l1",
+   "memory": "blind",
+   "n": 303220,
+   "macro_f1": 0.9266,
+   "ci": [
+    0.9236,
+    0.9294
+   ],
+   "f1_BenignPositive": 0.9532,
+   "f1_FalsePositive": 0.9227,
+   "f1_TruePositive": 0.904,
+   "minus_lookup_plain": -0.0005,
+   "minus_lookup_plain_ci_comp": [
+    -0.0032,
+    0.0016
+   ],
+   "minus_lookup_plain_ci_org": [
+    -0.0083,
+    0.013
+   ],
+   "minus_lookup_blind": 0.0171,
+   "minus_lookup_blind_ci_comp": [
+    0.0131,
+    0.0221
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "all",
+   "model": "lr_l1",
+   "memory": "plain",
+   "n": 303220,
+   "macro_f1": 0.9482,
+   "ci": [
+    0.9465,
+    0.9497
+   ],
+   "f1_BenignPositive": 0.9662,
+   "f1_FalsePositive": 0.9444,
+   "f1_TruePositive": 0.934,
+   "minus_lookup_plain": 0.021,
+   "minus_lookup_plain_ci_comp": [
+    0.0191,
+    0.0231
+   ],
+   "minus_lookup_plain_ci_org": [
+    0.0108,
+    0.0395
+   ],
+   "minus_lookup_blind": 0.0387,
+   "minus_lookup_blind_ci_comp": [
+    0.0339,
+    0.0441
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "all",
+   "model": "xgb",
+   "memory": "blind",
+   "n": 303220,
+   "macro_f1": 0.9429,
+   "ci": [
+    0.9409,
+    0.9449
+   ],
+   "f1_BenignPositive": 0.9633,
+   "f1_FalsePositive": 0.9407,
+   "f1_TruePositive": 0.9248,
+   "minus_lookup_plain": 0.0158,
+   "minus_lookup_plain_ci_comp": [
+    0.0136,
+    0.018
+   ],
+   "minus_lookup_plain_ci_org": [
+    0.0069,
+    0.0307
+   ],
+   "minus_lookup_blind": 0.0334,
+   "minus_lookup_blind_ci_comp": [
+    0.0287,
+    0.0388
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "all",
+   "model": "xgb",
+   "memory": "plain",
+   "n": 303220,
+   "macro_f1": 0.9563,
+   "ci": [
+    0.9543,
+    0.9582
+   ],
+   "f1_BenignPositive": 0.9709,
+   "f1_FalsePositive": 0.953,
+   "f1_TruePositive": 0.945,
+   "minus_lookup_plain": 0.0291,
+   "minus_lookup_plain_ci_comp": [
+    0.0269,
+    0.0314
+   ],
+   "minus_lookup_plain_ci_org": [
+    0.0183,
+    0.0486
+   ],
+   "minus_lookup_blind": 0.0468,
+   "minus_lookup_blind_ci_comp": [
+    0.0422,
+    0.0526
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "all",
+   "model": "et",
+   "memory": "blind",
+   "n": 303220,
+   "macro_f1": 0.9408,
+   "ci": [
+    0.9387,
+    0.9427
+   ],
+   "f1_BenignPositive": 0.9625,
+   "f1_FalsePositive": 0.9387,
+   "f1_TruePositive": 0.9213,
+   "minus_lookup_plain": 0.0136,
+   "minus_lookup_plain_ci_comp": [
+    0.0117,
+    0.0157
+   ],
+   "minus_lookup_plain_ci_org": [
+    0.0051,
+    0.0282
+   ],
+   "minus_lookup_blind": 0.0313,
+   "minus_lookup_blind_ci_comp": [
+    0.0267,
+    0.0367
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "all",
+   "model": "et",
+   "memory": "plain",
+   "n": 303220,
+   "macro_f1": 0.9528,
+   "ci": [
+    0.951,
+    0.9544
+   ],
+   "f1_BenignPositive": 0.9695,
+   "f1_FalsePositive": 0.949,
+   "f1_TruePositive": 0.9401,
+   "minus_lookup_plain": 0.0257,
+   "minus_lookup_plain_ci_comp": [
+    0.0238,
+    0.0276
+   ],
+   "minus_lookup_plain_ci_org": [
+    0.015,
+    0.0446
+   ],
+   "minus_lookup_blind": 0.0433,
+   "minus_lookup_blind_ci_comp": [
+    0.0387,
+    0.049
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "all",
+   "model": "dt",
+   "memory": "blind",
+   "n": 303220,
+   "macro_f1": 0.9316,
+   "ci": [
+    0.9291,
+    0.9341
+   ],
+   "f1_BenignPositive": 0.9569,
+   "f1_FalsePositive": 0.9287,
+   "f1_TruePositive": 0.9092,
+   "minus_lookup_plain": 0.0044,
+   "minus_lookup_plain_ci_comp": [
+    0.0018,
+    0.0069
+   ],
+   "minus_lookup_plain_ci_org": [
+    -0.0045,
+    0.0197
+   ],
+   "minus_lookup_blind": 0.0221,
+   "minus_lookup_blind_ci_comp": [
+    0.0173,
+    0.0276
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "all",
+   "model": "dt",
+   "memory": "plain",
+   "n": 303220,
+   "macro_f1": 0.9446,
+   "ci": [
+    0.9425,
+    0.9466
+   ],
+   "f1_BenignPositive": 0.9642,
+   "f1_FalsePositive": 0.9398,
+   "f1_TruePositive": 0.9298,
+   "minus_lookup_plain": 0.0174,
+   "minus_lookup_plain_ci_comp": [
+    0.0152,
+    0.0196
+   ],
+   "minus_lookup_plain_ci_org": [
+    0.0068,
+    0.0368
+   ],
+   "minus_lookup_blind": 0.0351,
+   "minus_lookup_blind_ci_comp": [
+    0.0302,
+    0.0409
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "shares_alert",
+   "model": "lookup",
+   "memory": "plain",
+   "n": 78872,
+   "macro_f1": 0.9023,
+   "ci": [
+    0.8948,
+    0.9094
+   ],
+   "f1_BenignPositive": 0.9303,
+   "f1_FalsePositive": 0.8939,
+   "f1_TruePositive": 0.8826,
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "shares_alert",
+   "model": "lookup",
+   "memory": "blind",
+   "n": 78872,
+   "macro_f1": 0.861,
+   "ci": [
+    0.8493,
+    0.8714
+   ],
+   "f1_BenignPositive": 0.9061,
+   "f1_FalsePositive": 0.8467,
+   "f1_TruePositive": 0.8302,
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "shares_alert",
+   "model": "lr",
+   "memory": "blind",
+   "n": 78872,
+   "macro_f1": 0.8981,
+   "ci": [
+    0.8905,
+    0.905
+   ],
+   "f1_BenignPositive": 0.9296,
+   "f1_FalsePositive": 0.8754,
+   "f1_TruePositive": 0.8891,
+   "minus_lookup_plain": -0.0042,
+   "minus_lookup_plain_ci_comp": [
+    -0.0099,
+    0.0018
+   ],
+   "minus_lookup_plain_ci_org": [
+    -0.026,
+    0.0276
+   ],
+   "minus_lookup_blind": 0.0371,
+   "minus_lookup_blind_ci_comp": [
+    0.0296,
+    0.0454
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "shares_alert",
+   "model": "lr",
+   "memory": "plain",
+   "n": 78872,
+   "macro_f1": 0.9564,
+   "ci": [
+    0.9522,
+    0.9603
+   ],
+   "f1_BenignPositive": 0.9681,
+   "f1_FalsePositive": 0.9444,
+   "f1_TruePositive": 0.9567,
+   "minus_lookup_plain": 0.0541,
+   "minus_lookup_plain_ci_comp": [
+    0.0489,
+    0.0597
+   ],
+   "minus_lookup_plain_ci_org": [
+    0.0279,
+    0.0968
+   ],
+   "minus_lookup_blind": 0.0954,
+   "minus_lookup_blind_ci_comp": [
+    0.0861,
+    0.1064
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "shares_alert",
+   "model": "lr_l1",
+   "memory": "blind",
+   "n": 78872,
+   "macro_f1": 0.8956,
+   "ci": [
+    0.8875,
+    0.9032
+   ],
+   "f1_BenignPositive": 0.9272,
+   "f1_FalsePositive": 0.8738,
+   "f1_TruePositive": 0.8857,
+   "minus_lookup_plain": -0.0067,
+   "minus_lookup_plain_ci_comp": [
+    -0.0131,
+    -0.0006
+   ],
+   "minus_lookup_plain_ci_org": [
+    -0.0276,
+    0.0251
+   ],
+   "minus_lookup_blind": 0.0346,
+   "minus_lookup_blind_ci_comp": [
+    0.0271,
+    0.0425
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "shares_alert",
+   "model": "lr_l1",
+   "memory": "plain",
+   "n": 78872,
+   "macro_f1": 0.9549,
+   "ci": [
+    0.9506,
+    0.959
+   ],
+   "f1_BenignPositive": 0.9675,
+   "f1_FalsePositive": 0.9428,
+   "f1_TruePositive": 0.9545,
+   "minus_lookup_plain": 0.0526,
+   "minus_lookup_plain_ci_comp": [
+    0.0477,
+    0.0581
+   ],
+   "minus_lookup_plain_ci_org": [
+    0.0266,
+    0.0955
+   ],
+   "minus_lookup_blind": 0.0939,
+   "minus_lookup_blind_ci_comp": [
+    0.0845,
+    0.1049
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "shares_alert",
+   "model": "xgb",
+   "memory": "blind",
+   "n": 78872,
+   "macro_f1": 0.924,
+   "ci": [
+    0.9182,
+    0.9291
+   ],
+   "f1_BenignPositive": 0.9465,
+   "f1_FalsePositive": 0.9094,
+   "f1_TruePositive": 0.9161,
+   "minus_lookup_plain": 0.0217,
+   "minus_lookup_plain_ci_comp": [
+    0.0162,
+    0.0279
+   ],
+   "minus_lookup_plain_ci_org": [
+    -0.0005,
+    0.0562
+   ],
+   "minus_lookup_blind": 0.063,
+   "minus_lookup_blind_ci_comp": [
+    0.0544,
+    0.0733
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "shares_alert",
+   "model": "xgb",
+   "memory": "plain",
+   "n": 78872,
+   "macro_f1": 0.9649,
+   "ci": [
+    0.9599,
+    0.9694
+   ],
+   "f1_BenignPositive": 0.9729,
+   "f1_FalsePositive": 0.9555,
+   "f1_TruePositive": 0.9663,
+   "minus_lookup_plain": 0.0626,
+   "minus_lookup_plain_ci_comp": [
+    0.0559,
+    0.0696
+   ],
+   "minus_lookup_plain_ci_org": [
+    0.0362,
+    0.1054
+   ],
+   "minus_lookup_blind": 0.1039,
+   "minus_lookup_blind_ci_comp": [
+    0.0935,
+    0.1147
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "shares_alert",
+   "model": "et",
+   "memory": "blind",
+   "n": 78872,
+   "macro_f1": 0.9194,
+   "ci": [
+    0.9129,
+    0.925
+   ],
+   "f1_BenignPositive": 0.9443,
+   "f1_FalsePositive": 0.904,
+   "f1_TruePositive": 0.91,
+   "minus_lookup_plain": 0.0171,
+   "minus_lookup_plain_ci_comp": [
+    0.0114,
+    0.0229
+   ],
+   "minus_lookup_plain_ci_org": [
+    -0.0047,
+    0.0499
+   ],
+   "minus_lookup_blind": 0.0584,
+   "minus_lookup_blind_ci_comp": [
+    0.0497,
+    0.068
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "shares_alert",
+   "model": "et",
+   "memory": "plain",
+   "n": 78872,
+   "macro_f1": 0.9556,
+   "ci": [
+    0.951,
+    0.9597
+   ],
+   "f1_BenignPositive": 0.9678,
+   "f1_FalsePositive": 0.9421,
+   "f1_TruePositive": 0.9569,
+   "minus_lookup_plain": 0.0533,
+   "minus_lookup_plain_ci_comp": [
+    0.0482,
+    0.0589
+   ],
+   "minus_lookup_plain_ci_org": [
+    0.0268,
+    0.0961
+   ],
+   "minus_lookup_blind": 0.0946,
+   "minus_lookup_blind_ci_comp": [
+    0.0853,
+    0.1052
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "shares_alert",
+   "model": "dt",
+   "memory": "blind",
+   "n": 78872,
+   "macro_f1": 0.9091,
+   "ci": [
+    0.9019,
+    0.9151
+   ],
+   "f1_BenignPositive": 0.9378,
+   "f1_FalsePositive": 0.8931,
+   "f1_TruePositive": 0.8963,
+   "minus_lookup_plain": 0.0068,
+   "minus_lookup_plain_ci_comp": [
+    0.0002,
+    0.0137
+   ],
+   "minus_lookup_plain_ci_org": [
+    -0.016,
+    0.0387
+   ],
+   "minus_lookup_blind": 0.0481,
+   "minus_lookup_blind_ci_comp": [
+    0.0384,
+    0.0587
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "shares_alert",
+   "model": "dt",
+   "memory": "plain",
+   "n": 78872,
+   "macro_f1": 0.9446,
+   "ci": [
+    0.9385,
+    0.9497
+   ],
+   "f1_BenignPositive": 0.9609,
+   "f1_FalsePositive": 0.9286,
+   "f1_TruePositive": 0.9444,
+   "minus_lookup_plain": 0.0424,
+   "minus_lookup_plain_ci_comp": [
+    0.0352,
+    0.0493
+   ],
+   "minus_lookup_plain_ci_org": [
+    0.0158,
+    0.0844
+   ],
+   "minus_lookup_blind": 0.0836,
+   "minus_lookup_blind_ci_comp": [
+    0.0727,
+    0.0954
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "duplicate",
+   "model": "lookup",
+   "memory": "plain",
+   "n": 83560,
+   "macro_f1": 0.9165,
+   "ci": [
+    0.9091,
+    0.924
+   ],
+   "f1_BenignPositive": 0.928,
+   "f1_FalsePositive": 0.9553,
+   "f1_TruePositive": 0.8661,
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "duplicate",
+   "model": "lookup",
+   "memory": "blind",
+   "n": 83560,
+   "macro_f1": 0.8939,
+   "ci": [
+    0.8792,
+    0.9067
+   ],
+   "f1_BenignPositive": 0.9142,
+   "f1_FalsePositive": 0.9348,
+   "f1_TruePositive": 0.8327,
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "duplicate",
+   "model": "lr",
+   "memory": "blind",
+   "n": 83560,
+   "macro_f1": 0.9361,
+   "ci": [
+    0.9307,
+    0.9414
+   ],
+   "f1_BenignPositive": 0.9421,
+   "f1_FalsePositive": 0.9547,
+   "f1_TruePositive": 0.9114,
+   "minus_lookup_plain": 0.0196,
+   "minus_lookup_plain_ci_comp": [
+    0.0146,
+    0.0247
+   ],
+   "minus_lookup_plain_ci_org": [
+    -0.0069,
+    0.0705
+   ],
+   "minus_lookup_blind": 0.0422,
+   "minus_lookup_blind_ci_comp": [
+    0.0314,
+    0.057
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "duplicate",
+   "model": "lr",
+   "memory": "plain",
+   "n": 83560,
+   "macro_f1": 0.9644,
+   "ci": [
+    0.9618,
+    0.967
+   ],
+   "f1_BenignPositive": 0.967,
+   "f1_FalsePositive": 0.974,
+   "f1_TruePositive": 0.9522,
+   "minus_lookup_plain": 0.048,
+   "minus_lookup_plain_ci_comp": [
+    0.0418,
+    0.0543
+   ],
+   "minus_lookup_plain_ci_org": [
+    0.0106,
+    0.1155
+   ],
+   "minus_lookup_blind": 0.0705,
+   "minus_lookup_blind_ci_comp": [
+    0.058,
+    0.0856
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "duplicate",
+   "model": "lr_l1",
+   "memory": "blind",
+   "n": 83560,
+   "macro_f1": 0.9324,
+   "ci": [
+    0.9251,
+    0.939
+   ],
+   "f1_BenignPositive": 0.9379,
+   "f1_FalsePositive": 0.9515,
+   "f1_TruePositive": 0.9077,
+   "minus_lookup_plain": 0.0159,
+   "minus_lookup_plain_ci_comp": [
+    0.0089,
+    0.0222
+   ],
+   "minus_lookup_plain_ci_org": [
+    -0.0097,
+    0.0669
+   ],
+   "minus_lookup_blind": 0.0385,
+   "minus_lookup_blind_ci_comp": [
+    0.0289,
+    0.0508
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "duplicate",
+   "model": "lr_l1",
+   "memory": "plain",
+   "n": 83560,
+   "macro_f1": 0.9633,
+   "ci": [
+    0.9605,
+    0.966
+   ],
+   "f1_BenignPositive": 0.9664,
+   "f1_FalsePositive": 0.9728,
+   "f1_TruePositive": 0.9509,
+   "minus_lookup_plain": 0.0469,
+   "minus_lookup_plain_ci_comp": [
+    0.0408,
+    0.0532
+   ],
+   "minus_lookup_plain_ci_org": [
+    0.0099,
+    0.1146
+   ],
+   "minus_lookup_blind": 0.0694,
+   "minus_lookup_blind_ci_comp": [
+    0.0569,
+    0.0849
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "duplicate",
+   "model": "xgb",
+   "memory": "blind",
+   "n": 83560,
+   "macro_f1": 0.9517,
+   "ci": [
+    0.9472,
+    0.9562
+   ],
+   "f1_BenignPositive": 0.9573,
+   "f1_FalsePositive": 0.9687,
+   "f1_TruePositive": 0.9291,
+   "minus_lookup_plain": 0.0352,
+   "minus_lookup_plain_ci_comp": [
+    0.0297,
+    0.0409
+   ],
+   "minus_lookup_plain_ci_org": [
+    0.0049,
+    0.089
+   ],
+   "minus_lookup_blind": 0.0578,
+   "minus_lookup_blind_ci_comp": [
+    0.0466,
+    0.0722
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "duplicate",
+   "model": "xgb",
+   "memory": "plain",
+   "n": 83560,
+   "macro_f1": 0.9701,
+   "ci": [
+    0.967,
+    0.9729
+   ],
+   "f1_BenignPositive": 0.9724,
+   "f1_FalsePositive": 0.9774,
+   "f1_TruePositive": 0.9604,
+   "minus_lookup_plain": 0.0536,
+   "minus_lookup_plain_ci_comp": [
+    0.0471,
+    0.0601
+   ],
+   "minus_lookup_plain_ci_org": [
+    0.0162,
+    0.1226
+   ],
+   "minus_lookup_blind": 0.0762,
+   "minus_lookup_blind_ci_comp": [
+    0.0639,
+    0.0909
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "duplicate",
+   "model": "et",
+   "memory": "blind",
+   "n": 83560,
+   "macro_f1": 0.9508,
+   "ci": [
+    0.9463,
+    0.955
+   ],
+   "f1_BenignPositive": 0.957,
+   "f1_FalsePositive": 0.9686,
+   "f1_TruePositive": 0.9268,
+   "minus_lookup_plain": 0.0343,
+   "minus_lookup_plain_ci_comp": [
+    0.029,
+    0.0395
+   ],
+   "minus_lookup_plain_ci_org": [
+    0.005,
+    0.0875
+   ],
+   "minus_lookup_blind": 0.0569,
+   "minus_lookup_blind_ci_comp": [
+    0.0447,
+    0.0711
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "duplicate",
+   "model": "et",
+   "memory": "plain",
+   "n": 83560,
+   "macro_f1": 0.967,
+   "ci": [
+    0.9641,
+    0.9695
+   ],
+   "f1_BenignPositive": 0.9708,
+   "f1_FalsePositive": 0.975,
+   "f1_TruePositive": 0.955,
+   "minus_lookup_plain": 0.0505,
+   "minus_lookup_plain_ci_comp": [
+    0.0441,
+    0.0569
+   ],
+   "minus_lookup_plain_ci_org": [
+    0.013,
+    0.1188
+   ],
+   "minus_lookup_blind": 0.0731,
+   "minus_lookup_blind_ci_comp": [
+    0.0605,
+    0.0878
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "duplicate",
+   "model": "dt",
+   "memory": "blind",
+   "n": 83560,
+   "macro_f1": 0.9434,
+   "ci": [
+    0.9377,
+    0.9489
+   ],
+   "f1_BenignPositive": 0.9507,
+   "f1_FalsePositive": 0.9632,
+   "f1_TruePositive": 0.9164,
+   "minus_lookup_plain": 0.0269,
+   "minus_lookup_plain_ci_comp": [
+    0.0203,
+    0.0331
+   ],
+   "minus_lookup_plain_ci_org": [
+    -0.004,
+    0.0804
+   ],
+   "minus_lookup_blind": 0.0495,
+   "minus_lookup_blind_ci_comp": [
+    0.0374,
+    0.0646
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "duplicate",
+   "model": "dt",
+   "memory": "plain",
+   "n": 83560,
+   "macro_f1": 0.9629,
+   "ci": [
+    0.9595,
+    0.9661
+   ],
+   "f1_BenignPositive": 0.9662,
+   "f1_FalsePositive": 0.9723,
+   "f1_TruePositive": 0.9501,
+   "minus_lookup_plain": 0.0464,
+   "minus_lookup_plain_ci_comp": [
+    0.04,
+    0.0531
+   ],
+   "minus_lookup_plain_ci_org": [
+    0.0088,
+    0.1147
+   ],
+   "minus_lookup_blind": 0.069,
+   "minus_lookup_blind_ci_comp": [
+    0.0558,
+    0.0841
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "memory_free",
+   "model": "lookup",
+   "memory": "plain",
+   "n": 168387,
+   "macro_f1": 0.9317,
+   "ci": [
+    0.9297,
+    0.9338
+   ],
+   "f1_BenignPositive": 0.9644,
+   "f1_FalsePositive": 0.921,
+   "f1_TruePositive": 0.9098,
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "memory_free",
+   "model": "lookup",
+   "memory": "blind",
+   "n": 168387,
+   "macro_f1": 0.9253,
+   "ci": [
+    0.9223,
+    0.9282
+   ],
+   "f1_BenignPositive": 0.9618,
+   "f1_FalsePositive": 0.9146,
+   "f1_TruePositive": 0.8996,
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "memory_free",
+   "model": "lr",
+   "memory": "blind",
+   "n": 168387,
+   "macro_f1": 0.9327,
+   "ci": [
+    0.9305,
+    0.9349
+   ],
+   "f1_BenignPositive": 0.964,
+   "f1_FalsePositive": 0.9219,
+   "f1_TruePositive": 0.9123,
+   "minus_lookup_plain": 0.001,
+   "minus_lookup_plain_ci_comp": [
+    -0.0007,
+    0.0026
+   ],
+   "minus_lookup_plain_ci_org": [
+    -0.0013,
+    0.0036
+   ],
+   "minus_lookup_blind": 0.0074,
+   "minus_lookup_blind_ci_comp": [
+    0.0055,
+    0.0098
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "memory_free",
+   "model": "lr",
+   "memory": "plain",
+   "n": 168387,
+   "macro_f1": 0.938,
+   "ci": [
+    0.9364,
+    0.9395
+   ],
+   "f1_BenignPositive": 0.966,
+   "f1_FalsePositive": 0.9273,
+   "f1_TruePositive": 0.9206,
+   "minus_lookup_plain": 0.0063,
+   "minus_lookup_plain_ci_comp": [
+    0.0049,
+    0.0076
+   ],
+   "minus_lookup_plain_ci_org": [
+    0.0041,
+    0.0093
+   ],
+   "minus_lookup_blind": 0.0126,
+   "minus_lookup_blind_ci_comp": [
+    0.0101,
+    0.0156
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "memory_free",
+   "model": "lr_l1",
+   "memory": "blind",
+   "n": 168387,
+   "macro_f1": 0.9318,
+   "ci": [
+    0.9295,
+    0.9339
+   ],
+   "f1_BenignPositive": 0.9635,
+   "f1_FalsePositive": 0.9211,
+   "f1_TruePositive": 0.9109,
+   "minus_lookup_plain": 0.0001,
+   "minus_lookup_plain_ci_comp": [
+    -0.0016,
+    0.0017
+   ],
+   "minus_lookup_plain_ci_org": [
+    -0.0021,
+    0.0026
+   ],
+   "minus_lookup_blind": 0.0065,
+   "minus_lookup_blind_ci_comp": [
+    0.0046,
+    0.0089
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "memory_free",
+   "model": "lr_l1",
+   "memory": "plain",
+   "n": 168387,
+   "macro_f1": 0.9373,
+   "ci": [
+    0.9357,
+    0.9389
+   ],
+   "f1_BenignPositive": 0.9656,
+   "f1_FalsePositive": 0.9267,
+   "f1_TruePositive": 0.9195,
+   "minus_lookup_plain": 0.0056,
+   "minus_lookup_plain_ci_comp": [
+    0.0042,
+    0.007
+   ],
+   "minus_lookup_plain_ci_org": [
+    0.0036,
+    0.0084
+   ],
+   "minus_lookup_blind": 0.012,
+   "minus_lookup_blind_ci_comp": [
+    0.0094,
+    0.015
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "memory_free",
+   "model": "xgb",
+   "memory": "blind",
+   "n": 168387,
+   "macro_f1": 0.9432,
+   "ci": [
+    0.9415,
+    0.9448
+   ],
+   "f1_BenignPositive": 0.9686,
+   "f1_FalsePositive": 0.9341,
+   "f1_TruePositive": 0.9269,
+   "minus_lookup_plain": 0.0115,
+   "minus_lookup_plain_ci_comp": [
+    0.0098,
+    0.0131
+   ],
+   "minus_lookup_plain_ci_org": [
+    0.0083,
+    0.016
+   ],
+   "minus_lookup_blind": 0.0179,
+   "minus_lookup_blind_ci_comp": [
+    0.0156,
+    0.0205
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "memory_free",
+   "model": "xgb",
+   "memory": "plain",
+   "n": 168387,
+   "macro_f1": 0.9457,
+   "ci": [
+    0.9441,
+    0.9472
+   ],
+   "f1_BenignPositive": 0.9698,
+   "f1_FalsePositive": 0.9367,
+   "f1_TruePositive": 0.9306,
+   "minus_lookup_plain": 0.014,
+   "minus_lookup_plain_ci_comp": [
+    0.0126,
+    0.0153
+   ],
+   "minus_lookup_plain_ci_org": [
+    0.0109,
+    0.0185
+   ],
+   "minus_lookup_blind": 0.0203,
+   "minus_lookup_blind_ci_comp": [
+    0.018,
+    0.0232
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "memory_free",
+   "model": "et",
+   "memory": "blind",
+   "n": 168387,
+   "macro_f1": 0.9416,
+   "ci": [
+    0.9399,
+    0.9432
+   ],
+   "f1_BenignPositive": 0.9682,
+   "f1_FalsePositive": 0.9325,
+   "f1_TruePositive": 0.9241,
+   "minus_lookup_plain": 0.0099,
+   "minus_lookup_plain_ci_comp": [
+    0.0083,
+    0.0114
+   ],
+   "minus_lookup_plain_ci_org": [
+    0.0069,
+    0.0141
+   ],
+   "minus_lookup_blind": 0.0163,
+   "minus_lookup_blind_ci_comp": [
+    0.014,
+    0.019
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "memory_free",
+   "model": "et",
+   "memory": "plain",
+   "n": 168387,
+   "macro_f1": 0.9441,
+   "ci": [
+    0.9424,
+    0.9458
+   ],
+   "f1_BenignPositive": 0.9693,
+   "f1_FalsePositive": 0.9351,
+   "f1_TruePositive": 0.928,
+   "minus_lookup_plain": 0.0124,
+   "minus_lookup_plain_ci_comp": [
+    0.0113,
+    0.0135
+   ],
+   "minus_lookup_plain_ci_org": [
+    0.0096,
+    0.0166
+   ],
+   "minus_lookup_blind": 0.0188,
+   "minus_lookup_blind_ci_comp": [
+    0.0165,
+    0.0216
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "memory_free",
+   "model": "dt",
+   "memory": "blind",
+   "n": 168387,
+   "macro_f1": 0.9317,
+   "ci": [
+    0.9299,
+    0.9335
+   ],
+   "f1_BenignPositive": 0.963,
+   "f1_FalsePositive": 0.9203,
+   "f1_TruePositive": 0.9119,
+   "minus_lookup_plain": -0.0,
+   "minus_lookup_plain_ci_comp": [
+    -0.0018,
+    0.0018
+   ],
+   "minus_lookup_plain_ci_org": [
+    -0.0032,
+    0.0038
+   ],
+   "minus_lookup_blind": 0.0064,
+   "minus_lookup_blind_ci_comp": [
+    0.0041,
+    0.0093
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "memory_free",
+   "model": "dt",
+   "memory": "plain",
+   "n": 168387,
+   "macro_f1": 0.9352,
+   "ci": [
+    0.9335,
+    0.9368
+   ],
+   "f1_BenignPositive": 0.9646,
+   "f1_FalsePositive": 0.924,
+   "f1_TruePositive": 0.917,
+   "minus_lookup_plain": 0.0034,
+   "minus_lookup_plain_ci_comp": [
+    0.0021,
+    0.0047
+   ],
+   "minus_lookup_plain_ci_org": [
+    0.0004,
+    0.0073
+   ],
+   "minus_lookup_blind": 0.0098,
+   "minus_lookup_blind_ci_comp": [
+    0.0075,
+    0.0128
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "unseen_org_sig",
+   "model": "lookup",
+   "memory": "plain",
+   "n": 7688,
+   "macro_f1": 0.5959,
+   "ci": [
+    0.5834,
+    0.6078
+   ],
+   "f1_BenignPositive": 0.6831,
+   "f1_FalsePositive": 0.5804,
+   "f1_TruePositive": 0.5243,
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "unseen_org_sig",
+   "model": "lookup",
+   "memory": "blind",
+   "n": 7688,
+   "macro_f1": 0.5901,
+   "ci": [
+    0.5772,
+    0.6018
+   ],
+   "f1_BenignPositive": 0.6797,
+   "f1_FalsePositive": 0.572,
+   "f1_TruePositive": 0.5185,
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "unseen_org_sig",
+   "model": "lr",
+   "memory": "blind",
+   "n": 7688,
+   "macro_f1": 0.6555,
+   "ci": [
+    0.6437,
+    0.6675
+   ],
+   "f1_BenignPositive": 0.7212,
+   "f1_FalsePositive": 0.634,
+   "f1_TruePositive": 0.6113,
+   "minus_lookup_plain": 0.0596,
+   "minus_lookup_plain_ci_comp": [
+    0.0462,
+    0.0736
+   ],
+   "minus_lookup_plain_ci_org": [
+    0.0456,
+    0.0744
+   ],
+   "minus_lookup_blind": 0.0654,
+   "minus_lookup_blind_ci_comp": [
+    0.0519,
+    0.0795
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "unseen_org_sig",
+   "model": "lr",
+   "memory": "plain",
+   "n": 7688,
+   "macro_f1": 0.7225,
+   "ci": [
+    0.7115,
+    0.7336
+   ],
+   "f1_BenignPositive": 0.7634,
+   "f1_FalsePositive": 0.7058,
+   "f1_TruePositive": 0.6984,
+   "minus_lookup_plain": 0.1266,
+   "minus_lookup_plain_ci_comp": [
+    0.1133,
+    0.1406
+   ],
+   "minus_lookup_plain_ci_org": [
+    0.1121,
+    0.1419
+   ],
+   "minus_lookup_blind": 0.1325,
+   "minus_lookup_blind_ci_comp": [
+    0.1183,
+    0.1459
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "unseen_org_sig",
+   "model": "lr_l1",
+   "memory": "blind",
+   "n": 7688,
+   "macro_f1": 0.6501,
+   "ci": [
+    0.6373,
+    0.6623
+   ],
+   "f1_BenignPositive": 0.7184,
+   "f1_FalsePositive": 0.6272,
+   "f1_TruePositive": 0.6048,
+   "minus_lookup_plain": 0.0542,
+   "minus_lookup_plain_ci_comp": [
+    0.041,
+    0.0676
+   ],
+   "minus_lookup_plain_ci_org": [
+    0.0394,
+    0.0682
+   ],
+   "minus_lookup_blind": 0.06,
+   "minus_lookup_blind_ci_comp": [
+    0.0467,
+    0.0735
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "unseen_org_sig",
+   "model": "lr_l1",
+   "memory": "plain",
+   "n": 7688,
+   "macro_f1": 0.7156,
+   "ci": [
+    0.7046,
+    0.7271
+   ],
+   "f1_BenignPositive": 0.7618,
+   "f1_FalsePositive": 0.6992,
+   "f1_TruePositive": 0.6859,
+   "minus_lookup_plain": 0.1197,
+   "minus_lookup_plain_ci_comp": [
+    0.1066,
+    0.1331
+   ],
+   "minus_lookup_plain_ci_org": [
+    0.1052,
+    0.1349
+   ],
+   "minus_lookup_blind": 0.1256,
+   "minus_lookup_blind_ci_comp": [
+    0.112,
+    0.139
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "unseen_org_sig",
+   "model": "xgb",
+   "memory": "blind",
+   "n": 7688,
+   "macro_f1": 0.6943,
+   "ci": [
+    0.6828,
+    0.7052
+   ],
+   "f1_BenignPositive": 0.7512,
+   "f1_FalsePositive": 0.6686,
+   "f1_TruePositive": 0.6631,
+   "minus_lookup_plain": 0.0984,
+   "minus_lookup_plain_ci_comp": [
+    0.0858,
+    0.1115
+   ],
+   "minus_lookup_plain_ci_org": [
+    0.0848,
+    0.1132
+   ],
+   "minus_lookup_blind": 0.1042,
+   "minus_lookup_blind_ci_comp": [
+    0.0916,
+    0.1169
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "unseen_org_sig",
+   "model": "xgb",
+   "memory": "plain",
+   "n": 7688,
+   "macro_f1": 0.7629,
+   "ci": [
+    0.7529,
+    0.7729
+   ],
+   "f1_BenignPositive": 0.7968,
+   "f1_FalsePositive": 0.7455,
+   "f1_TruePositive": 0.7465,
+   "minus_lookup_plain": 0.167,
+   "minus_lookup_plain_ci_comp": [
+    0.1546,
+    0.1802
+   ],
+   "minus_lookup_plain_ci_org": [
+    0.1533,
+    0.1826
+   ],
+   "minus_lookup_blind": 0.1729,
+   "minus_lookup_blind_ci_comp": [
+    0.1601,
+    0.186
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "unseen_org_sig",
+   "model": "et",
+   "memory": "blind",
+   "n": 7688,
+   "macro_f1": 0.6783,
+   "ci": [
+    0.6667,
+    0.6899
+   ],
+   "f1_BenignPositive": 0.7439,
+   "f1_FalsePositive": 0.6493,
+   "f1_TruePositive": 0.6417,
+   "minus_lookup_plain": 0.0824,
+   "minus_lookup_plain_ci_comp": [
+    0.0703,
+    0.0954
+   ],
+   "minus_lookup_plain_ci_org": [
+    0.0687,
+    0.0958
+   ],
+   "minus_lookup_blind": 0.0882,
+   "minus_lookup_blind_ci_comp": [
+    0.0761,
+    0.1016
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "unseen_org_sig",
+   "model": "et",
+   "memory": "plain",
+   "n": 7688,
+   "macro_f1": 0.7435,
+   "ci": [
+    0.7325,
+    0.7547
+   ],
+   "f1_BenignPositive": 0.7862,
+   "f1_FalsePositive": 0.7227,
+   "f1_TruePositive": 0.7217,
+   "minus_lookup_plain": 0.1476,
+   "minus_lookup_plain_ci_comp": [
+    0.1345,
+    0.1606
+   ],
+   "minus_lookup_plain_ci_org": [
+    0.1327,
+    0.1628
+   ],
+   "minus_lookup_blind": 0.1535,
+   "minus_lookup_blind_ci_comp": [
+    0.1405,
+    0.1663
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "unseen_org_sig",
+   "model": "dt",
+   "memory": "blind",
+   "n": 7688,
+   "macro_f1": 0.642,
+   "ci": [
+    0.6305,
+    0.6531
+   ],
+   "f1_BenignPositive": 0.7047,
+   "f1_FalsePositive": 0.6142,
+   "f1_TruePositive": 0.6069,
+   "minus_lookup_plain": 0.046,
+   "minus_lookup_plain_ci_comp": [
+    0.0336,
+    0.0597
+   ],
+   "minus_lookup_plain_ci_org": [
+    0.0313,
+    0.0616
+   ],
+   "minus_lookup_blind": 0.0519,
+   "minus_lookup_blind_ci_comp": [
+    0.0393,
+    0.0656
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection"
+  },
+  {
+   "stage": "test",
+   "slice": "unseen_org_sig",
+   "model": "dt",
+   "memory": "plain",
+   "n": 7688,
+   "macro_f1": 0.7021,
+   "ci": [
+    0.6911,
+    0.713
+   ],
+   "f1_BenignPositive": 0.7522,
+   "f1_FalsePositive": 0.6731,
+   "f1_TruePositive": 0.6811,
+   "minus_lookup_plain": 0.1062,
+   "minus_lookup_plain_ci_comp": [
+    0.0927,
+    0.1201
+   ],
+   "minus_lookup_plain_ci_org": [
+    0.0907,
+    0.1224
+   ],
+   "minus_lookup_blind": 0.1121,
+   "minus_lookup_blind_ci_comp": [
+    0.0987,
+    0.1258
+   ],
+   "kind": "post hoc (ledger row 23), not used for selection"
+  }
+ ],
+ "isolation_forest": {
+  "n_train_non_tp": 505363,
+  "size_mb": 2.6,
+  "kind": "post hoc (ledger row 23), not used for selection",
+  "calib": {
+   "n": 70711,
+   "tp_auc_iforest": 0.7803,
+   "tp_auc_lgbm_tuned_blind": 0.9942
+  },
+  "test": {
+   "n": 303220,
+   "tp_auc_iforest": 0.777,
+   "tp_auc_lgbm_tuned_blind": 0.9938
+  }
+ }
+}
