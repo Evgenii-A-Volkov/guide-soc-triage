@@ -183,3 +183,55 @@ comparator row: the hard lookup's predictions are stored full-length, not in tra
 `paired_bootstrap`). Fixed (rows selected, assert); section C is computed by `python -m src.partial_pooling
 official_comparators`, which refits the full model's out-of-fold predictions with the stored scales and asserts they
 reproduce the stored out-of-fold bits. Sections A and B are not rerun.
+
+## 8. Results and adopted wording (after the claim check)
+
+Results: `results/partial_pooling.json` (official A, B, C; organization protocol). No test label is read.
+
+**H1 / H4 tenant share.** On the official protocol's cross-validation, a partially pooled multinomial model with
+organization, detector-set and (organization, detector set) effects lowers the out-of-fold cross-entropy from 1.496
+bits (grade prior) to 0.283 bits. Of that reduction, the organization and the (organization, detector set) pair carry
+85% [81%, 89%] (organization-cluster bootstrap of scoring noise; the interaction credited only after both main
+effects; detector sets seen in one organization, 26.6% of incidents, counted as tenant-specific) and the detector set
+across organizations 15% [11%, 19%]; on the incidents of detector sets seen in two or more organizations, 82% [77%,
+86%] and 18% [14%, 23%], the interaction alone 13% [10%, 17%]. Crediting the detector set first still leaves 76% (all
+incidents) and 70% (multi-organization sets) to the tenant. A synthetic test on the real keys recovered the tenant
+share (0.85 recovered as 0.85; 0.32 as 0.30), so the split is identified. In the synthetic world without organization
+or pair effects the share is 0.32, because the organization predicts which detector sets fire: the share measures
+what the tenant key predicts (convention and case mix), not convention alone.
+
+**Comparator.** On the same out-of-fold rows, the model's macro-F1 is 0.912 against 0.908 for the smoothed
+(organization, detector set) chain, a difference of +0.0033 [0.0015, 0.0056], below the +-0.005 tie margin on the point
+estimate (the interval reaches 0.0056 and excludes 0). Its log-loss is lower by 0.014 nats [0.009, 0.020] (0.196 vs
+0.210). It is lower in macro-F1 than the smoothed content + entity chain (-0.0105 [-0.023, -0.002]), which uses more
+keys. A fitted multilevel model on the same keys thus gains less than the tie margin over the counting smoother.
+
+**Straw-man verdict (H4 comparator).** On new organizations (three organization-fold draws) the straw-man rule is not
+met: the model's per-organization macro-F1 exceeds the LR chain's with an interval excluding 0 in 1 of 3 draws (draw
+0, +0.017 [0.005, 0.028], the draw whose fold 0 chose the scales), and within-organization TP-AUC in 0 of 3; its pooled
+macro-F1 is lower by 0.057-0.081 in all three draws. The held-out search set the organization and pair scales to the
+grid's lower edge (0.03; the code extends the grid once, so the optimum may lie lower), so on new organizations the
+model reduces to a shrunken detector-set model with no tenant term and fewer keys than the LR chain (the marginal
+prediction then equals the median-tenant one); against the detector-set lookup on the same key it ties per
+organization and is lower pooled by 0.013-0.027 (cause unread).
+
+**Expectations scored.** Organization > pair and > detector set on both masks (hierarchical): met (the three-block
+nested Shapley split reverses organization vs pair: 0.376 vs 0.531, so "organization > pair" holds only under the
+marginality convention). The 2026-12-04 expectation ("an additive organization + detector model absorbs it as an
+organization intercept"): partly right - the additive model takes the cross-entropy from 1.496 to 0.456 bits, the
+interaction adds 0.173 bits (0.166 on multi-organization incidents); tenant conventions are partly detector-specific.
+Pair share on multi-organization incidents >= 5% with lower bound > 0: met (0.132 [0.104, 0.167]). Official tie: met
+on the point estimate; log-loss lower: met. Straw-man rule: not met, as expected. Recovery: informative (truths differ
+by 0.53) and identified (|delta| 0.002 / 0.027), one label draw per truth, inside the model class.
+
+**Content offset arm: not reported as shares.** Its full model is worse than its own sub-models (org + pair 0.352 bits,
+full 0.416; the content-plus-keys full model is worse than the keys-only one, 0.283), which a converged fit cannot be;
+all 35 keyed fits stopped at 500 iterations on offset columns reaching about -620 (30 x log p). Descriptive only, with
+that caveat: on top of the content model's out-of-fold log-probabilities, the organization alone cuts cross-entropy
+from 0.925 to 0.475 bits; the detector set (multi-organization sets) adds nothing (0.926 alone; 0.475 to 0.463 after
+the organization), as expected since the content features already encode the detector.
+
+Convergence: the selected official full fit reached the 500-iteration cap; with 1,000 iterations the held-out score
+moves by 2.6e-5 bits (shares by about 2e-5). The main-effect subsets (det, org + det) hit the cap in every fold; not yet
+checked (section 9). The organization-protocol arm has no extended-edge flag in the file; its scales (0.03) are stated
+here.
