@@ -190,8 +190,9 @@ official calibration size the "not certifiable in most draws" branch of section 
 > Conformal selection (Benjamini-Hochberg at level alpha on conformal p-values; not designed for the tenant target)
 > closes in every draw, 70% / 75% of incidents at N_CAL 70,711, at a mean incident-level realized TP share of 0.64% /
 > 1.21% (0.58% / 1.04% at 250,000). This is above alpha: the pre-registered expectation that it stays at or below
-> alpha was wrong. Organization re-draws break the exchangeability it assumes (the incident-level threshold shows the
-> same excess); this cause was not tested. More than 10% of tenants exceed alpha in 298 / 300 and 300 / 300 draws.
+> alpha was wrong. The cause is organization shift: on 100 incident-level random splits of the same pool it holds
+> alpha (mean realized 0.496% / 1.00%, SE 0.003 / 0.005 points), on 100 organization re-draws it does not (0.64% /
+> 1.20%, SE 0.03 / 0.04 points; post hoc, section 9). More than 10% of tenants exceed alpha in 298 / 300 and 300 / 300 draws.
 >
 > New tenants (organization-protocol scores: every incident scored by a model trained without its organization; 3
 > fold draws x 100 re-draws): the certificate closes nothing in any draw, at either calibration size and alpha
