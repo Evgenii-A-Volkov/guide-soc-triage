@@ -149,3 +149,18 @@ the anticipated quantile failures, the cross partition and the organization draw
 All draws re-split one fixed pool with fixed out-of-fold scores: "x% of draws" is sampling variation within that pool.
 Organization-draw costs against the global threshold are negative and are not quoted (the global threshold closes in
 only about half of the organization draws).
+
+## 7. Post hoc cause readout: why two 5-49 cells of the cross partition are seldom certified (before computing)
+
+Section 6 left unread why the cells "5-49 x < 200" and "5-49 x >= 2,000" close anything in only 11% / 15% of incident
+draws at alpha 1%. `python -m src.partition_robustness cause` -> `results/partition_robustness_cause.json`; incident
+draws (the same 300, seed 0), alpha 1%, the cross partition's delta / 12 per cell; the cell "5-49 x 200-1,999" for
+contrast. Per draw and cell: the certificate's outcome (certified / no start / start not rejected); on the
+development part, the lowest realized TP share among closed over grid points closing at least 5% of the cell, and the
+predicted calibration closed count there; a zero-TP certificate at alpha 1% and delta / 12 needs at least
+ceil(ln(120) / -ln(0.99)) = 477 closed calibration incidents. Pool-level (descriptive): cell size, TP share, and the
+realized TP share among the cell's lowest-scored 10% / 25% / 50%.
+Reading fixed here, per cell: a draw without a certificate counts as "risk" if no grid point closing >= 5% of the cell
+has development realized share <= alpha / 2, and as "sample size" if such a point exists but its predicted calibration
+closed count is below 477 or its predicted rejection probability is below 0.5. The cell's cause is the category that
+holds in the majority of its uncertified draws; if neither has a majority, the cause stays unread.

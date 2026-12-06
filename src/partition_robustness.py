@@ -28,6 +28,7 @@ import time
 import numpy as np
 
 from src.auto_close import ALPHAS, DELTA, Q_MAX, Q_STEP, certify
+from src.group_close import POWER_MIN
 from src.config import RESULTS_DIR, to_json
 from src.group_close import DEPTH_EDGES, N_DRAWS, SEED, SIZE_LABELS, Pool, certify_dev, split_draw, start_index
 
@@ -256,5 +257,74 @@ def main():
     print(to_json(out["criterion"], indent=1))
 
 
+ZERO_TP_MIN = 477                                   # ceil(ln(120) / -ln(0.99)): zero-TP closed count at alpha 1%, delta / 12
+CAUSE_CELLS = ["5-49 x < 200", "5-49 x 200-1,999", "5-49 x >= 2,000"]
+
+
+def cause():
+    """Post hoc (design section 7): why cells of the cross partition are seldom certified - risk or sample size."""
+    from scipy.stats import binom as _binom
+    from src.auto_close import closed_counts
+    from src.group_close import reject_count
+    P = Pool()
+    parts, _ = build_partitions(P.n_ref[P.proper], P.grp["size"])
+    g, labs = parts["D4 x size"]
+    a, dg = 0.01, DELTA / len(labs)
+    cells = {lab: labs.index(lab) for lab in CAUSE_CELLS}
+    out = {"note": "post hoc, docs/stage5_partition_robustness_design.md section 7", "alpha": a, "delta_cell": dg,
+           "zero_tp_min": ZERO_TP_MIN, "pool": {}, "draws": {}}
+    for lab, v in cells.items():
+        m = g == v
+        s_c, tp_c = P.s[m], P.tp[m]
+        order = np.argsort(s_c)
+        out["pool"][lab] = {"n": int(m.sum()), "tp_share": round(float(tp_c.mean()), 4),
+                            **{f"tp_share_lowest_{int(q * 100)}pct": round(float(tp_c[order[:int(q * len(s_c))]].mean()), 4)
+                               for q in (0.1, 0.25, 0.5)}}
+    rng = np.random.default_rng(SEED)
+    rec = {lab: [] for lab in cells}
+    for _ in range(N_DRAWS["incident"]):
+        cal, dev, ev = split_draw(rng, len(P.s), None)
+        for lab, v in cells.items():
+            cm, dm = cal & (g == v), dev & (g == v)
+            t, info = certify_dev(P.s[cm], P.tp[cm], P.s[dm], P.tp[dm], a, dg)
+            ds, dt = P.s[dm], P.tp[dm]
+            grid = np.unique(np.quantile(ds, np.arange(Q_STEP, Q_MAX + 1e-12, Q_STEP)))
+            n, k = closed_counts(ds, dt, grid)
+            r = np.where(n > 0, k / np.maximum(n, 1), 1.0)
+            big = n >= 0.05 * len(ds)
+            mp = np.round(n * cm.sum() / max(len(ds), 1)).astype(int)
+            c = reject_count(mp, a, dg)
+            power = np.where(c >= 0, _binom.cdf(np.maximum(c, 0), np.maximum(mp, 1), r), 0.0)
+            low = big & (r <= a / 2)
+            if t is not None:
+                cat = "certified"
+            elif not low.any():
+                cat = "risk"
+            else:
+                j = np.flatnonzero(low)[np.argmax(n[low])]           # the most-closing low-risk point
+                cat = "sample size" if (mp[j] < ZERO_TP_MIN or power[j] < POWER_MIN) else "other"
+            rec[lab].append({"outcome": info.get("reason", "certified") if t is None else "certified", "category": cat,
+                             "n_cal_cell": int(cm.sum()), "n_dev_cell": int(dm.sum()),
+                             "min_dev_risk_5pct": round(float(r[big].min()), 5) if big.any() else None,
+                             "pred_cal_closed_at_low": int(mp[low].max()) if low.any() else 0})
+    for lab, rs in rec.items():
+        unc = [x for x in rs if x["category"] != "certified"]
+        cats = {cc: sum(x["category"] == cc for x in unc) for cc in ("risk", "sample size", "other")}
+        major = max(cats, key=cats.get) if unc else None
+        out["draws"][lab] = {
+            "share_certified": round(1 - len(unc) / len(rs), 4), "uncertified": len(unc), "categories": cats,
+            "cause": major if unc and cats[major] > len(unc) / 2 else "unread",
+            "outcomes": {o: sum(x["outcome"] == o for x in rs) for o in {x["outcome"] for x in rs}},
+            "mean_n_cal_cell": round(float(np.mean([x["n_cal_cell"] for x in rs])), 1),
+            "median_min_dev_risk_5pct": float(np.median([x["min_dev_risk_5pct"] for x in rs if x["min_dev_risk_5pct"] is not None])),
+            "median_pred_cal_closed_at_low_risk": float(np.median([x["pred_cal_closed_at_low"] for x in rs]))}
+    (RESULTS_DIR / "partition_robustness_cause.json").write_text(to_json(out, indent=1), encoding="utf-8")
+    print(to_json(out, indent=1))
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+    if len(sys.argv) > 1 and sys.argv[1] == "cause":
+        cause()
+    else:
+        main()
