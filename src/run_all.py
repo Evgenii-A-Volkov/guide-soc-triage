@@ -74,6 +74,7 @@ STEPS = [
     ("comparator", [sys.executable, "-m", "src.comparator"]),   # docs/stage4_comparator_design.md
     # per-organization readouts of the organization protocol (docs/stage5_tenant_readouts_design.md)
     ("tenant_readouts", [sys.executable, "-m", "src.tenant_readouts"]),
+    ("tenant_readouts_cause", [sys.executable, "-m", "src.tenant_readouts", "cause"]),   # post hoc, design section 5
     ("temporal_calibration", [sys.executable, "-m", "src.temporal", "calibration"]),
     ("stage2_summary", [sys.executable, "-m", "src.stage2_summary"]),
     ("auto_close_prereg", [sys.executable, "-m", "src.auto_close", "prereg"]),

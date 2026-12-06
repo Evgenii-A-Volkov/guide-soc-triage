@@ -133,6 +133,7 @@ post hoc; `python -m src.tenant_readouts cause` -> `results/tenant_readouts_caus
   organizations with at least 1,000 incidents. Reading rule as (a2): if the model has clearly more absent predicted
   grades and the true-grades-only difference has an interval including 0, the size-band loss has the same cause;
   otherwise it stays unread. Written to `results/tenant_readouts_cause.json` under "size >= 1000".
+
 ## 6. Results and adopted wording (after two claim checks)
 
 Results: `results/tenant_readouts.json` (sections 2-4) and `results/tenant_readouts_cause.json` (section 5, post hoc).
