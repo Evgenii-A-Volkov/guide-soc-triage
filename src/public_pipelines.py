@@ -161,7 +161,9 @@ def target_encode(values_fit, y_fit, values_apply, m=S_TE_M, oof_seed=S_SEED):
 
 
 def shrey_matrix(inc, rows_idx, te_parts, extra=None):
-    base = inc.loc[rows_idx].drop(columns=["inc", "start_time", "dominant_alert_title", "dominant_detector"])
+    # Shrey's DROP_COLS (train.py:19): no identifiers; OrgId is in the table only for the S2 target encoding
+    base = inc.loc[rows_idx].drop(columns=["inc", "start_time", "dominant_alert_title", "dominant_detector", "OrgId"],
+                                  errors="ignore")
     X = base.to_numpy(dtype=np.float32)
     parts = [X] + [p.astype(np.float32) for p in te_parts]
     if extra is not None:

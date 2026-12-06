@@ -143,3 +143,11 @@ never "without memory".
 ## 6. Test use
 
 None. The calibration slice and the train file's own temporal split read train-file labels only.
+
+## 7. Run record
+
+First fidelity run (S0 on Shrey's temporal split): macro-F1 0.9024 against the published 0.788. Cause found in the
+code before any other step ran: the organization identifier, added to the incident table for S2's target encoding,
+entered every Shrey arm as a raw numeric feature (Shrey drops OrgId). Fixed (`shrey_matrix` drops it; a test checks
+that no identifier column remains), the queue stopped, every Shrey number of that run discarded, and the steps rerun
+from `fidelity`. The label-free tables of `features` are unaffected.

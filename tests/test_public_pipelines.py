@@ -48,3 +48,14 @@ def test_encode_rows_vocab_from_sample_and_other_code():
     assert o["DetectorId"].tolist()[1] == 255                     # unseen -> 255
     assert o["DetectorId"].tolist()[2] == s["DetectorId"].tolist()[3]      # NaN has a code of its own
     assert o["hour"].tolist() == [5.0, 6.0, 7.0]
+
+
+def test_shrey_matrix_has_no_identifiers():
+    from src.public_pipelines import shrey_matrix
+    inc, _ = shrey_aggregate(toy_rows())
+    inc["inc"] = inc.index
+    inc["OrgId"] = [7, 9]
+    X = shrey_matrix(inc, inc.index.to_numpy(), [])
+    n_feat = inc.shape[1] - 5                    # minus inc, start_time, two dominant codes, OrgId
+    assert X.shape[1] == n_feat
+    assert not np.any(np.all(X == np.array([[7], [9]]), axis=0))
