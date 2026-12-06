@@ -109,3 +109,43 @@ are not part of the criterion (they test calibration-customer shift, which no pa
   excess, at what price. It is not chosen as a new policy on these numbers; any calibration-slice certificate with it
   would need its own note.
 - Reported for every partition; none is selected.
+
+## 6. Results and adopted wording (after the claim check)
+
+Results: `results/partition_robustness.json` (the reproduction check of the stage-4 re-draws passed for incident and
+organization draws; S4 holds for every partition and alpha). Expectations of section 4: right for the log family,
+the anticipated quantile failures, the cross partition and the organization draws.
+
+> "Partition robustness (development re-draws of train-proper out-of-fold scores, 300 by incident, alpha 1%
+> throughout; grid and criterion fixed before the run; each partition certified alone with delta / b per group, so
+> the D4 row here, delta / 4, is not the registered stage-4 policy). Under one global threshold, the shallowest
+> non-zero group's realized TP share among closed is at least twice the deepest group's in every draw for all seven
+> partitions. The three log-spaced partitions meet every pre-registered criterion: the gradient has no adjacent
+> inversion in any draw; the per-group certificate costs 6.75 / 7.8 / 10.7 points of closed share against the global
+> threshold (D4: 8.3); and incidents with 1-4 references exceed alpha in at most 1 of 300 draws, mainly because these
+> certificates close almost none of them (2.4% / 1.6% / 0.2% of that bin). The stability criterion as a whole is not
+> met. D3-q fails the price criterion (2.7 points, below half of D4's) and the thin-memory test; D4-q fails the
+> thin-memory test; D5-q fails the adjacent-inversion clause of the gradient test. The thin-memory failures come from
+> pooling. When the shallowest non-zero group extends to 304 (D3-q) or 93 references (D4-q), its certificate bounds the
+> group's pooled risk, and the 1-4 incidents inside it are closed (54% / 32% of the bin) at a realized 1.7% / 1.1%,
+> above alpha in 98% / 58% of draws. Their lower cost (2.7 / 5.4 points) comes from closing those incidents. When the
+> group stops at 47 references (D5-q), this happens in 2% of draws. The D5-q inversion lies inside deep memory and is
+> small: realized 0.28% for 305-1,730 references vs 0.33% for 1,731+, both far below alpha. It appears in 98% of
+> incident draws but in 31% of organization draws, and the model's mean P(TP) among closed shows the same order (0.14%
+> vs 0.31%). It therefore reflects which incidents the global threshold closes in each group, not miscalibration. The
+> thin-vs-deep gradient and the several-point price of per-group certificates do not depend on the cut points.
+> Protection of incidents with 1-4 references depends on the shallowest non-zero group not reaching deep memory: it
+> held up to 47 references and failed from 93.
+>
+> The depth x organization-size cross partition removes the small-organization excess by closing less there. The
+> < 200 group exceeds alpha in 0% of draws, against 98% under D4 on the same draws, and closes 14.5% of its incidents
+> instead of 35.1%. The cross certificate costs 14.0 points against the global threshold, 5.8 more than D4. About 5.4
+> of those come from the 5-49-reference cells: that bin closes 19.5% instead of 48.8%, and its < 200 and >= 2,000 cells
+> close anything in only 11% and 15% of draws (why they are seldom certified has not been read). Sharing delta only
+> among cells that get a start (pruned variant, 13.4 points) recovers 0.7 points. Under organization-level re-draws,
+> every partition's closed set still exceeds alpha in 51-78% of draws (2 delta = 20%); no partition of incidents
+> addresses calibration-customer shift."
+
+All draws re-split one fixed pool with fixed out-of-fold scores: "x% of draws" is sampling variation within that pool.
+Organization-draw costs against the global threshold are negative and are not quoted (the global threshold closes in
+only about half of the organization draws).
