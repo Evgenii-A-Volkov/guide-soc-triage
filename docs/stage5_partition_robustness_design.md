@@ -215,3 +215,16 @@ draws (SE of the mean of the per-draw difference between the L2 power and the ce
 Reading fixed here: if the residual is within 2 SE of 0 in a cell, the decomposition of that cell is complete and the
 gap is stated as the two components; the larger one is named as the main source. If the residual is beyond 2 SE, the
 residual stays unread for that cell.
+
+## 10. Fourth post hoc readout: the residual of section 9 (before computing)
+
+Section 9 left the >= 2,000 cell's residual (L2 - L3 = 0.089, SE 0.020) unread. L2 used the expected calibration
+closed count at the start threshold (pool share x calibration size); the certificate sees the realized count, and
+this cell's start sits near the 477 a zero-TP certificate needs, below which certification is impossible.
+`python -m src.partition_robustness cause4` -> `results/partition_robustness_cause4.json`, the same cells and draws.
+L2b = the power at the development-chosen start with the draw's REALIZED calibration closed count at that threshold
+and the pool's TP share there (0 without a start). Split of the residual: closed-count realization = L2 - L2b;
+TP-count realization = L2b - L3, with the Monte Carlo SE of the per-draw difference (L2b power minus the certified
+indicator). Reading fixed here: if L2b - L3 is within 2 SE of 0 in every cell, the residual is the closed-count
+realization and the decomposition is complete for all three cells; otherwise the remaining part stays unread for
+that cell.
