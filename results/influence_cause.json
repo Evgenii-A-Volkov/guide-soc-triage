@@ -1,0 +1,88 @@
+{
+ "note": "docs/stage5_influence_design.md section 9; post hoc; (1) reads official-test labels (ledger row 20)",
+ "1 C4 1% organization 3": {
+  "closed": 7887,
+  "tp_closed": 1,
+  "tp_share_closed": 0.000127,
+  "share_of_all_closed": 0.0338,
+  "org_incidents": 7887,
+  "org_closed_share": 1.0,
+  "org_grade_mix_BP_FP_TP": [
+   0.9997,
+   0.0001,
+   0.0001
+  ],
+  "top5_detector_sets_of_closed": {
+   "2": 4754,
+   "3": 1461,
+   "2;3": 874,
+   "36": 318,
+   "2;36": 279
+  },
+  "reading_met": true,
+  "reading": "dilution by a large clean organization"
+ },
+ "2 A4 3 days": {
+  "pooled": {
+   "model_change": -0.023,
+   "rule_change": -0.0264,
+   "growth": 0.0033,
+   "incidents": 143744,
+   "largest_grade_share": 0.444
+  },
+  "org 11": {
+   "model_change": 0.0251,
+   "rule_change": -0.0119,
+   "growth": 0.037,
+   "incidents": 8258,
+   "largest_grade_share": 0.991
+  },
+  "org 61": {
+   "model_change": -0.4953,
+   "rule_change": -0.2343,
+   "growth": -0.2609,
+   "incidents": 522,
+   "largest_grade_share": 0.592
+  },
+  "org 28": {
+   "model_change": -0.059,
+   "rule_change": -0.0158,
+   "growth": -0.0432,
+   "incidents": 1065,
+   "largest_grade_share": 0.941
+  },
+  "reading_met": false,
+  "reading": "consistent with noise (cause unread)"
+ },
+ "3 B1 0.5% top 1-5": {
+  "removed": [
+   309,
+   406,
+   85,
+   242,
+   177
+  ],
+  "draws_to_violation": 31,
+  "draws_to_no_violation": 16,
+  "to_violation_with_removed_in_calibration_and_looser_threshold": 31,
+  "to_violation_with_removed_in_calibration": 31,
+  "reading_met": true,
+  "reading": "removing them from calibration certifies looser thresholds",
+  "descriptive": {
+   "draws_with_removed_in_calibration": 136,
+   "in_calibration": {
+    "violations_k0": 14,
+    "violations_top": 45,
+    "threshold_tighter": 0
+   },
+   "not_in_calibration": {
+    "violations_k0": 70,
+    "violations_top": 54
+   },
+   "reverse_flips_removed_in_development": 14,
+   "reverse_flips_removed_in_calibration": 0,
+   "mcnemar_exact_two_sided_p": 0.04,
+   "note": "post hoc, read after the rise was seen, one of 75 configurations"
+  }
+ }
+}

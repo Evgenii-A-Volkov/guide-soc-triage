@@ -795,7 +795,8 @@ def cause_b1(res, alpha=0.005, k=5):
             cl, th = policy_closed("global s3", alpha, P.s, P.tp, P.grp, P.counts, c_, d_, e_)
             risk = (cl & P.tp[e_]).sum() / max(cl.sum(), 1) if cl.any() else 0.0
             in_cal = bool(np.isin(rem_codes, np.unique(P.org[c_])).any())
-            rec.append({"viol": bool(risk > alpha), "thr": th["all"], "rem_in_cal": in_cal})
+            in_dev = bool(np.isin(rem_codes, np.unique(P.org[d_])).any())
+            rec.append({"viol": bool(risk > alpha), "thr": th["all"], "rem_in_cal": in_cal, "rem_in_dev": in_dev})
         rows.append(rec)
     base, after = rows
     flips = [i for i in range(len(base)) if not base[i]["viol"] and after[i]["viol"]]
@@ -807,6 +808,25 @@ def cause_b1(res, alpha=0.005, k=5):
            "to_violation_with_removed_in_calibration": sum(base[i]["rem_in_cal"] for i in flips)}
     out["reading_met"] = bool(flips and len(looser) / len(flips) >= 0.7)
     out["reading"] = ("removing them from calibration certifies looser thresholds" if out["reading_met"] else "unread")
+    # descriptive counts beyond the rule (added after the claim check, before citing them)
+    from scipy.stats import binomtest
+    incal = [i for i in range(len(base)) if base[i]["rem_in_cal"]]
+    notcal = [i for i in range(len(base)) if not base[i]["rem_in_cal"]]
+
+    def tighter(i):
+        return base[i]["thr"] is not None and (after[i]["thr"] is None or after[i]["thr"] < base[i]["thr"])
+    out["descriptive"] = {
+        "draws_with_removed_in_calibration": len(incal),
+        "in_calibration": {"violations_k0": sum(base[i]["viol"] for i in incal),
+                           "violations_top": sum(after[i]["viol"] for i in incal),
+                           "threshold_tighter": sum(tighter(i) for i in incal)},
+        "not_in_calibration": {"violations_k0": sum(base[i]["viol"] for i in notcal),
+                               "violations_top": sum(after[i]["viol"] for i in notcal)},
+        "reverse_flips_removed_in_development": sum(base[i]["rem_in_dev"] for i in back),
+        "reverse_flips_removed_in_calibration": sum(base[i]["rem_in_cal"] for i in back),
+        "mcnemar_exact_two_sided_p": round(float(binomtest(len(flips), len(flips) + len(back), 0.5).pvalue), 4)
+        if flips or back else None,
+        "note": "post hoc, read after the rise was seen, one of 75 configurations"}
     return out
 
 

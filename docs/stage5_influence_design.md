@@ -222,9 +222,10 @@ Adopted wording per headline:
 - **H4 pooled:** The pooled +0.017 lead rests on two organizations (18 and 48; 0.04% of organizations, 3.9% of
   incidents; organization 18 alone carries three quarters of it); without the greedy top 25 the LR chain leads by
   0.030 (evaluation-side).
-- **H5 at 1%:** "Within alpha on average" (0.967%) rests on one organization: without organization 3 (3.4% of closed
-  test incidents, about 1 TP among them) the realized share is 1.0007% (post hoc, evaluation-side, thresholds not
-  re-certified, ledger row 20). The 1% share was never shown to be within alpha beyond noise (incident interval
+- **H5 at 1%:** "Within alpha on average" (0.967%) rests on one organization: without organization 3 (all 7,887 of its test
+  incidents closed, 1 TP among them; 3.4% of closed test incidents) the realized share is 1.0007% (post hoc, evaluation-side, thresholds not
+  re-certified, ledger row 20; the average is within alpha by dilution from one large clean organization, section 9).
+  The 1% share was never shown to be within alpha beyond noise (incident interval
   [0.928, 1.008]%).
 - **H5 at 0.5%:** The excess beyond incident noise rests on organization 24 (0.7% of closed incidents): without it
   0.500% [0.471, 0.530]%; without organizations 24 and 11, 0.490% (post hoc, ledger row 20).
@@ -232,7 +233,10 @@ Adopted wording per headline:
   violation rate above the nominal 10%: official pool 16-27% (lowest 15.8% [13.6, 18.2] at 1% without 3
   organizations, 2.9% of pool incidents; size-matched random removals 19-33%; post hoc, ledger row 22), development
   pool 20-33% (random 24-40%) (re-certified; proxy-ranked sets of 1-25 organizations; the score is not refit). At 0.5%
-  on the development pool the top 1-5 removals raise the rate (0.280 -> 0.330) before it falls (0.197 at top 25).
+  on the development pool, removing the top 3-5 raises the rate (0.280 -> 0.290 -> 0.330; top 1 leaves it at 0.280)
+  before it falls (0.197 at top 25). The draws that turn to violation are those whose calibration part lost a removed
+  organization and certified a looser threshold (31 of 31); 16 draws turn the other way, and the net rise is marginal
+  (McNemar p = 0.04, post hoc).
 - **H6:** At 1% the rise rests on 5 of 119 organizations (4.2%; 19.7% of their incidents; organizations 18 and 85 take
   82% of it); at 5% it stays above 0, with its interval above 0, after the 19 most contributing of 399 organizations
   (4.8%; 18.5%), shrinking from +0.24 to +0.02 points (development, evaluation-side).
@@ -260,10 +264,24 @@ random controls within two binomial SEs (4 of 75 configurations exceed it, all B
 organization's share of the level (organization 85: 45 of 67 misses) for its share of the difference (a quarter of
 the cut, because both monitors miss there).
 
-Unread causes (for the report): (1) C4 at 1%, organization 3 - read as dilution by a large clean organization (about 1
-TP in 7,887 closed), unconfirmed; (2) A4 at 3 days - the d1 < d0 < d3 > d7 pattern is not monotone (S / jackknife SE
-1.5; organization 11, 5.7% of incidents, 99% one grade, drives the interval break), cause unread, consistent with
-noise; (3) B1 at 0.5%, top 1-5 raising the violation rate (mean closed share 0.344 -> 0.357), unread.
+Cause readouts (section 9; post hoc, rules written before computing; `results/influence_cause.json`): (1) C4 at 1%,
+organization 3: all 7,887 of its test incidents are closed, 1 of them a TP (0.013%; 3.4% of all closed; its test
+grades are 99.97% BenignPositive). The pre-written reading is met: the 1% result rests on dilution by a large clean
+organization. The next organization on the path is another such block (organization 18, 7,839 closed; without both,
+1.033%), so the average is within alpha by less than one such organization's weight. (2) A4 at 3 days: pooled, the
+model and the rule both lose macro-F1 at a 3-day delay (-0.023 and -0.026), and the growth (+0.0033) is the gap
+between the two losses. In none of the first three organizations on the greedy path (11, 61, 28) does the rule lose
+more than the model, so the pre-written reading is not met and "consistent with noise" stands (S / jackknife SE 1.5).
+An organization's own macro-F1 change is not its contribution to the pooled statistic (organization 11's own growth is
++0.037, yet removing it raises the pooled growth), so these per-organization changes are not read as causes. (3) B1
+at 0.5%, top 5 removed (0.280 -> 0.330): 31 paired draws turn from no violation to violation and 16 turn the other
+way. All 31 had a removed organization in the calibration part and certified a looser threshold after removal, so the
+pre-written reading is met. A removed organization sat in calibration in 136 of the 300 draws; in those the threshold
+never tightened and violations rose from 14 to 45. All 16 reverse flips are draws without a removed organization in
+calibration (14 with one in the development part, which sets the threshold grid; 2 with one only in the evaluation
+part), and across those 164 draws violations fell from 70 to 54. The net rise is the balance of the two routes and is
+marginal against paired-draw noise (31 vs 16, exact McNemar p = 0.04, read post hoc from one of 75 configurations).
+The descriptive counts of (3) beyond the rule were added to the readout after the claim check, before being cited.
 
 ## 9. Post hoc cause readouts (rules written before computing; `python -m src.influence cause`)
 
