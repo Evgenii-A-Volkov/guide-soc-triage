@@ -170,6 +170,7 @@ STEPS = [
     # then the post hoc test recomputations (docs/test_set_use.md rows 20-22)
     ("influence_dev", [sys.executable, "-m", "src.influence", "dev"]),
     ("influence_test", [sys.executable, "-m", "src.influence", "test"]),
+    ("influence_cause", [sys.executable, "-m", "src.influence", "cause"]),   # post hoc, design section 9
     ("tests", [sys.executable, "-m", "pytest", "-q"]),
     ("eda_notebook", [sys.executable, "-m", "jupyter", "nbconvert", "--to", "notebook", "--execute", "--inplace",
                       "--ExecutePreprocessor.timeout=3600", "notebooks/01_eda.ipynb"]),

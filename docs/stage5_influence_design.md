@@ -264,3 +264,21 @@ Unread causes (for the report): (1) C4 at 1%, organization 3 - read as dilution 
 TP in 7,887 closed), unconfirmed; (2) A4 at 3 days - the d1 < d0 < d3 > d7 pattern is not monotone (S / jackknife SE
 1.5; organization 11, 5.7% of incidents, 99% one grade, drives the interval break), cause unread, consistent with
 noise; (3) B1 at 0.5%, top 1-5 raising the violation rate (mean closed share 0.344 -> 0.357), unread.
+
+## 9. Post hoc cause readouts (rules written before computing; `python -m src.influence cause`)
+
+`results/influence_cause.json`. Each reads saved predictions / tables; (1) reads official-test labels again (post
+hoc, added to ledger row 20).
+1. **C4 at 1%, organization 3.** Its closed test incidents, TPs among them, TP share among its closed, its share of all
+   closed, its own test grade mix and closed share, and the top-5 detector sets of its closed incidents. Reading: "the
+   1% result rests on dilution by a large clean organization" if organization 3's TP share among its closed incidents
+   is at most alpha / 10 (0.1%) and it holds at least 3% of all closed incidents; otherwise unread.
+2. **A4 at 3 days.** The growth (margin at d - margin at 0) split into the model's change (F1 at d - F1 at 0) and the
+   rule's change, pooled and for organizations 11, 61, 28 (the greedy path's first three), each organization's
+   incident count and largest-grade share. Reading: "the 3-day growth is the rule losing more at a 3-day delay than
+   the model" if the rule's macro-F1 change is negative and larger in size than the model's, pooled and in at least 2
+   of the 3 organizations; otherwise "consistent with noise" stands (S / jackknife SE = 1.5).
+3. **B1 at 0.5%, top 1-5 raising the violation rate.** Per paired draw at k = 0 and top 5: violation, certified
+   threshold, whether any removed organization sat in the calibration part at k = 0. Reading: "removing them from
+   calibration certifies looser thresholds" if at least 70% of the draws that turn from no violation to violation had
+   a removed organization in calibration and a higher certified threshold after removal; otherwise unread.

@@ -705,6 +705,111 @@ def c4_stage3_test():
     return out
 
 
+# ---------------------------------------------------------------- post hoc cause readouts (design section 9)
+
+
+def cause():
+    res = json.loads(OUT.read_text(encoding="utf-8"))
+    out = {"note": "docs/stage5_influence_design.md section 9; post hoc; (1) reads official-test labels (ledger row 20)"}
+    out["1 C4 1% organization 3"] = cause_org3()
+    out["2 A4 3 days"] = cause_a4(res)
+    out["3 B1 0.5% top 1-5"] = cause_b1(res)
+    (RESULTS_DIR / "influence_cause.json").write_text(to_json(out, indent=1, default=float), encoding="utf-8")
+    print(to_json(out, indent=1, default=float)[:6000])
+
+
+def cause_org3(alpha=0.01, org_id=3):
+    from src.memory_sets import load_inc
+    from src.models import load_common
+    sp, y, _ = load_common()
+    _, sig = load_inc()
+    test = np.flatnonzero((sp["split"] == "test").to_numpy())
+    tp = (y == TP)[test]
+    org = sp["OrgId"].to_numpy()[test]
+    s = np.load(PROCESSED_DIR / "final" / "test__lgbm_tuned__blind.npy")[:, TP]
+    thr = json.loads((RESULTS_DIR / "auto_close_registered.json").read_text(encoding="utf-8"))[
+        "official"]["ltt model blind"][str(alpha)]["threshold"]
+    closed = s <= thr
+    m = org == org_id
+    sg = np.asarray(sig)[test]
+    top = pd.Series(sg[m & closed]).value_counts().head(5)
+    r = {"closed": int((m & closed).sum()), "tp_closed": int((m & closed & tp).sum()),
+         "tp_share_closed": round(float(tp[m & closed].mean()), 6) if (m & closed).any() else None,
+         "share_of_all_closed": round(float((m & closed).sum() / closed.sum()), 4),
+         "org_incidents": int(m.sum()), "org_closed_share": round(float(closed[m].mean()), 4),
+         "org_grade_mix_BP_FP_TP": [round(float((y[test][m] == c).mean()), 4) for c in range(K)],
+         "top5_detector_sets_of_closed": {str(k): int(v) for k, v in top.items()}}
+    r["reading_met"] = bool(r["tp_share_closed"] is not None and r["tp_share_closed"] <= alpha / 10
+                            and r["share_of_all_closed"] >= 0.03)
+    r["reading"] = ("dilution by a large clean organization" if r["reading_met"] else "unread")
+    return r
+
+
+def cause_a4(res, orgs=(11, 61, 28)):
+    from src.stage2_summary import Ctx
+    from src.temporal import MAIN
+    c = Ctx()
+    mask = c.proper & c.post
+    pr = {}
+    for d in [0, 3]:
+        mp = c.full(c.t_idx, np.load(PROCESSED_DIR / "temporal" / f"d{d}__{MAIN[0]}__base+memory.npy"))
+        pr[f"m{d}"] = np.where(np.isnan(mp[:, 0]), -1, np.nan_to_num(mp).argmax(1))[mask]
+        pr[f"r{d}"] = c.rule(f"temporal_d{d}_train_post", "smoothed c+e")[0][mask]
+    yt = c.y[mask]
+    oid = c.sp["OrgId"].to_numpy()[mask]
+
+    def parts(sel):
+        from src.metrics import macro_f1
+        f = {k: macro_f1(yt[sel], v[sel]) for k, v in pr.items()}
+        return {"model_change": round(f["m3"] - f["m0"], 4), "rule_change": round(f["r3"] - f["r0"], 4),
+                "growth": round((f["m3"] - f["r3"]) - (f["m0"] - f["r0"]), 4), "incidents": int(sel.sum()),
+                "largest_grade_share": round(float(np.bincount(yt[sel], minlength=K).max() / max(sel.sum(), 1)), 3)}
+    out = {"pooled": parts(np.ones(len(yt), bool))}
+    for o in orgs:
+        out[f"org {o}"] = parts(oid == o)
+    ok_org = sum(1 for o in orgs if out[f"org {o}"]["rule_change"] < 0
+                 and abs(out[f"org {o}"]["rule_change"]) > abs(out[f"org {o}"]["model_change"]))
+    p0 = out["pooled"]
+    out["reading_met"] = bool(p0["rule_change"] < 0 and abs(p0["rule_change"]) > abs(p0["model_change"]) and ok_org >= 2)
+    out["reading"] = ("the rule loses more at a 3-day delay than the model" if out["reading_met"]
+                      else "consistent with noise (cause unread)")
+    return out
+
+
+def cause_b1(res, alpha=0.005, k=5):
+    from src.group_close import DEV_SIZE, N_CAL, N_DRAWS, Pool, policy_closed
+    from src.group_close import SEED as GSEED
+    P = Pool()
+    ids = org_codes(P.sp["OrgId"].to_numpy()[P.proper])[1]
+    top = [o for o in res["B1"]["alphas"][str(alpha)]["configs"][f"top {k}"]["orgs_removed"]]
+    rem_codes = np.array([np.flatnonzero(ids == o)[0] for o in top])
+    n_org = P.org.max() + 1
+    rows = []
+    for removed_set in [np.array([], int), rem_codes]:
+        removed = np.zeros(n_org, bool)
+        removed[removed_set] = True
+        rng = np.random.default_rng(GSEED)
+        rec = []
+        for _ in range(N_DRAWS["org"]):
+            c_, d_, e_ = split_paired(rng, P.org, removed, N_CAL, DEV_SIZE)
+            cl, th = policy_closed("global s3", alpha, P.s, P.tp, P.grp, P.counts, c_, d_, e_)
+            risk = (cl & P.tp[e_]).sum() / max(cl.sum(), 1) if cl.any() else 0.0
+            in_cal = bool(np.isin(rem_codes, np.unique(P.org[c_])).any())
+            rec.append({"viol": bool(risk > alpha), "thr": th["all"], "rem_in_cal": in_cal})
+        rows.append(rec)
+    base, after = rows
+    flips = [i for i in range(len(base)) if not base[i]["viol"] and after[i]["viol"]]
+    back = [i for i in range(len(base)) if base[i]["viol"] and not after[i]["viol"]]
+    looser = [i for i in flips if base[i]["rem_in_cal"] and after[i]["thr"] is not None
+              and (base[i]["thr"] is None or after[i]["thr"] > base[i]["thr"])]
+    out = {"removed": top, "draws_to_violation": len(flips), "draws_to_no_violation": len(back),
+           "to_violation_with_removed_in_calibration_and_looser_threshold": len(looser),
+           "to_violation_with_removed_in_calibration": sum(base[i]["rem_in_cal"] for i in flips)}
+    out["reading_met"] = bool(flips and len(looser) / len(flips) >= 0.7)
+    out["reading"] = ("removing them from calibration certifies looser thresholds" if out["reading_met"] else "unread")
+    return out
+
+
 def main(mode):
     t0 = time.time()
     res = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
@@ -719,6 +824,8 @@ def main(mode):
                  ("C2", lambda: c_monitor("C2 development (in-sample)", "lifecycle_c_devcheck_orgs.csv.gz",
                                           "lifecycle_c_devcheck.json")),
                  ("B1", b1)]
+    elif mode == "cause":
+        return cause()
     elif mode == "test":
         assert all(k in res for k in ["A", "C1", "C2", "B1"]), "run the development part first"
         steps = [("C4", c4_stage3_test),
@@ -726,7 +833,7 @@ def main(mode):
                                           "lifecycle_test.json")),
                  ("B2", b2)]
     else:
-        raise SystemExit("usage: python -m src.influence dev | test")
+        raise SystemExit("usage: python -m src.influence dev | test | cause")
     for key, fn in steps:
         res[key] = fn()
         OUT.write_text(to_json(res, indent=1, default=float), encoding="utf-8")
