@@ -198,3 +198,20 @@ Reading fixed here: if P* < 0.5 for the < 200 cell, its cause is "low-score risk
 calibration size" (a single cause covering both categories of section 7), stated with P*, the risk at that point and
 the needed calibration size; if P* >= 0.5 while the cell certifies in only 11% of draws, the failures come from the
 development start or the walk, and the cause stays unread. The same B readout is reported for the two other cells.
+
+## 9. Third post hoc readout: decomposing the gap between oracle power and observed certification (before computing)
+
+Section 8 left unread why every cell certifies less often than its oracle power (0.40 vs 11%, 0.89 vs 71%, 0.57 vs 15%).
+`python -m src.partition_robustness cause3` -> `results/partition_robustness_cause3.json`; the same three cells, the
+same 300 incident draws, alpha 1%, delta / 12 per cell. Four levels, each a mean over draws:
+- L0: the section-8 oracle power (pool TP shares, mean calibration size, best grid point);
+- L1: the same oracle with each draw's actual calibration size of the cell (best grid point per draw);
+- L2: the power at the start the certificate actually picks on that draw's development part (src.group_close.start_index),
+  evaluated with the pool's TP share at that threshold and the draw's calibration size (0 for a draw with no start);
+- L3: the observed share of draws certified.
+Components: calibration-size variation = L0 - L1; start chosen on development data = L1 - L2; residual = L2 - L3 (the
+calibration sample's own TP count around the pool share, which L2 averages over), with a Monte Carlo SE from the 300
+draws (SE of the mean of the per-draw difference between the L2 power and the certified indicator).
+Reading fixed here: if the residual is within 2 SE of 0 in a cell, the decomposition of that cell is complete and the
+gap is stated as the two components; the larger one is named as the main source. If the residual is beyond 2 SE, the
+residual stays unread for that cell.

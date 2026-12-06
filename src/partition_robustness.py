@@ -395,11 +395,79 @@ def cause2():
     print(to_json(out, indent=1))
 
 
+def cause3():
+    """Third post hoc readout (design section 9): oracle power L0 -> per-draw calibration size L1 -> development start
+    L2 -> observed L3, per cell."""
+    from scipy.stats import binom as _binom
+    from src.auto_close import closed_counts
+    from src.group_close import reject_count
+    second = json.loads((RESULTS_DIR / "partition_robustness_cause2.json").read_text(encoding="utf-8"))
+    P = Pool()
+    parts, _ = build_partitions(P.n_ref[P.proper], P.grp["size"])
+    g, labs = parts["D4 x size"]
+    a, dg = 0.01, DELTA / len(labs)
+    pool = {}
+    for lab in CAUSE_CELLS:
+        m = g == labs.index(lab)
+        s_c, tp_c = P.s[m], P.tp[m]
+        grid = np.unique(np.quantile(s_c, np.arange(Q_STEP, Q_MAX + 1e-12, Q_STEP)))
+        n, k = closed_counts(s_c, tp_c, grid)
+        pool[lab] = {"s": np.sort(s_c), "tp_sorted": tp_c[np.argsort(s_c)], "share": n / len(s_c),
+                     "r": np.where(n > 0, k / np.maximum(n, 1), 1.0), "N": len(s_c)}
+
+    def power(mm, r):
+        mm = np.maximum(np.asarray(mm, int), 0)
+        cc = reject_count(mm, a, dg)
+        return np.where((cc >= 0) & (mm > 0), _binom.cdf(np.maximum(cc, 0), np.maximum(mm, 1), r), 0.0)
+
+    rng = np.random.default_rng(SEED)
+    rec = {lab: {"L1": [], "L2": [], "L3": []} for lab in CAUSE_CELLS}
+    for _ in range(N_DRAWS["incident"]):
+        cal, dev, ev = split_draw(rng, len(P.s), None)
+        for lab in CAUSE_CELLS:
+            v = labs.index(lab)
+            cm, dm = cal & (g == v), dev & (g == v)
+            n_cal = int(cm.sum())
+            pc = pool[lab]
+            rec[lab]["L1"].append(float(power(np.round(pc["share"] * n_cal), pc["r"]).max()))
+            t, _ = certify_dev(P.s[cm], P.tp[cm], P.s[dm], P.tp[dm], a, dg)
+            rec[lab]["L3"].append(1.0 if t is not None else 0.0)
+            ds, dt = P.s[dm], P.tp[dm]
+            grid = np.unique(np.quantile(ds, np.arange(Q_STEP, Q_MAX + 1e-12, Q_STEP)))
+            j0 = start_index(ds, dt, grid, n_cal, a, dg)
+            if j0 < 0:
+                rec[lab]["L2"].append(0.0)
+                continue
+            n_t = int(np.searchsorted(pc["s"], grid[j0], side="right"))          # pool incidents with score <= start
+            r_t = float(pc["tp_sorted"][:n_t].mean()) if n_t else 1.0
+            rec[lab]["L2"].append(float(power(round(n_t / pc["N"] * n_cal), r_t)))
+    out = {"note": "third post hoc readout, docs/stage5_partition_robustness_design.md section 9", "cells": {}}
+    for lab in CAUSE_CELLS:
+        L0 = second["cells"][lab]["oracle_max_power"]
+        L1, L2, L3 = (float(np.mean(rec[lab][x])) for x in ("L1", "L2", "L3"))
+        assert round(L3, 4) == second["cells"][lab]["observed_share_certified"], lab
+        d = np.array(rec[lab]["L2"]) - np.array(rec[lab]["L3"])
+        se = float(d.std(ddof=1) / np.sqrt(len(d)))
+        comp = {"calibration-size variation": L0 - L1, "start chosen on development data": L1 - L2}
+        complete = abs(L2 - L3) <= 2 * se
+        out["cells"][lab] = {"L0_oracle_mean_size": L0, "L1_oracle_draw_size": round(L1, 4),
+                             "L2_power_at_development_start": round(L2, 4), "L3_observed": round(L3, 4),
+                             "share_draws_no_start": round(float(np.mean(np.array(rec[lab]["L2"]) == 0)), 4),
+                             "components": {k_: round(v_, 4) for k_, v_ in comp.items()},
+                             "residual": round(L2 - L3, 4), "residual_se": round(se, 4),
+                             "decomposition_complete": bool(complete),
+                             "main_source": max(comp, key=comp.get) if complete else "residual unread"}
+    (RESULTS_DIR / "partition_robustness_cause3.json").write_text(to_json(out, indent=1), encoding="utf-8")
+    print(to_json(out, indent=1))
+
+
 if __name__ == "__main__":
     import sys
     if len(sys.argv) > 1 and sys.argv[1] == "cause":
         cause()
     elif len(sys.argv) > 1 and sys.argv[1] == "cause2":
         cause2()
+    elif len(sys.argv) > 1 and sys.argv[1] == "cause3":
+        cause3()
     else:
         main()
