@@ -1,0 +1,52 @@
+{
+ "note": "second post hoc readout, docs/stage5_partition_robustness_design.md section 8",
+ "cells": {
+  "5-49 x < 200": {
+   "category_x_outcome": {
+    "other | start not rejected": 48,
+    "certified | certified": 34,
+    "sample size | no start": 70,
+    "risk | no start": 97,
+    "sample size | start not rejected": 51
+   },
+   "observed_share_certified": 0.1133,
+   "mean_n_cal_cell": 6868.6,
+   "oracle_max_power": 0.401,
+   "closed_share_at_max": 0.22,
+   "pool_risk_at_max": 0.00485,
+   "expected_cal_closed_at_max": 1511,
+   "cal_size_multiple_for_power_0_8": 2.25
+  },
+  "5-49 x 200-1,999": {
+   "category_x_outcome": {
+    "certified | certified": 212,
+    "other | start not rejected": 87,
+    "sample size | start not rejected": 1
+   },
+   "observed_share_certified": 0.7067,
+   "mean_n_cal_cell": 4909.7,
+   "oracle_max_power": 0.885,
+   "closed_share_at_max": 0.4175,
+   "pool_risk_at_max": 0.00352,
+   "expected_cal_closed_at_max": 2050,
+   "cal_size_multiple_for_power_0_8": 1.0
+  },
+  "5-49 x >= 2,000": {
+   "category_x_outcome": {
+    "sample size | start not rejected": 150,
+    "sample size | no start": 104,
+    "certified | certified": 46
+   },
+   "observed_share_certified": 0.1533,
+   "mean_n_cal_cell": 1327.1,
+   "oracle_max_power": 0.573,
+   "closed_share_at_max": 0.3627,
+   "pool_risk_at_max": 0.00116,
+   "expected_cal_closed_at_max": 481,
+   "cal_size_multiple_for_power_0_8": 2.0
+  }
+ },
+ "reading": {
+  "< 200 cause": "low-score risk too close to alpha for its calibration size"
+ }
+}

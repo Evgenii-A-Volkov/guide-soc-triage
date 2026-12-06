@@ -141,17 +141,24 @@ the anticipated quantile failures, the cross partition and the organization draw
 > < 200 group exceeds alpha in 0% of draws, against 98% under D4 on the same draws, and closes 14.5% of its incidents
 > instead of 35.1%. The cross certificate costs 14.0 points against the global threshold, 5.8 more than D4. About 5.4
 > of those come from the 5-49-reference cells: that bin closes 19.5% instead of 48.8%, and its < 200 and >= 2,000 cells
-> close anything in only 11% and 15% of draws (post hoc, section 7, incident draws: in the >= 2,000 cell the low end
+> close anything in only 11% and 15% of draws (post hoc, sections 7 and 8, incident draws: in the >= 2,000 cell the low end
 > of the scores is low-risk in the pool - 0.08% / 0.13% / 0.27% TP among the cell's lowest-scored 10% / 25% / 50% - but
 > its calibration part holds only about 1,300 incidents. At the most-closing development point with a TP share <=
 > alpha / 2, the predicted calibration closed count is below the 477 a zero-TP certificate at delta / 12 needs, or the
 > predicted rejection probability is below 0.5. All 254 uncertified draws fall in this sample-size category. In the
-> < 200 cell (about 6,900 calibration incidents) neither category has a majority of the 266 uncertified draws, so its
-> cause stays unread: in 97 no development grid point closing >= 5% of the cell has a TP share <= alpha / 2; in 121
-> such a point has too few predicted calibration closings or too little predicted power; in 48 it has enough of both
-> but the calibration test did not reject. Its pool shares lie just above alpha / 2 (0.66% / 0.54% / 1.21% among the
-> lowest-scored 10% / 25% / 50%). The 200-1,999 cell, with about 4,900 calibration incidents, is certified in 71% of
-> draws). Sharing delta only
+> < 200 cell (about 6,900 calibration incidents) the first readout's categories had no majority of the 266
+> uncertified draws (97 no low-risk development point; 121 too few predicted calibration closings or too little
+> predicted power; 48 enough of both, but the calibration test did not reject). A second readout, labelled as such and
+> with its rule written before it was computed (section 8), finds one cause covering the first readout's categories:
+> the cell's low-score risk is too close to alpha for its calibration size. Even if the TP share at every threshold
+> were known exactly (the pool's own shares), the binomial test at delta / 12 would certify with probability at most
+> about 0.40 (best point: 22% of the cell closed, pool TP share 0.49%, about 1,500 calibration closings), so no start
+> chosen from development data could certify the cell in most draws; power 0.8 at that point would need 2.25 times the
+> cell's calibration size. The same oracle power is 0.89 for the 200-1,999 cell (certified in 71% of draws) and 0.57
+> for the >= 2,000 cell (certified in 15%), whose best point has an expected 481 calibration closings, just above the
+> 477 a zero-TP certificate needs, and would need twice its calibration size for power 0.8. In every cell the observed
+> share is below this ceiling; the gap (start chosen on development data, calibration size varying by draw) is not
+> decomposed.) Sharing delta only
 > among cells that get a start (pruned variant, 13.4 points) recovers 0.7 points. Under organization-level re-draws,
 > every partition's closed set still exceeds alpha in 51-78% of draws (2 delta = 20%); no partition of incidents
 > addresses calibration-customer shift."
