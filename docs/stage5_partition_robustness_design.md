@@ -174,3 +174,20 @@ Reading fixed here, per cell: a draw without a certificate counts as "risk" if n
 has development realized share <= alpha / 2, and as "sample size" if such a point exists but its predicted calibration
 closed count is below 477 or its predicted rejection probability is below 0.5. The cell's cause is the category that
 holds in the majority of its uncertified draws; if neither has a majority, the cause stays unread.
+
+## 8. Second post hoc cause readout for the < 200 cell (after section 7 left it unread, before computing)
+
+Labelled as a second attempt after the first rule gave no majority. The draws are incident-level random splits of one
+pool, so clustering of TPs by organization adds no variance beyond sampling; what remains is whether the cell's
+low-score risk is too close to alpha for its calibration size. `python -m src.partition_robustness cause2` ->
+`results/partition_robustness_cause2.json`, cells as in section 7, alpha 1%, delta / 12 per cell.
+- A: per cell, the cross-table of section 7's category x certificate outcome over the 300 draws.
+- B (oracle power): on the whole pool, for each grid point of the cell's scores (closed shares 0.25%, ..., 95%), the
+  pool realized TP share r and the expected calibration closed count m = closed share x the cell's mean calibration
+  size; power = P(Bin(m, r) <= c(m)) with c(m) the largest TP count whose binomial p-value at alpha is <= delta / 12.
+  P* = the maximum over grid points, with its closed share; and the calibration size the cell would need for power
+  0.8 at the grid point of P* (smallest multiple of its size, in steps of 0.25).
+Reading fixed here: if P* < 0.5 for the < 200 cell, its cause is "low-score risk too close to alpha for its
+calibration size" (a single cause covering both categories of section 7), stated with P*, the risk at that point and
+the needed calibration size; if P* >= 0.5 while the cell certifies in only 11% of draws, the failures come from the
+development start or the walk, and the cause stays unread. The same B readout is reported for the two other cells.

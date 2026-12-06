@@ -322,9 +322,84 @@ def cause():
     print(to_json(out, indent=1))
 
 
+def cause2():
+    """Second post hoc readout (design section 8): category x outcome table and pool-level oracle power per cell."""
+    from scipy.stats import binom as _binom
+    from src.auto_close import closed_counts
+    from src.group_close import reject_count
+    first = json.loads((RESULTS_DIR / "partition_robustness_cause.json").read_text(encoding="utf-8"))
+    P = Pool()
+    parts, _ = build_partitions(P.n_ref[P.proper], P.grp["size"])
+    g, labs = parts["D4 x size"]
+    a, dg = 0.01, DELTA / len(labs)
+    out = {"note": "second post hoc readout, docs/stage5_partition_robustness_design.md section 8", "cells": {}}
+    # A: rerun the section-7 classification on the same draws to cross it with the outcome
+    rng = np.random.default_rng(SEED)
+    table = {lab: {} for lab in CAUSE_CELLS}
+    for _ in range(N_DRAWS["incident"]):
+        cal, dev, ev = split_draw(rng, len(P.s), None)
+        for lab in CAUSE_CELLS:
+            v = labs.index(lab)
+            cm, dm = cal & (g == v), dev & (g == v)
+            t, info = certify_dev(P.s[cm], P.tp[cm], P.s[dm], P.tp[dm], a, dg)
+            ds, dt = P.s[dm], P.tp[dm]
+            grid = np.unique(np.quantile(ds, np.arange(Q_STEP, Q_MAX + 1e-12, Q_STEP)))
+            n, k = closed_counts(ds, dt, grid)
+            r = np.where(n > 0, k / np.maximum(n, 1), 1.0)
+            mp = np.round(n * cm.sum() / max(len(ds), 1)).astype(int)
+            c = reject_count(mp, a, dg)
+            power = np.where(c >= 0, _binom.cdf(np.maximum(c, 0), np.maximum(mp, 1), r), 0.0)
+            low = (n >= 0.05 * len(ds)) & (r <= a / 2)
+            if t is not None:
+                cat = "certified"
+            elif not low.any():
+                cat = "risk"
+            else:
+                j = np.flatnonzero(low)[np.argmax(n[low])]
+                cat = "sample size" if (mp[j] < ZERO_TP_MIN or power[j] < POWER_MIN) else "other"
+            outcome = "certified" if t is not None else info.get("reason")
+            key = f"{cat} | {outcome}"
+            table[lab][key] = table[lab].get(key, 0) + 1
+    for lab in CAUSE_CELLS:
+        v = labs.index(lab)
+        m = g == v
+        s_c, tp_c = P.s[m], P.tp[m]
+        assert first["draws"][lab]["categories"] == {cc: sum(n_ for k_, n_ in table[lab].items()
+                                                              if k_.startswith(cc + " |")) for cc in ("risk", "sample size", "other")}
+        n_cal = first["draws"][lab]["mean_n_cal_cell"]
+        grid = np.unique(np.quantile(s_c, np.arange(Q_STEP, Q_MAX + 1e-12, Q_STEP)))
+        n, k = closed_counts(s_c, tp_c, grid)
+        share = n / len(s_c)
+        r = np.where(n > 0, k / np.maximum(n, 1), 1.0)
+
+        def power_at(scale):
+            mm = np.round(share * n_cal * scale).astype(int)
+            cc = reject_count(mm, a, dg)
+            return np.where(cc >= 0, _binom.cdf(np.maximum(cc, 0), np.maximum(mm, 1), r), 0.0)
+        pw = power_at(1.0)
+        j = int(np.argmax(pw))
+        need = None
+        for scale in np.arange(1.0, 40.01, 0.25):
+            if power_at(scale)[j] >= 0.8:
+                need = float(scale)
+                break
+        out["cells"][lab] = {"category_x_outcome": table[lab], "observed_share_certified": first["draws"][lab]["share_certified"],
+                             "mean_n_cal_cell": n_cal, "oracle_max_power": round(float(pw[j]), 3),
+                             "closed_share_at_max": round(float(share[j]), 4), "pool_risk_at_max": round(float(r[j]), 5),
+                             "expected_cal_closed_at_max": int(round(share[j] * n_cal)),
+                             "cal_size_multiple_for_power_0_8": need}
+    lt = out["cells"]["5-49 x < 200"]
+    out["reading"] = {"< 200 cause": ("low-score risk too close to alpha for its calibration size"
+                                      if lt["oracle_max_power"] < 0.5 else "unread")}
+    (RESULTS_DIR / "partition_robustness_cause2.json").write_text(to_json(out, indent=1), encoding="utf-8")
+    print(to_json(out, indent=1))
+
+
 if __name__ == "__main__":
     import sys
     if len(sys.argv) > 1 and sys.argv[1] == "cause":
         cause()
+    elif len(sys.argv) > 1 and sys.argv[1] == "cause2":
+        cause2()
     else:
         main()

@@ -92,6 +92,7 @@ STEPS = [
     # memory-depth partition robustness, development re-draws (docs/stage5_partition_robustness_design.md)
     ("partition_robustness", [sys.executable, "-m", "src.partition_robustness"]),
     ("partition_robustness_cause", [sys.executable, "-m", "src.partition_robustness", "cause"]),   # post hoc, section 7
+    ("partition_robustness_cause2", [sys.executable, "-m", "src.partition_robustness", "cause2"]),   # post hoc, section 8
     # tenant-level tolerance certificate, organization re-draws (docs/stage5_tenant_certificate_preregistration.md)
     ("tenant_certificate", [sys.executable, "-m", "src.tenant_certificate"]),
     ("tenant_certificate_conformal_check", [sys.executable, "-m", "src.tenant_certificate", "conformal_check"]),   # post hoc, section 9
