@@ -309,5 +309,49 @@ def main():
             print(sc, n_cal, to_json(out[sc][str(n_cal)]["price_vs_global_s3"]))
 
 
+def conformal_check(n_draws=100):
+    """Post hoc (design section 9): conformal selection's realized TP share under incident-level splits vs
+    organization re-draws, seen scope, N_CAL 70,711."""
+    from src.group_close import Pool
+    P = Pool()
+    n_cal = N_CALS[0]
+    out = {"note": "post hoc, docs/stage5_tenant_certificate_preregistration.md section 9", "draws": n_draws,
+           "n_cal": n_cal}
+    for kind in ["incident", "org"]:
+        rng = np.random.default_rng(SEED)
+        risks = {a: [] for a in ALPHAS}
+        closed_share = {a: [] for a in ALPHAS}
+        for _ in range(n_draws):
+            if kind == "org":
+                cal, dev, ev = split_orgs(rng, P.org, n_cal)
+            else:
+                o = rng.permutation(len(P.s))
+                cal = np.zeros(len(P.s), bool)
+                cal[o[:n_cal]] = True
+                ev = np.ones(len(P.s), bool)
+                ev[o[:n_cal + DEV_SIZE]] = False
+            for a in ALPHAS:
+                closed = conformal_select(P.s[cal], P.tp[cal], P.s[ev], a)
+                tp_ev = P.tp[ev]
+                risks[a].append(float((closed & tp_ev).sum() / closed.sum()) if closed.any() else 0.0)
+                closed_share[a].append(float(closed.mean()))
+        out[kind] = {str(a): {"mean_realized": round(float(np.mean(risks[a])), 5),
+                              "se": round(float(np.std(risks[a], ddof=1) / np.sqrt(n_draws)), 5),
+                              "mean_closed_share": round(float(np.mean(closed_share[a])), 4),
+                              "per_draw_realized": [round(x, 5) for x in risks[a]]} for a in ALPHAS}
+    out["reading"] = {str(a): {
+        "incident_within_alpha_2se": out["incident"][str(a)]["mean_realized"] <= a + 2 * out["incident"][str(a)]["se"],
+        "org_above_alpha_2se": out["org"][str(a)]["mean_realized"] > a + 2 * out["org"][str(a)]["se"]} for a in ALPHAS}
+    (RESULTS_DIR / "tenant_certificate_conformal_check.json").write_text(to_json(out, indent=1), encoding="utf-8")
+    print(to_json({k: v for k, v in out.items() if k in ("reading",)}, indent=1))
+    for kind in ["incident", "org"]:
+        print(kind, {a: (out[kind][a]["mean_realized"], out[kind][a]["se"], out[kind][a]["mean_closed_share"])
+                     for a in out[kind]})
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+    if len(sys.argv) > 1 and sys.argv[1] == "conformal_check":
+        conformal_check()
+    else:
+        main()

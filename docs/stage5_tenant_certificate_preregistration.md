@@ -200,3 +200,14 @@ official calibration size the "not certifiable in most draws" branch of section 
 > in 3.7% / 10.7% of draws (11 / 32 draws), about 3% of incidents in those draws, at a realized 19% / 22% TP among
 > closed; conformal selection closes in 49% / 76% of draws, 1.1% / 2.6% of incidents averaged over all draws, at 18% /
 > 16% TP among closed (14-31% across fold draws)."
+
+## 9. Post hoc cause check of the conformal-selection excess (added after section 8, before computing)
+
+`python -m src.tenant_certificate conformal_check` -> `results/tenant_certificate_conformal_check.json`. Seen scope,
+N_CAL 70,711, alpha 0.5% / 1%: conformal selection on 100 incident-level random splits of the same pool (calibration /
+development / evaluation sizes as in the organization draws) and on 100 organization re-draws (seed 0, the first 100 of
+section 3's draws), saving each draw's incident-level realized TP share among the closed incidents. Benjamini-Hochberg
+controls the expected realized share (FDR) for exchangeable incidents, so the readout is the mean over draws with its
+Monte Carlo SE. Reading fixed here: if under incident splits the mean is <= alpha + 2 SE while under organization draws
+it is > alpha + 2 SE, the excess of section 8 is attributed to organization shift (broken exchangeability); otherwise
+the cause stays unread.
