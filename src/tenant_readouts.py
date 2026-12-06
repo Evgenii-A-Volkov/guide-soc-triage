@@ -335,9 +335,15 @@ def cause():
             for o in pure:
                 g = groups[o]
                 yd, pd_ = yp[g] == dom[o], pred[g]
+                present = np.bincount(yp[g], minlength=K) > 0
+                absent_pred = int(((np.bincount(pd_, minlength=K) > 0) & ~present).sum())
+                cm = np.bincount(yp[g] * K + pd_, minlength=K * K).reshape(K, K).astype(float)
+                tp_k, prec_d, rec_d = np.diag(cm), cm.sum(0), cm.sum(1)
+                f1_k = np.where(prec_d + rec_d > 0, 2 * tp_k / np.maximum(prec_d + rec_d, 1), 0.0)
                 per.append([(pd_ != dom[o]).mean(), (pd_[yd] == dom[o]).mean(),
                             (pd_[~yd] == yp[g][~yd]).mean() if (~yd).any() else np.nan, (~yd).sum(),
-                            (pd_ != dom[o]).sum(), len(g)])
+                            (pd_ != dom[o]).sum(), len(g), absent_pred, f1_k[present].mean(),
+                            macro_f1(yp[g], pd_)])
             acc[m].append(np.array(per, float))
         for m in auc_methods:
             p = rows[m][1][:, TP]
@@ -351,13 +357,20 @@ def cause():
             "org_mean_recall_dominant": round(float(a[:, 1].mean()), 4),
             "org_mean_accuracy_on_minority_incidents": round(float(np.nanmean(a[:, 2])), 4),
             "pooled_share_predicted_non_dominant": round(float(a[:, 4].sum() / a[:, 5].sum()), 4),
-            "minority_incidents_share": round(float(a[:, 3].sum() / a[:, 5].sum()), 4)}
+            "minority_incidents_share": round(float(a[:, 3].sum() / a[:, 5].sum()), 4),
+            "org_mean_absent_grades_predicted": round(float(a[:, 6].mean()), 3),
+            "org_mean_macro_f1_true_grades_only": round(float(a[:, 7].mean()), 4),
+            "org_mean_macro_f1": round(float(a[:, 8].mean()), 4)}
+        acc[m] = a
     for m in auc_methods:
         a = np.mean(ties[m], axis=0)
         out["ties"][m] = {"org_mean_tied_pair_share": round(float(a[:, 0].mean()), 4),
                           "org_mean_auc_strict": round(float(a[:, 1].mean()), 4),
                           "org_mean_auc_ties_half": round(float((a[:, 1] + a[:, 0] / 2).mean()), 4),
                           "org_mean_auc_optimistic": round(float(a[:, 2].mean()), 4)}
+    # model minus lookup on these organizations: per-organization macro-F1 over true grades only, with an interval
+    for metric, col in [("macro_f1", 8), ("macro_f1_true_grades_only", 7), ("absent_grades_predicted", 6)]:
+        out["minority"][f"{MODEL} - detset lookup, {metric}"] = paired_orgs(acc[MODEL][:, col] - acc["detset lookup"][:, col])
     (RESULTS_DIR / "tenant_readouts_cause.json").write_text(to_json(out, indent=1), encoding="utf-8")
     print(to_json(out, indent=1))
 

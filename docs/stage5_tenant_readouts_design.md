@@ -118,3 +118,12 @@ post hoc; `python -m src.tenant_readouts cause` -> `results/tenant_readouts_caus
   if the comparator's optimistic bound reaches the model's AUC, part of the gap is score resolution, stated as such.
   The rule probabilities are stored as float32, which can only add ties (their effect on the AUC was <= 7e-5 in the
   reproduction check).
+- (a2) Added after (a) came out (the model predicts a non-dominant grade slightly LESS often than the lookup in these
+  organizations, 33.2% vs 34.0% organization-averaged, with dominant-grade recall 0.675 vs 0.666, so (a)'s reading
+  "minority-prediction penalty" is not supported and its cause stays unread). Per-organization macro-F1 averages F1
+  over the grades present in the true OR the predicted labels (`src.metrics.macro_f1_cm`), so a predicted grade that
+  the organization never has adds a class with F1 0. Readout: per method, the organization-averaged number of
+  predicted grades absent from the organization's true grades, and the macro-F1 recomputed over the true grades only.
+  Reading fixed here: if the model has clearly more absent predicted grades than the lookup and the macro-F1 gap on
+  these organizations shrinks to within its interval when computed over the true grades only, the loss comes from
+  how the metric counts errors spread over absent grades, not from more errors; otherwise the cause stays unread.
