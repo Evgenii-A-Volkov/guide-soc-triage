@@ -102,6 +102,9 @@ STEPS = [
     # tenant-level tolerance certificate, organization re-draws (docs/stage5_tenant_certificate_preregistration.md)
     ("tenant_certificate", [sys.executable, "-m", "src.tenant_certificate"]),
     ("tenant_certificate_conformal_check", [sys.executable, "-m", "src.tenant_certificate", "conformal_check"]),   # post hoc, section 9
+    # TP-loss frontier of the auto-closing policies, FNR baseline, cost model (docs/stage5_tp_loss_frontier_design.md)
+    ("frontier", [sys.executable, "-m", "src.frontier"]),
+    ("frontier_figure", [sys.executable, "-m", "src.frontier", "figure"]),
     # stage 4, F3: own labels for new organizations (EpiTA's locked protocol; our organization folds; the
     # organization-protocol test column, registered in docs/stage4_f3_preregistration.md)
     ("few_labels_epita", [sys.executable, "-m", "src.few_labels", "epita"]),

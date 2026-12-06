@@ -55,7 +55,7 @@ a letter (0a, 0b, 5b, 8b, 14b) were added after the first version of this list.
 | 22 | 2026-12-06 | 5 (item 5) | post hoc | Stage-3 organization re-draws of the official pool (calibration slice + official test, registered blind score, fixed development grid) re-run with the top-excess organizations, and size-matched random organizations, removed from the pool (paired draws); the ranking reads the pool's labels at the registered thresholds | `results/influence.json`; `docs/stage5_influence_design.md` sections 3 (B2), 6 |
 
 Not test uses: the organization protocol, the comparator, the combiner, the CV model rows and tuning, the F4 runs
-(novelty gates, LOTO, F4b; their plan cited rows 11 and 14b), the lifecycle development runs, item 5's development families (A, B1, C1, C2 of `docs/stage5_influence_design.md`), the calibration-slice
+(novelty gates, LOTO, F4b; their plan cited rows 11 and 14b), the lifecycle development runs, item 5's development families (A, B1, C1, C2 of `docs/stage5_influence_design.md`), the TP-loss frontier (`docs/stage5_tp_loss_frontier_design.md`; it reads the registered stage-3 test points from row 9's results file), the calibration-slice
 checks (`src.final calib`, `src.check_memorization`) and the explanation step use train or calibration data only. The
 current `src.facts`, `src.drift`, `src.clean` and the EDA notebook read test structure (counts, alert links, feature
 distributions), not grades. The lifecycle pre-registration (section 2) lists only the model, stage-3, F1 / F2 and F3
