@@ -156,6 +156,13 @@ STEPS = [
     ("novelty_f4b", [sys.executable, "-m", "src.novelty", "f4b"]),   # needs the lifecycle steps (open-loop runs, b)
     # stage 4, TYPOLOGY (design in docs/stage4_typology_design.md); saved predictions only
     ("typology", [sys.executable, "-m", "src.typology"]),
+    # two public pipelines re-implemented on our folds (docs/stage5_public_pipelines_design.md); train-file labels only
+    ("public_features", [sys.executable, "-m", "src.public_pipelines", "features"]),
+    ("public_fidelity", [sys.executable, "-m", "src.public_pipelines", "fidelity"]),
+    ("public_official", [sys.executable, "-m", "src.public_pipelines", "official"]),
+    ("public_calib", [sys.executable, "-m", "src.public_pipelines", "calib"]),
+    ("public_org", [sys.executable, "-m", "src.public_pipelines", "org"]),
+    ("public_cause", [sys.executable, "-m", "src.public_pipelines", "cause"]),
     # leave-organizations-out robustness of the headlines (docs/stage5_influence_design.md); development first,
     # then the post hoc test recomputations (docs/test_set_use.md rows 20-22)
     ("influence_dev", [sys.executable, "-m", "src.influence", "dev"]),

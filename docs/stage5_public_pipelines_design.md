@@ -1,0 +1,145 @@
+# Two public GUIDE pipelines re-run on our folds, with and without identifiers and memory - design
+
+Committed before the run of `src/public_pipelines.py`. Train-file data only (official CV folds, organization protocol
+draws 0-2, the calibration slice, Shrey's own temporal split of the train file); no test label is read.
+
+Version 2: the observer's plan review (CONTINUE after changes) is applied: Baklizi's encoding corrected, arms renamed
+by what they contain, the calibration column restored as Baklizi's reproduction, three organization draws for the
+key arms, the organization-protocol identifier expectation stated against Baklizi's published gain with a cause
+readout, numeric criteria, Shrey's fidelity tightened.
+
+## 1. Why
+
+The report places our content-only LightGBM (official CV macro-F1 0.683) next to published GUIDE models, and our
+memory ladder (0.683 -> 0.901 keys -> 0.928 memory, H1) says the gap to a lookup is memory. A reviewer can answer
+that our content-only model is simply weak. Re-running public pipelines on our folds removes that objection, and
+running them with identifiers and with our memory features tests whether "memory decides" holds for other people's
+feature engineering too. Until this item is done the report makes no comparative claim about published models.
+
+## 2. The two pipelines (read at the commits below, nothing of theirs executed)
+
+**Shrey1418/soc-alert-triage** (github, commit 1b924c2; README, `src/soc_triage/features/aggregate.py`,
+`encoders.py`, `chunked.py`, `time_features.py`, `models/train.py`, `split.py`, `configs/base.yaml`):
+- Incident-level, 3-class. Aggregation per (OrgId, IncidentId) of the train file's rows: evidence-row count, nunique
+  of AlertId / DetectorId / AlertTitle, start / end time; nunique of 14 entity columns (read as strings, so sentinels
+  count); number of distinct MITRE techniques (';' split); shares of the global top-12 values of Category,
+  EntityType, EvidenceRole, SuspicionLevel, LastVerdict, ResourceType, OSFamily (columns with more than 50 distinct
+  values skipped; denominator = all non-null values of the incident); duration in minutes, start hour, day of week,
+  weekend flag; dominant AlertTitle and DetectorId (mode, ties to the smallest value) target-encoded per class,
+  (sum 1[y = c] + 20 prior_c) / (n + 20), out of fold (StratifiedKFold 5, shuffle, seed 42; random by incident, so a
+  training row's encoding can see alert-sharing neighbours - their design, kept) on the fit part, refitted on the
+  whole fit part for the early-stopping and scored rows, unseen -> prior. OrgId dropped.
+- Model: LightGBM multiclass, 2,000 trees, learning rate 0.05, 63 leaves, min_child_samples 20, subsample 0.8 (freq
+  1), colsample 0.8, seed 42, early stopping 50 rounds on a validation split; no class weights; argmax.
+- Published: temporal 70 / 15 / 15 split of the train file by incident start (494,976 / 106,066 / 106,066 incidents;
+  train BP / FP / TP 50.7 / 27.6 / 21.7%, README lines 15-19), test macro-F1 0.788; ablation without the six
+  target-encoding columns 0.700 (README; no results file).
+
+**moh1984/soc-triage-audit** (Baklizi et al.; github, commit 2bf7925; `15_guide_v2.py` with `12_guide_audit.py`
+lines 34-162 and `13_guide_robust.py` lines 32-47):
+- Evidence-row level, binary TP vs rest; incident score = maximum of its rows' probabilities.
+- Feature sets: content = 17 context columns (DetectorId, AlertTitle, Category, MitreTechniques, EntityType,
+  EvidenceRole, ThreatFamily, ResourceType, Roles, OSFamily, OSVersion, AntispamDirection, SuspicionLevel,
+  LastVerdict, CountryCode, State, City) + hour + rows per (OrgId, AlertId) (counted after ungraded rows are dropped);
+  clean = content + 20 entity-ID columns; all = clean + OrgId, Id, IncidentId, AlertId.
+- Encoding (`encode()`, lines 90-102): **every feature except hour and rows-per-alert - numeric columns and IDs
+  included** - is coded by a top-255 vocabulary (NaN -> its own key), the rest -> 255, all passed to LightGBM as
+  categorical features (line 135). The vocabulary is built on the 1,000,000-row training sample (`fit_score` samples,
+  then encodes). OrgId prior: row-weighted training TP rate per OrgId, (TP rows + 10 prior) / (rows + 10), unseen ->
+  prior, maximum over the incident's rows (a constant within an incident).
+- Model: LightGBM binary, 400 trees, learning rate 0.05, 63 leaves, subsample 0.8 (freq 1), colsample 0.8,
+  max_cat_to_onehot 8, seeds 0 / 1 / 2, each fit on a random 1,000,000-row sample of the training rows; no early
+  stopping. The model-seed spread is small (official std 0.0002-0.0009, `results/guide_v2/summary.csv`); in their
+  organization hold-out seed s also picks draw s, so its 0.753 / 0.711 / 0.693 is mostly draw-to-draw.
+- Published incident TP-vs-rest ROC-AUC (`results/guide_v2/summary.csv`, 3-seed mean): official all 0.9695, clean
+  0.846, content 0.820, OrgId prior 0.951; organization hold-out all 0.719 +- 0.031, clean 0.597, content 0.603 (all
+  above content in every draw: 0.753 / 0.598, 0.711 / 0.597, 0.693 / 0.614). Open question in our records (LOG
+  2026-11-30): where the organization hold-out gain of "all" comes from with OrgId unseen (IncidentId values repeat
+  across organizations: their `id_sharing.csv`, 59% of rows carry a multi-organization IncidentId; Id is one value per
+  incident; giant incidents: on the raw train rows the 255 largest incidents hold 22.6% of rows and about 48% of TP
+  rows, in 32 organizations).
+
+## 3. Re-implementation (`src/public_pipelines.py`)
+
+Rows: the raw train file (`data/processed/train.parquet`, the official train rows before our cleaning, as both
+pipelines use it), restricted to labeled train-proper and calibration-slice incidents; an assert checks that the
+row-to-incident join reproduces the official fold sizes (`results/splits.json`). Folds: official CV (fold_official,
+alert-component groups); organization protocol draws 0-2 (fold_org[_s1/_s2]) for the key arms; the calibration
+slice (fit on all train-proper, score the calibration slice: by incident, alerts shared with training, as the
+official split - the reproduction setting for Baklizi, reading calibration labels, no test label). Everything
+fitted on the training part only: target encodings, top-N vocabularies, OrgId prior, early-stopping split.
+Label-free counts (rows per alert, top-12 category values) are counted on all labeled train-proper + calibration
+rows (they read no label; Baklizi counted rows per alert on train + test pooled, Shrey the top-12 on the whole file).
+
+Fidelity deviations, declared now: Shrey's early-stopping part is the latest 15% (by incident start) of each training
+part, with the target-encoding maps fitted on the remaining 85% and applied unchanged to the early-stopping part and
+the scored rows, no refit after early stopping (as train.py lines 46-56, 124); the tree count is then chosen on later
+data inside a time-mixed CV training part. Baklizi: one model seed (0) per fit (their model-seed std is 0.0002-0.0009);
+Id has one value per incident, so its top-255 codes are training incidents that a scored fold never contains.
+
+Arms (names state what they are):
+- Shrey: **S1 content-only** (their ablation: without the six target-encoding columns); **S0 as published** (S1 +
+  target encodings of the dominant detector / title = global label memory across organizations); **S2 S0 +
+  organization prior** (OrgId target-encoded by the same scheme = organization memory; under the organization
+  protocol every scored incident gets the prior, so S2 there moves only through how the model learned to use it);
+  **S3 S0 + our memory** (`memory_nested<k>` / `memory_orgnested<k>`, as `src.models`); **S1m S1 + our memory**
+  (symmetric with B4).
+- Baklizi: **B0 content**; **B1 clean**; **B2 all** (raw identifiers); **B3 OrgId prior**; **B4 content + our
+  memory** (incident-level memory joined to every row).
+- 3-class adaptation of Baklizi (ours, declared): the same row features, LightGBM multiclass, incident probabilities
+  = mean of its rows' probabilities, argmax: B0m and B4m, official CV only; B0m's TP-AUC next to B0's (max) shows
+  what the mean aggregation changes.
+
+Where each arm runs:
+- official CV (5 folds): all arms;
+- calibration slice (one fit each): S0, S1, B0, B1, B2, B3 (Baklizi's reproduction setting) and our ladder's
+  existing calibration numbers (`results/final_calib.csv`);
+- organization protocol, draws 0-2: S1, S0, S2, S3, B0, B2, B4 (B1, B3 dropped there: published clean 0.597 vs
+  content 0.603; the OrgId prior is 0.5 by construction);
+- Shrey fidelity: S0 and S1 on its own temporal 70 / 15 / 15 split of the train file (train-file labels only, the
+  calibration slice included);
+- cause readout (organization draw 0): B2 without Id, without IncidentId, without AlertId, without OrgId (4 arms),
+  and B0 with rows weighted 1 / rows-per-incident (the giant-incident hypothesis).
+
+Readouts per arm, protocol and slice: incident TP-vs-rest ROC-AUC (all arms; Baklizi's metric; Shrey and Bm arms from
+3-class P(TP), Bm from the mean aggregation), 3-class macro-F1 and log-loss (Shrey and Bm arms); fold mean +- std;
+paired differences with an organization-cluster bootstrap (1,000) for the pairs listed now: S1 - our LightGBM base,
+B0 - our base (TP-AUC), S0 - S1, S2 - S0, S3 - S0, S1m - S1, B2 - B0, B4 - B0, S3 - our base+memory, B4 - our
+base+memory (TP-AUC); per organization draw and the three-draw mean.
+
+Fidelity checks (scored):
+- Shrey: the split reproduces 494,976 / 106,066 / 106,066 incidents and the README's train class shares (to 0.1
+  point); S0 within 0.01 of 0.788 and S1 within 0.01 of 0.700. Otherwise the gap is reported and every Shrey arm is
+  labelled "our re-implementation of".
+- Baklizi (calibration slice): B0 / B1 / B2 / B3 TP-AUC within 0.02 of 0.820 / 0.846 / 0.9695 / 0.951 (their official
+  test numbers; the calibration slice is a different 10% of incidents of the same design, and their vocabulary /
+  counts saw the test file: a looser band). Otherwise reported as a gap.
+
+## 4. Expectations (written before the run; scored after, not tests)
+
+- "Our content model is weak?" (the reason for this item): on official CV, S1 macro-F1 within 0.02 of our LightGBM
+  base (0.683) and B0 TP-AUC within 0.02 of our base's (0.841).
+- Official CV, memory and identifiers: S0 - S1 > +0.05 macro-F1 (their own ablation: +0.088); S2 - S0 > 0 with the
+  organization interval excluding 0; B2 - B0 >= +0.05 TP-AUC with the interval excluding 0 (published official gap
+  +0.15); B4 - B0 and S3 - S0 intervals above 0.
+- Consistency checks (not findings): S3 and S1m within 0.01 macro-F1 of our base+memory (0.928); B4 TP-AUC within
+  0.01 of our base+memory's.
+- Organization protocol (three-draw mean; an expectation counts as met only if it holds in at least 2 of 3 draws):
+  B2 - B0 TP-AUC > 0 with the interval excluding 0 (Baklizi's +0.116 is the prior to beat); our memory helps the TP
+  ranking: B4 - B0 and S3 - S0 TP-AUC intervals above 0 (our own record: base 0.701 vs base+memory 0.720, +0.013 with
+  the interval including 0, so this may fail); S2 - S0 within +-0.02 macro-F1.
+- Cause readout: if B2's gain over B0 shrinks by at least half when IncidentId (or Id) is removed, the gain is read as
+  coming from incident identifiers shared across organizations / giant incidents, not organization signal; if the
+  1 / rows weighting removes most of B2 - B0, it is read as giant-incident absorption; otherwise unread.
+
+## 5. How the results are used
+
+One table in the report (our ladder next to both pipelines' arms, official CV, calibration slice and organization
+protocol) and the related-work sentence: "re-implemented on our folds, the published pipelines' content-only arms
+(S1, B0) score ... like our content-only LightGBM, and with our memory features they reach ...". The comparative
+claim is made only against these re-runs, named as re-implementations; S0 is called "with global label memory",
+never "without memory".
+
+## 6. Test use
+
+None. The calibration slice and the train file's own temporal split read train-file labels only.
