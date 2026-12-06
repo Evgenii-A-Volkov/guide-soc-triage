@@ -1,0 +1,177 @@
+# Partial pooling: how much of the grade is tied to the tenant - design
+
+Committed before the run of `src/partial_pooling.py`. Train-proper data only (official CV folds; the organization
+protocol's three fold draws); no test label is read.
+
+Version 2: the observer's plan review of version 1 (RECONSIDER) is applied: the detector-set block restricted to sets
+seen in two or more organizations (92% of detector sets occur in one organization only, so for them a detector effect
+and a tenant-specific pair effect are the same column); scales re-selected per block subset; the headline defined
+before the run (tenant share = organization + pair; share of out-of-fold cross-entropy reduction, not of "variance");
+the prior-variance reading dropped; the smoothed (organization, detector set) chain added as the primary official
+comparator; marginal (not median-tenant) predictions for unseen organizations; per-organization metrics and LightGBM
+rows on the organization protocol; a straw-man rule on intervals; a synthetic recovery test, convergence checks and a
+grid-edge rule; a content offset arm; the 2026-12-04 prediction written as the expectation to beat.
+
+Version 3: the observer's re-review (CONTINUE after six changes) is applied: the recovery test's truth is the
+population projection of the true probabilities (soft labels) and its second setting a contrasting truth; the pair
+and organization-vs-detector expectations scored where they are not met by construction; the counting split kept
+as a descriptive line only; convergence, grid-edge and per-fold records kept for every arm; a synthetic test of the
+out-of-fold Shapley machinery.
+
+Version 4 (before any real-data run): the synthetic test of version 3 failed for the three-block Shapley split. In a
+world where the grade depends on the detector set only (every set in many organizations), the pair block received
+42% of the reduction, and in an organization-only world 38%: the pair block is nested in both main effects and can
+represent either, so Shapley over nested blocks splits their shared power. The primary decomposition is therefore
+the marginality-respecting one (an interaction is credited only after both of its main effects; Nelder 1977, *JRSS A*
+140:48-77, doi:10.2307/2344517): organization and detector set split the reduction intercept -> organization +
+detector set by their two-block Shapley values, and the pair block gets the further reduction to the full model.
+With it the synthetic test passes (organization-only world: tenant share > 0.85; detector-only world: detector-set
+share > 0.7). The three-block Shapley split is reported as secondary, labelled "nested blocks". An observer check of
+v4 (CONTINUE after three changes, applied): the recovery re-searches every subset the hierarchical split uses; the
+tests add a pure-interaction world (the case where marginality can starve an interaction: pair share > 0.5 there)
+and tighter bounds (organization-only: organization > 0.85, |detector| < 0.05; detector-only: detector > 0.85,
+|pair| < 0.1; the three-block Shapley pair share > 0.3 in the detector-only world is kept as the recorded reason for
+the switch); a split-pair-scale check if the pair expectation fails.
+
+## 1. Why
+
+The project's central claim (H1, H4) is that triage of known tenants is decided by tenant memory and that the
+tenant's convention does not transfer. Missing are one number for "how much of the grade is tied to the tenant", and
+a principled comparator: the lookup and the counting chains are ad hoc smoothers of (organization, detector set)
+counts, and a reviewer can ask whether they are straw men. A multilevel model with an organization effect, a
+detector-set effect and their interaction, each shrunk toward zero by its own scale (partial pooling; Gelman and Hill
+2007, *Data Analysis Using Regression and Multilevel/Hierarchical Models*, ch. 12), is the textbook version.
+
+Read before this note: `results/baselines.json` `information_bits_train_oof` (counting lookups, official OOF): prior
+1.4959 bits, organization 0.5265, detector set 0.9387, (organization, detector set) 0.3032. A two-block split of the
+reduction from those counts gives the organization about 67% and the detector set about 33%. On train-proper, 10,038
+of the 10,885 detector sets (92%; 26.6% of incidents) occur in one organization only; 1,935 organizations have one
+detector set (1.4% of incidents).
+
+## 2. Model
+
+Multinomial logit over the three grades for incident i of organization o with detector set d:
+
+    eta_k(i) = mu_k + a_{o,k} + b_{d,k} + c_{(o,d),k},   k in {BP, FP, TP}
+
+A penalized multinomial regression (joint posterior mode) with block scales chosen by held-out log-loss:
+`sklearn.linear_model.LogisticRegression` (multinomial, lbfgs, L2, C = 1; its objective is summed loss + ||w||^2 /
+(2C), so a coefficient of a column scaled by s has prior N(0, s^2 C); C and s enter only as s^2 C, so C = 1 is no
+choice) on sparse one-hot blocks: organization (5,232), **detector set restricted to the sets seen in at least two
+organizations of the fitting rows** (single-organization sets live only in the pair block, i.e. they count as
+tenant-specific; stated in every sentence), and pair (35,411).
+
+Scales: s per block on the grid {0.1, 0.3, 1, 3, 10}, extended by 0.03 / 30 if a block lands on an edge; coordinate
+search (organization, detector set, pair; two passes; start 1; ties to the smaller s) minimizing the log-loss of one
+inner split - official: fit on folds 1-4, score fold 0; organization protocol: draw 0, organization folds 1-4 -> fold
+0. **Every block subset gets its own search** (a subset without the pair block re-fits the scales it has).
+
+**Unseen keys (marginal prediction).** An organization or pair unseen in the fitting rows gets the prior-averaged
+prediction: the softmax averaged over 200 draws of a ~ N(0, s_org^2 C) and c ~ N(0, s_int^2 C) per class (seed fixed),
+not the prediction at a = c = 0 (which is the median tenant's, and mis-states log-loss for a large s). The
+organization-protocol scale search scores the same marginal prediction. Official OOF: unseen organizations / pairs
+are rare (fold 0: organization seen for 99.7% of incidents, pair for 95.9%), treated the same way.
+
+Convergence: n_iter_ against MAX_ITER (500) and convergence warnings recorded for every fit and arm (offset arm
+and recovery included); a scale chosen at an extended edge is flagged (30 read as practically unpooled); a negative
+Shapley marginal (possible with per-subset scales) is reported, not clipped; one refit of the
+selected official model with max_iter doubled must leave the out-of-fold log-loss within 1e-4.
+
+## 3. What runs
+
+`python -m src.partial_pooling official` then `python -m src.partial_pooling org` -> `results/partial_pooling.json`.
+
+### A. Decomposition (official CV, primary)
+
+Out-of-fold predictions on the five official folds for the intercept-only model and the 7 block subsets (scales per
+subset). Shares of the out-of-fold cross-entropy reduction (intercept -> all three blocks), **hierarchical
+(primary)**: organization and detector set split the reduction to the two-main-effect model by their two-block
+Shapley values (the average over the two orders), the pair block gets the remaining reduction to the full model;
+secondary: the three-block Shapley split (averaged over the 6 orders; nested blocks share credit). **Headline, defined
+now:** tenant share = organization + pair (hierarchical); global detector share = detector set (multi-organization
+sets). Under marginality the detector-set block takes priority over the pair: for a set seen in only a few
+organizations its effect is close to those organizations' own pair effects, so tenant conventions there are credited
+to the detector set (incidents of sets seen in 2-9 organizations: about 1.2% of train-proper); the tenant share is a
+lower bound in that sense. Reported:
+- shares with an organization-cluster bootstrap interval (1,000 re-samples of organizations, per-incident log-losses
+  of all subsets re-summed; it covers scoring noise, not fit or scale-selection noise) and the fold spread;
+- the full model's out-of-fold cross-entropy in bits and as a share of the prior entropy;
+- the same shares on the incidents of multi-organization detector sets only (where detector and pair are separable);
+- the shares on official folds 1-4 only (fold 0 chose the scales); stability: the full model's scales re-chosen on
+  fold 1 (one pass of the search) and its out-of-fold log-loss with them;
+- descriptive only (not comparable by convention): the counting split of `baselines.json` (about 67% organization)
+  credits single-organization detector sets to the detector-set key, which this decomposition credits to the pair;
+  shown next to the tenant share with this reason;
+- **content offset arm** (secondary): the same decomposition with the content-only LightGBM's out-of-fold
+  log-probabilities (`data/processed/oof/lgbm__base.npy`) as three extra columns scaled by 30 (practically
+  unpenalized) in every subset including the intercept-only one, with the scales of the main decomposition: the
+  tenant share net of what content explains.
+  Caveat stated: an out-of-fold value of a training row came from a model that saw the scored fold (one level of
+  nesting short), so this arm is descriptive;
+- the incident-weighted variance of the fitted (shrunken) effects per block and contrast (TP vs BP, FP vs BP),
+  labelled "shrunken, understates the effect spread".
+
+The share is a share of the out-of-fold cross-entropy reduction explained by the blocks, not a share of "grade
+variance"; the organization effect contains convention and case mix (organizations receive different attacks), not
+separated except by the content offset arm.
+
+### B. Synthetic recovery test
+
+Labels simulated from a known model on the real design (the real keys of train-proper), two truths:
+(i) the fitted official full model (its probabilities p_true); (ii) a contrasting truth, the same model with its
+organization and pair effects set to 0 (intercept + detector-set effects only). The truth of each block subset is the
+population projection of p_true: the subset fitted on the real design with soft labels (every row three times,
+weights p_true), with the subset's own selected scales from the real-data search; its expected cross-entropy under
+p_true gives the true Shapley shares. Recovery: one label draw per truth, the scale search with one pass for every subset
+the hierarchical split uses - (organization), (detector set), (organization, detector set) and the full model (the
+other subsets keep their real-data scales), out-of-fold decomposition as in A. Rule fixed
+now: the test is informative only if the two truths' tenant shares differ by at least 0.15; then the decomposition is
+read as identified if the recovered tenant share is within 0.10 of the truth in both; otherwise the headline is
+reported with the measured bias (or the test as uninformative).
+
+### C. Comparator rows
+
+- Official CV (full model, out of fold): macro-F1 (argmax and leave-one-fold-out class weights), log-loss,
+  TP-vs-rest ROC-AUC; paired differences (organization-cluster bootstrap, 1,000) in macro-F1 and log-loss against the
+  **smoothed (organization, detector set) chain** (`train_OOF.npz` `proba__smoothed`: macro-F1 0.9084, log-loss
+  0.2101 nats; the primary straw-man comparator), the smoothed content + entity chain (`proba__smoothed c+e`) and
+  LightGBM keys-only (`data/processed/oof/lgbm__keys.npy`); the hard lookup (0.9074) for macro-F1 only.
+- Organization protocol (three draws, new organizations, marginal predictions): pooled macro-F1, log-loss, TP-AUC,
+  mean per-organization macro-F1 and accuracy (organizations with >= 50 incidents) and mean within-organization
+  TP-AUC (676 organizations; `src.tenant_readouts` functions); paired differences against the LR chain, the
+  detector-set lookup, LightGBM keys and LightGBM base+memory (`data/processed/oof_org*/`), per draw with
+  organization intervals. The scales are chosen on draw 0's fold 0, which draw 0 also scores: draws 1 and 2 are
+  the cleaner evidence for the straw-man rule.
+
+## 4. Expectations (written before the run; scored after, not tests)
+
+- The expectation to beat (LOG 2026-12-04, "partial pooling record"): the organization-to-organization variation is
+  single-grade conventions, which an additive organization + detector model absorbs as an organization intercept.
+  Scored (hierarchical shares): organization > pair (the pair share being the interaction beyond both main effects;
+  not by construction: the single-organization detector sets, 26.6% of incidents, are credited to it; the ordering
+  favours the organization, whose intercept is credited first) and organization > detector set, the second on all incidents and on the
+  incidents of multi-organization sets (on all incidents the restriction tilts it).
+- The pair block's hierarchical share, on the incidents of detector sets seen in two or more organizations (the only place where
+  the pair term is an interaction; on all incidents it holds the single-organization sets by convention): interval
+  lower bound > 0 and share >= 5%. If this fails, before the failure is read: the full model is refitted with the pair
+  block split in two (pairs of single-organization sets / of multi-organization sets), each with its own scale (one
+  pass), and the multi-organization share is recomputed (one pair scale may serve the single-organization sets, which
+  want little shrinkage, at the cost of the interaction).
+- Official CV against the smoothed (organization, detector set) chain: macro-F1 within the project's tie margin
+  (+-0.005) and log-loss lower (the model's shrinkage is fitted per block, the chain's alpha is one number).
+- Organization protocol, straw-man rule: the H4 comparator (LR chain) is called a straw man only if the model's paired
+  organization interval excludes 0 in its favour in at least 2 of 3 draws on mean per-organization macro-F1 or on
+  within-organization TP-AUC. Expected: not met (the convention does not transfer; the model has no content).
+
+## 5. How the results are used
+
+Section A gives H1 / H4 one sentence: "On the official protocol's cross-validation, the organization and the
+(organization, detector set) pair carry x% [interval] of the cross-entropy reduction that the three keys achieve (the interaction credited only after
+both main effects)
+(detector sets seen in one organization counted as tenant-specific), the detector set across organizations y%",
+with B's identification verdict. Section C adds one comparator row on both protocols; if the straw-man rule is met,
+H4's comparator sentence is restated against this model (stated, not silently swapped).
+
+## 6. Test use
+
+None.

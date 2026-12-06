@@ -163,6 +163,9 @@ STEPS = [
     ("public_calib", [sys.executable, "-m", "src.public_pipelines", "calib"]),
     ("public_org", [sys.executable, "-m", "src.public_pipelines", "org"]),
     ("public_cause", [sys.executable, "-m", "src.public_pipelines", "cause"]),
+    # partial pooling of organization / detector-set conventions (docs/stage5_partial_pooling_design.md)
+    ("partial_pooling_official", [sys.executable, "-m", "src.partial_pooling", "official"]),
+    ("partial_pooling_org", [sys.executable, "-m", "src.partial_pooling", "org"]),
     # leave-organizations-out robustness of the headlines (docs/stage5_influence_design.md); development first,
     # then the post hoc test recomputations (docs/test_set_use.md rows 20-22)
     ("influence_dev", [sys.executable, "-m", "src.influence", "dev"]),
