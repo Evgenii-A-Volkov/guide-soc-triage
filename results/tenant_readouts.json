@@ -1,0 +1,4276 @@
+{
+ "note": "docs/stage5_tenant_readouts_design.md; organization protocol, 3 fold draws, train-proper; no test.",
+ "min_org_incidents": 50,
+ "min_class_auc": 5,
+ "n_boot_org": 2000,
+ "pure_share": 0.9,
+ "draws": {
+  "0": {
+   "n_orgs_f1": 1162,
+   "n_orgs_auc": 676,
+   "n_orgs_all": 5232,
+   "within_org_tp_auc_minus_saved": {
+    "smoothed detset": 0.0,
+    "org-free chain": 0.0,
+    "LR chain": -0.0001,
+    "org-free chain (alpha by log-loss)": 0.0,
+    "LR chain (alpha by log-loss)": 0.0,
+    "lgbm base+memory": 0.0,
+    "lgbm memory": 0.0,
+    "lgbm base": 0.0
+   },
+   "lr_without_shared": {
+    "LR chain without keys of > 10 orgs": {
+     "alpha": 1,
+     "alpha_log_loss": 100,
+     "alpha_grid": {
+      "1": {
+       "macro_f1": 0.5108,
+       "log_loss": 1.0438
+      },
+      "3": {
+       "macro_f1": 0.509,
+       "log_loss": 0.9872
+      },
+      "10": {
+       "macro_f1": 0.5011,
+       "log_loss": 0.9477
+      },
+      "30": {
+       "macro_f1": 0.4934,
+       "log_loss": 0.9278
+      },
+      "100": {
+       "macro_f1": 0.4835,
+       "log_loss": 0.9174
+      }
+     },
+     "keys_dropped_over_folds": {
+      "xorg_account": 282,
+      "xorg_device": 8,
+      "xorg_file": 2194,
+      "xorg_ip": 3750,
+      "xorg_url": 1272,
+      "xorg_mail": 0,
+      "xorg_cloud_app": 594,
+      "xorg_registry": 39
+     },
+     "share_lose_a_level": 0.3932,
+     "share_counts_change": 0.4357
+    },
+    "LR chain without keys of > 100 orgs": {
+     "alpha": 1,
+     "alpha_log_loss": 100,
+     "alpha_grid": {
+      "1": {
+       "macro_f1": 0.5223,
+       "log_loss": 1.0965
+      },
+      "3": {
+       "macro_f1": 0.5208,
+       "log_loss": 1.0405
+      },
+      "10": {
+       "macro_f1": 0.5145,
+       "log_loss": 0.9915
+      },
+      "30": {
+       "macro_f1": 0.5048,
+       "log_loss": 0.9575
+      },
+      "100": {
+       "macro_f1": 0.4915,
+       "log_loss": 0.9327
+      }
+     },
+     "keys_dropped_over_folds": {
+      "xorg_account": 0,
+      "xorg_device": 0,
+      "xorg_file": 210,
+      "xorg_ip": 5,
+      "xorg_url": 0,
+      "xorg_mail": 0,
+      "xorg_cloud_app": 94,
+      "xorg_registry": 0
+     },
+     "share_lose_a_level": 0.2707,
+     "share_counts_change": 0.3329
+    }
+   },
+   "rows": {
+    "detset lookup": {
+     "macro_f1": 0.4892,
+     "org_mean_macro_f1": 0.3678,
+     "org_mean_accuracy": 0.558,
+     "org_mean_accuracy_all": 0.6536
+    },
+    "smoothed detset": {
+     "macro_f1": 0.4892,
+     "org_mean_macro_f1": 0.3678,
+     "org_mean_accuracy": 0.558,
+     "org_mean_accuracy_all": 0.6536,
+     "tp_auc": 0.5906,
+     "tp_auc_within_org": 0.6333,
+     "lofo_weights": {
+      "macro_f1": 0.4865,
+      "org_mean_macro_f1": 0.3651,
+      "org_mean_accuracy": 0.5573,
+      "org_mean_accuracy_all": 0.6585
+     }
+    },
+    "org-free chain": {
+     "macro_f1": 0.5044,
+     "org_mean_macro_f1": 0.3433,
+     "org_mean_accuracy": 0.5701,
+     "org_mean_accuracy_all": 0.6337,
+     "tp_auc": 0.644,
+     "tp_auc_within_org": 0.6363,
+     "lofo_weights": {
+      "macro_f1": 0.5094,
+      "org_mean_macro_f1": 0.3458,
+      "org_mean_accuracy": 0.5473,
+      "org_mean_accuracy_all": 0.6318
+     }
+    },
+    "LR chain": {
+     "macro_f1": 0.528,
+     "org_mean_macro_f1": 0.3521,
+     "org_mean_accuracy": 0.5624,
+     "org_mean_accuracy_all": 0.6503,
+     "tp_auc": 0.6286,
+     "tp_auc_within_org": 0.634,
+     "lofo_weights": {
+      "macro_f1": 0.5251,
+      "org_mean_macro_f1": 0.3519,
+      "org_mean_accuracy": 0.5595,
+      "org_mean_accuracy_all": 0.6501
+     }
+    },
+    "org-free chain (alpha by log-loss)": {
+     "macro_f1": 0.4855,
+     "org_mean_macro_f1": 0.3669,
+     "org_mean_accuracy": 0.5716,
+     "org_mean_accuracy_all": 0.6458,
+     "tp_auc": 0.64,
+     "tp_auc_within_org": 0.6388
+    },
+    "LR chain (alpha by log-loss)": {
+     "macro_f1": 0.495,
+     "org_mean_macro_f1": 0.3604,
+     "org_mean_accuracy": 0.5608,
+     "org_mean_accuracy_all": 0.6475,
+     "tp_auc": 0.633,
+     "tp_auc_within_org": 0.6378
+    },
+    "lgbm base+memory": {
+     "macro_f1": 0.5548,
+     "org_mean_macro_f1": 0.366,
+     "org_mean_accuracy": 0.5777,
+     "org_mean_accuracy_all": 0.6716,
+     "tp_auc": 0.7202,
+     "tp_auc_within_org": 0.691,
+     "lofo_weights": {
+      "macro_f1": 0.55,
+      "org_mean_macro_f1": 0.3744,
+      "org_mean_accuracy": 0.5747,
+      "org_mean_accuracy_all": 0.6671
+     }
+    },
+    "lgbm memory": {
+     "macro_f1": 0.5613,
+     "org_mean_macro_f1": 0.3611,
+     "org_mean_accuracy": 0.5836,
+     "org_mean_accuracy_all": 0.6623,
+     "tp_auc": 0.6861,
+     "tp_auc_within_org": 0.6671,
+     "lofo_weights": {
+      "macro_f1": 0.5819,
+      "org_mean_macro_f1": 0.3777,
+      "org_mean_accuracy": 0.5793,
+      "org_mean_accuracy_all": 0.6538
+     }
+    },
+    "lgbm base": {
+     "macro_f1": 0.5158,
+     "org_mean_macro_f1": 0.358,
+     "org_mean_accuracy": 0.5646,
+     "org_mean_accuracy_all": 0.6636,
+     "tp_auc": 0.7009,
+     "tp_auc_within_org": 0.6717,
+     "lofo_weights": {
+      "macro_f1": 0.5524,
+      "org_mean_macro_f1": 0.3756,
+      "org_mean_accuracy": 0.557,
+      "org_mean_accuracy_all": 0.6574
+     }
+    },
+    "combiner (learned, shares)": {
+     "macro_f1": 0.5329,
+     "org_mean_macro_f1": 0.3604,
+     "org_mean_accuracy": 0.5781,
+     "org_mean_accuracy_all": 0.6605,
+     "tp_auc": 0.6723,
+     "tp_auc_within_org": 0.6673,
+     "lofo_weights": {
+      "macro_f1": 0.5376,
+      "org_mean_macro_f1": 0.3657,
+      "org_mean_accuracy": 0.5589,
+      "org_mean_accuracy_all": 0.6612
+     }
+    },
+    "LR chain without keys of > 10 orgs": {
+     "macro_f1": 0.5108,
+     "org_mean_macro_f1": 0.3436,
+     "org_mean_accuracy": 0.554,
+     "org_mean_accuracy_all": 0.647,
+     "tp_auc": 0.6103,
+     "tp_auc_within_org": 0.6288,
+     "lofo_weights": {
+      "macro_f1": 0.5097,
+      "org_mean_macro_f1": 0.3458,
+      "org_mean_accuracy": 0.5529,
+      "org_mean_accuracy_all": 0.6505
+     }
+    },
+    "LR chain without keys of > 10 orgs (alpha by log-loss)": {
+     "macro_f1": 0.4835,
+     "org_mean_macro_f1": 0.3548,
+     "org_mean_accuracy": 0.5553,
+     "org_mean_accuracy_all": 0.6448,
+     "tp_auc": 0.6086,
+     "tp_auc_within_org": 0.6371
+    },
+    "LR chain without keys of > 100 orgs": {
+     "macro_f1": 0.5223,
+     "org_mean_macro_f1": 0.3516,
+     "org_mean_accuracy": 0.5616,
+     "org_mean_accuracy_all": 0.6529,
+     "tp_auc": 0.6246,
+     "tp_auc_within_org": 0.6357,
+     "lofo_weights": {
+      "macro_f1": 0.5175,
+      "org_mean_macro_f1": 0.3519,
+      "org_mean_accuracy": 0.5494,
+      "org_mean_accuracy_all": 0.6468
+     }
+    },
+    "LR chain without keys of > 100 orgs (alpha by log-loss)": {
+     "macro_f1": 0.4915,
+     "org_mean_macro_f1": 0.3591,
+     "org_mean_accuracy": 0.5599,
+     "org_mean_accuracy_all": 0.6496,
+     "tp_auc": 0.6254,
+     "tp_auc_within_org": 0.6419
+    }
+   },
+   "paired": {
+    "lgbm base+memory - detset lookup": {
+     "org_macro_f1": {
+      "mean": -0.0017,
+      "ci": [
+       -0.0127,
+       0.0089
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.509,
+      "share_lower": 0.431,
+      "share_tied": 0.059
+     },
+     "org_accuracy": {
+      "mean": 0.0197,
+      "ci": [
+       0.0065,
+       0.0319
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.487,
+      "share_lower": 0.422,
+      "share_tied": 0.091
+     },
+     "org_accuracy_all": {
+      "mean": 0.018,
+      "ci": [
+       0.0115,
+       0.0248
+      ],
+      "n_orgs": 5232,
+      "share_higher": 0.256,
+      "share_lower": 0.203,
+      "share_tied": 0.541
+     }
+    },
+    "lgbm base+memory - org-free chain": {
+     "org_macro_f1": {
+      "mean": 0.0228,
+      "ci": [
+       0.0135,
+       0.0322
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.573,
+      "share_lower": 0.401,
+      "share_tied": 0.026
+     },
+     "org_accuracy": {
+      "mean": 0.0076,
+      "ci": [
+       -0.0023,
+       0.0169
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.543,
+      "share_lower": 0.401,
+      "share_tied": 0.056
+     },
+     "org_accuracy_all": {
+      "mean": 0.0379,
+      "ci": [
+       0.0307,
+       0.0448
+      ],
+      "n_orgs": 5232,
+      "share_higher": 0.3,
+      "share_lower": 0.195,
+      "share_tied": 0.505
+     },
+     "org_macro_f1_lofo": {
+      "mean": 0.0286,
+      "ci": [
+       0.0192,
+       0.038
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.575,
+      "share_lower": 0.398,
+      "share_tied": 0.027
+     },
+     "org_accuracy_lofo": {
+      "mean": 0.0274,
+      "ci": [
+       0.0147,
+       0.0399
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.58,
+      "share_lower": 0.368,
+      "share_tied": 0.052
+     },
+     "tp_auc_within_org": {
+      "mean": 0.0547,
+      "ci": [
+       0.04,
+       0.0697
+      ],
+      "n_orgs": 676,
+      "share_higher": 0.642,
+      "share_lower": 0.354,
+      "share_tied": 0.004
+     },
+     "tp_auc_within_org (log-loss alpha)": {
+      "mean": 0.0522,
+      "ci": [
+       0.0374,
+       0.0681
+      ],
+      "n_orgs": 676,
+      "share_higher": 0.62,
+      "share_lower": 0.37,
+      "share_tied": 0.01
+     }
+    },
+    "lgbm base+memory - LR chain": {
+     "org_macro_f1": {
+      "mean": 0.0139,
+      "ci": [
+       0.0051,
+       0.0226
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.538,
+      "share_lower": 0.435,
+      "share_tied": 0.027
+     },
+     "org_accuracy": {
+      "mean": 0.0153,
+      "ci": [
+       0.0041,
+       0.0257
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.556,
+      "share_lower": 0.384,
+      "share_tied": 0.06
+     },
+     "org_accuracy_all": {
+      "mean": 0.0213,
+      "ci": [
+       0.0144,
+       0.0279
+      ],
+      "n_orgs": 5232,
+      "share_higher": 0.28,
+      "share_lower": 0.202,
+      "share_tied": 0.519
+     },
+     "org_macro_f1_lofo": {
+      "mean": 0.0225,
+      "ci": [
+       0.0139,
+       0.0309
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.551,
+      "share_lower": 0.421,
+      "share_tied": 0.028
+     },
+     "org_accuracy_lofo": {
+      "mean": 0.0152,
+      "ci": [
+       0.0046,
+       0.0254
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.54,
+      "share_lower": 0.395,
+      "share_tied": 0.065
+     },
+     "tp_auc_within_org": {
+      "mean": 0.057,
+      "ci": [
+       0.0421,
+       0.0715
+      ],
+      "n_orgs": 676,
+      "share_higher": 0.654,
+      "share_lower": 0.345,
+      "share_tied": 0.001
+     },
+     "tp_auc_within_org (log-loss alpha)": {
+      "mean": 0.0532,
+      "ci": [
+       0.038,
+       0.0692
+      ],
+      "n_orgs": 676,
+      "share_higher": 0.629,
+      "share_lower": 0.359,
+      "share_tied": 0.012
+     }
+    },
+    "lgbm base+memory - combiner (learned, shares)": {
+     "org_macro_f1": {
+      "mean": 0.0057,
+      "ci": [
+       -0.0015,
+       0.0126
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.516,
+      "share_lower": 0.415,
+      "share_tied": 0.069
+     },
+     "org_accuracy": {
+      "mean": -0.0004,
+      "ci": [
+       -0.0083,
+       0.0076
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.458,
+      "share_lower": 0.41,
+      "share_tied": 0.132
+     },
+     "org_accuracy_all": {
+      "mean": 0.0111,
+      "ci": [
+       0.006,
+       0.0162
+      ],
+      "n_orgs": 5232,
+      "share_higher": 0.224,
+      "share_lower": 0.185,
+      "share_tied": 0.59
+     },
+     "org_macro_f1_lofo": {
+      "mean": 0.0087,
+      "ci": [
+       0.0014,
+       0.0163
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.52,
+      "share_lower": 0.417,
+      "share_tied": 0.063
+     },
+     "org_accuracy_lofo": {
+      "mean": 0.0158,
+      "ci": [
+       0.0059,
+       0.0259
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.505,
+      "share_lower": 0.388,
+      "share_tied": 0.107
+     },
+     "tp_auc_within_org": {
+      "mean": 0.0237,
+      "ci": [
+       0.0129,
+       0.0348
+      ],
+      "n_orgs": 676,
+      "share_higher": 0.574,
+      "share_lower": 0.416,
+      "share_tied": 0.01
+     }
+    },
+    "lgbm base+memory - LR chain without keys of > 10 orgs": {
+     "org_macro_f1": {
+      "mean": 0.0224,
+      "ci": [
+       0.0135,
+       0.0314
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.536,
+      "share_lower": 0.433,
+      "share_tied": 0.031
+     },
+     "org_accuracy": {
+      "mean": 0.0237,
+      "ci": [
+       0.0118,
+       0.0348
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.56,
+      "share_lower": 0.367,
+      "share_tied": 0.073
+     },
+     "org_accuracy_all": {
+      "mean": 0.0246,
+      "ci": [
+       0.0177,
+       0.0316
+      ],
+      "n_orgs": 5232,
+      "share_higher": 0.291,
+      "share_lower": 0.2,
+      "share_tied": 0.509
+     },
+     "org_macro_f1_lofo": {
+      "mean": 0.0287,
+      "ci": [
+       0.0201,
+       0.0375
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.553,
+      "share_lower": 0.416,
+      "share_tied": 0.031
+     },
+     "org_accuracy_lofo": {
+      "mean": 0.0218,
+      "ci": [
+       0.0108,
+       0.0324
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.53,
+      "share_lower": 0.402,
+      "share_tied": 0.068
+     },
+     "tp_auc_within_org": {
+      "mean": 0.0622,
+      "ci": [
+       0.0468,
+       0.0777
+      ],
+      "n_orgs": 676,
+      "share_higher": 0.667,
+      "share_lower": 0.33,
+      "share_tied": 0.003
+     },
+     "tp_auc_within_org (log-loss alpha)": {
+      "mean": 0.0539,
+      "ci": [
+       0.0378,
+       0.0708
+      ],
+      "n_orgs": 676,
+      "share_higher": 0.633,
+      "share_lower": 0.358,
+      "share_tied": 0.009
+     },
+     "pooled_macro_f1": {
+      "argmax": {
+       "diff": 0.044,
+       "ci_org": [
+        -0.0084,
+        0.1
+       ]
+      },
+      "lofo": {
+       "diff": 0.0402,
+       "ci_org": [
+        0.0017,
+        0.0707
+       ]
+      }
+     }
+    },
+    "lgbm base+memory - LR chain without keys of > 100 orgs": {
+     "org_macro_f1": {
+      "mean": 0.0144,
+      "ci": [
+       0.0056,
+       0.023
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.517,
+      "share_lower": 0.453,
+      "share_tied": 0.03
+     },
+     "org_accuracy": {
+      "mean": 0.0162,
+      "ci": [
+       0.0044,
+       0.0268
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.548,
+      "share_lower": 0.381,
+      "share_tied": 0.071
+     },
+     "org_accuracy_all": {
+      "mean": 0.0187,
+      "ci": [
+       0.0119,
+       0.0255
+      ],
+      "n_orgs": 5232,
+      "share_higher": 0.276,
+      "share_lower": 0.204,
+      "share_tied": 0.52
+     },
+     "org_macro_f1_lofo": {
+      "mean": 0.0225,
+      "ci": [
+       0.0135,
+       0.0317
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.551,
+      "share_lower": 0.427,
+      "share_tied": 0.022
+     },
+     "org_accuracy_lofo": {
+      "mean": 0.0253,
+      "ci": [
+       0.0132,
+       0.0368
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.558,
+      "share_lower": 0.386,
+      "share_tied": 0.056
+     },
+     "tp_auc_within_org": {
+      "mean": 0.0553,
+      "ci": [
+       0.04,
+       0.0703
+      ],
+      "n_orgs": 676,
+      "share_higher": 0.651,
+      "share_lower": 0.346,
+      "share_tied": 0.003
+     },
+     "tp_auc_within_org (log-loss alpha)": {
+      "mean": 0.0491,
+      "ci": [
+       0.0333,
+       0.0655
+      ],
+      "n_orgs": 676,
+      "share_higher": 0.626,
+      "share_lower": 0.361,
+      "share_tied": 0.013
+     },
+     "pooled_macro_f1": {
+      "argmax": {
+       "diff": 0.0325,
+       "ci_org": [
+        -0.0217,
+        0.0914
+       ]
+      },
+      "lofo": {
+       "diff": 0.0324,
+       "ci_org": [
+        -0.0084,
+        0.0682
+       ]
+      }
+     }
+    }
+   },
+   "named_orgs": {
+    "62": {
+     "LR chain": {
+      "BP": 0.55,
+      "FP": 0.025,
+      "TP": 0.425
+     },
+     "LR chain without keys of > 10 orgs": {
+      "BP": 0.749,
+      "FP": 0.019,
+      "TP": 0.232
+     },
+     "LR chain without keys of > 100 orgs": {
+      "BP": 0.74,
+      "FP": 0.018,
+      "TP": 0.242
+     },
+     "lgbm base+memory": {
+      "BP": 0.181,
+      "FP": 0.034,
+      "TP": 0.785
+     }
+    },
+    "121": {
+     "LR chain": {
+      "BP": 0.685,
+      "FP": 0.009,
+      "TP": 0.305
+     },
+     "LR chain without keys of > 10 orgs": {
+      "BP": 0.821,
+      "FP": 0.013,
+      "TP": 0.166
+     },
+     "LR chain without keys of > 100 orgs": {
+      "BP": 0.813,
+      "FP": 0.008,
+      "TP": 0.179
+     },
+     "lgbm base+memory": {
+      "BP": 0.222,
+      "FP": 0.023,
+      "TP": 0.755
+     }
+    },
+    "243": {
+     "LR chain": {
+      "BP": 0.392,
+      "FP": 0.166,
+      "TP": 0.442
+     },
+     "LR chain without keys of > 10 orgs": {
+      "BP": 0.526,
+      "FP": 0.185,
+      "TP": 0.289
+     },
+     "LR chain without keys of > 100 orgs": {
+      "BP": 0.451,
+      "FP": 0.185,
+      "TP": 0.364
+     },
+     "lgbm base+memory": {
+      "BP": 0.123,
+      "FP": 0.093,
+      "TP": 0.784
+     }
+    }
+   }
+  },
+  "1": {
+   "n_orgs_f1": 1162,
+   "n_orgs_auc": 676,
+   "n_orgs_all": 5232,
+   "within_org_tp_auc_minus_saved": {
+    "smoothed detset": 0.0,
+    "org-free chain": 0.0,
+    "LR chain": 0.0,
+    "org-free chain (alpha by log-loss)": 0.0,
+    "LR chain (alpha by log-loss)": 0.0,
+    "lgbm base+memory": 0.0,
+    "lgbm memory": 0.0,
+    "lgbm base": 0.0
+   },
+   "lr_without_shared": {
+    "LR chain without keys of > 10 orgs": {
+     "alpha": 1,
+     "alpha_log_loss": 100,
+     "alpha_grid": {
+      "1": {
+       "macro_f1": 0.5096,
+       "log_loss": 1.0865
+      },
+      "3": {
+       "macro_f1": 0.5088,
+       "log_loss": 1.0222
+      },
+      "10": {
+       "macro_f1": 0.5052,
+       "log_loss": 0.9737
+      },
+      "30": {
+       "macro_f1": 0.5005,
+       "log_loss": 0.9455
+      },
+      "100": {
+       "macro_f1": 0.4906,
+       "log_loss": 0.9278
+      }
+     },
+     "keys_dropped_over_folds": {
+      "xorg_account": 291,
+      "xorg_device": 9,
+      "xorg_file": 2159,
+      "xorg_ip": 3530,
+      "xorg_url": 1289,
+      "xorg_mail": 0,
+      "xorg_cloud_app": 603,
+      "xorg_registry": 42
+     },
+     "share_lose_a_level": 0.3939,
+     "share_counts_change": 0.436
+    },
+    "LR chain without keys of > 100 orgs": {
+     "alpha": 1,
+     "alpha_log_loss": 100,
+     "alpha_grid": {
+      "1": {
+       "macro_f1": 0.526,
+       "log_loss": 1.1075
+      },
+      "3": {
+       "macro_f1": 0.5249,
+       "log_loss": 1.0448
+      },
+      "10": {
+       "macro_f1": 0.5222,
+       "log_loss": 0.992
+      },
+      "30": {
+       "macro_f1": 0.515,
+       "log_loss": 0.9565
+      },
+      "100": {
+       "macro_f1": 0.5011,
+       "log_loss": 0.9316
+      }
+     },
+     "keys_dropped_over_folds": {
+      "xorg_account": 0,
+      "xorg_device": 0,
+      "xorg_file": 211,
+      "xorg_ip": 5,
+      "xorg_url": 0,
+      "xorg_mail": 0,
+      "xorg_cloud_app": 95,
+      "xorg_registry": 0
+     },
+     "share_lose_a_level": 0.2711,
+     "share_counts_change": 0.3328
+    }
+   },
+   "rows": {
+    "detset lookup": {
+     "macro_f1": 0.4809,
+     "org_mean_macro_f1": 0.363,
+     "org_mean_accuracy": 0.559,
+     "org_mean_accuracy_all": 0.6563
+    },
+    "smoothed detset": {
+     "macro_f1": 0.4809,
+     "org_mean_macro_f1": 0.363,
+     "org_mean_accuracy": 0.559,
+     "org_mean_accuracy_all": 0.6563,
+     "tp_auc": 0.6209,
+     "tp_auc_within_org": 0.632,
+     "lofo_weights": {
+      "macro_f1": 0.5327,
+      "org_mean_macro_f1": 0.3616,
+      "org_mean_accuracy": 0.5458,
+      "org_mean_accuracy_all": 0.6542
+     }
+    },
+    "org-free chain": {
+     "macro_f1": 0.5456,
+     "org_mean_macro_f1": 0.3571,
+     "org_mean_accuracy": 0.5775,
+     "org_mean_accuracy_all": 0.6467,
+     "tp_auc": 0.637,
+     "tp_auc_within_org": 0.643,
+     "lofo_weights": {
+      "macro_f1": 0.5352,
+      "org_mean_macro_f1": 0.3575,
+      "org_mean_accuracy": 0.5673,
+      "org_mean_accuracy_all": 0.64
+     }
+    },
+    "LR chain": {
+     "macro_f1": 0.5473,
+     "org_mean_macro_f1": 0.3631,
+     "org_mean_accuracy": 0.5644,
+     "org_mean_accuracy_all": 0.6609,
+     "tp_auc": 0.6477,
+     "tp_auc_within_org": 0.6403,
+     "lofo_weights": {
+      "macro_f1": 0.5377,
+      "org_mean_macro_f1": 0.3615,
+      "org_mean_accuracy": 0.5621,
+      "org_mean_accuracy_all": 0.6538
+     }
+    },
+    "org-free chain (alpha by log-loss)": {
+     "macro_f1": 0.5388,
+     "org_mean_macro_f1": 0.3666,
+     "org_mean_accuracy": 0.5762,
+     "org_mean_accuracy_all": 0.6487,
+     "tp_auc": 0.6391,
+     "tp_auc_within_org": 0.641
+    },
+    "LR chain (alpha by log-loss)": {
+     "macro_f1": 0.5412,
+     "org_mean_macro_f1": 0.3594,
+     "org_mean_accuracy": 0.5621,
+     "org_mean_accuracy_all": 0.6523,
+     "tp_auc": 0.6388,
+     "tp_auc_within_org": 0.6356
+    },
+    "lgbm base+memory": {
+     "macro_f1": 0.5589,
+     "org_mean_macro_f1": 0.3695,
+     "org_mean_accuracy": 0.5796,
+     "org_mean_accuracy_all": 0.669,
+     "tp_auc": 0.7223,
+     "tp_auc_within_org": 0.6939,
+     "lofo_weights": {
+      "macro_f1": 0.5657,
+      "org_mean_macro_f1": 0.3791,
+      "org_mean_accuracy": 0.5774,
+      "org_mean_accuracy_all": 0.6689
+     }
+    },
+    "lgbm memory": {
+     "macro_f1": 0.555,
+     "org_mean_macro_f1": 0.3648,
+     "org_mean_accuracy": 0.583,
+     "org_mean_accuracy_all": 0.6608,
+     "tp_auc": 0.6736,
+     "tp_auc_within_org": 0.6671,
+     "lofo_weights": {
+      "macro_f1": 0.556,
+      "org_mean_macro_f1": 0.3681,
+      "org_mean_accuracy": 0.5676,
+      "org_mean_accuracy_all": 0.6558
+     }
+    },
+    "lgbm base": {
+     "macro_f1": 0.5527,
+     "org_mean_macro_f1": 0.3551,
+     "org_mean_accuracy": 0.5684,
+     "org_mean_accuracy_all": 0.6625,
+     "tp_auc": 0.7114,
+     "tp_auc_within_org": 0.6675,
+     "lofo_weights": {
+      "macro_f1": 0.5583,
+      "org_mean_macro_f1": 0.3695,
+      "org_mean_accuracy": 0.5653,
+      "org_mean_accuracy_all": 0.6586
+     }
+    },
+    "combiner (learned, shares)": {
+     "macro_f1": 0.5508,
+     "org_mean_macro_f1": 0.3628,
+     "org_mean_accuracy": 0.5797,
+     "org_mean_accuracy_all": 0.6575,
+     "tp_auc": 0.6826,
+     "tp_auc_within_org": 0.6734,
+     "lofo_weights": {
+      "macro_f1": 0.5566,
+      "org_mean_macro_f1": 0.3713,
+      "org_mean_accuracy": 0.5654,
+      "org_mean_accuracy_all": 0.6565
+     }
+    },
+    "LR chain without keys of > 10 orgs": {
+     "macro_f1": 0.5096,
+     "org_mean_macro_f1": 0.34,
+     "org_mean_accuracy": 0.5538,
+     "org_mean_accuracy_all": 0.6468,
+     "tp_auc": 0.621,
+     "tp_auc_within_org": 0.6266,
+     "lofo_weights": {
+      "macro_f1": 0.5224,
+      "org_mean_macro_f1": 0.3425,
+      "org_mean_accuracy": 0.5397,
+      "org_mean_accuracy_all": 0.6461
+     }
+    },
+    "LR chain without keys of > 10 orgs (alpha by log-loss)": {
+     "macro_f1": 0.4906,
+     "org_mean_macro_f1": 0.3534,
+     "org_mean_accuracy": 0.5583,
+     "org_mean_accuracy_all": 0.6473,
+     "tp_auc": 0.6221,
+     "tp_auc_within_org": 0.6345
+    },
+    "LR chain without keys of > 100 orgs": {
+     "macro_f1": 0.526,
+     "org_mean_macro_f1": 0.3507,
+     "org_mean_accuracy": 0.5641,
+     "org_mean_accuracy_all": 0.6534,
+     "tp_auc": 0.6384,
+     "tp_auc_within_org": 0.6336,
+     "lofo_weights": {
+      "macro_f1": 0.535,
+      "org_mean_macro_f1": 0.3513,
+      "org_mean_accuracy": 0.5499,
+      "org_mean_accuracy_all": 0.6523
+     }
+    },
+    "LR chain without keys of > 100 orgs (alpha by log-loss)": {
+     "macro_f1": 0.5011,
+     "org_mean_macro_f1": 0.358,
+     "org_mean_accuracy": 0.5647,
+     "org_mean_accuracy_all": 0.6531,
+     "tp_auc": 0.6427,
+     "tp_auc_within_org": 0.64
+    }
+   },
+   "paired": {
+    "lgbm base+memory - detset lookup": {
+     "org_macro_f1": {
+      "mean": 0.0065,
+      "ci": [
+       -0.0036,
+       0.0172
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.533,
+      "share_lower": 0.398,
+      "share_tied": 0.069
+     },
+     "org_accuracy": {
+      "mean": 0.0206,
+      "ci": [
+       0.0086,
+       0.0325
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.48,
+      "share_lower": 0.419,
+      "share_tied": 0.101
+     },
+     "org_accuracy_all": {
+      "mean": 0.0127,
+      "ci": [
+       0.0065,
+       0.0191
+      ],
+      "n_orgs": 5232,
+      "share_higher": 0.243,
+      "share_lower": 0.198,
+      "share_tied": 0.559
+     }
+    },
+    "lgbm base+memory - org-free chain": {
+     "org_macro_f1": {
+      "mean": 0.0124,
+      "ci": [
+       0.0043,
+       0.0206
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.546,
+      "share_lower": 0.398,
+      "share_tied": 0.056
+     },
+     "org_accuracy": {
+      "mean": 0.0021,
+      "ci": [
+       -0.0063,
+       0.0108
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.506,
+      "share_lower": 0.389,
+      "share_tied": 0.105
+     },
+     "org_accuracy_all": {
+      "mean": 0.0223,
+      "ci": [
+       0.0161,
+       0.0286
+      ],
+      "n_orgs": 5232,
+      "share_higher": 0.26,
+      "share_lower": 0.185,
+      "share_tied": 0.555
+     },
+     "org_macro_f1_lofo": {
+      "mean": 0.0216,
+      "ci": [
+       0.0122,
+       0.0312
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.565,
+      "share_lower": 0.396,
+      "share_tied": 0.039
+     },
+     "org_accuracy_lofo": {
+      "mean": 0.0101,
+      "ci": [
+       -0.0003,
+       0.0211
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.515,
+      "share_lower": 0.411,
+      "share_tied": 0.073
+     },
+     "tp_auc_within_org": {
+      "mean": 0.0509,
+      "ci": [
+       0.0378,
+       0.064
+      ],
+      "n_orgs": 676,
+      "share_higher": 0.635,
+      "share_lower": 0.364,
+      "share_tied": 0.001
+     },
+     "tp_auc_within_org (log-loss alpha)": {
+      "mean": 0.0528,
+      "ci": [
+       0.039,
+       0.0667
+      ],
+      "n_orgs": 676,
+      "share_higher": 0.641,
+      "share_lower": 0.354,
+      "share_tied": 0.006
+     }
+    },
+    "lgbm base+memory - LR chain": {
+     "org_macro_f1": {
+      "mean": 0.0064,
+      "ci": [
+       -0.0013,
+       0.0143
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.522,
+      "share_lower": 0.426,
+      "share_tied": 0.052
+     },
+     "org_accuracy": {
+      "mean": 0.0152,
+      "ci": [
+       0.0051,
+       0.0254
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.516,
+      "share_lower": 0.392,
+      "share_tied": 0.092
+     },
+     "org_accuracy_all": {
+      "mean": 0.0081,
+      "ci": [
+       0.0019,
+       0.0145
+      ],
+      "n_orgs": 5232,
+      "share_higher": 0.257,
+      "share_lower": 0.203,
+      "share_tied": 0.54
+     },
+     "org_macro_f1_lofo": {
+      "mean": 0.0176,
+      "ci": [
+       0.0094,
+       0.0262
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.557,
+      "share_lower": 0.395,
+      "share_tied": 0.048
+     },
+     "org_accuracy_lofo": {
+      "mean": 0.0154,
+      "ci": [
+       0.0056,
+       0.0255
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.497,
+      "share_lower": 0.411,
+      "share_tied": 0.091
+     },
+     "tp_auc_within_org": {
+      "mean": 0.0536,
+      "ci": [
+       0.04,
+       0.0671
+      ],
+      "n_orgs": 676,
+      "share_higher": 0.635,
+      "share_lower": 0.361,
+      "share_tied": 0.004
+     },
+     "tp_auc_within_org (log-loss alpha)": {
+      "mean": 0.0582,
+      "ci": [
+       0.0434,
+       0.0729
+      ],
+      "n_orgs": 676,
+      "share_higher": 0.642,
+      "share_lower": 0.352,
+      "share_tied": 0.006
+     }
+    },
+    "lgbm base+memory - combiner (learned, shares)": {
+     "org_macro_f1": {
+      "mean": 0.0068,
+      "ci": [
+       -0.0009,
+       0.0147
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.522,
+      "share_lower": 0.406,
+      "share_tied": 0.072
+     },
+     "org_accuracy": {
+      "mean": -0.0001,
+      "ci": [
+       -0.0082,
+       0.0086
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.469,
+      "share_lower": 0.411,
+      "share_tied": 0.12
+     },
+     "org_accuracy_all": {
+      "mean": 0.0115,
+      "ci": [
+       0.0064,
+       0.0166
+      ],
+      "n_orgs": 5232,
+      "share_higher": 0.226,
+      "share_lower": 0.186,
+      "share_tied": 0.588
+     },
+     "org_macro_f1_lofo": {
+      "mean": 0.0078,
+      "ci": [
+       -0.0004,
+       0.016
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.515,
+      "share_lower": 0.426,
+      "share_tied": 0.059
+     },
+     "org_accuracy_lofo": {
+      "mean": 0.0121,
+      "ci": [
+       0.0015,
+       0.0226
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.515,
+      "share_lower": 0.376,
+      "share_tied": 0.108
+     },
+     "tp_auc_within_org": {
+      "mean": 0.0205,
+      "ci": [
+       0.0098,
+       0.0309
+      ],
+      "n_orgs": 676,
+      "share_higher": 0.608,
+      "share_lower": 0.379,
+      "share_tied": 0.013
+     }
+    },
+    "lgbm base+memory - LR chain without keys of > 10 orgs": {
+     "org_macro_f1": {
+      "mean": 0.0295,
+      "ci": [
+       0.0212,
+       0.0381
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.572,
+      "share_lower": 0.396,
+      "share_tied": 0.032
+     },
+     "org_accuracy": {
+      "mean": 0.0258,
+      "ci": [
+       0.0149,
+       0.0368
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.582,
+      "share_lower": 0.356,
+      "share_tied": 0.062
+     },
+     "org_accuracy_all": {
+      "mean": 0.0222,
+      "ci": [
+       0.0156,
+       0.0291
+      ],
+      "n_orgs": 5232,
+      "share_higher": 0.295,
+      "share_lower": 0.193,
+      "share_tied": 0.512
+     },
+     "org_macro_f1_lofo": {
+      "mean": 0.0366,
+      "ci": [
+       0.0277,
+       0.0462
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.6,
+      "share_lower": 0.378,
+      "share_tied": 0.022
+     },
+     "org_accuracy_lofo": {
+      "mean": 0.0377,
+      "ci": [
+       0.0264,
+       0.0501
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.6,
+      "share_lower": 0.347,
+      "share_tied": 0.053
+     },
+     "tp_auc_within_org": {
+      "mean": 0.0672,
+      "ci": [
+       0.0527,
+       0.0814
+      ],
+      "n_orgs": 676,
+      "share_higher": 0.709,
+      "share_lower": 0.291,
+      "share_tied": 0.0
+     },
+     "tp_auc_within_org (log-loss alpha)": {
+      "mean": 0.0593,
+      "ci": [
+       0.0442,
+       0.0751
+      ],
+      "n_orgs": 676,
+      "share_higher": 0.646,
+      "share_lower": 0.349,
+      "share_tied": 0.004
+     },
+     "pooled_macro_f1": {
+      "argmax": {
+       "diff": 0.0493,
+       "ci_org": [
+        0.0235,
+        0.0723
+       ]
+      },
+      "lofo": {
+       "diff": 0.0434,
+       "ci_org": [
+        0.0167,
+        0.0661
+       ]
+      }
+     }
+    },
+    "lgbm base+memory - LR chain without keys of > 100 orgs": {
+     "org_macro_f1": {
+      "mean": 0.0188,
+      "ci": [
+       0.0106,
+       0.0272
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.556,
+      "share_lower": 0.408,
+      "share_tied": 0.036
+     },
+     "org_accuracy": {
+      "mean": 0.0155,
+      "ci": [
+       0.0055,
+       0.0266
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.555,
+      "share_lower": 0.379,
+      "share_tied": 0.066
+     },
+     "org_accuracy_all": {
+      "mean": 0.0156,
+      "ci": [
+       0.0092,
+       0.0223
+      ],
+      "n_orgs": 5232,
+      "share_higher": 0.281,
+      "share_lower": 0.2,
+      "share_tied": 0.519
+     },
+     "org_macro_f1_lofo": {
+      "mean": 0.0277,
+      "ci": [
+       0.0191,
+       0.037
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.575,
+      "share_lower": 0.402,
+      "share_tied": 0.023
+     },
+     "org_accuracy_lofo": {
+      "mean": 0.0276,
+      "ci": [
+       0.0167,
+       0.0392
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.578,
+      "share_lower": 0.37,
+      "share_tied": 0.052
+     },
+     "tp_auc_within_org": {
+      "mean": 0.0603,
+      "ci": [
+       0.0471,
+       0.0743
+      ],
+      "n_orgs": 676,
+      "share_higher": 0.675,
+      "share_lower": 0.324,
+      "share_tied": 0.001
+     },
+     "tp_auc_within_org (log-loss alpha)": {
+      "mean": 0.0538,
+      "ci": [
+       0.0392,
+       0.0692
+      ],
+      "n_orgs": 676,
+      "share_higher": 0.638,
+      "share_lower": 0.357,
+      "share_tied": 0.006
+     },
+     "pooled_macro_f1": {
+      "argmax": {
+       "diff": 0.033,
+       "ci_org": [
+        0.0068,
+        0.0565
+       ]
+      },
+      "lofo": {
+       "diff": 0.0307,
+       "ci_org": [
+        0.0051,
+        0.0526
+       ]
+      }
+     }
+    }
+   },
+   "named_orgs": {
+    "62": {
+     "LR chain": {
+      "BP": 0.077,
+      "FP": 0.0,
+      "TP": 0.922
+     },
+     "LR chain without keys of > 10 orgs": {
+      "BP": 0.474,
+      "FP": 0.007,
+      "TP": 0.519
+     },
+     "LR chain without keys of > 100 orgs": {
+      "BP": 0.45,
+      "FP": 0.006,
+      "TP": 0.543
+     },
+     "lgbm base+memory": {
+      "BP": 0.077,
+      "FP": 0.034,
+      "TP": 0.889
+     }
+    },
+    "121": {
+     "LR chain": {
+      "BP": 0.086,
+      "FP": 0.002,
+      "TP": 0.912
+     },
+     "LR chain without keys of > 10 orgs": {
+      "BP": 0.304,
+      "FP": 0.011,
+      "TP": 0.685
+     },
+     "LR chain without keys of > 100 orgs": {
+      "BP": 0.262,
+      "FP": 0.006,
+      "TP": 0.732
+     },
+     "lgbm base+memory": {
+      "BP": 0.11,
+      "FP": 0.037,
+      "TP": 0.853
+     }
+    },
+    "243": {
+     "LR chain": {
+      "BP": 0.076,
+      "FP": 0.038,
+      "TP": 0.886
+     },
+     "LR chain without keys of > 10 orgs": {
+      "BP": 0.554,
+      "FP": 0.098,
+      "TP": 0.348
+     },
+     "LR chain without keys of > 100 orgs": {
+      "BP": 0.477,
+      "FP": 0.096,
+      "TP": 0.427
+     },
+     "lgbm base+memory": {
+      "BP": 0.25,
+      "FP": 0.18,
+      "TP": 0.571
+     }
+    }
+   }
+  },
+  "2": {
+   "n_orgs_f1": 1162,
+   "n_orgs_auc": 676,
+   "n_orgs_all": 5232,
+   "within_org_tp_auc_minus_saved": {
+    "smoothed detset": 0.0,
+    "org-free chain": 0.0,
+    "LR chain": 0.0001,
+    "org-free chain (alpha by log-loss)": 0.0,
+    "LR chain (alpha by log-loss)": 0.0,
+    "lgbm base+memory": 0.0,
+    "lgbm memory": 0.0,
+    "lgbm base": 0.0
+   },
+   "lr_without_shared": {
+    "LR chain without keys of > 10 orgs": {
+     "alpha": 1,
+     "alpha_log_loss": 100,
+     "alpha_grid": {
+      "1": {
+       "macro_f1": 0.5112,
+       "log_loss": 1.0707
+      },
+      "3": {
+       "macro_f1": 0.51,
+       "log_loss": 1.0096
+      },
+      "10": {
+       "macro_f1": 0.5057,
+       "log_loss": 0.9649
+      },
+      "30": {
+       "macro_f1": 0.5009,
+       "log_loss": 0.9411
+      },
+      "100": {
+       "macro_f1": 0.4909,
+       "log_loss": 0.9278
+      }
+     },
+     "keys_dropped_over_folds": {
+      "xorg_account": 287,
+      "xorg_device": 10,
+      "xorg_file": 2166,
+      "xorg_ip": 3498,
+      "xorg_url": 1287,
+      "xorg_mail": 0,
+      "xorg_cloud_app": 594,
+      "xorg_registry": 40
+     },
+     "share_lose_a_level": 0.3919,
+     "share_counts_change": 0.4353
+    },
+    "LR chain without keys of > 100 orgs": {
+     "alpha": 1,
+     "alpha_log_loss": 100,
+     "alpha_grid": {
+      "1": {
+       "macro_f1": 0.5254,
+       "log_loss": 1.121
+      },
+      "3": {
+       "macro_f1": 0.5246,
+       "log_loss": 1.0614
+      },
+      "10": {
+       "macro_f1": 0.5218,
+       "log_loss": 1.0085
+      },
+      "30": {
+       "macro_f1": 0.5131,
+       "log_loss": 0.9715
+      },
+      "100": {
+       "macro_f1": 0.4993,
+       "log_loss": 0.9445
+      }
+     },
+     "keys_dropped_over_folds": {
+      "xorg_account": 1,
+      "xorg_device": 0,
+      "xorg_file": 210,
+      "xorg_ip": 5,
+      "xorg_url": 0,
+      "xorg_mail": 0,
+      "xorg_cloud_app": 95,
+      "xorg_registry": 0
+     },
+     "share_lose_a_level": 0.2712,
+     "share_counts_change": 0.333
+    }
+   },
+   "rows": {
+    "detset lookup": {
+     "macro_f1": 0.4931,
+     "org_mean_macro_f1": 0.36,
+     "org_mean_accuracy": 0.5531,
+     "org_mean_accuracy_all": 0.6503
+    },
+    "smoothed detset": {
+     "macro_f1": 0.4931,
+     "org_mean_macro_f1": 0.36,
+     "org_mean_accuracy": 0.5531,
+     "org_mean_accuracy_all": 0.6503,
+     "tp_auc": 0.619,
+     "tp_auc_within_org": 0.6353,
+     "lofo_weights": {
+      "macro_f1": 0.535,
+      "org_mean_macro_f1": 0.3655,
+      "org_mean_accuracy": 0.5501,
+      "org_mean_accuracy_all": 0.6512
+     }
+    },
+    "org-free chain": {
+     "macro_f1": 0.5173,
+     "org_mean_macro_f1": 0.3394,
+     "org_mean_accuracy": 0.5646,
+     "org_mean_accuracy_all": 0.6318,
+     "tp_auc": 0.6475,
+     "tp_auc_within_org": 0.6408,
+     "lofo_weights": {
+      "macro_f1": 0.5328,
+      "org_mean_macro_f1": 0.3447,
+      "org_mean_accuracy": 0.5474,
+      "org_mean_accuracy_all": 0.6224
+     }
+    },
+    "LR chain": {
+     "macro_f1": 0.5471,
+     "org_mean_macro_f1": 0.3572,
+     "org_mean_accuracy": 0.5613,
+     "org_mean_accuracy_all": 0.6546,
+     "tp_auc": 0.6495,
+     "tp_auc_within_org": 0.6433,
+     "lofo_weights": {
+      "macro_f1": 0.5437,
+      "org_mean_macro_f1": 0.3598,
+      "org_mean_accuracy": 0.5606,
+      "org_mean_accuracy_all": 0.6513
+     }
+    },
+    "org-free chain (alpha by log-loss)": {
+     "macro_f1": 0.5066,
+     "org_mean_macro_f1": 0.3614,
+     "org_mean_accuracy": 0.5679,
+     "org_mean_accuracy_all": 0.6454,
+     "tp_auc": 0.6436,
+     "tp_auc_within_org": 0.644
+    },
+    "LR chain (alpha by log-loss)": {
+     "macro_f1": 0.5397,
+     "org_mean_macro_f1": 0.3592,
+     "org_mean_accuracy": 0.5603,
+     "org_mean_accuracy_all": 0.648,
+     "tp_auc": 0.6416,
+     "tp_auc_within_org": 0.6434
+    },
+    "lgbm base+memory": {
+     "macro_f1": 0.5607,
+     "org_mean_macro_f1": 0.3647,
+     "org_mean_accuracy": 0.5766,
+     "org_mean_accuracy_all": 0.6711,
+     "tp_auc": 0.7179,
+     "tp_auc_within_org": 0.6991,
+     "lofo_weights": {
+      "macro_f1": 0.5601,
+      "org_mean_macro_f1": 0.3821,
+      "org_mean_accuracy": 0.567,
+      "org_mean_accuracy_all": 0.6619
+     }
+    },
+    "lgbm memory": {
+     "macro_f1": 0.5363,
+     "org_mean_macro_f1": 0.359,
+     "org_mean_accuracy": 0.5789,
+     "org_mean_accuracy_all": 0.6603,
+     "tp_auc": 0.6489,
+     "tp_auc_within_org": 0.6675,
+     "lofo_weights": {
+      "macro_f1": 0.5172,
+      "org_mean_macro_f1": 0.3608,
+      "org_mean_accuracy": 0.5636,
+      "org_mean_accuracy_all": 0.6604
+     }
+    },
+    "lgbm base": {
+     "macro_f1": 0.5516,
+     "org_mean_macro_f1": 0.3566,
+     "org_mean_accuracy": 0.565,
+     "org_mean_accuracy_all": 0.6615,
+     "tp_auc": 0.7102,
+     "tp_auc_within_org": 0.6743,
+     "lofo_weights": {
+      "macro_f1": 0.5613,
+      "org_mean_macro_f1": 0.3736,
+      "org_mean_accuracy": 0.5634,
+      "org_mean_accuracy_all": 0.6585
+     }
+    },
+    "combiner (learned, shares)": {
+     "macro_f1": 0.543,
+     "org_mean_macro_f1": 0.3538,
+     "org_mean_accuracy": 0.5698,
+     "org_mean_accuracy_all": 0.6558,
+     "tp_auc": 0.6483,
+     "tp_auc_within_org": 0.6586,
+     "lofo_weights": {
+      "macro_f1": 0.5492,
+      "org_mean_macro_f1": 0.3675,
+      "org_mean_accuracy": 0.58,
+      "org_mean_accuracy_all": 0.6537
+     }
+    },
+    "LR chain without keys of > 10 orgs": {
+     "macro_f1": 0.5112,
+     "org_mean_macro_f1": 0.3382,
+     "org_mean_accuracy": 0.5477,
+     "org_mean_accuracy_all": 0.6449,
+     "tp_auc": 0.6289,
+     "tp_auc_within_org": 0.6288,
+     "lofo_weights": {
+      "macro_f1": 0.5279,
+      "org_mean_macro_f1": 0.3422,
+      "org_mean_accuracy": 0.5432,
+      "org_mean_accuracy_all": 0.6374
+     }
+    },
+    "LR chain without keys of > 10 orgs (alpha by log-loss)": {
+     "macro_f1": 0.4909,
+     "org_mean_macro_f1": 0.3472,
+     "org_mean_accuracy": 0.5507,
+     "org_mean_accuracy_all": 0.6419,
+     "tp_auc": 0.6248,
+     "tp_auc_within_org": 0.6379
+    },
+    "LR chain without keys of > 100 orgs": {
+     "macro_f1": 0.5254,
+     "org_mean_macro_f1": 0.3467,
+     "org_mean_accuracy": 0.557,
+     "org_mean_accuracy_all": 0.6495,
+     "tp_auc": 0.6425,
+     "tp_auc_within_org": 0.6364,
+     "lofo_weights": {
+      "macro_f1": 0.5361,
+      "org_mean_macro_f1": 0.3495,
+      "org_mean_accuracy": 0.5504,
+      "org_mean_accuracy_all": 0.643
+     }
+    },
+    "LR chain without keys of > 100 orgs (alpha by log-loss)": {
+     "macro_f1": 0.4993,
+     "org_mean_macro_f1": 0.352,
+     "org_mean_accuracy": 0.5554,
+     "org_mean_accuracy_all": 0.6469,
+     "tp_auc": 0.6429,
+     "tp_auc_within_org": 0.6437
+    }
+   },
+   "paired": {
+    "lgbm base+memory - detset lookup": {
+     "org_macro_f1": {
+      "mean": 0.0047,
+      "ci": [
+       -0.0054,
+       0.0153
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.522,
+      "share_lower": 0.423,
+      "share_tied": 0.056
+     },
+     "org_accuracy": {
+      "mean": 0.0235,
+      "ci": [
+       0.0125,
+       0.0358
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.485,
+      "share_lower": 0.429,
+      "share_tied": 0.086
+     },
+     "org_accuracy_all": {
+      "mean": 0.0208,
+      "ci": [
+       0.0146,
+       0.027
+      ],
+      "n_orgs": 5232,
+      "share_higher": 0.248,
+      "share_lower": 0.196,
+      "share_tied": 0.556
+     }
+    },
+    "lgbm base+memory - org-free chain": {
+     "org_macro_f1": {
+      "mean": 0.0253,
+      "ci": [
+       0.0175,
+       0.0332
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.575,
+      "share_lower": 0.387,
+      "share_tied": 0.038
+     },
+     "org_accuracy": {
+      "mean": 0.012,
+      "ci": [
+       0.0027,
+       0.0214
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.559,
+      "share_lower": 0.368,
+      "share_tied": 0.072
+     },
+     "org_accuracy_all": {
+      "mean": 0.0392,
+      "ci": [
+       0.0326,
+       0.0462
+      ],
+      "n_orgs": 5232,
+      "share_higher": 0.299,
+      "share_lower": 0.181,
+      "share_tied": 0.52
+     },
+     "org_macro_f1_lofo": {
+      "mean": 0.0374,
+      "ci": [
+       0.0289,
+       0.0465
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.602,
+      "share_lower": 0.368,
+      "share_tied": 0.03
+     },
+     "org_accuracy_lofo": {
+      "mean": 0.0196,
+      "ci": [
+       0.0083,
+       0.0308
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.551,
+      "share_lower": 0.386,
+      "share_tied": 0.063
+     },
+     "tp_auc_within_org": {
+      "mean": 0.0583,
+      "ci": [
+       0.0458,
+       0.0729
+      ],
+      "n_orgs": 676,
+      "share_higher": 0.641,
+      "share_lower": 0.355,
+      "share_tied": 0.004
+     },
+     "tp_auc_within_org (log-loss alpha)": {
+      "mean": 0.0551,
+      "ci": [
+       0.0417,
+       0.0702
+      ],
+      "n_orgs": 676,
+      "share_higher": 0.624,
+      "share_lower": 0.365,
+      "share_tied": 0.01
+     }
+    },
+    "lgbm base+memory - LR chain": {
+     "org_macro_f1": {
+      "mean": 0.0075,
+      "ci": [
+       -0.0005,
+       0.0156
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.52,
+      "share_lower": 0.437,
+      "share_tied": 0.043
+     },
+     "org_accuracy": {
+      "mean": 0.0154,
+      "ci": [
+       0.0049,
+       0.0258
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.532,
+      "share_lower": 0.39,
+      "share_tied": 0.078
+     },
+     "org_accuracy_all": {
+      "mean": 0.0165,
+      "ci": [
+       0.01,
+       0.0228
+      ],
+      "n_orgs": 5232,
+      "share_higher": 0.266,
+      "share_lower": 0.197,
+      "share_tied": 0.537
+     },
+     "org_macro_f1_lofo": {
+      "mean": 0.0222,
+      "ci": [
+       0.0141,
+       0.0308
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.569,
+      "share_lower": 0.389,
+      "share_tied": 0.042
+     },
+     "org_accuracy_lofo": {
+      "mean": 0.0065,
+      "ci": [
+       -0.0047,
+       0.0184
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.509,
+      "share_lower": 0.421,
+      "share_tied": 0.07
+     },
+     "tp_auc_within_org": {
+      "mean": 0.0559,
+      "ci": [
+       0.0421,
+       0.0707
+      ],
+      "n_orgs": 676,
+      "share_higher": 0.629,
+      "share_lower": 0.362,
+      "share_tied": 0.009
+     },
+     "tp_auc_within_org (log-loss alpha)": {
+      "mean": 0.0557,
+      "ci": [
+       0.0417,
+       0.0714
+      ],
+      "n_orgs": 676,
+      "share_higher": 0.624,
+      "share_lower": 0.368,
+      "share_tied": 0.007
+     }
+    },
+    "lgbm base+memory - combiner (learned, shares)": {
+     "org_macro_f1": {
+      "mean": 0.0109,
+      "ci": [
+       0.004,
+       0.0177
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.549,
+      "share_lower": 0.395,
+      "share_tied": 0.056
+     },
+     "org_accuracy": {
+      "mean": 0.0069,
+      "ci": [
+       -0.0015,
+       0.015
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.484,
+      "share_lower": 0.399,
+      "share_tied": 0.117
+     },
+     "org_accuracy_all": {
+      "mean": 0.0153,
+      "ci": [
+       0.0102,
+       0.0207
+      ],
+      "n_orgs": 5232,
+      "share_higher": 0.234,
+      "share_lower": 0.179,
+      "share_tied": 0.587
+     },
+     "org_macro_f1_lofo": {
+      "mean": 0.0146,
+      "ci": [
+       0.0055,
+       0.0236
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.545,
+      "share_lower": 0.41,
+      "share_tied": 0.045
+     },
+     "org_accuracy_lofo": {
+      "mean": -0.013,
+      "ci": [
+       -0.0239,
+       -0.0011
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.443,
+      "share_lower": 0.478,
+      "share_tied": 0.079
+     },
+     "tp_auc_within_org": {
+      "mean": 0.0405,
+      "ci": [
+       0.0286,
+       0.0526
+      ],
+      "n_orgs": 676,
+      "share_higher": 0.635,
+      "share_lower": 0.352,
+      "share_tied": 0.013
+     }
+    },
+    "lgbm base+memory - LR chain without keys of > 10 orgs": {
+     "org_macro_f1": {
+      "mean": 0.0265,
+      "ci": [
+       0.0182,
+       0.0352
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.567,
+      "share_lower": 0.404,
+      "share_tied": 0.029
+     },
+     "org_accuracy": {
+      "mean": 0.0289,
+      "ci": [
+       0.0185,
+       0.04
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.565,
+      "share_lower": 0.37,
+      "share_tied": 0.065
+     },
+     "org_accuracy_all": {
+      "mean": 0.0262,
+      "ci": [
+       0.0196,
+       0.0323
+      ],
+      "n_orgs": 5232,
+      "share_higher": 0.287,
+      "share_lower": 0.192,
+      "share_tied": 0.521
+     },
+     "org_macro_f1_lofo": {
+      "mean": 0.0399,
+      "ci": [
+       0.0308,
+       0.0493
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.59,
+      "share_lower": 0.386,
+      "share_tied": 0.024
+     },
+     "org_accuracy_lofo": {
+      "mean": 0.0238,
+      "ci": [
+       0.0119,
+       0.0367
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.548,
+      "share_lower": 0.393,
+      "share_tied": 0.059
+     },
+     "tp_auc_within_org": {
+      "mean": 0.0703,
+      "ci": [
+       0.0556,
+       0.0854
+      ],
+      "n_orgs": 676,
+      "share_higher": 0.688,
+      "share_lower": 0.306,
+      "share_tied": 0.006
+     },
+     "tp_auc_within_org (log-loss alpha)": {
+      "mean": 0.0612,
+      "ci": [
+       0.0461,
+       0.0789
+      ],
+      "n_orgs": 676,
+      "share_higher": 0.652,
+      "share_lower": 0.342,
+      "share_tied": 0.006
+     },
+     "pooled_macro_f1": {
+      "argmax": {
+       "diff": 0.0495,
+       "ci_org": [
+        0.0149,
+        0.086
+       ]
+      },
+      "lofo": {
+       "diff": 0.0323,
+       "ci_org": [
+        0.0065,
+        0.0563
+       ]
+      }
+     }
+    },
+    "lgbm base+memory - LR chain without keys of > 100 orgs": {
+     "org_macro_f1": {
+      "mean": 0.018,
+      "ci": [
+       0.0096,
+       0.0261
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.554,
+      "share_lower": 0.413,
+      "share_tied": 0.033
+     },
+     "org_accuracy": {
+      "mean": 0.0197,
+      "ci": [
+       0.01,
+       0.0298
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.547,
+      "share_lower": 0.386,
+      "share_tied": 0.066
+     },
+     "org_accuracy_all": {
+      "mean": 0.0216,
+      "ci": [
+       0.0153,
+       0.0275
+      ],
+      "n_orgs": 5232,
+      "share_higher": 0.275,
+      "share_lower": 0.197,
+      "share_tied": 0.528
+     },
+     "org_macro_f1_lofo": {
+      "mean": 0.0326,
+      "ci": [
+       0.0238,
+       0.0417
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.587,
+      "share_lower": 0.39,
+      "share_tied": 0.023
+     },
+     "org_accuracy_lofo": {
+      "mean": 0.0167,
+      "ci": [
+       0.0052,
+       0.029
+      ],
+      "n_orgs": 1162,
+      "share_higher": 0.544,
+      "share_lower": 0.399,
+      "share_tied": 0.057
+     },
+     "tp_auc_within_org": {
+      "mean": 0.0627,
+      "ci": [
+       0.049,
+       0.0771
+      ],
+      "n_orgs": 676,
+      "share_higher": 0.651,
+      "share_lower": 0.345,
+      "share_tied": 0.004
+     },
+     "tp_auc_within_org (log-loss alpha)": {
+      "mean": 0.0554,
+      "ci": [
+       0.0412,
+       0.0716
+      ],
+      "n_orgs": 676,
+      "share_higher": 0.636,
+      "share_lower": 0.358,
+      "share_tied": 0.006
+     },
+     "pooled_macro_f1": {
+      "argmax": {
+       "diff": 0.0353,
+       "ci_org": [
+        0.0023,
+        0.0735
+       ]
+      },
+      "lofo": {
+       "diff": 0.024,
+       "ci_org": [
+        -0.0006,
+        0.0483
+       ]
+      }
+     }
+    }
+   },
+   "named_orgs": {
+    "62": {
+     "LR chain": {
+      "BP": 0.132,
+      "FP": 0.0,
+      "TP": 0.868
+     },
+     "LR chain without keys of > 10 orgs": {
+      "BP": 0.43,
+      "FP": 0.035,
+      "TP": 0.535
+     },
+     "LR chain without keys of > 100 orgs": {
+      "BP": 0.382,
+      "FP": 0.035,
+      "TP": 0.583
+     },
+     "lgbm base+memory": {
+      "BP": 0.131,
+      "FP": 0.002,
+      "TP": 0.867
+     }
+    },
+    "121": {
+     "LR chain": {
+      "BP": 0.092,
+      "FP": 0.002,
+      "TP": 0.906
+     },
+     "LR chain without keys of > 10 orgs": {
+      "BP": 0.134,
+      "FP": 0.007,
+      "TP": 0.858
+     },
+     "LR chain without keys of > 100 orgs": {
+      "BP": 0.123,
+      "FP": 0.004,
+      "TP": 0.873
+     },
+     "lgbm base+memory": {
+      "BP": 0.095,
+      "FP": 0.005,
+      "TP": 0.9
+     }
+    },
+    "243": {
+     "LR chain": {
+      "BP": 0.083,
+      "FP": 0.039,
+      "TP": 0.878
+     },
+     "LR chain without keys of > 10 orgs": {
+      "BP": 0.199,
+      "FP": 0.041,
+      "TP": 0.76
+     },
+     "LR chain without keys of > 100 orgs": {
+      "BP": 0.198,
+      "FP": 0.04,
+      "TP": 0.762
+     },
+     "lgbm base+memory": {
+      "BP": 0.28,
+      "FP": 0.038,
+      "TP": 0.682
+     }
+    }
+   }
+  }
+ },
+ "primary_three_draw_per_org": {
+  "lgbm base+memory - detset lookup": {
+   "org_macro_f1": {
+    "mean": 0.0031,
+    "ci": [
+     -0.0061,
+     0.0124
+    ],
+    "n_orgs": 1162,
+    "share_higher": 0.557,
+    "share_lower": 0.417,
+    "share_tied": 0.026,
+    "by_purity": {
+     ">= 0.9": {
+      "mean": -0.0358,
+      "ci": [
+       -0.0529,
+       -0.0193
+      ],
+      "n_orgs": 533,
+      "share_higher": 0.439,
+      "share_lower": 0.505,
+      "share_tied": 0.056
+     },
+     "< 0.9": {
+      "mean": 0.0361,
+      "ci": [
+       0.0269,
+       0.0454
+      ],
+      "n_orgs": 629,
+      "share_higher": 0.657,
+      "share_lower": 0.343,
+      "share_tied": 0.0
+     }
+    },
+    "by_size": {
+     "50-199": {
+      "mean": 0.0105,
+      "ci": [
+       -0.001,
+       0.0222
+      ],
+      "n_orgs": 697,
+      "share_higher": 0.57,
+      "share_lower": 0.393,
+      "share_tied": 0.037
+     },
+     "200-999": {
+      "mean": 0.0012,
+      "ci": [
+       -0.0168,
+       0.0184
+      ],
+      "n_orgs": 337,
+      "share_higher": 0.582,
+      "share_lower": 0.407,
+      "share_tied": 0.012
+     },
+     ">= 1000": {
+      "mean": -0.0319,
+      "ci": [
+       -0.0588,
+       -0.006
+      ],
+      "n_orgs": 128,
+      "share_higher": 0.422,
+      "share_lower": 0.578,
+      "share_tied": 0.0
+     }
+    }
+   },
+   "org_accuracy": {
+    "mean": 0.0213,
+    "ci": [
+     0.0111,
+     0.0317
+    ],
+    "n_orgs": 1162,
+    "share_higher": 0.527,
+    "share_lower": 0.439,
+    "share_tied": 0.034,
+    "by_purity": {
+     ">= 0.9": {
+      "mean": 0.0093,
+      "ci": [
+       -0.0088,
+       0.0271
+      ],
+      "n_orgs": 533,
+      "share_higher": 0.426,
+      "share_lower": 0.51,
+      "share_tied": 0.064
+     },
+     "< 0.9": {
+      "mean": 0.0314,
+      "ci": [
+       0.0191,
+       0.043
+      ],
+      "n_orgs": 629,
+      "share_higher": 0.612,
+      "share_lower": 0.378,
+      "share_tied": 0.01
+     }
+    },
+    "by_size": {
+     "50-199": {
+      "mean": 0.0297,
+      "ci": [
+       0.0162,
+       0.0427
+      ],
+      "n_orgs": 697,
+      "share_higher": 0.562,
+      "share_lower": 0.389,
+      "share_tied": 0.049
+     },
+     "200-999": {
+      "mean": 0.0104,
+      "ci": [
+       -0.0069,
+       0.0294
+      ],
+      "n_orgs": 337,
+      "share_higher": 0.496,
+      "share_lower": 0.487,
+      "share_tied": 0.018
+     },
+     ">= 1000": {
+      "mean": 0.004,
+      "ci": [
+       -0.0319,
+       0.0413
+      ],
+      "n_orgs": 128,
+      "share_higher": 0.414,
+      "share_lower": 0.586,
+      "share_tied": 0.0
+     }
+    }
+   },
+   "org_accuracy_all": {
+    "mean": 0.0171,
+    "ci": [
+     0.0119,
+     0.0225
+    ],
+    "n_orgs": 5232,
+    "share_higher": 0.307,
+    "share_lower": 0.238,
+    "share_tied": 0.455
+   }
+  },
+  "lgbm base+memory - org-free chain": {
+   "org_macro_f1": {
+    "mean": 0.0202,
+    "ci": [
+     0.0132,
+     0.0269
+    ],
+    "n_orgs": 1162,
+    "share_higher": 0.605,
+    "share_lower": 0.383,
+    "share_tied": 0.012,
+    "by_purity": {
+     ">= 0.9": {
+      "mean": 0.0193,
+      "ci": [
+       0.0072,
+       0.0315
+      ],
+      "n_orgs": 533,
+      "share_higher": 0.589,
+      "share_lower": 0.385,
+      "share_tied": 0.026
+     },
+     "< 0.9": {
+      "mean": 0.0209,
+      "ci": [
+       0.0133,
+       0.029
+      ],
+      "n_orgs": 629,
+      "share_higher": 0.618,
+      "share_lower": 0.382,
+      "share_tied": 0.0
+     }
+    },
+    "by_size": {
+     "50-199": {
+      "mean": 0.0195,
+      "ci": [
+       0.0103,
+       0.0287
+      ],
+      "n_orgs": 697,
+      "share_higher": 0.58,
+      "share_lower": 0.4,
+      "share_tied": 0.02
+     },
+     "200-999": {
+      "mean": 0.0226,
+      "ci": [
+       0.0104,
+       0.0355
+      ],
+      "n_orgs": 337,
+      "share_higher": 0.644,
+      "share_lower": 0.356,
+      "share_tied": 0.0
+     },
+     ">= 1000": {
+      "mean": 0.0174,
+      "ci": [
+       0.0011,
+       0.0327
+      ],
+      "n_orgs": 128,
+      "share_higher": 0.641,
+      "share_lower": 0.359,
+      "share_tied": 0.0
+     }
+    }
+   },
+   "org_accuracy": {
+    "mean": 0.0072,
+    "ci": [
+     -0.0003,
+     0.0146
+    ],
+    "n_orgs": 1162,
+    "share_higher": 0.566,
+    "share_lower": 0.411,
+    "share_tied": 0.022,
+    "by_purity": {
+     ">= 0.9": {
+      "mean": 0.0034,
+      "ci": [
+       -0.0103,
+       0.0162
+      ],
+      "n_orgs": 533,
+      "share_higher": 0.578,
+      "share_lower": 0.385,
+      "share_tied": 0.038
+     },
+     "< 0.9": {
+      "mean": 0.0104,
+      "ci": [
+       0.0024,
+       0.0188
+      ],
+      "n_orgs": 629,
+      "share_higher": 0.556,
+      "share_lower": 0.434,
+      "share_tied": 0.01
+     }
+    },
+    "by_size": {
+     "50-199": {
+      "mean": 0.0075,
+      "ci": [
+       -0.0018,
+       0.0168
+      ],
+      "n_orgs": 697,
+      "share_higher": 0.551,
+      "share_lower": 0.413,
+      "share_tied": 0.036
+     },
+     "200-999": {
+      "mean": 0.0016,
+      "ci": [
+       -0.0119,
+       0.0154
+      ],
+      "n_orgs": 337,
+      "share_higher": 0.576,
+      "share_lower": 0.424,
+      "share_tied": 0.0
+     },
+     ">= 1000": {
+      "mean": 0.0203,
+      "ci": [
+       -0.0048,
+       0.0464
+      ],
+      "n_orgs": 128,
+      "share_higher": 0.625,
+      "share_lower": 0.367,
+      "share_tied": 0.008
+     }
+    }
+   },
+   "org_accuracy_all": {
+    "mean": 0.0331,
+    "ci": [
+     0.0277,
+     0.0385
+    ],
+    "n_orgs": 5232,
+    "share_higher": 0.355,
+    "share_lower": 0.231,
+    "share_tied": 0.414
+   },
+   "org_macro_f1_lofo": {
+    "mean": 0.0292,
+    "ci": [
+     0.0222,
+     0.0361
+    ],
+    "n_orgs": 1162,
+    "share_higher": 0.638,
+    "share_lower": 0.356,
+    "share_tied": 0.006
+   },
+   "org_accuracy_lofo": {
+    "mean": 0.019,
+    "ci": [
+     0.0105,
+     0.0276
+    ],
+    "n_orgs": 1162,
+    "share_higher": 0.612,
+    "share_lower": 0.376,
+    "share_tied": 0.012
+   },
+   "tp_auc_within_org": {
+    "mean": 0.0546,
+    "ci": [
+     0.0432,
+     0.0668
+    ],
+    "n_orgs": 676,
+    "share_higher": 0.655,
+    "share_lower": 0.345,
+    "share_tied": 0.0
+   },
+   "tp_auc_within_org (log-loss alpha)": {
+    "mean": 0.0534,
+    "ci": [
+     0.0414,
+     0.0662
+    ],
+    "n_orgs": 676,
+    "share_higher": 0.645,
+    "share_lower": 0.352,
+    "share_tied": 0.003
+   }
+  },
+  "lgbm base+memory - LR chain": {
+   "org_macro_f1": {
+    "mean": 0.0093,
+    "ci": [
+     0.0028,
+     0.0159
+    ],
+    "n_orgs": 1162,
+    "share_higher": 0.561,
+    "share_lower": 0.426,
+    "share_tied": 0.013,
+    "by_purity": {
+     ">= 0.9": {
+      "mean": 0.0065,
+      "ci": [
+       -0.0037,
+       0.017
+      ],
+      "n_orgs": 533,
+      "share_higher": 0.537,
+      "share_lower": 0.435,
+      "share_tied": 0.028
+     },
+     "< 0.9": {
+      "mean": 0.0116,
+      "ci": [
+       0.0038,
+       0.0193
+      ],
+      "n_orgs": 629,
+      "share_higher": 0.582,
+      "share_lower": 0.418,
+      "share_tied": 0.0
+     }
+    },
+    "by_size": {
+     "50-199": {
+      "mean": 0.0075,
+      "ci": [
+       -0.0008,
+       0.0164
+      ],
+      "n_orgs": 697,
+      "share_higher": 0.544,
+      "share_lower": 0.435,
+      "share_tied": 0.022
+     },
+     "200-999": {
+      "mean": 0.0156,
+      "ci": [
+       0.005,
+       0.0275
+      ],
+      "n_orgs": 337,
+      "share_higher": 0.617,
+      "share_lower": 0.383,
+      "share_tied": 0.0
+     },
+     ">= 1000": {
+      "mean": 0.0021,
+      "ci": [
+       -0.0134,
+       0.0178
+      ],
+      "n_orgs": 128,
+      "share_higher": 0.508,
+      "share_lower": 0.492,
+      "share_tied": 0.0
+     }
+    }
+   },
+   "org_accuracy": {
+    "mean": 0.0153,
+    "ci": [
+     0.0065,
+     0.024
+    ],
+    "n_orgs": 1162,
+    "share_higher": 0.571,
+    "share_lower": 0.405,
+    "share_tied": 0.023,
+    "by_purity": {
+     ">= 0.9": {
+      "mean": 0.0128,
+      "ci": [
+       -0.0025,
+       0.0275
+      ],
+      "n_orgs": 533,
+      "share_higher": 0.578,
+      "share_lower": 0.379,
+      "share_tied": 0.043
+     },
+     "< 0.9": {
+      "mean": 0.0174,
+      "ci": [
+       0.0068,
+       0.0277
+      ],
+      "n_orgs": 629,
+      "share_higher": 0.566,
+      "share_lower": 0.428,
+      "share_tied": 0.006
+     }
+    },
+    "by_size": {
+     "50-199": {
+      "mean": 0.0136,
+      "ci": [
+       0.0016,
+       0.0256
+      ],
+      "n_orgs": 697,
+      "share_higher": 0.549,
+      "share_lower": 0.416,
+      "share_tied": 0.034
+     },
+     "200-999": {
+      "mean": 0.0177,
+      "ci": [
+       0.003,
+       0.0328
+      ],
+      "n_orgs": 337,
+      "share_higher": 0.62,
+      "share_lower": 0.371,
+      "share_tied": 0.009
+     },
+     ">= 1000": {
+      "mean": 0.0182,
+      "ci": [
+       -0.0078,
+       0.0454
+      ],
+      "n_orgs": 128,
+      "share_higher": 0.562,
+      "share_lower": 0.438,
+      "share_tied": 0.0
+     }
+    }
+   },
+   "org_accuracy_all": {
+    "mean": 0.0153,
+    "ci": [
+     0.0101,
+     0.0206
+    ],
+    "n_orgs": 5232,
+    "share_higher": 0.33,
+    "share_lower": 0.243,
+    "share_tied": 0.427
+   },
+   "org_macro_f1_lofo": {
+    "mean": 0.0208,
+    "ci": [
+     0.0146,
+     0.0274
+    ],
+    "n_orgs": 1162,
+    "share_higher": 0.605,
+    "share_lower": 0.384,
+    "share_tied": 0.011
+   },
+   "org_accuracy_lofo": {
+    "mean": 0.0124,
+    "ci": [
+     0.0041,
+     0.0209
+    ],
+    "n_orgs": 1162,
+    "share_higher": 0.569,
+    "share_lower": 0.413,
+    "share_tied": 0.018
+   },
+   "tp_auc_within_org": {
+    "mean": 0.0555,
+    "ci": [
+     0.0433,
+     0.0676
+    ],
+    "n_orgs": 676,
+    "share_higher": 0.663,
+    "share_lower": 0.337,
+    "share_tied": 0.0
+   },
+   "tp_auc_within_org (log-loss alpha)": {
+    "mean": 0.0557,
+    "ci": [
+     0.0434,
+     0.0694
+    ],
+    "n_orgs": 676,
+    "share_higher": 0.649,
+    "share_lower": 0.349,
+    "share_tied": 0.001
+   }
+  },
+  "lgbm base+memory - combiner (learned, shares)": {
+   "org_macro_f1": {
+    "mean": 0.0078,
+    "ci": [
+     0.0027,
+     0.0129
+    ],
+    "n_orgs": 1162,
+    "share_higher": 0.557,
+    "share_lower": 0.422,
+    "share_tied": 0.022,
+    "by_purity": {
+     ">= 0.9": {
+      "mean": -0.0036,
+      "ci": [
+       -0.0133,
+       0.0056
+      ],
+      "n_orgs": 533,
+      "share_higher": 0.467,
+      "share_lower": 0.488,
+      "share_tied": 0.045
+     },
+     "< 0.9": {
+      "mean": 0.0174,
+      "ci": [
+       0.0112,
+       0.0232
+      ],
+      "n_orgs": 629,
+      "share_higher": 0.633,
+      "share_lower": 0.366,
+      "share_tied": 0.002
+     }
+    },
+    "by_size": {
+     "50-199": {
+      "mean": 0.0082,
+      "ci": [
+       0.0014,
+       0.0154
+      ],
+      "n_orgs": 697,
+      "share_higher": 0.537,
+      "share_lower": 0.429,
+      "share_tied": 0.034
+     },
+     "200-999": {
+      "mean": 0.0085,
+      "ci": [
+       -0.0017,
+       0.0188
+      ],
+      "n_orgs": 337,
+      "share_higher": 0.602,
+      "share_lower": 0.395,
+      "share_tied": 0.003
+     },
+     ">= 1000": {
+      "mean": 0.0037,
+      "ci": [
+       -0.009,
+       0.0156
+      ],
+      "n_orgs": 128,
+      "share_higher": 0.547,
+      "share_lower": 0.453,
+      "share_tied": 0.0
+     }
+    }
+   },
+   "org_accuracy": {
+    "mean": 0.0021,
+    "ci": [
+     -0.0038,
+     0.0086
+    ],
+    "n_orgs": 1162,
+    "share_higher": 0.522,
+    "share_lower": 0.437,
+    "share_tied": 0.04,
+    "by_purity": {
+     ">= 0.9": {
+      "mean": -0.0065,
+      "ci": [
+       -0.0175,
+       0.0035
+      ],
+      "n_orgs": 533,
+      "share_higher": 0.482,
+      "share_lower": 0.452,
+      "share_tied": 0.066
+     },
+     "< 0.9": {
+      "mean": 0.0095,
+      "ci": [
+       0.0024,
+       0.0165
+      ],
+      "n_orgs": 629,
+      "share_higher": 0.556,
+      "share_lower": 0.424,
+      "share_tied": 0.019
+     }
+    },
+    "by_size": {
+     "50-199": {
+      "mean": 0.0038,
+      "ci": [
+       -0.0039,
+       0.0114
+      ],
+      "n_orgs": 697,
+      "share_higher": 0.519,
+      "share_lower": 0.42,
+      "share_tied": 0.06
+     },
+     "200-999": {
+      "mean": -0.002,
+      "ci": [
+       -0.0128,
+       0.0094
+      ],
+      "n_orgs": 337,
+      "share_higher": 0.528,
+      "share_lower": 0.457,
+      "share_tied": 0.015
+     },
+     ">= 1000": {
+      "mean": 0.0041,
+      "ci": [
+       -0.0164,
+       0.0255
+      ],
+      "n_orgs": 128,
+      "share_higher": 0.523,
+      "share_lower": 0.477,
+      "share_tied": 0.0
+     }
+    }
+   },
+   "org_accuracy_all": {
+    "mean": 0.0126,
+    "ci": [
+     0.0093,
+     0.0162
+    ],
+    "n_orgs": 5232,
+    "share_higher": 0.299,
+    "share_lower": 0.234,
+    "share_tied": 0.466
+   },
+   "org_macro_f1_lofo": {
+    "mean": 0.0104,
+    "ci": [
+     0.0051,
+     0.016
+    ],
+    "n_orgs": 1162,
+    "share_higher": 0.556,
+    "share_lower": 0.425,
+    "share_tied": 0.019
+   },
+   "org_accuracy_lofo": {
+    "mean": 0.005,
+    "ci": [
+     -0.0022,
+     0.0122
+    ],
+    "n_orgs": 1162,
+    "share_higher": 0.535,
+    "share_lower": 0.433,
+    "share_tied": 0.032
+   },
+   "tp_auc_within_org": {
+    "mean": 0.0282,
+    "ci": [
+     0.0196,
+     0.0366
+    ],
+    "n_orgs": 676,
+    "share_higher": 0.649,
+    "share_lower": 0.348,
+    "share_tied": 0.003
+   }
+  },
+  "lgbm base+memory - LR chain without keys of > 10 orgs": {
+   "org_macro_f1": {
+    "mean": 0.0261,
+    "ci": [
+     0.0191,
+     0.0333
+    ],
+    "n_orgs": 1162,
+    "share_higher": 0.595,
+    "share_lower": 0.392,
+    "share_tied": 0.013,
+    "by_purity": {
+     ">= 0.9": {
+      "mean": 0.0328,
+      "ci": [
+       0.0209,
+       0.0445
+      ],
+      "n_orgs": 533,
+      "share_higher": 0.597,
+      "share_lower": 0.377,
+      "share_tied": 0.026
+     },
+     "< 0.9": {
+      "mean": 0.0205,
+      "ci": [
+       0.0122,
+       0.0289
+      ],
+      "n_orgs": 629,
+      "share_higher": 0.593,
+      "share_lower": 0.405,
+      "share_tied": 0.002
+     }
+    },
+    "by_size": {
+     "50-199": {
+      "mean": 0.0261,
+      "ci": [
+       0.0171,
+       0.0356
+      ],
+      "n_orgs": 697,
+      "share_higher": 0.572,
+      "share_lower": 0.406,
+      "share_tied": 0.022
+     },
+     "200-999": {
+      "mean": 0.0283,
+      "ci": [
+       0.0155,
+       0.0421
+      ],
+      "n_orgs": 337,
+      "share_higher": 0.638,
+      "share_lower": 0.362,
+      "share_tied": 0.0
+     },
+     ">= 1000": {
+      "mean": 0.0211,
+      "ci": [
+       0.0055,
+       0.0369
+      ],
+      "n_orgs": 128,
+      "share_higher": 0.602,
+      "share_lower": 0.398,
+      "share_tied": 0.0
+     }
+    }
+   },
+   "org_accuracy": {
+    "mean": 0.0261,
+    "ci": [
+     0.0164,
+     0.0356
+    ],
+    "n_orgs": 1162,
+    "share_higher": 0.605,
+    "share_lower": 0.373,
+    "share_tied": 0.022,
+    "by_purity": {
+     ">= 0.9": {
+      "mean": 0.0231,
+      "ci": [
+       0.0068,
+       0.038
+      ],
+      "n_orgs": 533,
+      "share_higher": 0.612,
+      "share_lower": 0.351,
+      "share_tied": 0.038
+     },
+     "< 0.9": {
+      "mean": 0.0287,
+      "ci": [
+       0.0182,
+       0.0391
+      ],
+      "n_orgs": 629,
+      "share_higher": 0.599,
+      "share_lower": 0.391,
+      "share_tied": 0.01
+     }
+    },
+    "by_size": {
+     "50-199": {
+      "mean": 0.0264,
+      "ci": [
+       0.0142,
+       0.0384
+      ],
+      "n_orgs": 697,
+      "share_higher": 0.581,
+      "share_lower": 0.385,
+      "share_tied": 0.034
+     },
+     "200-999": {
+      "mean": 0.022,
+      "ci": [
+       0.0058,
+       0.0382
+      ],
+      "n_orgs": 337,
+      "share_higher": 0.644,
+      "share_lower": 0.35,
+      "share_tied": 0.006
+     },
+     ">= 1000": {
+      "mean": 0.0354,
+      "ci": [
+       0.0038,
+       0.0695
+      ],
+      "n_orgs": 128,
+      "share_higher": 0.633,
+      "share_lower": 0.367,
+      "share_tied": 0.0
+     }
+    }
+   },
+   "org_accuracy_all": {
+    "mean": 0.0243,
+    "ci": [
+     0.0189,
+     0.0298
+    ],
+    "n_orgs": 5232,
+    "share_higher": 0.351,
+    "share_lower": 0.228,
+    "share_tied": 0.421
+   },
+   "org_macro_f1_lofo": {
+    "mean": 0.035,
+    "ci": [
+     0.0279,
+     0.0424
+    ],
+    "n_orgs": 1162,
+    "share_higher": 0.611,
+    "share_lower": 0.377,
+    "share_tied": 0.012
+   },
+   "org_accuracy_lofo": {
+    "mean": 0.0278,
+    "ci": [
+     0.0186,
+     0.0381
+    ],
+    "n_orgs": 1162,
+    "share_higher": 0.586,
+    "share_lower": 0.392,
+    "share_tied": 0.022
+   },
+   "tp_auc_within_org": {
+    "mean": 0.0666,
+    "ci": [
+     0.0534,
+     0.08
+    ],
+    "n_orgs": 676,
+    "share_higher": 0.714,
+    "share_lower": 0.286,
+    "share_tied": 0.0
+   },
+   "tp_auc_within_org (log-loss alpha)": {
+    "mean": 0.0581,
+    "ci": [
+     0.0442,
+     0.0738
+    ],
+    "n_orgs": 676,
+    "share_higher": 0.652,
+    "share_lower": 0.343,
+    "share_tied": 0.004
+   }
+  },
+  "lgbm base+memory - LR chain without keys of > 100 orgs": {
+   "org_macro_f1": {
+    "mean": 0.0171,
+    "ci": [
+     0.0102,
+     0.0241
+    ],
+    "n_orgs": 1162,
+    "share_higher": 0.577,
+    "share_lower": 0.41,
+    "share_tied": 0.012,
+    "by_purity": {
+     ">= 0.9": {
+      "mean": 0.0239,
+      "ci": [
+       0.0127,
+       0.0355
+      ],
+      "n_orgs": 533,
+      "share_higher": 0.612,
+      "share_lower": 0.362,
+      "share_tied": 0.026
+     },
+     "< 0.9": {
+      "mean": 0.0113,
+      "ci": [
+       0.0036,
+       0.0192
+      ],
+      "n_orgs": 629,
+      "share_higher": 0.548,
+      "share_lower": 0.452,
+      "share_tied": 0.0
+     }
+    },
+    "by_size": {
+     "50-199": {
+      "mean": 0.0148,
+      "ci": [
+       0.0059,
+       0.0241
+      ],
+      "n_orgs": 697,
+      "share_higher": 0.548,
+      "share_lower": 0.432,
+      "share_tied": 0.02
+     },
+     "200-999": {
+      "mean": 0.0218,
+      "ci": [
+       0.0101,
+       0.0345
+      ],
+      "n_orgs": 337,
+      "share_higher": 0.62,
+      "share_lower": 0.38,
+      "share_tied": 0.0
+     },
+     ">= 1000": {
+      "mean": 0.0171,
+      "ci": [
+       0.0019,
+       0.0323
+      ],
+      "n_orgs": 128,
+      "share_higher": 0.625,
+      "share_lower": 0.375,
+      "share_tied": 0.0
+     }
+    }
+   },
+   "org_accuracy": {
+    "mean": 0.0171,
+    "ci": [
+     0.008,
+     0.026
+    ],
+    "n_orgs": 1162,
+    "share_higher": 0.586,
+    "share_lower": 0.393,
+    "share_tied": 0.021,
+    "by_purity": {
+     ">= 0.9": {
+      "mean": 0.0137,
+      "ci": [
+       -0.0019,
+       0.0271
+      ],
+      "n_orgs": 533,
+      "share_higher": 0.61,
+      "share_lower": 0.351,
+      "share_tied": 0.039
+     },
+     "< 0.9": {
+      "mean": 0.02,
+      "ci": [
+       0.0102,
+       0.0302
+      ],
+      "n_orgs": 629,
+      "share_higher": 0.566,
+      "share_lower": 0.429,
+      "share_tied": 0.005
+     }
+    },
+    "by_size": {
+     "50-199": {
+      "mean": 0.014,
+      "ci": [
+       0.0025,
+       0.0251
+      ],
+      "n_orgs": 697,
+      "share_higher": 0.552,
+      "share_lower": 0.418,
+      "share_tied": 0.03
+     },
+     "200-999": {
+      "mean": 0.0183,
+      "ci": [
+       0.0035,
+       0.0335
+      ],
+      "n_orgs": 337,
+      "share_higher": 0.635,
+      "share_lower": 0.356,
+      "share_tied": 0.009
+     },
+     ">= 1000": {
+      "mean": 0.031,
+      "ci": [
+       0.0008,
+       0.0618
+      ],
+      "n_orgs": 128,
+      "share_higher": 0.641,
+      "share_lower": 0.359,
+      "share_tied": 0.0
+     }
+    }
+   },
+   "org_accuracy_all": {
+    "mean": 0.0186,
+    "ci": [
+     0.0134,
+     0.0239
+    ],
+    "n_orgs": 5232,
+    "share_higher": 0.337,
+    "share_lower": 0.238,
+    "share_tied": 0.425
+   },
+   "org_macro_f1_lofo": {
+    "mean": 0.0276,
+    "ci": [
+     0.0205,
+     0.0349
+    ],
+    "n_orgs": 1162,
+    "share_higher": 0.607,
+    "share_lower": 0.383,
+    "share_tied": 0.01
+   },
+   "org_accuracy_lofo": {
+    "mean": 0.0232,
+    "ci": [
+     0.0139,
+     0.0326
+    ],
+    "n_orgs": 1162,
+    "share_higher": 0.588,
+    "share_lower": 0.395,
+    "share_tied": 0.017
+   },
+   "tp_auc_within_org": {
+    "mean": 0.0594,
+    "ci": [
+     0.0465,
+     0.0721
+    ],
+    "n_orgs": 676,
+    "share_higher": 0.683,
+    "share_lower": 0.317,
+    "share_tied": 0.0
+   },
+   "tp_auc_within_org (log-loss alpha)": {
+    "mean": 0.0528,
+    "ci": [
+     0.0395,
+     0.0673
+    ],
+    "n_orgs": 676,
+    "share_higher": 0.658,
+    "share_lower": 0.34,
+    "share_tied": 0.001
+   }
+  }
+ },
+ "three_draw": {
+  "detset lookup": {
+   "macro_f1": {
+    "draws": [
+     0.4892,
+     0.4809,
+     0.4931
+    ],
+    "mean": 0.4877,
+    "sd": 0.0062
+   },
+   "org_mean_macro_f1": {
+    "draws": [
+     0.3678,
+     0.363,
+     0.36
+    ],
+    "mean": 0.3636,
+    "sd": 0.0039
+   },
+   "org_mean_accuracy": {
+    "draws": [
+     0.558,
+     0.559,
+     0.5531
+    ],
+    "mean": 0.5567,
+    "sd": 0.0032
+   },
+   "org_mean_accuracy_all": {
+    "draws": [
+     0.6536,
+     0.6563,
+     0.6503
+    ],
+    "mean": 0.6534,
+    "sd": 0.003
+   }
+  },
+  "smoothed detset": {
+   "macro_f1": {
+    "draws": [
+     0.4892,
+     0.4809,
+     0.4931
+    ],
+    "mean": 0.4877,
+    "sd": 0.0062
+   },
+   "org_mean_macro_f1": {
+    "draws": [
+     0.3678,
+     0.363,
+     0.36
+    ],
+    "mean": 0.3636,
+    "sd": 0.0039
+   },
+   "org_mean_accuracy": {
+    "draws": [
+     0.558,
+     0.559,
+     0.5531
+    ],
+    "mean": 0.5567,
+    "sd": 0.0032
+   },
+   "org_mean_accuracy_all": {
+    "draws": [
+     0.6536,
+     0.6563,
+     0.6503
+    ],
+    "mean": 0.6534,
+    "sd": 0.003
+   },
+   "tp_auc": {
+    "draws": [
+     0.5906,
+     0.6209,
+     0.619
+    ],
+    "mean": 0.6102,
+    "sd": 0.017
+   },
+   "tp_auc_within_org": {
+    "draws": [
+     0.6333,
+     0.632,
+     0.6353
+    ],
+    "mean": 0.6335,
+    "sd": 0.0017
+   }
+  },
+  "org-free chain": {
+   "macro_f1": {
+    "draws": [
+     0.5044,
+     0.5456,
+     0.5173
+    ],
+    "mean": 0.5224,
+    "sd": 0.0211
+   },
+   "org_mean_macro_f1": {
+    "draws": [
+     0.3433,
+     0.3571,
+     0.3394
+    ],
+    "mean": 0.3466,
+    "sd": 0.0093
+   },
+   "org_mean_accuracy": {
+    "draws": [
+     0.5701,
+     0.5775,
+     0.5646
+    ],
+    "mean": 0.5707,
+    "sd": 0.0065
+   },
+   "org_mean_accuracy_all": {
+    "draws": [
+     0.6337,
+     0.6467,
+     0.6318
+    ],
+    "mean": 0.6374,
+    "sd": 0.0081
+   },
+   "tp_auc": {
+    "draws": [
+     0.644,
+     0.637,
+     0.6475
+    ],
+    "mean": 0.6428,
+    "sd": 0.0053
+   },
+   "tp_auc_within_org": {
+    "draws": [
+     0.6363,
+     0.643,
+     0.6408
+    ],
+    "mean": 0.64,
+    "sd": 0.0034
+   }
+  },
+  "LR chain": {
+   "macro_f1": {
+    "draws": [
+     0.528,
+     0.5473,
+     0.5471
+    ],
+    "mean": 0.5408,
+    "sd": 0.0111
+   },
+   "org_mean_macro_f1": {
+    "draws": [
+     0.3521,
+     0.3631,
+     0.3572
+    ],
+    "mean": 0.3575,
+    "sd": 0.0055
+   },
+   "org_mean_accuracy": {
+    "draws": [
+     0.5624,
+     0.5644,
+     0.5613
+    ],
+    "mean": 0.5627,
+    "sd": 0.0016
+   },
+   "org_mean_accuracy_all": {
+    "draws": [
+     0.6503,
+     0.6609,
+     0.6546
+    ],
+    "mean": 0.6553,
+    "sd": 0.0053
+   },
+   "tp_auc": {
+    "draws": [
+     0.6286,
+     0.6477,
+     0.6495
+    ],
+    "mean": 0.6419,
+    "sd": 0.0116
+   },
+   "tp_auc_within_org": {
+    "draws": [
+     0.634,
+     0.6403,
+     0.6433
+    ],
+    "mean": 0.6392,
+    "sd": 0.0047
+   }
+  },
+  "org-free chain (alpha by log-loss)": {
+   "macro_f1": {
+    "draws": [
+     0.4855,
+     0.5388,
+     0.5066
+    ],
+    "mean": 0.5103,
+    "sd": 0.0268
+   },
+   "org_mean_macro_f1": {
+    "draws": [
+     0.3669,
+     0.3666,
+     0.3614
+    ],
+    "mean": 0.365,
+    "sd": 0.0031
+   },
+   "org_mean_accuracy": {
+    "draws": [
+     0.5716,
+     0.5762,
+     0.5679
+    ],
+    "mean": 0.5719,
+    "sd": 0.0042
+   },
+   "org_mean_accuracy_all": {
+    "draws": [
+     0.6458,
+     0.6487,
+     0.6454
+    ],
+    "mean": 0.6466,
+    "sd": 0.0018
+   },
+   "tp_auc": {
+    "draws": [
+     0.64,
+     0.6391,
+     0.6436
+    ],
+    "mean": 0.6409,
+    "sd": 0.0024
+   },
+   "tp_auc_within_org": {
+    "draws": [
+     0.6388,
+     0.641,
+     0.644
+    ],
+    "mean": 0.6413,
+    "sd": 0.0026
+   }
+  },
+  "LR chain (alpha by log-loss)": {
+   "macro_f1": {
+    "draws": [
+     0.495,
+     0.5412,
+     0.5397
+    ],
+    "mean": 0.5253,
+    "sd": 0.0263
+   },
+   "org_mean_macro_f1": {
+    "draws": [
+     0.3604,
+     0.3594,
+     0.3592
+    ],
+    "mean": 0.3597,
+    "sd": 0.0006
+   },
+   "org_mean_accuracy": {
+    "draws": [
+     0.5608,
+     0.5621,
+     0.5603
+    ],
+    "mean": 0.5611,
+    "sd": 0.0009
+   },
+   "org_mean_accuracy_all": {
+    "draws": [
+     0.6475,
+     0.6523,
+     0.648
+    ],
+    "mean": 0.6493,
+    "sd": 0.0026
+   },
+   "tp_auc": {
+    "draws": [
+     0.633,
+     0.6388,
+     0.6416
+    ],
+    "mean": 0.6378,
+    "sd": 0.0044
+   },
+   "tp_auc_within_org": {
+    "draws": [
+     0.6378,
+     0.6356,
+     0.6434
+    ],
+    "mean": 0.6389,
+    "sd": 0.004
+   }
+  },
+  "lgbm base+memory": {
+   "macro_f1": {
+    "draws": [
+     0.5548,
+     0.5589,
+     0.5607
+    ],
+    "mean": 0.5581,
+    "sd": 0.003
+   },
+   "org_mean_macro_f1": {
+    "draws": [
+     0.366,
+     0.3695,
+     0.3647
+    ],
+    "mean": 0.3667,
+    "sd": 0.0025
+   },
+   "org_mean_accuracy": {
+    "draws": [
+     0.5777,
+     0.5796,
+     0.5766
+    ],
+    "mean": 0.578,
+    "sd": 0.0015
+   },
+   "org_mean_accuracy_all": {
+    "draws": [
+     0.6716,
+     0.669,
+     0.6711
+    ],
+    "mean": 0.6706,
+    "sd": 0.0014
+   },
+   "tp_auc": {
+    "draws": [
+     0.7202,
+     0.7223,
+     0.7179
+    ],
+    "mean": 0.7201,
+    "sd": 0.0022
+   },
+   "tp_auc_within_org": {
+    "draws": [
+     0.691,
+     0.6939,
+     0.6991
+    ],
+    "mean": 0.6947,
+    "sd": 0.0041
+   }
+  },
+  "lgbm memory": {
+   "macro_f1": {
+    "draws": [
+     0.5613,
+     0.555,
+     0.5363
+    ],
+    "mean": 0.5509,
+    "sd": 0.013
+   },
+   "org_mean_macro_f1": {
+    "draws": [
+     0.3611,
+     0.3648,
+     0.359
+    ],
+    "mean": 0.3616,
+    "sd": 0.0029
+   },
+   "org_mean_accuracy": {
+    "draws": [
+     0.5836,
+     0.583,
+     0.5789
+    ],
+    "mean": 0.5818,
+    "sd": 0.0026
+   },
+   "org_mean_accuracy_all": {
+    "draws": [
+     0.6623,
+     0.6608,
+     0.6603
+    ],
+    "mean": 0.6611,
+    "sd": 0.001
+   },
+   "tp_auc": {
+    "draws": [
+     0.6861,
+     0.6736,
+     0.6489
+    ],
+    "mean": 0.6695,
+    "sd": 0.0189
+   },
+   "tp_auc_within_org": {
+    "draws": [
+     0.6671,
+     0.6671,
+     0.6675
+    ],
+    "mean": 0.6672,
+    "sd": 0.0002
+   }
+  },
+  "lgbm base": {
+   "macro_f1": {
+    "draws": [
+     0.5158,
+     0.5527,
+     0.5516
+    ],
+    "mean": 0.54,
+    "sd": 0.021
+   },
+   "org_mean_macro_f1": {
+    "draws": [
+     0.358,
+     0.3551,
+     0.3566
+    ],
+    "mean": 0.3566,
+    "sd": 0.0015
+   },
+   "org_mean_accuracy": {
+    "draws": [
+     0.5646,
+     0.5684,
+     0.565
+    ],
+    "mean": 0.566,
+    "sd": 0.0021
+   },
+   "org_mean_accuracy_all": {
+    "draws": [
+     0.6636,
+     0.6625,
+     0.6615
+    ],
+    "mean": 0.6625,
+    "sd": 0.0011
+   },
+   "tp_auc": {
+    "draws": [
+     0.7009,
+     0.7114,
+     0.7102
+    ],
+    "mean": 0.7075,
+    "sd": 0.0057
+   },
+   "tp_auc_within_org": {
+    "draws": [
+     0.6717,
+     0.6675,
+     0.6743
+    ],
+    "mean": 0.6712,
+    "sd": 0.0034
+   }
+  },
+  "combiner (learned, shares)": {
+   "macro_f1": {
+    "draws": [
+     0.5329,
+     0.5508,
+     0.543
+    ],
+    "mean": 0.5422,
+    "sd": 0.009
+   },
+   "org_mean_macro_f1": {
+    "draws": [
+     0.3604,
+     0.3628,
+     0.3538
+    ],
+    "mean": 0.359,
+    "sd": 0.0047
+   },
+   "org_mean_accuracy": {
+    "draws": [
+     0.5781,
+     0.5797,
+     0.5698
+    ],
+    "mean": 0.5759,
+    "sd": 0.0053
+   },
+   "org_mean_accuracy_all": {
+    "draws": [
+     0.6605,
+     0.6575,
+     0.6558
+    ],
+    "mean": 0.6579,
+    "sd": 0.0024
+   },
+   "tp_auc": {
+    "draws": [
+     0.6723,
+     0.6826,
+     0.6483
+    ],
+    "mean": 0.6677,
+    "sd": 0.0176
+   },
+   "tp_auc_within_org": {
+    "draws": [
+     0.6673,
+     0.6734,
+     0.6586
+    ],
+    "mean": 0.6664,
+    "sd": 0.0074
+   }
+  },
+  "LR chain without keys of > 10 orgs": {
+   "macro_f1": {
+    "draws": [
+     0.5108,
+     0.5096,
+     0.5112
+    ],
+    "mean": 0.5105,
+    "sd": 0.0008
+   },
+   "org_mean_macro_f1": {
+    "draws": [
+     0.3436,
+     0.34,
+     0.3382
+    ],
+    "mean": 0.3406,
+    "sd": 0.0027
+   },
+   "org_mean_accuracy": {
+    "draws": [
+     0.554,
+     0.5538,
+     0.5477
+    ],
+    "mean": 0.5518,
+    "sd": 0.0036
+   },
+   "org_mean_accuracy_all": {
+    "draws": [
+     0.647,
+     0.6468,
+     0.6449
+    ],
+    "mean": 0.6462,
+    "sd": 0.0012
+   },
+   "tp_auc": {
+    "draws": [
+     0.6103,
+     0.621,
+     0.6289
+    ],
+    "mean": 0.6201,
+    "sd": 0.0093
+   },
+   "tp_auc_within_org": {
+    "draws": [
+     0.6288,
+     0.6266,
+     0.6288
+    ],
+    "mean": 0.6281,
+    "sd": 0.0013
+   }
+  },
+  "LR chain without keys of > 10 orgs (alpha by log-loss)": {
+   "macro_f1": {
+    "draws": [
+     0.4835,
+     0.4906,
+     0.4909
+    ],
+    "mean": 0.4883,
+    "sd": 0.0042
+   },
+   "org_mean_macro_f1": {
+    "draws": [
+     0.3548,
+     0.3534,
+     0.3472
+    ],
+    "mean": 0.3518,
+    "sd": 0.004
+   },
+   "org_mean_accuracy": {
+    "draws": [
+     0.5553,
+     0.5583,
+     0.5507
+    ],
+    "mean": 0.5548,
+    "sd": 0.0038
+   },
+   "org_mean_accuracy_all": {
+    "draws": [
+     0.6448,
+     0.6473,
+     0.6419
+    ],
+    "mean": 0.6447,
+    "sd": 0.0027
+   },
+   "tp_auc": {
+    "draws": [
+     0.6086,
+     0.6221,
+     0.6248
+    ],
+    "mean": 0.6185,
+    "sd": 0.0087
+   },
+   "tp_auc_within_org": {
+    "draws": [
+     0.6371,
+     0.6345,
+     0.6379
+    ],
+    "mean": 0.6365,
+    "sd": 0.0018
+   }
+  },
+  "LR chain without keys of > 100 orgs": {
+   "macro_f1": {
+    "draws": [
+     0.5223,
+     0.526,
+     0.5254
+    ],
+    "mean": 0.5246,
+    "sd": 0.002
+   },
+   "org_mean_macro_f1": {
+    "draws": [
+     0.3516,
+     0.3507,
+     0.3467
+    ],
+    "mean": 0.3497,
+    "sd": 0.0026
+   },
+   "org_mean_accuracy": {
+    "draws": [
+     0.5616,
+     0.5641,
+     0.557
+    ],
+    "mean": 0.5609,
+    "sd": 0.0036
+   },
+   "org_mean_accuracy_all": {
+    "draws": [
+     0.6529,
+     0.6534,
+     0.6495
+    ],
+    "mean": 0.6519,
+    "sd": 0.0021
+   },
+   "tp_auc": {
+    "draws": [
+     0.6246,
+     0.6384,
+     0.6425
+    ],
+    "mean": 0.6352,
+    "sd": 0.0094
+   },
+   "tp_auc_within_org": {
+    "draws": [
+     0.6357,
+     0.6336,
+     0.6364
+    ],
+    "mean": 0.6352,
+    "sd": 0.0015
+   }
+  },
+  "LR chain without keys of > 100 orgs (alpha by log-loss)": {
+   "macro_f1": {
+    "draws": [
+     0.4915,
+     0.5011,
+     0.4993
+    ],
+    "mean": 0.4973,
+    "sd": 0.0051
+   },
+   "org_mean_macro_f1": {
+    "draws": [
+     0.3591,
+     0.358,
+     0.352
+    ],
+    "mean": 0.3564,
+    "sd": 0.0038
+   },
+   "org_mean_accuracy": {
+    "draws": [
+     0.5599,
+     0.5647,
+     0.5554
+    ],
+    "mean": 0.56,
+    "sd": 0.0047
+   },
+   "org_mean_accuracy_all": {
+    "draws": [
+     0.6496,
+     0.6531,
+     0.6469
+    ],
+    "mean": 0.6499,
+    "sd": 0.0031
+   },
+   "tp_auc": {
+    "draws": [
+     0.6254,
+     0.6427,
+     0.6429
+    ],
+    "mean": 0.637,
+    "sd": 0.01
+   },
+   "tp_auc_within_org": {
+    "draws": [
+     0.6419,
+     0.64,
+     0.6437
+    ],
+    "mean": 0.6419,
+    "sd": 0.0019
+   }
+  }
+ },
+ "key_drop_switch_rule": {
+  "LR chain without keys of > 10 orgs": {
+   "minus_lr_chain_mean": -0.0303,
+   "higher_than_lr_chain_in_draws": 0,
+   "meets_switch_rule": false,
+   "model_gap_pooled_argmax": {
+    "draws": [
+     0.044,
+     0.0493,
+     0.0495
+    ],
+    "mean": 0.0476,
+    "sd": 0.0031
+   }
+  },
+  "LR chain without keys of > 100 orgs": {
+   "minus_lr_chain_mean": -0.0162,
+   "higher_than_lr_chain_in_draws": 0,
+   "meets_switch_rule": false,
+   "model_gap_pooled_argmax": {
+    "draws": [
+     0.0325,
+     0.033,
+     0.0353
+    ],
+    "mean": 0.0336,
+    "sd": 0.0015
+   }
+  }
+ }
+}

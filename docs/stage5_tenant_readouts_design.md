@@ -127,3 +127,47 @@ post hoc; `python -m src.tenant_readouts cause` -> `results/tenant_readouts_caus
   Reading fixed here: if the model has clearly more absent predicted grades than the lookup and the macro-F1 gap on
   these organizations shrinks to within its interval when computed over the true grades only, the loss comes from
   how the metric counts errors spread over absent grades, not from more errors; otherwise the cause stays unread.
+
+## 6. Results and adopted wording (after two claim checks)
+
+Results: `results/tenant_readouts.json` (sections 2-4) and `results/tenant_readouts_cause.json` (section 5, post hoc).
+Every expectation of section 3 came out as stated; the per-organization macro-F1 lead over the likelihood-ratio chain
+was stronger than expected (primary interval above 0). The key-drop variants do not meet the comparator's switch rule
+(lower than the likelihood-ratio chain in all 3 draws), so no H4 restatement and no reruns.
+
+H4, per tenant:
+
+> "Organization protocol (cross-validation over organization folds, three fold draws; organizations with at least 50
+> incidents, 1,162; per-organization differences averaged over the draws; intervals from an organization bootstrap,
+> which describe spread over tenants and leave out fold-model training variance, so they are not a test of the
+> learner): LightGBM base+memory leads the likelihood-ratio chain by +0.009 [0.003, 0.016] in per-organization
+> macro-F1 (per-draw intervals include 0 in 2 of 3 draws) and by +0.015 [0.006, 0.024] in per-organization accuracy.
+> Its pooled macro-F1 lead is +0.017, with intervals that include 0 in every draw. Against the detector-set lookup, no
+> per-organization macro-F1 difference is resolved (+0.003 [-0.006, 0.012]); the model leads on accuracy (+0.021
+> [0.011, 0.032]). Its accuracy lead over the counting chain (+0.007 [-0.000, 0.015]) and over the learned combiner
+> (+0.002 [-0.004, 0.009]) is not resolved. Descriptively, and split by grades that are not known for a new
+> organization, the macro-F1 difference against the lookup is -0.036 [-0.053, -0.019] on the 533 organizations that
+> grade at least 90% of incidents one way and +0.036 on the other 629; on accuracy the same split gives +0.009
+> [-0.009, 0.027] and +0.031. In those 533 organizations the model predicts a grade the organization never has more
+> often than the lookup (0.694 vs 0.545 such grades per organization, difference +0.149 [0.108, 0.190]), and
+> per-organization macro-F1 counts each such grade as a class with F1 0; computed over the organization's true grades
+> only, the difference is +0.005 [-0.009, 0.020]. The macro-F1 loss there therefore comes from how the metric scores
+> errors spread over grades the organization does not have, with no resolved accuracy difference on the same
+> organizations (post hoc; a first candidate cause, more predictions outside the dominant grade, was not supported:
+> 33.2% vs 34.0% of incidents). On the 128 organizations with at least 1,000 incidents, the per-organization macro-F1
+> difference against the lookup (absent grades counted) is -0.032 [-0.059, -0.006], with accuracy +0.004 [-0.032,
+> 0.041]; that cause has not been read. The largest gap relative to its interval is in ranking true positives inside
+> an organization: within-organization TP-AUC is +0.055 [0.043, 0.068] over the likelihood-ratio chain (similar at its
+> log-loss alpha), higher in 65-66% of 676 organizations (at least 5 TP and 5 non-TP), and +0.028 [0.020, 0.037] over
+> the learned combiner. Ties do not explain the whole gap over the chain: even with every tied pair counted as a win,
+> the chain's within-organization AUC is at most 0.675, against 0.695 for the model (7.2% vs 2.6% tied TP / non-TP
+> pairs), so ties could account for at most 0.036 of the 0.056 gap (post hoc). Against the combiner, whose optimistic
+> bound (0.702) is above the model's AUC, part or all of the smaller gap may be score resolution."
+
+Limitation sentence (sensitivity, not a comparator):
+
+> "Rebuilding the likelihood-ratio chain without cross-organization keys shared by more than 10 / 100 organizations
+> makes it more stable across draws (pooled macro-F1 sd 0.011 -> 0.001 / 0.002) but lower (-0.030 / -0.016
+> three-draw mean; lower in all 3 draws). The model's pooled gap therefore widens to +0.048 / +0.034 (in draw 0 both
+> organization-cluster intervals include 0). Removing the widely shared keys does not help the chain at either
+> threshold tested, so the model's lead over it does not come from the chain's use of them."

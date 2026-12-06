@@ -1,0 +1,122 @@
+{
+ "note": "post hoc, docs/stage5_tenant_readouts_design.md section 5; saved predictions, no test.",
+ "pure_orgs": 533,
+ "auc_orgs": 676,
+ "minority": {
+  "lgbm base+memory": {
+   "org_mean_share_predicted_non_dominant": 0.332,
+   "org_mean_recall_dominant": 0.6754,
+   "org_mean_accuracy_on_minority_incidents": 0.4652,
+   "pooled_share_predicted_non_dominant": 0.2974,
+   "minority_incidents_share": 0.0216,
+   "org_mean_absent_grades_predicted": 0.694,
+   "org_mean_macro_f1_true_grades_only": 0.5213,
+   "org_mean_macro_f1": 0.3801
+  },
+  "detset lookup": {
+   "org_mean_share_predicted_non_dominant": 0.3401,
+   "org_mean_recall_dominant": 0.6661,
+   "org_mean_accuracy_on_minority_incidents": 0.4619,
+   "pooled_share_predicted_non_dominant": 0.3231,
+   "minority_incidents_share": 0.0216,
+   "org_mean_absent_grades_predicted": 0.545,
+   "org_mean_macro_f1_true_grades_only": 0.516,
+   "org_mean_macro_f1": 0.416
+  },
+  "LR chain": {
+   "org_mean_share_predicted_non_dominant": 0.3449,
+   "org_mean_recall_dominant": 0.6618,
+   "org_mean_accuracy_on_minority_incidents": 0.4915,
+   "pooled_share_predicted_non_dominant": 0.3165,
+   "minority_incidents_share": 0.0216,
+   "org_mean_absent_grades_predicted": 0.694,
+   "org_mean_macro_f1_true_grades_only": 0.5173,
+   "org_mean_macro_f1": 0.3736
+  },
+  "org-free chain": {
+   "org_mean_share_predicted_non_dominant": 0.3341,
+   "org_mean_recall_dominant": 0.6726,
+   "org_mean_accuracy_on_minority_incidents": 0.4448,
+   "pooled_share_predicted_non_dominant": 0.3145,
+   "minority_incidents_share": 0.0216,
+   "org_mean_absent_grades_predicted": 0.724,
+   "org_mean_macro_f1_true_grades_only": 0.5089,
+   "org_mean_macro_f1": 0.3608
+  },
+  "combiner (learned, shares)": {
+   "org_mean_share_predicted_non_dominant": 0.3247,
+   "org_mean_recall_dominant": 0.6826,
+   "org_mean_accuracy_on_minority_incidents": 0.4483,
+   "pooled_share_predicted_non_dominant": 0.2988,
+   "minority_incidents_share": 0.0216,
+   "org_mean_absent_grades_predicted": 0.654,
+   "org_mean_macro_f1_true_grades_only": 0.5176,
+   "org_mean_macro_f1": 0.3838
+  },
+  "lgbm base+memory - detset lookup, macro_f1": {
+   "mean": -0.0358,
+   "ci": [
+    -0.0529,
+    -0.0193
+   ],
+   "n_orgs": 533,
+   "share_higher": 0.439,
+   "share_lower": 0.505,
+   "share_tied": 0.056
+  },
+  "lgbm base+memory - detset lookup, macro_f1_true_grades_only": {
+   "mean": 0.0053,
+   "ci": [
+    -0.009,
+    0.0196
+   ],
+   "n_orgs": 533,
+   "share_higher": 0.467,
+   "share_lower": 0.477,
+   "share_tied": 0.056
+  },
+  "lgbm base+memory - detset lookup, absent_grades_predicted": {
+   "mean": 0.1488,
+   "ci": [
+    0.1082,
+    0.1901
+   ],
+   "n_orgs": 533,
+   "share_higher": 0.274,
+   "share_lower": 0.073,
+   "share_tied": 0.653
+  }
+ },
+ "ties": {
+  "lgbm base+memory": {
+   "org_mean_tied_pair_share": 0.0263,
+   "org_mean_auc_strict": 0.6815,
+   "org_mean_auc_ties_half": 0.6947,
+   "org_mean_auc_optimistic": 0.7078
+  },
+  "LR chain": {
+   "org_mean_tied_pair_share": 0.072,
+   "org_mean_auc_strict": 0.6032,
+   "org_mean_auc_ties_half": 0.6392,
+   "org_mean_auc_optimistic": 0.6752
+  },
+  "LR chain (alpha by log-loss)": {
+   "org_mean_tied_pair_share": 0.072,
+   "org_mean_auc_strict": 0.6029,
+   "org_mean_auc_ties_half": 0.6389,
+   "org_mean_auc_optimistic": 0.6749
+  },
+  "org-free chain": {
+   "org_mean_tied_pair_share": 0.0721,
+   "org_mean_auc_strict": 0.604,
+   "org_mean_auc_ties_half": 0.64,
+   "org_mean_auc_optimistic": 0.6761
+  },
+  "combiner (learned, shares)": {
+   "org_mean_tied_pair_share": 0.0719,
+   "org_mean_auc_strict": 0.6305,
+   "org_mean_auc_ties_half": 0.6664,
+   "org_mean_auc_optimistic": 0.7024
+  }
+ }
+}
