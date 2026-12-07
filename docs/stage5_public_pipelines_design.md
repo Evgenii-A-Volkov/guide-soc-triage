@@ -527,3 +527,153 @@ Readouts and readings:
   restated: "with reg_lambda = 1 the binary fit matches the 3-class fit on folds 0, 1, 4 (one seed each). The binary
   objective alone does not produce the collapse (B0-B3, same setup, do not collapse). Why the unregularized 3-class
   fit stays milder is unread (B4m is not immune: 76 and 56 such incidents on folds 2 and 4)."
+
+## 14. Results of section 13 (post hoc; after the claim check)
+
+Results: `results/public_pipelines_followup.json`, part `b4why` (rules of section 13, committed before computing;
+train-file labels only).
+
+F0 reproduces B4 on fold 0: TP-AUC 0.9537 (saved B4 predictions: 0.9534) and 938 collapsed TP incidents, the same
+count as the saved predictions (OrgId 41: 477, OrgId 49: 461).
+
+**(a) Generalization failure.** The fit scores OrgId 41's training-sample rows at a median of 0.9999 and its scored
+rows at 0.000. The reading is "a generalization failure".
+
+**(b) A near-zero-hessian leaf.** The mean raw score of OrgId 41's 9,414 scored rows is +7.6 at iteration 200 and
+-137.9 at 400. Tree 207 alone lowers it by 146.8 on average, about the whole drop. In that tree, 9,212 of the 9,414
+rows fall in one leaf:
+- its stored value is -150, about -3,000 before the 0.05 learning rate;
+- its hessian sum is 0.001, LightGBM's `min_sum_hessian_in_leaf` floor (1e-3);
+- it was built from 38 bagged rows;
+- 50 of the 1M training-sample rows route to it, all non-TP.
+
+The reading "a near-zero-hessian leaf" is met. Over all trees, stored leaf values range from -2,770 (a different leaf)
+to +100.
+
+**(c) reg_lambda = 1.** With our models' setting, reg_lambda = 1, the binary fit matches B4m:
+
+| Fold | TP-AUC, reg_lambda = 1 | TP-AUC, B4m | Collapsed, reg_lambda = 1 | Collapsed, B4m | Collapsed, B4 |
+|---|---|---|---|---|---|
+| 0 | 0.9899 | 0.9899 | 0 | 0 | 938 |
+| 1 | 0.9885 | 0.9880 | 0 | 0 | 856 |
+| 4 | 0.9878 | 0.9856 | 2 | 55 | 618 |
+
+The reading "reg_lambda = 1 removes the collapse on folds 0, 1, 4 (one seed each)" is met.
+
+**(d) Model seeds.** With the sample fixed, unregularized fits with model seeds 1-4 do not collapse on fold 0: TP-AUC
+0.9897-0.9899, OrgId 41's TP median 0.9999-1.000, 0 collapsed incidents. So changing the model seed alone (sample
+fixed) removes the collapse on fold 0, where 1 of 5 model seeds collapses (seed 0). Other seeds were not tried on
+folds 1 and 4, where seed 0 also collapses.
+
+The pre-written cause wording needs at least 2 of the 4 seeds to collapse. None does, so it is not written.
+Re-rolling the seed alone also removes the collapse on fold 0, so (c) does not separate the effect of regularization
+from a change of fit path.
+
+**Two inferences from (b), not measured.**
+- **The leaf's rows were confidently wrong.** Without an L2 term, a leaf's value before the learning rate is -G/H.
+  For a non-TP row the gradient is p and the hessian p(1-p), where p is the TP probability after the earlier trees. A
+  value of -3,000 at H = 0.001 needs G ~ 3. Rows with p near 0 add about as much to G as to H. So at least 3 of the 38
+  rows must have p >= 0.999: non-TP rows that trees 0-206 scored as near-certain TP.
+- **Scored and training rows take different paths.** All 50 rows in the leaf are non-TP, and OrgId 41 is 99.8% TP. So
+  at most about 11 of its 5,736 training-sample rows can reach this leaf, against 9,212 of its 9,414 scored rows. Its
+  scored and training rows therefore differ on at least one split on the path. Their memory rate features match, but
+  their count features do not (correction below).
+
+Which rows and which split are involved is unread.
+
+**Section 12 item 3's unread points become:**
+- **Sample or model seed:** on fold 0 the model seed alone matters (4 of 4 other model seeds do not collapse; one
+  sample).
+- **The objective:** with reg_lambda = 1 the binary fit matches the 3-class fit on folds 0, 1 and 4 (one seed each).
+  The binary objective alone does not produce the collapse: B0-B3, with the same setup, do not collapse. Why the
+  unregularized 3-class fit stays milder is unread (B4m is not immune: 76 and 56 such incidents on folds 2 and 4).
+- **The extreme scores:** on fold 0, OrgId 41's extreme scores come from one leaf at the hessian floor (tree 207). Why
+  its scored rows reach a leaf that its training rows do not reach is unread.
+
+**Practical note.** In one unregularized binary LightGBM fit (lambda_l2 = 0) with our organization-memory features, a
+single leaf at the hessian floor took a value of about -3,000 before the learning rate. It drove 9,212 scored rows of a
+99.8%-TP organization to near 0. A positive L2 penalty bounds such values: with reg_lambda = 1, a leaf's value before
+the learning rate cannot exceed its row count in size (38 here). With reg_lambda = 1, as in our models, no collapse
+occurred on the three affected folds (one fit each). On fold 0, four other unregularized model seeds did not collapse
+either.
+
+Not to be written: "rare", "regularization prevents / removes the cause", "memory features let ... collapse", "rows
+that earlier trees score near 0", "the extreme scores come from one leaf" without "on fold 0, OrgId 41", or the cause
+sentence.
+
+**Correction to section 12 item 3.** The section-12 sentence "The inputs are not shifted. The memory-feature means of
+these rows match those of OrgId 41's 5,736 training-sample rows" is wrong for the count features. Its source
+(`followup_b4.json`, `memory_means_orgid41`) shows the rate features matching but the counts shifted:
+
+| Feature | Scored | Training sample |
+|---|---|---|
+| m_orgsig_n_log | 7.48 | 7.21 |
+| m_detset_n_log | 7.58 | 7.28 |
+| m_ent_account_n_log | 3.20 | 2.89 |
+| m_ent_account_keys_hit | 18.6 | 15.1 |
+
+The count shift is about log(4/3): under nested memory, training rows count references in three folds and scored rows
+in four. This shift is part of the design and was recorded when the memory was built (the count features shift at
+scoring time; matched vs mismatched memory was checked with `src/check_mismatch.py`). On m_orgsig_n_log, 92.7% of
+OrgId 41's fold-0 incidents lie above the maximum of its 2,135 training incidents. Corrected sentence: "Rate features
+match; count features of the scored rows are shifted by about log(4/3), the nested-memory reference count (92.7% of
+OrgId 41's fold-0 incidents above its training maximum on m_orgsig_n_log). DetectorId 32 carries the same code in
+both." 
+
+## 15. Post hoc: which rows and which split (rules written before computing; `python -m src.public_pipelines followup b4path`)
+
+Section 14 leaves two inferences unmeasured. The second one, that OrgId 41's scored and training rows take different
+paths, meets a recorded asymmetry. Under nested memory, training rows count references in three folds and scored rows
+in four, so the count features shift at scoring time. `src/check_mismatch.py` built `memory_matched<k>.parquet`
+(fold-k incidents with memory from three of the four training folds) and found the shift harmless on average for our
+regularized model. This section measures whether it routes OrgId 41 into leaf 207-L9. It explains a cause; the nested
+design is not reopened. An independent plan review asked for the counterfactual, conditional pass rates, a sufficiency
+condition for (i), a join check and a leaf-identity assert; they are included.
+
+**Refit identity.** One F0 refit: fold 0, seed 0. It must reproduce:
+- 938 collapsed incidents;
+- leaf 207-L9 with stored value -150 (+-0.01), count 38 and weight 0.001, holding 9,212 OrgId 41 scored rows.
+
+If any of these fails, the run records it and the readouts below are void.
+
+**Join check.** For every row of `baklizi_rows.parquet`, (OrgId, IncidentId) must equal the incident table's
+(OrgId, IncidentId) at its `inc` index. Any mismatch reads "a row-to-incident join bug".
+
+Readouts and readings:
+- **(i) The leaf's rows.** For the 50 training-sample rows in 207-L9, report:
+  - their TP probability after trees 0-206, their labels and their OrgIds;
+  - G50 = the sum of p and H50 = the sum of p(1-p) over the non-TP rows.
+
+  Reading "confirmed" if all three hold:
+  - at least 3 rows have p >= 0.999;
+  - G50 >= 2.9;
+  - the summed hessian of the p >= 0.999 rows is <= 0.001.
+
+  Otherwise "not confirmed".
+- **(ii) The path.** The ancestor splits of 207-L9, from the model dump. A row reaches an ancestor node if LightGBM's
+  own leaf assignment (`pred_leaf`) puts it in a leaf of that node's subtree. The hand evaluator of split directions
+  only describes the splits; its agreement with `pred_leaf` must be exactly 1.0 for both groups, or the descriptions
+  are void.
+
+  For each split, separately for OrgId 41's training-sample and scored rows: the conditional pass rate (among the rows
+  reaching the node, the share that follows the path) and the split's share of the total log(c_scored / c_train).
+  - A split is "diverging" if its training conditional rate is <= 0.5 and its scored rate is >= 0.9.
+  - If one diverging split carries more than half of the total log ratio, it is named. Otherwise the reading is
+    "several splits", and the per-feature readings apply to each diverging split.
+  - Per-feature readings: "a content feature" (Baklizi content column or hour); "a row-count feature"
+    (`n_rows_alert`); "a memory feature" (memory column). For a memory feature, the value quantiles for training and
+    scored rows and the share of scored rows above the training maximum are reported.
+- **(iii) Counterfactual (same F0 model).** Fold 0's scored rows are re-scored twice:
+  - (a) with every memory column swapped for `memory_matched0.parquet`, i.e. 3-fold memory as a training row of the
+    same incident would get it;
+  - (b) with only the memory columns among the diverging splits swapped.
+
+  For each: the share of OrgId 41's scored rows reaching 207-L9, OrgId 41's TP-incident median, and the collapse
+  count for OrgIds 8, 41 and 49 on fold 0. Readings:
+  - "the nested count offset routes OrgId 41 into the leaf" if (b) drops the leaf share to <= 0.1 and the median to
+    >= 0.5;
+  - "3-fold memory as a whole" if (a) does so but (b) does not. This also removes information, so it is not the offset
+    alone;
+  - otherwise unread.
+
+Optional descriptive: for content columns on the path, the share of vocabulary code 255 among training and scored rows.

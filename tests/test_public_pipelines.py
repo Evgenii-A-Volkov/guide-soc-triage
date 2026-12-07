@@ -119,3 +119,36 @@ def test_b4why_readings():
     r = reading_b4why(0.9, bad, (0.2, -3.0), [True] * 4)
     assert r["a"] == "a generalization failure" and r["c"].startswith("reg_lambda = 1 does not")
     assert reading_b4why(0.1, [(0.99, 0.98, 0, 0)] + good[1:], (0.2, -3), [True] * 4)["c"].startswith("reg_lambda = 1 does not")
+
+
+def test_leaf_path_and_split_directions_match_lightgbm():
+    import lightgbm as lgb
+    from src.public_pipelines import follows_path, leaf_path
+    rng = np.random.default_rng(0)
+    n = 4000
+    X = pd.DataFrame({"c": rng.integers(0, 12, n).astype(np.int16), "x": rng.normal(size=n)})
+    X.loc[rng.random(n) < 0.1, "x"] = np.nan
+    yb = ((X["c"].to_numpy() % 3 == 0) ^ (np.nan_to_num(X["x"].to_numpy()) > 0.3)).astype(int)
+    m = lgb.LGBMClassifier(n_estimators=5, num_leaves=8, max_cat_to_onehot=2, verbose=-1).fit(X, yb, categorical_feature=["c"])
+    tree = m.booster_.dump_model()["tree_info"][3]
+    leaves = m.predict(X, pred_leaf=True, start_iteration=3, num_iteration=1).reshape(-1)
+    for leaf in np.unique(leaves):
+        steps = follows_path(leaf_path(tree, int(leaf)), X, m.booster_.feature_name())
+        assert np.array_equal(steps[-1], leaves == leaf)
+
+
+def test_b4path_readings():
+    from src.public_pipelines import feature_kind, reading_counterfactual, reading_path
+    sp_ = [{"feature": "m3", "train_cond": 0.05, "scored_cond": 0.99, "log_ratio_share": 0.8},
+           {"feature": "DetectorId", "train_cond": 0.9, "scored_cond": 0.95, "log_ratio_share": 0.2}]
+    assert reading_path(sp_)[0] == "one split: m3"
+    sp_[0]["log_ratio_share"] = 0.4
+    sp_.append({"feature": "m7", "train_cond": 0.3, "scored_cond": 0.92, "log_ratio_share": 0.4})
+    r, div = reading_path(sp_)
+    assert r == "several splits" and [d["feature"] for d in div] == ["m3", "m7"]
+    assert reading_path([{"feature": "x", "train_cond": 0.8, "scored_cond": 0.9, "log_ratio_share": 1.0}])[0] == "no diverging split"
+    assert feature_kind("m12") == "a memory feature" and feature_kind("MitreTechniques") == "a content feature"
+    assert feature_kind("n_rows_alert") == "a row-count feature"
+    assert reading_counterfactual(0.05, 0.9, 0.02, 0.95) == "the nested count offset routes OrgId 41 into the leaf"
+    assert reading_counterfactual(0.6, 0.1, 0.02, 0.95) == "3-fold memory as a whole"
+    assert reading_counterfactual(0.6, 0.1, 0.5, 0.2) == "unread"

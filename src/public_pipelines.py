@@ -1038,9 +1038,211 @@ def fu_b4why():
                                     (lr["weight_sum_hessian"], lr["value_stored"]), coll)
     write_part("b4why", out)
 
+
+def leaf_path(tree, leaf_index):
+    """Ancestor splits of a leaf in a LightGBM dump tree: list of (node, went_left)."""
+    def walk(node, path):
+        if "leaf_index" in node:
+            return path if node["leaf_index"] == leaf_index else None
+        for child, left in [("left_child", True), ("right_child", False)]:
+            r = walk(node[child], path + [(node, left)])
+            if r is not None:
+                return r
+        return None
+    return walk(tree["tree_structure"], [])
+
+
+def goes_left(node, x):
+    """LightGBM split direction for values x (float array) at a dump node."""
+    x = np.asarray(x, dtype=float)
+    nan = np.isnan(x)
+    if node["decision_type"] == "==":
+        cats = np.array([float(c) for c in str(node["threshold"]).split("||")])
+        return ~nan & np.isin(x, cats)
+    mt = node.get("missing_type", "None")
+    xv = np.where(nan & (mt != "NaN"), 0.0, x)
+    left = xv <= float(node["threshold"])
+    if mt == "NaN":
+        left = np.where(nan, node["default_left"], left)
+    elif mt == "Zero":
+        left = np.where(xv == 0, node["default_left"], left)
+    return left.astype(bool)
+
+
+def follows_path(path, X, names):
+    """Boolean per row and per split: does the row follow the path down to (and including) that split."""
+    ok = np.ones(len(X), bool)
+    steps = []
+    for node, left in path:
+        col = X[names[node["split_feature"]]].to_numpy(dtype=float)
+        ok = ok & (goes_left(node, col) == left)
+        steps.append(ok.copy())
+    return steps
+
+
+def subtree_leaves(node):
+    if "leaf_index" in node:
+        return {node["leaf_index"]}
+    return subtree_leaves(node["left_child"]) | subtree_leaves(node["right_child"])
+
+
+def reading_path(splits):
+    """Section 15 (ii): splits = [{'train_cond', 'scored_cond', 'log_ratio_share', 'feature'}]."""
+    div = [s_ for s_ in splits if s_["train_cond"] <= 0.5 and s_["scored_cond"] >= 0.9]
+    if not div:
+        return "no diverging split", []
+    top = max(div, key=lambda s_: s_["log_ratio_share"])
+    if top["log_ratio_share"] > 0.5:
+        return f"one split: {top['feature']}", [top]
+    return "several splits", div
+
+
+def feature_kind(f):
+    return "a memory feature" if f.startswith("m") and f[1:].isdigit() else (
+        "a row-count feature" if f == "n_rows_alert" else "a content feature")
+
+
+def reading_counterfactual(b_share, b_median, a_share, a_median):
+    if b_share is not None and b_share <= 0.1 and b_median >= 0.5:
+        return "the nested count offset routes OrgId 41 into the leaf"
+    if a_share <= 0.1 and a_median >= 0.5:
+        return "3-fold memory as a whole"
+    return "unread"
+
+
+def fu_b4path():
+    sp, y, R, y_row = load_baklizi()
+    base_cols = load_common()[2]
+    R_inc = R["inc"].to_numpy()
+    n = len(sp)
+    out = {"note": "docs/stage5_public_pipelines_design.md section 15; post hoc; train-file labels only"}
+    # join check
+    jo = (R["OrgId"].to_numpy() == sp["OrgId"].to_numpy()[R_inc]) & (R["IncidentId"].to_numpy() == sp["IncidentId"].to_numpy()[R_inc])
+    out["join_check"] = {"rows": int(len(jo)), "mismatches": int((~jo).sum()),
+                         "reading": "join correct" if jo.all() else "a row-to-incident join bug"}
+    fo = sp["fold_official"].to_numpy()
+    rfo = fo[R_inc]
+    org = sp["OrgId"].to_numpy()
+    proper = fo >= 0
+    O, ORGS, T_, L_ = 41, [8, 41, 49], 207, 9
+    trm, tem = (rfo >= 0) & (rfo != 0), rfo == 0
+    te_inc = np.flatnonzero(fo == 0)
+    mem = mem_cols(memory_table("official", 0), base_cols, proper)
+    mem_np = mem.to_numpy(np.float32)
+    model, Xs, Xp, samp = baklizi_fit_predict(R, y_row, trm, tem, B_SETS["content"], "binary", None, (mem_np, R_inc),
+                                              return_model=True)
+    yt, ot = y[te_inc], org[te_inc]
+
+    def score(X):
+        s_ = incident_max(R_inc[tem], model.predict_proba(X)[:, 1], n)[te_inc]
+        return s_, int(sum(((ot == o) & (yt == TP) & (s_ < 0.01)).sum() for o in ORGS))
+    s, collapsed = score(Xp)
+    sc41 = np.flatnonzero(org[R_inc[tem]] == O)
+    tr41 = np.flatnonzero(org[R_inc[samp]] == O)
+    leaf_of = lambda X: model.predict(X, pred_leaf=True, start_iteration=T_, num_iteration=1).reshape(-1)
+    lf_sc, lf_tr = leaf_of(Xp.iloc[sc41]), leaf_of(Xs.iloc[tr41])
+    td = model.booster_.trees_to_dataframe()
+    leaf = td[(td["tree_index"] == T_) & (td["node_index"] == f"{T_}-L{L_}")].iloc[0]
+    ident = {"collapsed_938": collapsed == 938, "value_-150": abs(float(leaf["value"]) + 149.9861) <= 0.01,
+             "count_38": int(leaf["count"]) == 38, "weight_0.001": abs(float(leaf["weight"]) - 0.001) <= 1e-6,
+             "scored_rows_9212": int((lf_sc == L_).sum()) == 9212}
+    out["identity"] = {k: bool(v) for k, v in ident.items()}
+    out["identity_ok"] = bool(all(ident.values()))
+    if not out["identity_ok"]:
+        out["note_void"] = "refit identity failed: readouts void"
+        write_part("b4path", out)
+        return
+    # (i)
+    ls = leaf_of(Xs)
+    in_leaf = np.flatnonzero(ls == L_)
+    p_b = model.predict_proba(Xs.iloc[in_leaf], num_iteration=T_)[:, 1]
+    nontp = y_row[samp][in_leaf] != TP
+    hi = p_b >= 0.999
+    r1 = {"rows": int(len(in_leaf)), "tp": int((~nontp).sum()), "p_ge_0.999": int(hi.sum()),
+          "G50": round(float(p_b[nontp].sum()), 4), "H50": round(float((p_b * (1 - p_b))[nontp].sum()), 6),
+          "H_of_p_ge_0.999_rows": round(float((p_b * (1 - p_b))[hi].sum()), 6),
+          "orgids": {str(k): int(v) for k, v in pd.Series(org[R_inc[samp][in_leaf]]).value_counts().items()},
+          "orgids_of_p_ge_0.999": {str(k): int(v) for k, v in pd.Series(org[R_inc[samp][in_leaf[hi]]]).value_counts().items()}}
+    r1["reading"] = ("confirmed" if r1["p_ge_0.999"] >= 3 and r1["G50"] >= 2.9 and r1["H_of_p_ge_0.999_rows"] <= 0.001
+                     else "not confirmed")
+    out["i leaf rows"] = r1
+    print("i", r1, flush=True)
+    # (ii)
+    tree = model.booster_.dump_model()["tree_info"][T_]
+    path = leaf_path(tree, L_)
+    names = model.booster_.feature_name()
+    hand_sc = follows_path(path, Xp.iloc[sc41], names)[-1]
+    hand_tr = follows_path(path, Xs.iloc[tr41], names)[-1]
+    out["ii hand_evaluator_agreement"] = {"scored": float((hand_sc == (lf_sc == L_)).mean()),
+                                          "training": float((hand_tr == (lf_tr == L_)).mean())}
+    nodes = [nd for nd, _ in path]
+    reach = [subtree_leaves(nd) for nd in nodes] + [{L_}]
+    splits = []
+    eps = 0.5
+    for d, (nd, left) in enumerate(path):
+        a_tr, b_tr = np.isin(lf_tr, list(reach[d])).sum(), np.isin(lf_tr, list(reach[d + 1])).sum()
+        a_sc, b_sc = np.isin(lf_sc, list(reach[d])).sum(), np.isin(lf_sc, list(reach[d + 1])).sum()
+        ct, cs = (b_tr + eps) / (a_tr + eps), (b_sc + eps) / (a_sc + eps)
+        splits.append({"depth": d, "feature": names[nd["split_feature"]], "decision": nd["decision_type"],
+                       "threshold": str(nd["threshold"])[:200], "went_left": bool(left),
+                       "training_reaching": int(a_tr), "scored_reaching": int(a_sc),
+                       "train_cond": round(float(ct), 4), "scored_cond": round(float(cs), 4),
+                       "log_ratio": float(np.log(cs / ct))})
+    tot = sum(s_["log_ratio"] for s_ in splits)
+    for s_ in splits:
+        s_["log_ratio_share"] = round(s_["log_ratio"] / tot, 3) if tot else None
+        s_["log_ratio"] = round(s_["log_ratio"], 4)
+    reading, div = reading_path(splits)
+    out["ii path"] = splits
+    out["ii reading"] = reading
+    feats = {}
+    for d_ in div:
+        f = d_["feature"]
+        xt, xs = Xs.iloc[tr41][f].to_numpy(dtype=float), Xp.iloc[sc41][f].to_numpy(dtype=float)
+        r = {"kind": feature_kind(f)}
+        if r["kind"] == "a content feature" and f not in B_NUMERIC:
+            r["training_top_codes"] = {str(k): int(v) for k, v in pd.Series(xt).value_counts().head(6).items()}
+            r["scored_top_codes"] = {str(k): int(v) for k, v in pd.Series(xs).value_counts().head(6).items()}
+            r["code_255_share_training_scored"] = [round(float((xt == B_VOCAB).mean()), 4), round(float((xs == B_VOCAB).mean()), 4)]
+        else:
+            q = [0, .05, .25, .5, .75, .95, 1]
+            r["training_quantiles"] = [round(float(v), 4) for v in np.nanquantile(xt, q)]
+            r["scored_quantiles"] = [round(float(v), 4) for v in np.nanquantile(xs, q)]
+            r["scored_above_training_max"] = round(float((xs > np.nanmax(xt)).mean()), 4)
+        if r["kind"] == "a memory feature":
+            r["memory_column"] = str(mem.columns[int(f[1:])])
+        feats[f] = r
+    out["ii diverging features"] = feats
+    print("ii", reading, feats, flush=True)
+    # (iii) counterfactual with 3-fold (matched) memory
+    mt = pd.read_parquet(PROCESSED_DIR / "memory_matched0.parquet")
+    matched = mem_np.copy()
+    matched[mt["row"].to_numpy()] = mt[list(mem.columns)].to_numpy(np.float32)
+    mcols = [c for c in Xp.columns if c.startswith("m") and c[1:].isdigit()]
+    div_mem = [f for f in feats if feats[f]["kind"] == "a memory feature"]
+    cf = {}
+    for name, cols in [("(a) all memory columns", mcols), ("(b) diverging memory columns", div_mem)]:
+        if not cols:
+            cf[name] = None
+            continue
+        X2 = Xp.copy()
+        idx = [int(c[1:]) for c in cols]
+        X2[cols] = matched[R_inc[tem]][:, idx]
+        s2, c2 = score(X2)
+        lf2 = leaf_of(X2.iloc[sc41])
+        cf[name] = {"orgid41_leaf_share": round(float((lf2 == L_).mean()), 4),
+                    "orgid41_tp_median": org_tp_median(yt, ot, s2, O), "collapse_count": c2,
+                    "tp_auc": round(float(roc_auc_score(yt == TP, s2)), 4)}
+    out["iii counterfactual"] = cf
+    b, a = cf["(b) diverging memory columns"], cf["(a) all memory columns"]
+    out["iii reading"] = reading_counterfactual(b["orgid41_leaf_share"] if b else None, b["orgid41_tp_median"] if b else 0,
+                                                a["orgid41_leaf_share"], a["orgid41_tp_median"])
+    print("iii", cf, out["iii reading"], flush=True)
+    write_part("b4path", out)
+
 def fu_summary():
     res = {"design": "docs/stage5_public_pipelines_design.md section 11", "note": "train-file labels only"}
-    for part in ["official", "draw0", "draw1", "draw2", "b4", "b4why"]:
+    for part in ["official", "draw0", "draw1", "draw2", "b4", "b4why", "b4path"]:
         f = part_file(part)
         res[part] = json.loads(f.read_text(encoding="utf-8")) if f.exists() else None
     if all(res[f"draw{s}"] for s in (1, 2)):
@@ -1062,7 +1264,7 @@ def followup():
     if part.startswith("draw"):
         fu_draw(int(part[4:]))
     else:
-        {"b4": fu_b4, "b4why": fu_b4why, "official": fu_official, "summary": fu_summary}[part]()
+        {"b4": fu_b4, "b4why": fu_b4why, "b4path": fu_b4path, "official": fu_official, "summary": fu_summary}[part]()
 
 if __name__ == "__main__":
     {"features": build_features, "fidelity": fidelity, "official": official, "calib": calib, "org": org,
