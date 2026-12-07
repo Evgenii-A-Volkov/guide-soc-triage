@@ -1018,3 +1018,59 @@ Readings, per draw, then 2 of 3 draws:
 Descriptive, no new fits: B0r - B0 and G'' broken down by the scored organization's incidents (below vs above the
 median), from the saved predictions. R predicts a gain concentrated in small scored organizations; W predicts it
 spread across sizes. Any link to section 10 item 4 (new organizations look like small ones) waits for this breakdown.
+
+## 23. Results of section 21 (post hoc; one model seed per fit; five official folds; after the claim check)
+
+Results: `results/public_pipelines_followup.json`, part `alertcount`. Seed check: G-w was refitted with model seed 1;
+the other arms lay outside the window (G-h by 0.007), so they were not refitted.
+
+| Arm | Macro-F1 | Against our base (0.683) | Against G (0.711) | Retained share | Reading |
+|---|---|---|---|---|---|
+| G-a: without the rows-per-alert count | 0.668 | -0.015 [-0.054, 0.015], lower in 5 of 5 folds; TP-AUC -0.012 [-0.038, 0.010] | 0.043 [0.023, 0.069] below | -0.52 | "the column carries the lift" |
+| G-h: without the hour | 0.708 | - | G - G-h +0.003 [-0.002, 0.009] | 0.91 | "not the column" |
+| G-ah: without both | 0.666 | as G-a | - | - | - |
+| G-w: count within the incident (rows per incident and AlertId) | 0.699 | +0.016 [-0.006, 0.037], higher in 4 of 5 folds; TP-AUC +0.015 [-0.005, 0.030] | 0.012 [0.005, 0.022] below, 5 of 5 folds | 0.57 | "partly" |
+
+Without the rows-per-alert count, the row-weighted arm does not score above our content-only model. Model seed 1 gives
+G-w the same reading (0.699, retained 0.58).
+
+The count therefore acts in two parts.
+- **Within the incident.** Counting the alert's rows inside the incident (content) lifts the arm from 0.668 to 0.699
+  (descriptive), to a level not separated from our base.
+- **Across incidents.** Counting the same alert's rows in other incidents adds +0.012 [0.005, 0.022]. This is the only
+  part of the lift separated from noise.
+
+The cross-incident count is taken over all labeled train-file rows, so it also counts rows of later incidents and of
+other scored incidents. It uses no label, but a deployed system could count only past rows. Whether a past-only count
+keeps the +0.012 is not tested.
+
+By the rule of section 21 (G-a carries the lift, G-w partly), the arm is named "Baklizi et al.'s content columns plus
+cross-incident alert recurrence".
+
+**H1 sentence** (replaces section 20's "For H1"): "Our content-only model scores 0.683. A row-level, row-weighted
+3-class model of Baklizi et al.'s content columns scores 0.668 without a rows-per-alert count (-0.015 [-0.054, 0.015]
+against ours) and 0.699 with the count taken within the incident (+0.016 [-0.006, 0.037]). It scores 0.711 (+0.028
+[0.009, 0.048]) only with the count taken across incidents and folds, a label-free form of alert recurrence (post hoc,
+one model seed per fit). No content-only arm we ran is detectably above our content-only model. The part of the
+row-level arm's lift that is separated from noise (+0.012 [0.005, 0.022]) needs alert recurrence across incidents."
+
+**Corrections to earlier sections.**
+- **Section 17's replacement sentence.**
+  - After "Baklizi et al.'s row-level LightGBM", insert ", whose inputs include a rows-per-alert count taken across
+    incidents and folds,".
+  - "Our content-only model is therefore not the strongest content-only baseline we ran." becomes: "Without that count
+    it does not score above our content-only model (0.668, -0.015 [-0.054, 0.015]); with the count taken within the
+    incident it scores 0.699 (+0.016 [-0.006, 0.037]), not separated from ours (section 23)."
+  - "Against the stronger content-only arm, the content-to-memory gap is 0.217 instead of 0.245 macro-F1." becomes:
+    "Against the within-incident arm (0.699), the content-to-memory gap is 0.229 instead of 0.245 (point estimates; the
+    two content arms are not separated)."
+- **Section 20's cause paragraph.** "What remains is unread. The arm differs ... untested ways:" and its list become:
+  "Section 23 reads it: the advantage rests on the rows-per-alert count, not the hour. Without the count the arm does
+  not score above our base. With a within-incident count it is not separated from our base. The separated remainder
+  (+0.012 [0.005, 0.022]) needs rows of the same alert in other incidents. Unread: why the arm without the count is
+  lower in 5 of 5 folds, and how much of the within-incident lift comes from row weighting, top-255 codes or prediction
+  averaging."
+- **Section 19's replacement wording.** After "reaches the same level without any identifier", add: "(its inputs include
+  the rows-per-alert count taken across incidents, in organization draws across the scored organization's own
+  incidents; its role there is not tested)". Section 22's arms carry the same input. This is disclosed when section
+  22's results are read; its rule is not changed.
