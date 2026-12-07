@@ -227,13 +227,16 @@ def encode_rows(sample, apply_frames, cols):
 
 
 def baklizi_fit_predict(R, y_row, train_mask, score_mask, cols, objective="binary", weights=None, mem_rows=None,
-                        seed=B_SEED, n_estimators=None, return_model=False, model_seed=None, extra_params=None):
+                        seed=B_SEED, n_estimators=None, return_model=False, model_seed=None, extra_params=None,
+                        transform=None):
     rng = np.random.default_rng(seed)
     tr = np.flatnonzero(train_mask)
     samp = np.sort(rng.choice(tr, size=min(B_SAMPLE, len(tr)), replace=False))
     sc = np.flatnonzero(score_mask)
     Xs, (Xp,) = encode_rows(R.iloc[samp], [R.iloc[sc]], cols)
-    cat = [c for c in cols if c not in B_NUMERIC]
+    if transform is not None:                       # post hoc arms (design section 22): derived columns
+        Xs, Xp = transform(Xs, Xp, samp, sc)
+    cat = [c for c in cols if c not in B_NUMERIC and c in Xs.columns]
     if mem_rows is not None:                        # (incident memory matrix, incident index of every row)
         mem_inc, r_inc = mem_rows
         ms, mp = mem_inc[r_inc[samp]], mem_inc[r_inc[sc]]
@@ -1460,9 +1463,147 @@ def fu_alertcount():
     out["h1_rule"] = h1
     write_part("alertcount", out)
 
+
+def reading_split(share_r, ci_r_b0, ci_o_r, g2):
+    if share_r >= 0.7 and ci_r_b0[1] > 0 and ci_o_r[1] <= 0 <= ci_o_r[2]:
+        return "a rare / frequent organization split reproduces the OrgId gain"
+    if ci_r_b0[2] < 0.5 * g2:
+        return "not reproduced"
+    return "partly"
+
+
+def reading_rw(ci_r_s, share_s, share_rs):
+    if ci_r_s[1] <= 0 <= ci_r_s[2] and share_s >= 0.7:
+        return "incident size suffices (W)"
+    if ci_r_s[1] > 0 and share_rs >= 0.3:
+        return "organization rarity adds beyond incident size (R)"
+    return "the rare / frequent split and incident size are not separable"
+
+
+def rare_flag_transform(Xs, Xp, samp, sc):
+    Xs, Xp = Xs.copy(), Xp.copy()
+    Xs["org_frequent"] = (Xs["OrgId"] != B_VOCAB).astype(np.int8)
+    Xp["org_frequent"] = (Xp["OrgId"] != B_VOCAB).astype(np.int8)
+    return Xs.drop(columns=["OrgId"]), Xp.drop(columns=["OrgId"])
+
+
+def size_flag_transform_factory(inc_rows):
+    """Flag 'incident has at least T rows', T set on the sample so its 0 side matches the rare-organization share."""
+    info = {}
+
+    def tf(Xs, Xp, samp, sc):
+        Xs, Xp = Xs.copy(), Xp.copy()
+        share0 = float((Xs["OrgId"] == B_VOCAB).mean())
+        size = inc_rows[samp]
+        T = float(np.quantile(size, share0))
+        Xs["incident_large"] = (size >= T).astype(np.int8)
+        Xp["incident_large"] = np.zeros(len(Xp), np.int8)
+        info.setdefault("T", []).append(T)
+        info.setdefault("share0_target", []).append(round(share0, 4))
+        info.setdefault("share0_actual", []).append(round(float((size < T).mean()), 4))
+        return Xs.drop(columns=["OrgId"]), Xp.drop(columns=["OrgId"])
+    return tf, info
+
+
+def fu_rareorg():
+    sp, y, R, y_row = load_baklizi()
+    R_inc = R["inc"].to_numpy()
+    n = len(sp)
+    inc_rows = pd.Series(R_inc).map(pd.Series(R_inc).value_counts()).to_numpy()
+    org_all = sp["OrgId"].to_numpy()
+    out = {"note": "docs/stage5_public_pipelines_design.md section 22; post hoc; train-file labels only", "draws": {}}
+    split_r, rw_r = [], []
+    for seed, proto, col in DRAWS:
+        fold = sp[col].to_numpy()
+        rf = fold[R_inc]
+        proper = fold >= 0
+        size_tf, size_info = size_flag_transform_factory(inc_rows)
+        arms = {"B0o": (B_SETS["content"] + ["OrgId"], None), "B0r": (B_SETS["content"] + ["OrgId"], rare_flag_transform),
+                "B0s": (B_SETS["content"] + ["OrgId"], size_tf)}
+
+        def fit_arm(a, model_seed=None):
+            cols, tf = arms[a]
+            pr = np.full(n, np.nan)
+            for k in range(5):
+                trm, tem = (rf >= 0) & (rf != k), rf == k
+                te_inc = np.flatnonzero(fold == k)
+                sc = baklizi_fit_predict(R, y_row, trm, tem, cols, "binary", None, model_seed=model_seed, transform=tf)
+                pr[te_inc] = incident_max(R_inc[tem], sc, n)[te_inc]
+            return pr[proper].astype(np.float32)
+        P = {}
+        for a in arms:
+            path = PUB / f"{proto}__{a}.npy"
+            if not path.exists():
+                np.save(path, fit_arm(a))
+                print(proto, a, "done", flush=True)
+            P[a] = np.load(path).astype(float)
+        for a in ["B0", "B2-ids"]:
+            P[a] = np.load(PUB / f"{proto}__{a}.npy").astype(float)
+        yp, fp, op = y[proper], fold[proper], org_all[proper]
+        t = {a: auc(yp, p) for a, p in P.items()}
+        pairs = {}
+        for a, b in [("B0o", "B0"), ("B0r", "B0"), ("B0s", "B0"), ("B0o", "B0r"), ("B0r", "B0s"), ("B2-ids", "B0o")]:
+            pairs[f"{a} - {b}"] = pair_entry(yp, P[a], P[b], op, fp)
+        g2 = t["B0o"] - t["B0"]
+        sh = {a: round((t[a] - t["B0"]) / g2, 3) if g2 else None for a in ["B0r", "B0s"]}
+        sh_rs = round((t["B0r"] - t["B0s"]) / g2, 3) if g2 else None
+        r_split = reading_split(sh["B0r"], pairs["B0r - B0"]["pooled"], pairs["B0o - B0r"]["pooled"], g2)
+        r_rw = reading_rw(pairs["B0r - B0s"]["pooled"], sh["B0s"], sh_rs)
+        seed_check = {}
+        for a, share in [("B0r", sh["B0r"]), ("B0s", sh["B0s"])]:
+            if share is not None and min(abs(share - 0.3), abs(share - 0.7)) < 0.2:
+                path1 = PUB / f"{proto}__{a}__mseed1.npy"
+                if not path1.exists():
+                    np.save(path1, fit_arm(a, model_seed=1))
+                p1 = np.load(path1).astype(float)
+                seed_check[a] = {"tp_auc_model_seed_1": auc(yp, p1),
+                                 "share_model_seed_1": round((auc(yp, p1) - t["B0"]) / g2, 3)}
+        if "B0r" in seed_check:
+            s1 = seed_check["B0r"]["share_model_seed_1"]
+            ci1 = auc_pair(yp, np.load(PUB / f"{proto}__B0r__mseed1.npy").astype(float), P["B0"], op)
+            ci_o1 = auc_pair(yp, P["B0o"], np.load(PUB / f"{proto}__B0r__mseed1.npy").astype(float), op)
+            if reading_split(s1, ci1, ci_o1, g2) != r_split:
+                r_split = "seed-sensitive"
+        if seed_check:
+            p_r = np.load(PUB / f"{proto}__B0r__mseed1.npy").astype(float) if "B0r" in seed_check else P["B0r"]
+            p_s = np.load(PUB / f"{proto}__B0s__mseed1.npy").astype(float) if "B0s" in seed_check else P["B0s"]
+            ci_rs1 = auc_pair(yp, p_r, p_s, op)
+            sh_s1 = (auc(yp, p_s) - t["B0"]) / g2
+            sh_rs1 = (auc(yp, p_r) - auc(yp, p_s)) / g2
+            if reading_rw(ci_rs1, sh_s1, sh_rs1) != r_rw:
+                r_rw = "seed-sensitive"
+        # descriptive: by the scored organization's size (incidents in train-proper), below vs above the median
+        org_n = pd.Series(op).map(pd.Series(op).value_counts()).to_numpy()
+        med = float(np.median(pd.Series(op).value_counts()))
+        by_size = {}
+        for name, m in [("small organizations", org_n <= med), ("large organizations", org_n > med)]:
+            if (yp[m] == TP).any() and (yp[m] != TP).any():
+                by_size[name] = {"incidents": int(m.sum()),
+                                 "B0r - B0": round(auc(yp[m], P["B0r"][m]) - auc(yp[m], P["B0"][m]), 4),
+                                 "B0o - B0": round(auc(yp[m], P["B0o"][m]) - auc(yp[m], P["B0"][m]), 4)}
+        out["draws"][str(seed)] = {"tp_auc": t, "pairs": pairs, "G2": round(g2, 4), "shares": sh, "share_r_minus_s": sh_rs,
+                                   "size_flag": size_info, "seed_check": seed_check, "by_scored_org_size": by_size,
+                                   "reading_split": r_split, "reading_r_vs_w": r_rw}
+        split_r.append(r_split)
+        rw_r.append(r_rw)
+        print(proto, out["draws"][str(seed)]["tp_auc"], r_split, r_rw, flush=True)
+
+    def two_of_three(rs, labels):
+        for lab in labels:
+            if sum(r == lab for r in rs) >= 2:
+                return lab
+        return "mixed across draws"
+    out["readings"] = {"split": two_of_three(split_r, ["a rare / frequent organization split reproduces the OrgId gain",
+                                                       "not reproduced", "partly", "seed-sensitive"]),
+                       "r_vs_w": two_of_three(rw_r, ["incident size suffices (W)",
+                                                     "organization rarity adds beyond incident size (R)",
+                                                     "the rare / frequent split and incident size are not separable",
+                                                     "seed-sensitive"])}
+    write_part("rareorg", out)
+
 def fu_summary():
     res = {"design": "docs/stage5_public_pipelines_design.md section 11", "note": "train-file labels only"}
-    for part in ["official", "draw0", "draw1", "draw2", "b4", "b4why", "b4path", "b4extra", "baseparams", "alertcount"]:
+    for part in ["official", "draw0", "draw1", "draw2", "b4", "b4why", "b4path", "b4extra", "baseparams", "alertcount", "rareorg"]:
         f = part_file(part)
         res[part] = json.loads(f.read_text(encoding="utf-8")) if f.exists() else None
     if all(res[f"draw{s}"] for s in (1, 2)):
@@ -1500,7 +1641,7 @@ def followup():
     if part.startswith("draw"):
         fu_draw(int(part[4:]))
     else:
-        {"b4": fu_b4, "b4why": fu_b4why, "b4path": fu_b4path, "b4extra": fu_b4extra, "baseparams": fu_baseparams, "alertcount": fu_alertcount, "official": fu_official, "summary": fu_summary}[part]()
+        {"b4": fu_b4, "b4why": fu_b4why, "b4path": fu_b4path, "b4extra": fu_b4extra, "baseparams": fu_baseparams, "alertcount": fu_alertcount, "rareorg": fu_rareorg, "official": fu_official, "summary": fu_summary}[part]()
 
 if __name__ == "__main__":
     {"features": build_features, "fidelity": fidelity, "official": official, "calib": calib, "org": org,

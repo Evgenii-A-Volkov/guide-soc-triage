@@ -9,6 +9,7 @@ Usage (from the repository root, after src.baselines, src.entity_lookup, src.mod
     python -m src.partial_pooling cause3     # post hoc (design section 13) -> results/partial_pooling_cause3.json
     python -m src.partial_pooling cause4     # post hoc (design section 15) -> results/partial_pooling_cause4.json
     python -m src.partial_pooling cause5     # post hoc, descriptive (design section 16) -> results/partial_pooling_cause5.json
+    python -m src.partial_pooling cause6     # post hoc (design section 19) -> results/partial_pooling_cause6.json
     -> results/partial_pooling.json
 
 Model: multinomial logit eta_k = mu_k + a_{org,k} + b_{detset,k} + c_{(org,detset),k}; a penalized multinomial
@@ -1374,7 +1375,99 @@ def cause5():
     (RESULTS_DIR / "partial_pooling_cause5.json").write_text(to_json(out, indent=1, default=float), encoding="utf-8")
     print(out["reading"])
 
+
+# ---------------------------------------------------------------- post hoc (design section 19)
+
+
+def reading_decision(cis):
+    """cis: per draw [point, low, high] of class-weighted B - lookup macro-F1."""
+    if sum(c[2] >= 0 and c[1] <= 0 or c[1] > 0 for c in cis) >= 2:
+        return "the deficit is the argmax decision rule under macro-F1, not the probability model"
+    if sum(c[2] < 0 for c in cis) >= 2:
+        return "the probability model"
+    return "partly"
+
+
+def cause6():
+    from src.memory_sets import org_fold_column
+    from src.org_protocol import lofo_weights
+    from src.tenant_readouts import load_rows
+    res, sp, y, keys, fold_off, rows, oc = setup()
+    yr = y[rows]
+    org_rows = keys.org[rows]
+    s_org = res["org"]["scales_draw0_inner"]
+    out = {"note": "docs/stage5_partial_pooling_design.md section 19; post hoc; train-proper only", "draws": {}}
+    dec_cis, typ_hits = [], []
+    for seed in [0, 1, 2]:
+        suffix = "" if seed == 0 else f"_s{seed}"
+        fo_full = sp[org_fold_column(seed)].to_numpy()
+        fo = fo_full[rows]
+        B = np.load(PART_DIR / f"org{suffix}__B.npy").astype(float)
+        q = B.argmax(1)
+        L = load_rows(seed, fold_off >= 0)
+        look, sm = L["detset lookup"][0], L["smoothed detset"][1]
+        det = keys.det[rows]
+        d = (q == 0) & (look == 2)
+        top = int(pd.Series(det[d]).value_counts().index[0])
+        part = det == top
+        fB, fL = macro_f1(yr, q), macro_f1(yr, look)
+        D = {"top_set_code": top, "top_set_incidents": int(part.sum()), "deficit": round(fB - fL, 5),
+             "deficit_removed_by_lookup_on_top_set": round(macro_f1(yr, np.where(part, look, q)) - fB, 5),
+             "deficit_created_by_B_on_top_set": round(macro_f1(yr, np.where(part, q, look)) - fL, 5),
+             "top_set_true_mix": np.bincount(yr[part], minlength=K).tolist(),
+             "top_set_B_predicted_mix": np.bincount(q[part], minlength=K).tolist(),
+             "top_set_lookup_predicted_mix": np.bincount(look[part], minlength=K).tolist()}
+        n_orgs, n_inc, margin = set_counts(keys, y, fo_full, rows)
+        band = (n_orgs >= 2) & (n_inc >= 500) & (margin < 0.05)
+        lab = np.where(band & part, "top set", np.where(band, "rest of the band", "outside the band"))
+        D["band_500plus_margin_lt_0.05_split"] = contribution(yr, q, look, lab, ["top set", "rest of the band"])
+        wB, chB = lofo_weights(yr, B, fo)
+        wS, chS = lofo_weights(yr, sm, fo)
+        for name, pred, ch in [("B class-weighted", wB, chB), ("smoothed detset class-weighted", wS, chS)]:
+            dd = paired_bootstrap(yr, pred, look, clusters=oc, n_boot=N_BOOT)
+            D[f"{name} - lookup, macro-F1"] = [round(dd["estimate"], 4), round(dd["ci_low"], 4), round(dd["ci_high"], 4)]
+            D[f"{name} weights per fold"] = ch
+        dec_cis.append(D["B class-weighted - lookup, macro-F1"])
+        # (c) coefficients: one refit on the fold where the top set has most scored incidents
+        k = int(pd.Series(fo[part]).value_counts().index[0])
+        tr = rows[fo != k]
+        f = Fit(keys, y, tr, BLOCKS, s_org, max_iter=5000)
+        mu = f.model.intercept_
+        b_top = block_effects_at(f, "det", np.array([top]))[0]
+        p_new = softmax((mu + np.nan_to_num(b_top))[None, :])[0]
+        set_tr = tr[keys.det[tr] == top]
+        p_fit = f.proba(set_tr).mean(0)
+        pooled = np.bincount(y[set_tr], minlength=K) / len(set_tr)
+        tenants = pd.DataFrame({"o": keys.org[set_tr], "y": y[set_tr]})
+        rates = pd.crosstab(tenants["o"], tenants["y"], normalize="index").reindex(columns=range(K), fill_value=0)
+        sizes = tenants["o"].value_counts()
+        top5 = sizes.index[:5].to_numpy()
+        ao = block_effects_at(f, "org", top5)
+        pc = codes_pair = np.array([keys.pair[set_tr][keys.org[set_tr] == o][0] for o in top5])
+        cp = block_effects_at(f, "pair", pc)
+        ac = np.nan_to_num(ao) + np.nan_to_num(cp)
+        tp_bp = ac[:, 2] - ac[:, 0]
+        D["coefficients"] = {"fold": k, "iterations": f.iterations, "converged": f.converged,
+                             "new_org_prediction": [round(float(v), 4) for v in p_new],
+                             "incident_weighted_fitted_mean": [round(float(v), 4) for v in p_fit],
+                             "pooled_fitting_rates": [round(float(v), 4) for v in pooled],
+                             "organization_weighted_tenant_rates": [round(float(v), 4) for v in rates.mean(0)],
+                             "top5_tenants_incidents": [int(v) for v in sizes.iloc[:5]],
+                             "top5_tenants_tp_share": [round(float(rates.loc[o, 2]), 4) for o in top5],
+                             "top5_a_plus_c_tp_vs_bp": [round(float(v), 3) for v in tp_bp]}
+        hit = (int(np.argmax(p_new)) == 0 and int(np.argmax(p_fit)) == 2 and int(np.argmax(pooled)) == 2
+               and np.all(np.abs(tp_bp) >= 0.3))
+        typ_hits.append(bool(hit))
+        D["typical_tenant_conditions_met"] = bool(hit)
+        out["draws"][str(seed)] = D
+        print(seed, D, flush=True)
+    out["readings"] = {"decision rule": reading_decision(dec_cis),
+                       "typical tenant": ("the new-organization prediction is the typical tenant's, below the "
+                                          "incident-weighted rate" if sum(typ_hits) >= 2 else "unread")}
+    (RESULTS_DIR / "partial_pooling_cause6.json").write_text(to_json(out, indent=1, default=float), encoding="utf-8")
+    print(out["readings"], flush=True)
+
 if __name__ == "__main__":
     {"official": official, "org": org_protocol, "official_comparators": official_comparators_only,
      "cause": cause, "cause2": cause2, "cause3": cause3, "cause4": cause4,
-     "cause5": cause5}[sys.argv[1]]()
+     "cause5": cause5, "cause6": cause6}[sys.argv[1]]()

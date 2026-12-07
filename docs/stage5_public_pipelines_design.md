@@ -978,3 +978,43 @@ Restatement and H1 rules:
 - **G-a reads "partly":** the H1 sentence cites both G (0.711, with the cross-incident count) and G-a (without it).
 - **G-a reads "not the column" and the G-a - our base interval lies above 0:** the H1 sentence cites G-a's macro-F1 as
   the row-level content-only figure.
+
+## 22. Post hoc: how the identifier gain works on unseen organizations (rules written before computing; `python -m src.public_pipelines followup rareorg`)
+
+Section 19 leaves the mechanism unread. Two candidates:
+- **(R) organization rarity.** Every new organization is scored under the code that training gives only rare
+  organizations.
+- **(W) incident size.** Training stops over-weighting giant incidents.
+
+An independent plan review found that, in these data, the rare / frequent organization split is largely the small /
+giant incident split. Rare organizations' training rows sit in incidents with a median of about 12 rows, frequent
+ones' in about 250-290. So a rarity flag alone cannot separate R from W. The arms below include a size-matched control.
+
+Arms: three organization draws, five folds each, one model seed, binary, unweighted, Baklizi's parameters, the same
+1M-row sample and seed as the saved B0 / B2-ids, B1 = content + entity IDs:
+- **B0o:** B0 + OrgId. This is the clean target: the OrgId gain without entity IDs.
+- **B0r:** B0 + one binary column, "this row's OrgId code is not the rare-value code" (OrgId itself dropped). Every
+  scored row has 0.
+- **B0s:** B0 + one binary column, "this row's incident has at least T rows". T is set per fold on the training
+  sample so that the 0 side holds the same row share as B0r's 0 side. Every scored row is forced to 0.
+
+G'' = B0o - B0 is the OrgId gain over content.
+
+Readings, per draw, then 2 of 3 draws:
+- **The split.**
+  - "a rare / frequent organization split reproduces the OrgId gain" if (B0r - B0) / G'' >= 0.7, the B0r - B0
+    interval lies above 0 and the B0o - B0r interval includes 0;
+  - "not reproduced" if the upper end of the B0r - B0 interval lies below 0.5 G'';
+  - otherwise "partly". A shortfall of B0r against B0o may reflect that full OrgId codes can group the rare code with
+    mid-size organizations, which one flag cannot.
+- **R against W.**
+  - "incident size suffices (W)" if the B0r - B0s interval includes 0 and (B0s - B0) / G'' >= 0.7;
+  - "organization rarity adds beyond incident size (R)" if the B0r - B0s interval lies above 0 and
+    (B0r - B0s) / G'' >= 0.3;
+  - otherwise "the rare / frequent split and incident size are not separable".
+- **Seed check.** As in section 21: if a share lies within 0.2 of 0.3 or 0.7, that arm is refitted with model seed 1.
+  If the reading changes, it is "seed-sensitive".
+
+Descriptive, no new fits: B0r - B0 and G'' broken down by the scored organization's incidents (below vs above the
+median), from the saved predictions. R predicts a gain concentrated in small scored organizations; W predicts it
+spread across sizes. Any link to section 10 item 4 (new organizations look like small ones) waits for this breakdown.

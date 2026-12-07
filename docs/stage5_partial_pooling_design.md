@@ -851,3 +851,65 @@ draw 0), but it loses TP F1 (0.12 vs 0.16-0.21), which macro-F1 weights equally.
 from one large detector set whose TP share ranges from 0% to 100% across organizations. Why the model favours BP there
 has not been tested." Not to be written: "organization-adjusted", "not shrinkage" without the band restriction,
 "mostly one set" as a share of the deficit, "tie".
+
+## 19. Post hoc: the new-organization deficit - decision rule or probability model (rules written before computing; `python -m src.partial_pooling cause6`)
+
+Correction 8 leaves open why fit B loses to the detector-set lookup in pooled macro-F1 on new organizations, although
+it is right more often on their disagreements. An independent plan review of the first draft asked for changes; they
+are applied:
+- the "no tenant blocks" arm was dropped: it passes by construction;
+- the decision rule was added as the leading candidate;
+- a coefficient readout was added;
+- the top set's share is computed both ways;
+- a stop rule was added.
+
+**Disclosure.** These rules were written before any result. However, a dry run of the code, made to catch errors
+before the commit, computed readouts (a) and (b) from the saved predictions: they need no fit. So their values were
+seen before this section was committed, and the rules below were not changed after seeing them. Only readout (c), the
+coefficients, needs a fit, and it was not seen.
+
+**Stop rule.** This is the last cause readout on the new-organization deficit. Whatever it reads goes into the H4
+paragraph.
+
+Data: train-proper only; draws 0-2; saved fit-B predictions (`data/processed/partial_pooling/org*__B.npy`); one
+refit per draw for the coefficients.
+
+**Analytic note (not a reading).** In the 500+, margin < 0.05 band, the top set's smallest fitting margin is 0.025,
+about 1,500 incidents. A N(0, 1) prior on the set effect cannot flip a majority of that size, so section 11's
+statement extends to those rows.
+
+Readouts:
+- **(a) Top set** (no fits; its id recorded per draw; all of its scored incidents):
+  - its share of B's pooled deficit, both ways: B replaced by the lookup on the top set (the deficit removed), and the
+    lookup replaced by B on the top set (the deficit created);
+  - the 500+, margin < 0.05 band's deficit split into the top set and the rest;
+  - the top set's true class mix and B's predicted mix.
+- **(b) Decision rule** (no fits). Two predictions, each compared with the lookup (pooled macro-F1, organization
+  interval):
+  - B's probabilities with leave-one-fold-out class weights (`src.org_protocol.lofo_weights`, as for the official
+    comparator rows);
+  - the "smoothed detset" probabilities with the same weighting.
+- **(c) Coefficients.** One refit of B per draw, stored scales, up to 5,000 iterations, on the fold where the top set
+  has most scored incidents. Report:
+  - softmax(mu + b_top): the prediction for a new organization, i.e. a typical tenant;
+  - the incident-weighted mean of the fitted probabilities over the top set's fitting rows, with each row's own
+    organization and pair effects;
+  - the set's pooled fitting rates;
+  - the organization-weighted mean of its tenants' rates;
+  - a_o + c_od of its 5 largest tenants (TP vs BP contrast), against the prior sd 0.03.
+
+  The gap between the first two is the gap between subject-specific and population-averaged predictions (Zeger, Liang
+  and Albert 1988, *Biometrics* 44:1049-1060).
+
+Readings:
+- **Decision rule, from (b).**
+  - "the deficit is the argmax decision rule under macro-F1, not the probability model" if the class-weighted B minus
+    the lookup has an interval including 0 or lying above it, in at least 2 of 3 draws;
+  - "the probability model" if it lies below 0 in at least 2 of 3 draws;
+  - otherwise "partly".
+- **Typical tenant, from (c).** "the new-organization prediction is the typical tenant's, below the incident-weighted
+  rate" if, in at least 2 of 3 draws, both hold:
+  - softmax(mu + b_top) has argmax BP while the incident-weighted fitted mean and the pooled rates have argmax TP;
+  - the 5 largest tenants' |a_o + c_od| exceed 0.03 by a factor of 10 or more.
+
+  Otherwise unread.

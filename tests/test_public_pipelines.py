@@ -169,3 +169,21 @@ def test_column_reading():
     assert reading_column(0.1, [0.025, 0.01, 0.04]) == "the column carries the lift"
     assert reading_column(0.1, [0.025, -0.001, 0.04]) == "partly"
     assert reading_column(0.9, [0.0, -0.01, 0.01]) == "not the column"
+
+
+def test_rareorg_readings_and_flags():
+    from src.public_pipelines import B_VOCAB, rare_flag_transform, reading_rw, reading_split, size_flag_transform_factory
+    assert reading_split(0.8, [0.07, 0.03, 0.1], [0.01, -0.01, 0.03], 0.09).startswith("a rare / frequent")
+    assert reading_split(0.1, [0.01, -0.02, 0.03], [0.08, 0.05, 0.1], 0.09) == "not reproduced"
+    assert reading_split(0.5, [0.04, 0.01, 0.07], [0.04, 0.01, 0.07], 0.09) == "partly"
+    assert reading_rw([0.0, -0.01, 0.01], 0.8, 0.0) == "incident size suffices (W)"
+    assert reading_rw([0.04, 0.02, 0.06], 0.3, 0.45) == "organization rarity adds beyond incident size (R)"
+    assert reading_rw([0.02, -0.01, 0.05], 0.4, 0.2).startswith("the rare / frequent")
+    Xs = pd.DataFrame({"OrgId": [0, 1, B_VOCAB, B_VOCAB], "x": [1, 2, 3, 4]})
+    Xp = pd.DataFrame({"OrgId": [B_VOCAB, B_VOCAB], "x": [5, 6]})
+    a, b = rare_flag_transform(Xs, Xp, None, None)
+    assert a["org_frequent"].tolist() == [1, 1, 0, 0] and b["org_frequent"].tolist() == [0, 0] and "OrgId" not in a
+    tf, info = size_flag_transform_factory(np.array([1, 2, 50, 100, 7, 9]))
+    a, b = tf(Xs, Xp, np.array([0, 1, 2, 3]), np.array([4, 5]))
+    assert a["incident_large"].tolist() == [0, 1, 1, 1] or a["incident_large"].tolist() == [0, 0, 1, 1]
+    assert b["incident_large"].tolist() == [0, 0] and info["share0_target"] == [0.5]
