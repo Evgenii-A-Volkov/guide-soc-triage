@@ -705,3 +705,72 @@ Reading, "giant organizations set the pooled majority", if in 3 of 3 draws all f
 - the model's argmax there is BP.
 
 Otherwise unread. What the model does for this set (an organization-adjusted set effect) is described, not tested.
+
+## 17. Results of section 15 and corrections (after the claim check)
+
+**Correction 7 (results of section 15; post hoc).** Results: `results/partial_pooling_cause4.json` (rules of section
+15, committed before computing in f60291a; train-proper only; no test label is read). Primary stratum: 16,585 of
+636,397 incidents. Figures are contributions to the mean over all incidents unless stated otherwise.
+
+**The gate fails.** The paired log-loss gap between the product (iii) and the joint additive fit (iv) is G = +0.0010
+nats [-0.0003, +0.0027] (organization-cluster bootstrap, 1,000 re-samples). The product is not shown to be worse in
+log-loss, so no candidate reading is interpreted. With the gap itself not shown, the stop rule applies a fortiori: the
+chain of cause readouts on this comparison ends here.
+
+**Macro-F1: a tie.** The paired difference is -0.0013 [-0.0027, -0.0005]. It excludes 0 but lies wholly inside the
++-0.005 tie margin, so by the project's rule it is a tie. Its cause is unread and, by the stop rule, not pursued.
+
+**Amendment to correction 6** (and to the titles of section 13 item 2 and section 15). The heading "Why the product of
+separately fitted rates does worse than the joint additive fit" is replaced by "The product of separately fitted rates
+against the joint additive fit".
+- Correction 6 had no paired interval; the paired ones are given above.
+- Its "99.8% of the product's net extra log-loss" describes a gap not shown to differ from 0.
+- Its argmax figures stand: 2,791 disagreements, the additive fit right in 57%, the product in 27%. So does the paired
+  macro-F1 difference above, which is within the tie margin.
+
+**Descriptive, not read.** Closed shares are ratios to a G whose interval includes 0, so each G_X is given with its
+interval:
+
+| Correction (both models unless stated) | G_X (nats) | Closed share | Macro-F1, (iii) after X minus (iv) after X |
+|---|---|---|---|
+| none | +0.0010 [-0.0003, 0.0027] | - | -0.0013 [-0.0027, -0.0005] |
+| L | +0.0011 [-0.0003, 0.0028] | -0.10 | -0.0011 [-0.0024, -0.0003] |
+| LS | +0.0006 [-0.00001, 0.0014] | 0.38 | -0.0012 [-0.0026, -0.0004] |
+| Lb | +0.0013 [-0.0001, 0.0034] | -0.36 | -0.0011 [-0.0024, -0.0002] |
+| C+L ((iii) only, vs (iv) after L) | +0.0040 [0.0024, 0.0062] | -3.03 | -0.0014 [-0.0025, -0.0006] |
+| C+L, probability-space E | +0.0009 [0.0006, 0.0012] | 0.09 | -0.00029 [-0.00049, -0.00015] |
+
+- No correction closes 70% of the point gap.
+- C+L's validity guard fails: fold-fixed-effect slopes 0.11-0.58 and R^2 0.03-0.78, against the required 0.7-1.3 and
+  at least 0.5. Even with a passing gate, the omitted-variable candidate would be untested.
+- The cross-fitted temperature is 0.42-0.43 for the product and 0.44-0.45 for the joint fit, in every fold. A log-loss
+  fit flattens both models' log-probabilities by more than half on this stratum. How much each model gains from it is
+  not stored.
+- The product's log-odds departure from the joint fit, e = T1 + T2 + T3, as a mean per contrast (TP vs BP / FP vs BP):
+
+  | Band | e | Incidents |
+  |---|---|---|
+  | Detector set < 50 fitting incidents | +0.30 / +0.41 | 3,482 |
+  | Detector set 50-499 | +0.41 / +0.41 | 4,221 |
+  | Detector set 500+ | -0.13 / -0.10 | 8,882 |
+  | Organization < 100 fitting incidents | +0.14 / +0.22 | 10,356 |
+  | Organization 100-999 | +0.06 / +0.04 | 4,862 |
+  | Organization 1,000+ | -0.08 / -0.15 | 1,367 |
+
+  A per-band level correction (Lb) does not close the point gap (-0.36).
+- Split by confidence (no intervals): the 7,877 of 16,585 incidents where the product's predicted entropy is lower than
+  the joint fit's contribute +0.0022; the rest contribute -0.0012.
+- Convergence, fold 0 only. With a 5,000-iteration cap the three fits converge (487, 740 and 616 iterations). Fold 0's
+  gap per primary incident is 0.0662 nats both at the 500 cap and at convergence (0.06617 vs 0.06620). Mean e moves
+  from 0.075 / 0.035 to 0.072 / 0.033. Fold 0's per-incident gap is about 1.8 times the pooled one (about 0.037 nats per
+  primary incident).
+
+Limits: one data split; the intervals bootstrap scoring noise, not refit variance; 19 of 20 main fits stopped at the
+500-iteration cap, checked on fold 0 only.
+
+**What the report may say.** "On unseen (organization, detector set) pairs whose organization is seen and whose
+detector set is seen in two or more organizations (16,585 of 636,397 training incidents), multiplying separately fitted
+organization and detector-set rates and fitting the two effects jointly do not differ beyond noise in log-loss (+0.0010
+nats [-0.0003, +0.0027]). In macro-F1 the product is lower by 0.0013 [0.0005, 0.0027], inside the +-0.005 tie margin.
+Why the two differ was not identified." Not to be written: "the joint fit beats the product", or any mechanism. Double
+counting, level / divisor, shrinkage target and amplitude were all tested, and none was read.
