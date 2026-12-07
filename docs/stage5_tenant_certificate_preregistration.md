@@ -213,3 +213,24 @@ controls the expected realized share (FDR) for exchangeable incidents, so the re
 Monte Carlo SE. Reading fixed here: if under incident splits the mean is <= alpha + 2 SE while under organization draws
 it is > alpha + 2 SE, the excess of section 8 is attributed to organization shift (broken exchangeability); otherwise
 the cause stays unread.
+
+## 10. Correction to section 8: the equal-risk floor comparisons (2026-12-07)
+
+Section 8 reads two comparisons with the equal-risk floor (the expected share of eligible evaluation tenants above
+alpha if every tenant of the same size had the pooled TP share) as statements about tenant heterogeneity. A match to,
+or a shortfall from, that floor does not isolate heterogeneity: true positives that sit in fewer tenants lower the
+count, and risk shifted toward smaller tenants (the floor weights tenants equally, the pooled share weights incidents)
+raises it. The adopted wording is corrected as follows; the numbers are unchanged (`results/tenant_certificate.json`,
+seen / 70711 / `among_closing`: `violation_share_mean`, `noise_floor_mean`).
+
+- Incident-level threshold, replacing everything after "(27% / 33% of eligible evaluation tenants on average).": "That
+  is fewer than equal-risk tenants at the same pooled TP share would show (43% / 48%). At a pooled TP share near alpha,
+  binomial noise alone puts close to half of equal-risk tenants above alpha. True positives that sit in fewer tenants
+  (different tenant risks, or incidents clustered within a tenant) lower that count; risk shifted toward smaller
+  tenants raises it. The comparison therefore does not measure the contribution of tenant heterogeneity."
+- Tenant certificate, replacing "so at alpha 0.5% the violations are what binomial discreteness alone produces and at
+  1% tenant heterogeneity adds about 2 points": "so at alpha 0.5% the share is at that floor and at 1% it is about 2
+  points above it (5.7% vs 3.3%)."
+- The in-sample boundary threshold (lambda*, a reference, not a policy): "9.8% / 9.9% of eligible evaluation tenants
+  are above alpha against an equal-risk floor of 9.1% / 6.5%: about at the floor at 0.5% (0.6 points, within binomial
+  noise), 3.4 points above it at 1%."
