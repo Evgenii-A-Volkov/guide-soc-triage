@@ -4,6 +4,7 @@ shared keys.
 Usage (from the repository root, after src.org_protocol for the 3 fold draws, src.combiner org[_s1|_s2] --shares and
 src.comparator):
     python -m src.tenant_readouts          # -> results/tenant_readouts.json
+    python -m src.tenant_readouts attribution   # -> results/tenant_attribution.json (docs/stage5_attribution_design.md)
 
 Design: docs/stage5_tenant_readouts_design.md (committed before the run). Organization protocol only (train-proper
 incidents, organization folds, 3 fold draws); no test label is read.
@@ -399,8 +400,92 @@ def cause():
     print(to_json(out, indent=1))
 
 
+def attribution():
+    """Within-organization TP-AUC edge on new organizations, split between content and memory
+    (docs/stage5_attribution_design.md; saved organization-protocol predictions only, no test, nothing fitted)."""
+    sp, y, _ = load_common()
+    proper = sp["fold_official"].to_numpy() >= 0
+    yp = y[proper]
+    groups = org_groups(codes(sp["OrgId"].to_numpy()[proper]))
+    _, auc_set = eligible(yp, groups)
+    assert len(auc_set) == 676, len(auc_set)
+    stored = json.loads((RESULTS_DIR / "tenant_readouts.json").read_text(encoding="utf-8"))
+    names = {"bm": MODEL, "base": "lgbm base", "mem": "lgbm memory", "lr": "LR chain",
+             "lr_ll": "LR chain (alpha by log-loss)"}
+    pairs = {"(a) content + memory minus content-only": ("bm", "base"),
+             "(c) content + memory minus memory-only": ("bm", "mem"),
+             "(b) content-only minus LR chain": ("base", "lr"),
+             "(b) content-only minus LR chain (log-loss alpha)": ("base", "lr_ll"),
+             "(d) memory-only minus LR chain": ("mem", "lr"),
+             "(d) memory-only minus LR chain (log-loss alpha)": ("mem", "lr_ll"),
+             "check: content + memory minus LR chain": ("bm", "lr")}
+    per_draw = {}
+    out = {"note": "docs/stage5_attribution_design.md; organization protocol, 3 fold draws, train-proper; no test; "
+                   "intervals re-sample organizations (spread over tenants, not fold-model variance)",
+           "n_orgs_auc": len(auc_set), "draws": {}}
+    for seed in SEEDS:
+        rows = load_rows(seed, proper)
+        a = {k: per_org_auc(yp, rows[n][1][:, TP], groups, auc_set) for k, n in names.items()}
+        for k, n in names.items():          # reproduce the stored organization-averaged within-organization TP-AUC
+            ref = stored["three_draw"][n]["tp_auc_within_org"]["draws"][SEEDS.index(seed)]
+            tol = 5e-5 if n.startswith("lgbm") else TP_AUC_TOL
+            assert len(a[k]) == 676 and abs(round(float(a[k].mean()), 4) - ref) <= tol, (seed, n, a[k].mean(), ref)
+        ties = {}
+        for k, n in names.items():
+            tb = np.array([tie_bounds(yp[groups[o]] == TP, rows[n][1][groups[o], TP]) for o in auc_set])
+            ties[n] = {"tied_pair_share": round(float(tb[:, 0].mean()), 4), "auc_strict": round(float(tb[:, 1].mean()), 4),
+                       "auc_ties_half": round(float(a[k].mean()), 4), "auc_optimistic": round(float(tb[:, 2].mean()), 4)}
+        m = {k: float(a[k].mean()) for k in names}
+        edge = m["bm"] - m["lr"]
+        assert edge > 0, (seed, edge)
+        c_alone, m_alone = m["base"] - m["lr"], m["mem"] - m["lr"]
+        joint_c, joint_m = m["bm"] - m["mem"], m["bm"] - m["base"]          # increments over the other family
+        d = {"tp_auc_within_org": {n: round(m[k], 4) for k, n in names.items()}, "ties": ties,
+             "shares_of_edge_ties_half": {"content_alone": round(c_alone / edge, 3), "memory_alone": round(m_alone / edge, 3),
+                                          "shapley_content": round((c_alone + joint_c) / 2 / edge, 3),
+                                          "shapley_memory": round((m_alone + joint_m) / 2 / edge, 3)},
+             "paired": {}}
+        for label, (u, v) in pairs.items():
+            diff = a[u] - a[v]
+            per_draw.setdefault(label, []).append(diff)
+            d["paired"][label] = paired_orgs(diff)
+        out["draws"][str(seed)] = d
+    out["primary_three_draw_per_org"] = {label: paired_orgs(np.mean(v, axis=0)) for label, v in per_draw.items()}
+    check = out["primary_three_draw_per_org"]["check: content + memory minus LR chain"]["mean"]
+    ref = stored["primary_three_draw_per_org"][f"{MODEL} - LR chain"]["tp_auc_within_org"]["mean"]
+    assert abs(check - ref) <= 1e-4, (check, ref)
+    suffixes = ["", "_s1", "_s2"]
+    pooled = []
+    for sfx in suffixes:                    # stored pooled pairs (organization intervals), cited, not recomputed
+        tp = json.loads((RESULTS_DIR / f"org_protocol{sfx}.json").read_text(encoding="utf-8"))["tp_auc_pairs"]
+        hit = [r for r in tp if r["a"] == MODEL and r["b"] == "lgbm base"]
+        assert len(hit) == 1
+        pooled.append(hit[0])
+    out["pooled_a_stored"] = pooled
+    prim = out["primary_three_draw_per_org"]
+    sep = {lab: bool(prim[lab]["ci"][0] > 0 or prim[lab]["ci"][1] < 0) for lab in prim}
+    three = {n: float(np.mean([out["draws"][str(sd)]["ties"][n]["auc_ties_half"] for sd in SEEDS])) for n in names.values()}
+    chain_opt = float(np.mean([out["draws"][str(sd)]["ties"]["LR chain"]["auc_optimistic"] for sd in SEEDS]))
+    out["wording_rule"] = {
+        "a_separated": sep["(a) content + memory minus content-only"],
+        "c_separated": sep["(c) content + memory minus memory-only"],
+        "content_share_range": [min(out["draws"][str(sd)]["shares_of_edge_ties_half"]["content_alone"] for sd in SEEDS),
+                                max(out["draws"][str(sd)]["shares_of_edge_ties_half"]["content_alone"] for sd in SEEDS)],
+        "memory_share_range": [min(out["draws"][str(sd)]["shares_of_edge_ties_half"]["memory_alone"] for sd in SEEDS),
+                               max(out["draws"][str(sd)]["shares_of_edge_ties_half"]["memory_alone"] for sd in SEEDS)],
+        "pooled_a_separated_in_any_draw": any(r["ci_org"][0] > 0 for r in pooled),
+        "tie_clause_content": bool(three["lgbm base"] <= chain_opt),
+        "tie_clause_memory": bool(three["lgbm memory"] <= chain_opt),
+        "lr_chain_optimistic_three_draw": round(chain_opt, 4)}
+    (RESULTS_DIR / "tenant_attribution.json").write_text(to_json(out, indent=1), encoding="utf-8")
+    print(to_json({"primary": {k: {kk: v[kk] for kk in ("mean", "ci")} for k, v in prim.items()},
+                   "rule": out["wording_rule"]}, indent=1))
+
+
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "cause":
         cause()
+    elif len(sys.argv) > 1 and sys.argv[1] == "attribution":
+        attribution()
     else:
         main()
