@@ -169,10 +169,30 @@ STEPS = [
     ("public_org", [sys.executable, "-m", "src.public_pipelines", "org"]),
     ("public_cause", [sys.executable, "-m", "src.public_pipelines", "cause"]),
     ("public_cause2", [sys.executable, "-m", "src.public_pipelines", "cause2"]),   # post hoc, design section 9
+    # follow-ups, design sections 11-18 (post hoc rules written before each run); summary last
+    ("public_followup_official", [sys.executable, "-m", "src.public_pipelines", "followup", "official"]),
+    ("public_followup_draw0", [sys.executable, "-m", "src.public_pipelines", "followup", "draw0"]),
+    ("public_followup_draw1", [sys.executable, "-m", "src.public_pipelines", "followup", "draw1"]),
+    ("public_followup_draw2", [sys.executable, "-m", "src.public_pipelines", "followup", "draw2"]),
+    ("public_followup_b4", [sys.executable, "-m", "src.public_pipelines", "followup", "b4"]),
+    ("public_followup_b4why", [sys.executable, "-m", "src.public_pipelines", "followup", "b4why"]),
+    ("public_followup_b4path", [sys.executable, "-m", "src.public_pipelines", "followup", "b4path"]),
+    ("public_followup_b4extra", [sys.executable, "-m", "src.public_pipelines", "followup", "b4extra"]),
+    ("public_followup_baseparams", [sys.executable, "-m", "src.public_pipelines", "followup", "baseparams"]),
+    ("public_followup_summary", [sys.executable, "-m", "src.public_pipelines", "followup", "summary"]),
     # partial pooling of organization / detector-set conventions (docs/stage5_partial_pooling_design.md)
     ("partial_pooling_official", [sys.executable, "-m", "src.partial_pooling", "official"]),
     ("partial_pooling_org", [sys.executable, "-m", "src.partial_pooling", "org"]),
     ("partial_pooling_cause", [sys.executable, "-m", "src.partial_pooling", "cause"]),   # post hoc, section 9
+    # follow-ups, design sections 11-16
+    ("partial_pooling_cause2_unseen", [sys.executable, "-m", "src.partial_pooling", "cause2", "unseen"]),
+    ("partial_pooling_cause2_org0", [sys.executable, "-m", "src.partial_pooling", "cause2", "org0"]),
+    ("partial_pooling_cause2_org1", [sys.executable, "-m", "src.partial_pooling", "cause2", "org1"]),
+    ("partial_pooling_cause2_org2", [sys.executable, "-m", "src.partial_pooling", "cause2", "org2"]),
+    ("partial_pooling_cause2_summary", [sys.executable, "-m", "src.partial_pooling", "cause2", "summary"]),
+    ("partial_pooling_cause3", [sys.executable, "-m", "src.partial_pooling", "cause3"]),
+    ("partial_pooling_cause4", [sys.executable, "-m", "src.partial_pooling", "cause4"]),
+    ("partial_pooling_cause5", [sys.executable, "-m", "src.partial_pooling", "cause5"]),
     # leave-organizations-out robustness of the headlines (docs/stage5_influence_design.md); development first,
     # then the post hoc test recomputations (docs/test_set_use.md rows 20-22)
     ("influence_dev", [sys.executable, "-m", "src.influence", "dev"]),
