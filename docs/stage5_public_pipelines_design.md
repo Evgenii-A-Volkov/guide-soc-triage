@@ -677,3 +677,70 @@ Readouts and readings:
   - otherwise unread.
 
 Optional descriptive: for content columns on the path, the share of vocabulary code 255 among training and scored rows.
+
+## 16. Results of section 15, and two descriptive checks (`python -m src.public_pipelines followup b4extra`)
+
+The claim check of section 15 ran two read-only checks in scratch. Before the report quotes them, they are recorded by
+a descriptive readout with no fits and train-file labels only:
+- OrgId 41's fold-0 values of m_ent_file_fp_min under nested and under 3-fold matched memory, and the nested / matched
+  ratio over fold-0 incidents whose matched value is below 0.01;
+- our own out-of-fold predictions (base+memory, untuned and tuned): per fold, the TP incidents scored below 0.01 in
+  organizations that are at least 95% TP and have at least 100 incidents, and OrgId 41's fold-0 TP median.
+
+**Results of section 15 (post hoc; after the claim check).** Results: `results/public_pipelines_followup.json`, parts
+`b4path` and `b4extra`.
+
+The refit reproduces leaf 207-L9 exactly: value -150, count 38, weight 0.001, 9,212 OrgId 41 scored rows, 938
+collapsed incidents. The row-to-incident join is correct for all 9,465,497 rows.
+
+**(i) The leaf's rows.** The 50 training-sample rows routed to the leaf all belong to OrgId 3, and none is TP. Four of
+them had a TP probability >= 0.999 after trees 0-206 (G50 = 4.00, H50 = 0.0011). So the section-14 inference is
+confirmed on these 50 rows; which 38 of them were in the bag is not recorded.
+
+**(ii) Where the paths part.** OrgId 41's training and scored rows part at one split, on the memory feature
+m_ent_file_fp_min (the lowest smoothed FP rate over the incident's file entities), threshold 0.00158.
+- None of its 5,736 training-sample rows follows the path there, against 97.9% (9,212 of 9,414) of its scored rows.
+- From the minimum to the 95th percentile, its training rows carry 0.0020-0.0021 and its scored rows 0.0015.
+- This follows from the smoothing. A key's FP rate is (n_FP + 10 x 0.304) / (n + 10), which for a key with no FP
+  references is 3.04 / (n + 10). The values therefore correspond to about 1,500 references (three training folds) and
+  about 2,000 (four), a ratio of about 3/4.
+- The 3-fold memory of `memory_matched0` gives these rows 0.00204-0.0021, the training values. Over all 12,941 fold-0
+  incidents whose matched value is below 0.01, nested / matched has a median of 0.751 (5th-95th percentile
+  0.728-0.791).
+
+**(iii) Counterfactual.** Re-scoring with only this column swapped to the 3-fold memory of `memory_matched0`:
+- none of OrgId 41's scored rows reaches the leaf;
+- OrgId 41's TP median rises to 0.9999;
+- fold-0 TP-AUC rises from 0.954 to 0.988 (B4m 0.990), with 2 collapsed incidents.
+
+The pre-written reading "the nested count offset routes OrgId 41 into the leaf" is met.
+
+On fold 0 (seed 0), the collapse therefore involves three conditions:
+- the nested-memory reference shift, which moves a zero-count smoothed rate across a split threshold;
+- a leaf holding non-TP rows of another organization, 4 of which earlier trees scored as near-certain TP;
+- no L2 term, so the leaf's value reaches about -3,000.
+
+Only the first was tested by a counterfactual, and only on this fitted model. Unregularized fits with model seeds 1-4
+do not collapse, so these conditions do not produce the collapse in general. With lambda_l2 = 1, a leaf with the same
+rows would have a value of about -3 before the learning rate.
+
+**Correction to section 14** (and to its corrected sentence on section 12). The sentence "Rate features match" holds
+for the means only. A smoothed rate whose class count is zero, or equal to its reference count, moves with the
+reference count: as about 1 / references, or 1 - 1 / references. Under nested memory such rates therefore shift as
+well as the counts. Section 14's practical note says "With reg_lambda = 1, as in our models". Our untuned LightGBM uses
+reg_lambda = 1, but the tuned one uses 0.046 (`results/tune_lgbm.json`), so the note reads "With reg_lambda = 1, as in
+our untuned LightGBM".
+
+**Our pipeline.** The final model is trained on memory from four of five folds and scored on test rows with all five.
+So the same shift applies (ratio about 4/5), to these rates as well as to the counts.
+- In nested CV, `check_mismatch` found scoring with 4-fold memory better than with 3-fold matched memory: macro-F1
+  difference -0.0038 [-0.0046, -0.0029], base+memory. That net figure also contains the information that matching
+  removes.
+- Our models are multiclass LightGBM with an L2 term: reg_lambda = 1 untuned, 0.046 tuned.
+- Their out-of-fold predictions, untuned and tuned alike, have 0 / 1 / 0 / 0 / 2 TP incidents per fold scored below
+  0.01 in the 44 organizations that are at least 95% TP and have at least 100 incidents (about 26,200 TP incidents per
+  fold). OrgId 41's fold-0 TP median is 0.9999.
+- The effect per organization was not read.
+
+Not to be written: "needs", "the cause", "restores", "a smoothed rate near 0" without the zero-count condition, "for
+our own models (reg_lambda = 1)".

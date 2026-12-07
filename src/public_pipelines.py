@@ -1240,9 +1240,49 @@ def fu_b4path():
     print("iii", cf, out["iii reading"], flush=True)
     write_part("b4path", out)
 
+
+def fu_b4extra():
+    """Section 16 (descriptive, no fits): the two checks the claim check of section 15 ran in scratch."""
+    sp, y, _ = load_common()
+    fo = sp["fold_official"].to_numpy()
+    proper = fo >= 0
+    org = sp["OrgId"].to_numpy()
+    col = "m_ent_file_fp_min"
+    nested = pd.read_parquet(PROCESSED_DIR / "memory_nested0.parquet", columns=[col])[col].to_numpy()
+    mt = pd.read_parquet(PROCESSED_DIR / "memory_matched0.parquet", columns=["row", col])
+    matched = np.full(len(sp), np.nan)
+    matched[mt["row"].to_numpy()] = mt[col].to_numpy()
+    q = [0, .05, .25, .5, .75, .95, 1]
+    f0_41 = (fo == 0) & (org == 41)
+    out = {"note": "docs/stage5_public_pipelines_design.md section 16; descriptive; train-file labels only",
+           "orgid41_fold0_m_ent_file_fp_min": {
+               "nested_quantiles": [round(float(v), 5) for v in np.nanquantile(nested[f0_41], q)],
+               "matched_quantiles": [round(float(v), 5) for v in np.nanquantile(matched[f0_41], q)]}}
+    sel = (fo == 0) & (matched < 0.01) & (matched > 0)
+    ratio = nested[sel] / matched[sel]
+    out["fold0_nested_over_matched_where_matched_below_0.01"] = {
+        "incidents": int(sel.sum()), "median": round(float(np.median(ratio)), 3),
+        "p05_p95": [round(float(v), 3) for v in np.quantile(ratio, [.05, .95])]}
+    # our own out-of-fold predictions: TP incidents scored below 0.01 in near-pure-TP organizations
+    yp, op, fp = y[proper], org[proper], fo[proper]
+    g = pd.DataFrame({"o": op, "tp": yp == TP}).groupby("o")["tp"].agg(["mean", "size"])
+    pure = g.index[(g["mean"] >= 0.95) & (g["size"] >= 100)]
+    inpure = np.isin(op, pure)
+    ours_out = {"near_pure_tp_organizations": int(len(pure))}
+    for tag in ["lgbm__base+memory", "lgbm_tuned__base+memory"]:
+        path = PROCESSED_DIR / "oof" / f"{tag}.npy"
+        if not path.exists():
+            continue
+        p = np.load(path)[:, TP]
+        ours_out[tag] = {"collapsed_per_fold": [int(((fp == k) & inpure & (yp == TP) & (p < 0.01)).sum()) for k in range(5)],
+                         "tp_incidents_per_fold": [int(((fp == k) & (yp == TP)).sum()) for k in range(5)],
+                         "orgid41_fold0_tp_median": round(float(np.median(p[(fp == 0) & (op == 41) & (yp == TP)])), 4)}
+    out["our_oof"] = ours_out
+    write_part("b4extra", out)
+
 def fu_summary():
     res = {"design": "docs/stage5_public_pipelines_design.md section 11", "note": "train-file labels only"}
-    for part in ["official", "draw0", "draw1", "draw2", "b4", "b4why", "b4path"]:
+    for part in ["official", "draw0", "draw1", "draw2", "b4", "b4why", "b4path", "b4extra"]:
         f = part_file(part)
         res[part] = json.loads(f.read_text(encoding="utf-8")) if f.exists() else None
     if all(res[f"draw{s}"] for s in (1, 2)):
@@ -1264,7 +1304,7 @@ def followup():
     if part.startswith("draw"):
         fu_draw(int(part[4:]))
     else:
-        {"b4": fu_b4, "b4why": fu_b4why, "b4path": fu_b4path, "official": fu_official, "summary": fu_summary}[part]()
+        {"b4": fu_b4, "b4why": fu_b4why, "b4path": fu_b4path, "b4extra": fu_b4extra, "official": fu_official, "summary": fu_summary}[part]()
 
 if __name__ == "__main__":
     {"features": build_features, "fidelity": fidelity, "official": official, "calib": calib, "org": org,
