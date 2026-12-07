@@ -605,3 +605,76 @@ Limits:
   coefficients.
 - The product's divisor is the train-proper grade prior, including the scored fold, as in section 12. Its effect is
   far below these differences.
+
+## 15. Post hoc: why the product of separately fitted rates does worse (rules written before computing; `python -m src.partial_pooling cause4`)
+
+Correction 6 left this unread. Its B statistic could not see a level shift, and there was no paired interval between
+the product (iii) and the additive fit (iv). Here each candidate is tested by correcting only that thing and measuring
+how much of the gap closes. An independent plan review of the first draft asked for cross-fitted corrections, a matched
+correction of (iv), a size-dependent level candidate, a level fix inside the omitted-variable correction, a scalar
+temperature, a validity guard and a stop rule; they are included.
+
+Data: the primary stratum of section 11 item 1 (16,585 incidents). Train-proper only; stored scales. The
+organization-only, detector-set-only and joint (organization + detector set) fits are refitted out of fold. Their
+out-of-fold (iii) and (iv), T1-T3 (section 13) and E terms are stored.
+
+Not candidates:
+- the renormalization and the probability-space product: the renormalized product is exactly log-additive, since the
+  per-incident normalizers cancel;
+- the divisor's form: any divisor is a per-fold constant in log-odds, so the level correction L bounds it.
+
+**Gap and gate.** G = log-loss of (iii) minus log-loss of (iv), on the primary stratum. Predictions are mixed with the
+chain elsewhere, as in section 13. G gets a paired organization-cluster interval (1,000 re-samples), and so does the
+macro-F1 difference. The readings are interpreted only if G's interval lies above 0. Otherwise: "the product is not
+shown to be worse in log-loss".
+
+**Corrections.** Each is cross-fitted: for fold k, its parameters are fitted by log-loss on the primary-stratum
+out-of-fold rows of the other four folds, then applied to fold k. The fold-j rows come from fits that saw fold k; with
+2-4 parameters this nesting leak is negligible. Each correction is applied to both (iii) and (iv), and the gap is read
+against the corrected (iv).
+- **L (level):** a class shift delta (two free values) on log p.
+- **LS (level and scale):** one scalar temperature tau times log p, plus delta. A scalar multiple of log p does not
+  depend on normalization.
+- **Lb (size-dependent level):** delta per band of the detector set's fitting incidents (< 50, 50-499, 500+). This is
+  the shrinkage-target candidate. The detector-set-only fit's unpenalized intercept is set by the column-less rows,
+  and small sets keep it, because their effect is shrunk to about 0.
+- **C+L (omitted variable plus level), (iii) only:** log p of (iii) minus (E_org + E_set), then a cross-fitted delta.
+  - E_org = the joint fit's detector-set effects averaged over the organization's fitting incidents (0 for sets
+    without a column).
+  - E_set = the joint fit's organization effects averaged over the set's fitting incidents.
+  - It is read against L applied to (iv).
+
+Closed share of X = (G - G_X) / G, where G_X = log-loss(iii after X) - log-loss(iv after X); C+L uses (iv after L).
+
+**Validity guard for C+L.** Per contrast, T1 is regressed on E_org and T2 on E_set, with an intercept and fold fixed
+effects, over the primary stratum. If any slope lies outside [0.7, 1.3], or any R^2 is below 0.5, a failure of C+L
+reads "the approximation is not valid; candidate untested".
+
+Readings (if the gate passes):
+- "a level (intercept / divisor) artefact" if L closes >= 70%;
+- "the detector-set-only fit's shrinkage target (a size-dependent level)" if Lb closes >= 70% and L closes < 30%;
+- "an amplitude miscalibration" if LS closes >= 70% and L closes < 30%;
+- "the product's departure equals the other key's average carried by each separate rate" if either
+  - C+L closes >= 70% and L closes < 30%, or
+  - C+L closes at least 40 points more than L,
+  and the guard passes. C uses the joint fit's own coefficients, so a pass is close to an identity. It restates what
+  the product carries; it is not an independent mechanism. Correction 6's "double counting fails" referred to
+  amplification in the joint fit's direction. Each separate rate can carry the other key's average against that
+  direction, which is consistent with A < 0.
+- Several readings may hold; all are reported.
+- **Stop rule.** Otherwise the reading is "unread". The chain of cause readouts on this gain, which lies within the
+  macro-F1 tie margin, ends here.
+
+Descriptive:
+- the mean of e = T1 + T2 + T3 per contrast, by the set's fitting-incident band and by the organization's
+  fitting-incident band (< 100, 100-999, 1,000+);
+- G split by whether the product is more or less confident than (iv) (lower or higher predicted entropy);
+- the fitted delta and tau per fold;
+- each corrected (iii)'s macro-F1 difference against the matched (iv);
+- a probability-space E variant: E_org = log of the mean joint p over the organization's fitting rows - (mu_joint +
+  a_joint), and likewise for the set, with C+L recomputed on it.
+
+Convergence check (fold 0): the three fits are refitted with up to 5,000 iterations, and G and the mean e on fold 0's
+primary stratum are recomputed. This separates the iteration cap from every candidate.
+
+Limits: one data split; 19 of 20 main fits at the 500-iteration cap, with the fold-0 check above.

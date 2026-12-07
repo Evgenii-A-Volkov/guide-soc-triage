@@ -174,3 +174,36 @@ def test_logodds_decomposition_is_exact():
          + (mo[a] - mo[b]) + (md[a] - md[b]) - np.log(prior[a] / prior[b]) - (mj[a] - mj[b]))
     lhs = np.log(p3[:, a] / p3[:, b]) - np.log(p4[:, a] / p4[:, b])
     assert np.allclose(lhs, t, atol=1e-8)
+
+
+def test_calibration_recovers_shift_and_product_readings():
+    from src.partial_pooling import apply_calibration, fit_calibration, group_mean_effects, reading_product
+    rng = np.random.default_rng(3)
+    logits = rng.normal(0, 1.5, (20000, 3))
+    true_d = np.array([0.0, 0.8, -0.5])
+    p = softmax(1.3 * logits + true_d)
+    y = (rng.random(len(p))[:, None] > np.cumsum(p, 1)).sum(1)
+    tau, d = fit_calibration(logits, y, scale=True)
+    assert abs(tau - 1.3) < 0.08 and np.allclose(d, true_d, atol=0.08)
+    assert np.allclose(apply_calibration(logits, 1.0, np.zeros(3)), softmax(logits))
+    g = group_mean_effects(np.array([0, 0, 1]), np.array([[1.0, 2, 3], [3, 4, np.nan], [5, 5, 5]]), np.array([1, 0, 7]))
+    assert np.allclose(g, [[5, 5, 5], [2, 3, 1.5], [0, 0, 0]])
+    from src.partial_pooling import crossfit, fe_slope
+    fold = np.repeat(np.arange(5), 4000)
+    mask = np.ones(len(fold), bool)
+    y2 = y.copy()
+    y2[fold == 0] = 2                                        # fold 0 labels are all class 2
+    q, params = crossfit(logits, y2, fold, mask)
+    d0 = [p_["delta"] for p_ in params if p_["fold"] == 0][0]
+    d1 = [p_["delta"] for p_ in params if p_["fold"] == 1][0]
+    assert d1[2] > d0[2]                                    # fold 0's delta never sees fold 0's (all-2) labels
+    assert abs(d0[1] - true_d[1]) < 0.15 and abs(d0[2] - true_d[2]) < 0.15
+    x = rng.normal(size=1000)
+    assert fe_slope(x, 2 * x + np.repeat([0.0, 5.0], 500), np.repeat([0, 1], 500))[0] == 2.0
+    assert reading_product(False, {}, True) == ["the product is not shown to be worse in log-loss"]
+    base = {"L": 0.1, "LS": 0.2, "Lb": 0.2, "C+L": 0.2}
+    assert reading_product(True, {**base, "L": 0.8}, True) == ["a level (intercept / divisor) artefact"]
+    assert reading_product(True, {**base, "Lb": 0.75}, True) == ["the detector-set-only fit's shrinkage target (a size-dependent level)"]
+    assert reading_product(True, {**base, "C+L": 0.6}, True) == ["the product's departure equals the other key's average carried by each separate rate"]
+    assert reading_product(True, {**base, "C+L": 0.6}, False)[0].endswith("candidate untested")
+    assert reading_product(True, base, True)[0].startswith("unread (stop rule")

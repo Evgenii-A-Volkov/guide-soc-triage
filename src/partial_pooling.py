@@ -7,6 +7,7 @@ Usage (from the repository root, after src.baselines, src.entity_lookup, src.mod
     python -m src.partial_pooling cause2 <part>   # follow-up readouts (design section 11): unseen | org0 | org1 |
                                                   # org2 | summary -> results/partial_pooling_cause2.json
     python -m src.partial_pooling cause3     # post hoc (design section 13) -> results/partial_pooling_cause3.json
+    python -m src.partial_pooling cause4     # post hoc (design section 15) -> results/partial_pooling_cause4.json
     -> results/partial_pooling.json
 
 Model: multinomial logit eta_k = mu_k + a_{org,k} + b_{detset,k} + c_{(org,detset),k}; a penalized multinomial
@@ -1088,6 +1089,237 @@ def cause3():
     (RESULTS_DIR / "partial_pooling_cause3.json").write_text(to_json(out, indent=1, default=float), encoding="utf-8")
     print(r1["reading_a"], r1["readings_b"], r2["reading"], r2["A"], r2["B"], "done", round(time.time() - t0), "s", flush=True)
 
+
+# ---------------------------------------------------------------- post hoc (design section 15)
+
+
+def fit_calibration(logp, y, scale=False):
+    """Class shift delta (first class fixed at 0) and optional temperature tau minimizing mean log-loss of
+    softmax(tau * logp + delta) on the given rows."""
+    from scipy.optimize import minimize
+
+    def unpack(x):
+        return (x[2] if scale else 1.0), np.array([0.0, x[0], x[1]])
+
+    def loss(x):
+        tau, d = unpack(x)
+        e = tau * logp + d
+        e = e - e.max(1, keepdims=True)
+        return float(-(e[np.arange(len(y)), y] - np.log(np.exp(e).sum(1))).mean())
+    x0 = np.array([0.0, 0.0, 1.0]) if scale else np.zeros(2)
+    tau, d = unpack(minimize(loss, x0, method="L-BFGS-B").x)
+    return tau, d
+
+
+def apply_calibration(logp, tau, d):
+    return softmax(tau * logp + d)
+
+
+def group_mean_effects(codes_rows, eff_rows, codes_apply):
+    """Mean of eff_rows (NaN -> 0) per code, looked up for codes_apply (unseen -> 0)."""
+    e = np.nan_to_num(eff_rows)
+    df = pd.DataFrame(e).groupby(codes_rows).mean()
+    out = df.reindex(codes_apply).to_numpy()
+    return np.nan_to_num(out)
+
+
+def crossfit(logp, y, fold, mask, scale=False, band=None):
+    """Cross-fitted calibration on the masked rows: for fold k, delta (and a scalar tau if scale) fitted on the masked
+    rows of the other folds (per band if given), applied to the masked rows of fold k. Returns probabilities."""
+    out = softmax(logp)
+    params = []
+    bands = np.zeros(len(logp), int) if band is None else band
+    for k in np.unique(fold[mask]):
+        for b in np.unique(bands[mask]):
+            tr = mask & (fold != k) & (bands == b)
+            ap = mask & (fold == k) & (bands == b)
+            if not ap.any():
+                continue
+            tau, d = fit_calibration(logp[tr], y[tr], scale) if tr.sum() >= 30 else (1.0, np.zeros(K))
+            out[ap] = apply_calibration(logp[ap], tau, d)
+            params.append({"fold": int(k), "band": int(b), "tau": round(float(tau), 4), "delta": [round(float(v), 4) for v in d]})
+    return out, params
+
+
+def reading_product(gate, closed, guard_ok):
+    if not gate:
+        return ["the product is not shown to be worse in log-loss"]
+    L = closed["L"]
+    out = []
+    if L >= 0.7:
+        out.append("a level (intercept / divisor) artefact")
+    if closed["Lb"] >= 0.7 and L < 0.3:
+        out.append("the detector-set-only fit's shrinkage target (a size-dependent level)")
+    if closed["LS"] >= 0.7 and L < 0.3:
+        out.append("an amplitude miscalibration")
+    c_ok = (closed["C+L"] >= 0.7 and L < 0.3) or closed["C+L"] - L >= 0.4
+    if c_ok and guard_ok:
+        out.append("the product's departure equals the other key's average carried by each separate rate")
+    elif c_ok:
+        out.append("C+L closes the gap but the approximation guard fails: candidate untested")
+    return out or ["unread (stop rule: the chain of cause readouts on this gain ends here)"]
+
+
+def fe_slope(x, t, fold):
+    """Slope and R^2 of t on x with fold fixed effects (within-fold demeaning)."""
+    xd, td = x.copy(), t.copy()
+    for k in np.unique(fold):
+        m = fold == k
+        xd[m] -= x[m].mean()
+        td[m] -= t[m].mean()
+    b = float((xd * td).sum() / (xd * xd).sum())
+    return round(b, 3), round(float(np.corrcoef(xd, td)[0, 1] ** 2), 3)
+
+
+def cause4():
+    t0 = time.time()
+    res, sp, y, keys, fold, rows, oc = setup()
+    A = res["official"]["A_decomposition"]
+    sc_sub = {tuple(k.split("+")) if k != "intercept" else (): v for k, v in A["scales_per_subset"].items()}
+    yr = y[rows]
+    fr = fold[rows]
+    n = len(rows)
+    chain_prior = np.bincount(yr, minlength=K) / n
+    C = {"TP vs BP": (2, 0), "FP vs BP": (1, 0)}
+    P3, P4 = np.zeros((n, K)), np.zeros((n, K))
+    Eo, Es, Eop, Esp = (np.zeros((n, K)) for _ in range(4))
+    T = {c: np.zeros((n, 4)) for c in C}
+    org_seen = np.zeros(n, bool)
+    org_n = np.zeros(n, int)
+    conv0 = {}
+
+    def fits(tr, max_iter):
+        return (Fit(keys, y, tr, ("org",), sc_sub[("org",)], max_iter=max_iter),
+                Fit(keys, y, tr, ("det",), sc_sub[("det",)], max_iter=max_iter),
+                Fit(keys, y, tr, ("org", "det"), sc_sub[("org", "det")], max_iter=max_iter))
+
+    def terms(fo, fd, fod, te):
+        ao, bd = block_effects_at(fo, "org", keys.org[te]), block_effects_at(fd, "det", keys.det[te])
+        aj, bj = block_effects_at(fod, "org", keys.org[te]), block_effects_at(fod, "det", keys.det[te])
+        mo, md, mj = fo.model.intercept_, fd.model.intercept_, fod.model.intercept_
+        out = {}
+        for c, (a, b) in C.items():
+            t3 = (mo[a] - mo[b]) + (md[a] - md[b]) - np.log(chain_prior[a] / chain_prior[b]) - (mj[a] - mj[b])
+            out[c] = np.stack([contrast(ao, a, b) - contrast(aj, a, b), contrast(bd, a, b) - contrast(bj, a, b),
+                               np.full(len(te), t3), (mj[a] - mj[b]) + contrast(aj, a, b) + contrast(np.nan_to_num(bj), a, b)], 1)
+        return out
+
+    meta = []
+    for k in range(5):
+        tr, te = rows[fr != k], rows[fr == k]
+        m = fr == k
+        fo, fd, fod = fits(tr, MAX_ITER)
+        P3[m] = product_backoff(fo.proba(te), fd.proba(te), chain_prior)
+        P4[m] = fod.proba(te)
+        tt = terms(fo, fd, fod, te)
+        for c in C:
+            T[c][m] = tt[c]
+        bj_tr = block_effects_at(fod, "det", keys.det[tr])
+        aj_tr = block_effects_at(fod, "org", keys.org[tr])
+        Eo[m] = group_mean_effects(keys.org[tr], bj_tr, keys.org[te])
+        Es[m] = group_mean_effects(keys.det[tr], aj_tr, keys.det[te])
+        # probability-space variant: log mean joint p over the key's fitting rows - (mu_joint + own effect)
+        pj = fod.proba(tr)
+        lmo = np.log(np.clip(pd.DataFrame(pj).groupby(keys.org[tr]).mean().reindex(keys.org[te]).to_numpy(), 1e-15, 1))
+        lms = np.log(np.clip(pd.DataFrame(pj).groupby(keys.det[tr]).mean().reindex(keys.det[te]).to_numpy(), 1e-15, 1))
+        mj = fod.model.intercept_
+        aj_te = np.nan_to_num(block_effects_at(fod, "org", keys.org[te]))
+        bj_te = np.nan_to_num(block_effects_at(fod, "det", keys.det[te]))
+        Eop[m] = np.nan_to_num(lmo - (mj + aj_te))
+        Esp[m] = np.nan_to_num(lms - (mj + bj_te))
+        org_seen[m] = np.isin(keys.org[te], keys.org[tr])
+        org_n[m] = np.bincount(keys.org[tr], minlength=keys.org.max() + 1)[keys.org[te]]
+        meta.append({"fold": k, **{nm: [f_.iterations, f_.converged] for nm, f_ in [("org", fo), ("det", fd), ("org+det", fod)]}})
+        print("cause4 fold", k, meta[-1], flush=True)
+    z = np.load(PROCESSED_DIR / "lookups" / "train_OOF.npz")
+    assert (z["rows"] == rows).all()
+    chain_p = z["proba__smoothed"].astype(float)
+    pr = keys.pair[rows]
+    refs = np.zeros(n, int)
+    for k in range(5):
+        trm = fr != k
+        refs[fr == k] = np.bincount(pr[trm], minlength=keys.pair.max() + 1)[pr[fr == k]]
+    n_orgs, n_inc, _ = set_counts(keys, y, fold, rows)
+    prim = (refs == 0) & org_seen & (n_orgs >= 2)
+    PART_DIR.mkdir(exist_ok=True)
+    np.savez_compressed(PART_DIR / "cause4_arrays.npz", P3=P3, P4=P4, Eo=Eo, Es=Es, Eop=Eop, Esp=Esp, primary=prim,
+                        **{f"T_{c.replace(' ', '_')}": v for c, v in T.items()})
+    lp3, lp4 = np.log(np.clip(P3, 1e-15, 1)), np.log(np.clip(P4, 1e-15, 1))
+    mix = lambda q: np.where(prim[:, None], q, chain_p)
+    bb = lambda a, b, metric="log_loss": ci3(paired_bootstrap(yr, a, b, metric=metric, clusters=oc, n_boot=N_BOOT))
+    G = bb(mix(P3), mix(P4))
+    out = {"note": "docs/stage5_partial_pooling_design.md section 15; post hoc; train-proper only",
+           "primary_incidents": int(prim.sum()), "fits": meta, "G (iii) - (iv) log-loss": G,
+           "(iii) - (iv) macro-F1": bb(mix(P3).argmax(1), mix(P4).argmax(1), "macro_f1"),
+           "gate_G_above_0": bool(G[1] > 0)}
+    sband = np.select([n_inc < 50, n_inc < 500], [0, 1], 2)
+    corr = {}
+    params = {}
+    for name, (scale, band) in {"L": (False, None), "LS": (True, None), "Lb": (False, sband)}.items():
+        q3, p3 = crossfit(lp3, yr, fr, prim, scale, band)
+        q4, p4 = crossfit(lp4, yr, fr, prim, scale, band)
+        corr[name] = (q3, q4)
+        params[name] = {"(iii)": p3, "(iv)": p4}
+    corr["C+L"] = (crossfit(lp3 - (Eo + Es), yr, fr, prim)[0], corr["L"][1])
+    corr["C+L (probability-space E)"] = (crossfit(lp3 - (Eop + Esp), yr, fr, prim)[0], corr["L"][1])
+    closed, rows_ = {}, {}
+    for name, (q3, q4) in corr.items():
+        gx = bb(mix(q3), mix(q4))
+        closed[name] = round((G[0] - gx[0]) / G[0], 3) if G[0] else None
+        rows_[name] = {"G_X": gx, "closed_share": closed[name],
+                       "macro-F1 (iii after X) - (iv after X)": bb(mix(q3).argmax(1), mix(q4).argmax(1), "macro_f1")}
+        print(name, rows_[name], flush=True)
+    out["corrections"] = rows_
+    out["calibration_parameters"] = params
+    guard = {}
+    for c, (a, b) in C.items():
+        t = T[c][prim]
+        eo = (Eo[:, a] - Eo[:, b])[prim]
+        es = (Es[:, a] - Es[:, b])[prim]
+        guard[c] = {"T1 on E_org": fe_slope(eo, t[:, 0], fr[prim]), "T2 on E_set": fe_slope(es, t[:, 1], fr[prim])}
+    guard_ok = all(0.7 <= v[0] <= 1.3 and v[1] >= 0.5 for g in guard.values() for v in g.values())
+    out["guard_slope_r2"] = guard
+    out["guard_ok"] = bool(guard_ok)
+    out["readings"] = reading_product(out["gate_G_above_0"], closed, guard_ok)
+    # descriptive
+    oband = np.select([org_n < 100, org_n < 1000], ["< 100", "100-999"], "1,000+")
+    sname = np.array(["< 50", "50-499", "500+"])[sband]
+    e_tab = {}
+    for c in C:
+        e = T[c][:, :3].sum(1)
+        e_tab[c] = {"by_set_band": {b: round(float(e[prim & (sname == b)].mean()), 4) if (prim & (sname == b)).any() else None
+                                    for b in ["< 50", "50-499", "500+"]},
+                    "by_org_band": {b: round(float(e[prim & (oband == b)].mean()), 4) if (prim & (oband == b)).any() else None
+                                    for b in ["< 100", "100-999", "1,000+"]}}
+    out["mean_e_T1_T2_T3"] = e_tab
+    out["incidents_by_band"] = {"set": {b: int((prim & (sname == b)).sum()) for b in ["< 50", "50-499", "500+"]},
+                                "org": {b: int((prim & (oband == b)).sum()) for b in ["< 100", "100-999", "1,000+"]}}
+    ll3, ll4 = log_losses(yr, P3), log_losses(yr, P4)
+    more = prim & (entropy_rows(P3) < entropy_rows(P4))
+    out["G_split_by_confidence"] = {"product more confident": round(float((ll3 - ll4)[more].sum() / n), 6),
+                                    "product less confident": round(float((ll3 - ll4)[prim & ~more].sum() / n), 6),
+                                    "incidents_more_confident": int(more.sum())}
+    # convergence check, fold 0
+    tr, te = rows[fr != 0], rows[fr == 0]
+    fo, fd, fod = fits(tr, 5000)
+    m0 = (fr == 0) & prim
+    p3c = product_backoff(fo.proba(te), fd.proba(te), chain_prior)[prim[fr == 0]]
+    p4c = fod.proba(te)[prim[fr == 0]]
+    tc = terms(fo, fd, fod, te)
+    out["fold0_convergence"] = {
+        "iterations": {nm: [f_.iterations, f_.converged] for nm, f_ in [("org", fo), ("det", fd), ("org+det", fod)]},
+        "G_fold0_primary_mean_nats_500": round(float((ll3 - ll4)[m0].mean()), 5),
+        "G_fold0_primary_mean_nats_5000": round(float((log_losses(yr[m0], p3c) - log_losses(yr[m0], p4c)).mean()), 5),
+        "mean_e_500": {c: round(float(T[c][m0, :3].sum(1).mean()), 4) for c in C},
+        "mean_e_5000": {c: round(float(tc[c][prim[fr == 0], :3].sum(1).mean()), 4) for c in C}}
+    print(out["fold0_convergence"], flush=True)
+    (RESULTS_DIR / "partial_pooling_cause4.json").write_text(to_json(out, indent=1, default=float), encoding="utf-8")
+    print(out["readings"], closed, guard, "done", round(time.time() - t0), "s", flush=True)
+
+
+def entropy_rows(p):
+    return -(p * np.log(np.clip(p, 1e-15, 1))).sum(1)
+
 if __name__ == "__main__":
     {"official": official, "org": org_protocol, "official_comparators": official_comparators_only,
-     "cause": cause, "cause2": cause2, "cause3": cause3}[sys.argv[1]]()
+     "cause": cause, "cause2": cause2, "cause3": cause3, "cause4": cause4}[sys.argv[1]]()
