@@ -1074,3 +1074,66 @@ row-level arm's lift that is separated from noise (+0.012 [0.005, 0.022]) needs 
   the rows-per-alert count taken across incidents, in organization draws across the scored organization's own
   incidents; its role there is not tested)". Section 22's arms carry the same input. This is disclosed when section
   22's results are read; its rule is not changed.
+
+## 24. Results of section 22 (post hoc; one model seed per fit; three organization draws; after the claim check)
+
+Results: `data/processed/public/followup_rareorg.json`. "Rare" means an OrgId code outside the 255 most frequent
+organizations of the training sample (13-16% of training rows per fold); every scored row carries it. G'' = B0o - B0 =
+0.089 / 0.093 / 0.081 TP-AUC (draws 0 / 1 / 2).
+
+**The split.** The rarity flag B0r reaches 1.06 / 1.04 / 1.09 of G''. B0r - B0 is +0.094 [0.040, 0.161] / +0.096
+[0.037, 0.170] / +0.089 [0.047, 0.147]; B0o - B0r is -0.005 [-0.015, 0.003] / -0.003 [-0.014, 0.006] / -0.008 [-0.019,
+0.004]. Reading, 3 of 3 draws: "a rare / frequent organization split reproduces the OrgId gain".
+
+**R against W.** The size flag B0s ("the row's incident has at least T rows", T = 4-5 set on the training sample, every
+scored row set to 0) reaches 1.00 / 0.88 / 0.89 of G''. B0r - B0s is +0.005 [-0.017, 0.027] / +0.014 [-0.017, 0.044] /
++0.016 [-0.005, 0.038], with the pooled sign in 2 of 5 folds in each draw. Reading, 3 of 3 draws: "incident size
+suffices (W)".
+- **Seed check.** B0s's shares on draws 1-2 lay in the window. Refitted with model seed 1 they are 0.87 / 0.93, and the
+  reading recomputed with the refits is unchanged. B0r's shares lay outside the window.
+- **What the intervals leave open.** The upper ends of B0r - B0s are 0.30 / 0.47 / 0.47 of G''. An addition of
+  organization rarity beyond incident size of up to about half the gain is not excluded.
+
+**Matching (observed after the run; descriptive).** Incident sizes are integers, so the cut cannot always hit the 14%
+target:
+- In 4 of 15 folds (draw 0 fold 1, draw 1 fold 3, draw 2 folds 1-2), T = 4 put 7-8% of training rows on the 0 side
+  (incidents of at most 3 rows). In the other 11 folds, T = 5 put 12-15%.
+- B0s's shortfall sits in those 4 folds. There B0s - B0 is +0.007 to +0.013 against a G'' of +0.067 to +0.116 in the
+  same folds, and B0r - B0s is +0.064 to +0.103.
+- In the other 11 folds, B0r - B0s ranges from -0.041 to +0.014 (mean -0.014 in each draw).
+
+The size flag's effect therefore depends on where the cut lies.
+
+**What this shows.** An arm with no organization information reaches 0.88-1.00 of the OrgId gain on unseen
+organizations, not detectably below the rarity flag. That arm is a training-only flag for incidents of at least T rows,
+with every scored row placed on the small-incident side.
+- Not read: how the model uses the flag, and how far the two flags agree on training rows.
+- Not tested: whether placing every scored row on the small side is needed, as opposed to giving scored rows their own
+  size.
+- All arms carry the rows-per-alert count taken across incidents. In organization draws it counts across the scored
+  organization's own incidents (section 23). Its role here is not tested.
+
+**Descriptive, by the scored organization's number of incidents (no intervals).** Organizations at or below the median
+hold 6,378 of 636,397 scored incidents (1.0%):
+
+| Scored incidents in | B0r - B0 | B0o - B0 |
+|---|---|---|
+| Organizations at or below the median (1.0%) | +0.245 to +0.252 | +0.244 to +0.252 |
+| The other organizations (99.0%) | +0.086 to +0.093 | +0.078 to +0.090 |
+
+Section 22 wrote that R predicts a gain concentrated in small organizations and W a gain spread across sizes. The gain
+is about three times larger in small organizations, but it is at full size in the large ones. B0s was not broken down
+this way and the per-group B0 level is not reported, so the breakdown does not separate R from W.
+
+**Replacement for section 19's last sentence** ("Whether the gain works through down-weighting giant incidents or
+through the rare-organization code ... is unread."): "Organization rarity is not required. A training-only
+incident-size flag, with every scored row on the small-incident side and no organization information, reaches
+0.88-1.00 of the OrgId gain (section 24; three draws, one model seed; rarity adding up to about half the gain is not
+excluded). Two label-free uses of incident size thus reach the OrgId level: weighting rows by 1 / rows-per-incident, and
+this flag. How the model uses incident size is unread."
+
+**Added to section 10's "Not to be written" list:**
+- "the model learns a small-incident branch";
+- "the gain is the down-weighting of giant incidents";
+- "organization rarity plays no role";
+- "the size flag matches the rarity flag in every fold".
