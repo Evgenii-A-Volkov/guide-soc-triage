@@ -180,6 +180,7 @@ STEPS = [
     ("public_followup_b4extra", [sys.executable, "-m", "src.public_pipelines", "followup", "b4extra"]),
     ("public_followup_baseparams", [sys.executable, "-m", "src.public_pipelines", "followup", "baseparams"]),
     ("public_followup_alertcount", [sys.executable, "-m", "src.public_pipelines", "followup", "alertcount"]),
+    ("public_followup_rareorg", [sys.executable, "-m", "src.public_pipelines", "followup", "rareorg"]),
     ("public_followup_summary", [sys.executable, "-m", "src.public_pipelines", "followup", "summary"]),
     # partial pooling of organization / detector-set conventions (docs/stage5_partial_pooling_design.md)
     ("partial_pooling_official", [sys.executable, "-m", "src.partial_pooling", "official"]),
@@ -194,6 +195,7 @@ STEPS = [
     ("partial_pooling_cause3", [sys.executable, "-m", "src.partial_pooling", "cause3"]),
     ("partial_pooling_cause4", [sys.executable, "-m", "src.partial_pooling", "cause4"]),
     ("partial_pooling_cause5", [sys.executable, "-m", "src.partial_pooling", "cause5"]),
+    ("partial_pooling_cause6", [sys.executable, "-m", "src.partial_pooling", "cause6"]),
     # leave-organizations-out robustness of the headlines (docs/stage5_influence_design.md); development first,
     # then the post hoc test recomputations (docs/test_set_use.md rows 20-22)
     ("influence_dev", [sys.executable, "-m", "src.influence", "dev"]),
