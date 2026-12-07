@@ -1374,43 +1374,90 @@ def fu_alertcount():
     proper = fo >= 0
     w = row_weights(R_inc)
     base_cols = [c for c in B_SETS["content"] if c not in GEO]
-    arms = {"G-a (without n_rows_alert)": [c for c in base_cols if c != "n_rows_alert"],
-            "G-h (without hour)": [c for c in base_cols if c != "hour"]}
+    arms = {"G-a (without n_rows_alert)": ("B0mw-geo-alert", [c for c in base_cols if c != "n_rows_alert"], False),
+            "G-h (without hour)": ("B0mw-geo-hour", [c for c in base_cols if c != "hour"], False),
+            "G-ah (without both)": ("B0mw-geo-alert-hour", [c for c in base_cols if c not in ("n_rows_alert", "hour")], False),
+            "G-w (within-incident alert count)": ("B0mw-geo-within", base_cols, True)}
+    within = R.groupby(["inc", "AlertId"])["inc"].transform("size").to_numpy(np.float32)
+
+    def fit_arm(cols, within_count, model_seed=None):
+        Rx = R
+        if within_count:
+            Rx = R.copy()
+            Rx["n_rows_alert"] = within
+        g = np.full((n, K), np.nan)
+        for k in range(5):
+            trm, tem = (rf >= 0) & (rf != k), rf == k
+            te_inc = np.flatnonzero(fo == k)
+            g[te_inc] = incident_mean(R_inc[tem], baklizi_fit_predict(Rx, y_row, trm, tem, cols, "multiclass", w,
+                                                                    model_seed=model_seed), n)[te_inc]
+        return g[proper].astype(np.float32)
+
     P = {}
-    for a, cols in arms.items():
-        path = PUB / f"official__{'B0mw-geo-alert' if 'alert' in a else 'B0mw-geo-hour'}.npy"
+    for a, (tag, cols, wc) in arms.items():
+        path = PUB / f"official__{tag}.npy"
         if not path.exists():
-            g = np.full((n, K), np.nan)
-            for k in range(5):
-                trm, tem = (rf >= 0) & (rf != k), rf == k
-                te_inc = np.flatnonzero(fo == k)
-                g[te_inc] = incident_mean(R_inc[tem], baklizi_fit_predict(R, y_row, trm, tem, cols, "multiclass", w), n)[te_inc]
-                print(a, "fold", k, flush=True)
-            np.save(path, g[proper].astype(np.float32))
+            np.save(path, fit_arm(cols, wc))
+            print(a, "done", flush=True)
         P[a] = np.load(path).astype(float)
-    P["G (B0mw without geography)"] = np.load(PUB / "official__B0mw-geo.npy").astype(float)
+    gname = "G (B0mw without geography)"
+    P[gname] = np.load(PUB / "official__B0mw-geo.npy").astype(float)
     P["our base"] = np.load(PROCESSED_DIR / "oof" / "lgbm__base.npy")
     yp, fp, op = y[proper], fo[proper], sp["OrgId"].to_numpy()[proper]
     out = {"note": "docs/stage5_public_pipelines_design.md section 21; post hoc; train-file labels only", "arms": {}, "pairs": {}}
-    for a, p in P.items():
-        out["arms"][a] = {"macro_f1": round(macro_f1(yp, p.argmax(1)), 4),
-                          "macro_f1_per_fold": [round(macro_f1(yp[fp == k], p[fp == k].argmax(1)), 4) for k in range(5)],
-                          "tp_auc": round(float(roc_auc_score(yp == TP, p[:, TP])), 4)}
 
-    def pair(a, b):
-        d = paired_bootstrap(yp, P[a].argmax(1), P[b].argmax(1), clusters=op, n_boot=N_BOOT)
-        out["pairs"][f"{a} - {b}, macro-F1"] = [round(d["estimate"], 4), round(d["ci_low"], 4), round(d["ci_high"], 4)]
-        out["pairs"][f"{a} - {b}, TP-AUC"] = auc_pair(yp, P[a][:, TP], P[b][:, TP], op)
-        return out["pairs"][f"{a} - {b}, macro-F1"]
-    gname = "G (B0mw without geography)"
+    def summ(p):
+        return {"macro_f1": round(macro_f1(yp, p.argmax(1)), 4),
+                "macro_f1_per_fold": [round(macro_f1(yp[fp == k], p[fp == k].argmax(1)), 4) for k in range(5)],
+                "tp_auc": round(float(roc_auc_score(yp == TP, p[:, TP])), 4)}
+    for a, p in P.items():
+        out["arms"][a] = summ(p)
+
+    def pair(a, b, pa=None, label=None):
+        pa = P[a] if pa is None else pa
+        d = paired_bootstrap(yp, pa.argmax(1), P[b].argmax(1), clusters=op, n_boot=N_BOOT)
+        key = label or f"{a} - {b}"
+        out["pairs"][f"{key}, macro-F1"] = [round(d["estimate"], 4), round(d["ci_low"], 4), round(d["ci_high"], 4)]
+        out["pairs"][f"{key}, TP-AUC"] = auc_pair(yp, pa[:, TP], P[b][:, TP], op)
+        return out["pairs"][f"{key}, macro-F1"]
     base_f1, g_f1 = out["arms"]["our base"]["macro_f1"], out["arms"][gname]["macro_f1"]
     out["readings"] = {}
-    for a in arms:
+    for a, (tag, cols, wc) in arms.items():
         pair(a, "our base")
-        ci = pair(gname, a)
+        d = paired_bootstrap(yp, P[gname].argmax(1), P[a].argmax(1), clusters=op, n_boot=N_BOOT)
+        ci = [round(d["estimate"], 4), round(d["ci_low"], 4), round(d["ci_high"], 4)]
+        out["pairs"][f"{gname} - {a}, macro-F1"] = ci
         retained = (out["arms"][a]["macro_f1"] - base_f1) / (g_f1 - base_f1)
         out["arms"][a]["retained_share"] = round(retained, 3)
-        out["readings"][a] = reading_column(retained, ci)
+        reading = reading_column(retained, ci)
+        if min(abs(retained - 0.3), abs(retained - 0.7)) < 0.2:
+            path1 = PUB / f"official__{tag}__mseed1.npy"
+            if not path1.exists():
+                np.save(path1, fit_arm(cols, wc, model_seed=1))
+            p1 = np.load(path1).astype(float)
+            f1_1 = round(macro_f1(yp, p1.argmax(1)), 4)
+            d1 = paired_bootstrap(yp, P[gname].argmax(1), p1.argmax(1), clusters=op, n_boot=N_BOOT)
+            ci1 = [round(d1["estimate"], 4), round(d1["ci_low"], 4), round(d1["ci_high"], 4)]
+            r1 = (f1_1 - base_f1) / (g_f1 - base_f1)
+            reading1 = reading_column(r1, ci1)
+            out["arms"][a]["model_seed_1"] = {"macro_f1": f1_1, "retained_share": round(r1, 3), "G_minus_X": ci1,
+                                              "reading": reading1}
+            if reading1 != reading:
+                reading = "seed-sensitive"
+        out["readings"][a] = reading
+    ra, rw = out["readings"]["G-a (without n_rows_alert)"], out["readings"]["G-w (within-incident alert count)"]
+    lo_a = out["pairs"]["G-a (without n_rows_alert) - our base, macro-F1"][1]
+    if ra == "the column carries the lift" and rw in ("the column carries the lift", "partly"):
+        h1 = "cross-incident part carries it: cite 0.683 next to G-a as the row-level figure without alert recurrence"
+    elif ra == "the column carries the lift" and rw == "not the column":
+        h1 = "within-incident count suffices: cite G-w as the row-level content-only figure"
+    elif ra == "partly":
+        h1 = "cite both G (with the cross-incident count) and G-a (without it)"
+    elif ra == "not the column" and lo_a > 0:
+        h1 = "cite G-a as the row-level content-only figure"
+    else:
+        h1 = "no H1 rule applies (seed-sensitive or other)"
+    out["h1_rule"] = h1
     write_part("alertcount", out)
 
 def fu_summary():

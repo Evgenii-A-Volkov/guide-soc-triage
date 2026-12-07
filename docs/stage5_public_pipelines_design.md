@@ -954,3 +954,27 @@ Readings, per arm:
 
 If `n_rows_alert` carries the lift, section 17's and section 20's "content-only" label for the arm is restated as
 "content plus cross-incident alert recurrence", and the H1 sentence of section 20 is restated.
+
+**Amendments before the run (independent plan review).**
+
+New arms:
+- **G-w:** G with `n_rows_alert` replaced by the within-incident count, rows per (incident, AlertId). Dropping the column
+  in G-a removes both the within-incident part, which is content, and the cross-incident part, which is memory-like.
+- **G-ah:** G without both `n_rows_alert` and `hour`. The two columns could stand in for each other.
+
+Label of G, whatever the result: G's inputs include a rows-per-alert count taken across incidents and folds. So
+sections 17 and 20 call it "Baklizi et al.'s content columns plus a rows-per-alert count taken across incidents", not
+"content-only". The run decides only whether the 0.711 survives without that input.
+
+Seed check: if an arm's retained share lies within 0.2 of 0.3 or 0.7, the arm is refitted with model seed 1 (sample
+fixed). If the two seeds give different readings, the reading is "seed-sensitive" and no wording follows.
+
+Restatement and H1 rules:
+- **G-a reads "the column carries the lift" and G-w reads "the column carries the lift" or "partly" against G:** the
+  cross-incident part carries it. The arm is called "content plus cross-incident alert recurrence", and the H1 sentence
+  gives our content-only model 0.683 next to G-a's macro-F1 as the row-level figure without alert recurrence.
+- **G-a reads "the column carries the lift" but G-w reads "not the column":** the within-incident count suffices.
+  The H1 sentence cites G-w's macro-F1 as the row-level content-only figure.
+- **G-a reads "partly":** the H1 sentence cites both G (0.711, with the cross-incident count) and G-a (without it).
+- **G-a reads "not the column" and the G-a - our base interval lies above 0:** the H1 sentence cites G-a's macro-F1 as
+  the row-level content-only figure.
