@@ -54,8 +54,7 @@ only partly; organizations scored by the same fold model are not independent. Th
 tenants; it is not a test of the learner. This matters here because (a) and (c) compare two LightGBM models trained on
 the same folds; the per-draw values are therefore printed next to every three-draw interval.
 
-## 3. Wording rule (fixed before the run; replaces the plan v4.2 H4 rule, which did not consider the memory-only row,
-the tie bound or the pooled pairs)
+## 3. Wording rule (fixed before the run; it covers the memory-only row, the tie bound and the pooled pairs)
 
 - If the three-draw intervals of (a) and (c) both exclude 0: "Within organizations, content alone reaches X-Y% of the
   model's edge over the likelihood-ratio chain and cross-organization memory alone a similar Z-W%; together they add
