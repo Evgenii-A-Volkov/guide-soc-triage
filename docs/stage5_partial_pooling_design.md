@@ -256,3 +256,48 @@ here.
 4. **Main-effect convergence.** Official fold 0: the org + det subset and the det subset refitted with max_iter 1,000
    vs 500. Reading: "the cap does not matter" if fold-0 bits change by <= 1e-4 for both; otherwise the decomposition is
    flagged and the shares are recomputed with those subsets refitted at 1,000 (fold 0, descriptive).
+
+## 10. Post hoc cause readouts: results and corrections to section 8 (after the claim check)
+
+Results: `results/partial_pooling_cause.json` (rules of section 9, committed before computing; train-proper only; no
+test label is read). Section 8 stays as written; the corrections below replace the passages named.
+
+**Correction 1 (replaces section 8's paragraph "Content offset arm: not reported as shares").** With the content
+offset at scale 1 and up to 2,000 iterations, on official fold 0 (fit on folds 1-4; the main decomposition's scales,
+not re-selected), every keyed fit converged (1,124-1,858 iterations) and the full model has the lowest fold-0
+cross-entropy (0.266 bits): the section-8 failure (offset scale 30, 500-iteration cap) was numerical (rule 9.1 met).
+The section-8 reason "which a converged fit cannot be" is withdrawn (a converged penalized fit can score worse held out
+than its sub-model; the detector-set block on top of content does here), and the section-8 bits of the failed arm
+(0.925, 0.475, 0.926, 0.463) are superseded. The content model's out-of-fold log-probabilities alone give 0.906 bits on
+fold 0 (the raw content model 0.905; pooled over the five folds 0.924, so fold 0 is an easier fold, as for the keys:
+0.268 vs 0.283). On top of them the three keys lower fold-0 cross-entropy to 0.266 bits; of that 0.640-bit reduction
+the organization carries 0.78, the (organization, detector set) pair 0.21 and the detector set across organizations
+0.01 (hierarchical; the detector-set block alone raises the cross-entropy by 0.002 bits, after the organization lowers
+it by 0.013). On the same fold without content the split is 0.70 / 0.16 / 0.14 (organization / detector set / pair;
+tenant 0.84), and the keys alone reach 0.268 bits: beyond the three keys, the content log-probabilities lower fold-0
+cross-entropy by 0.002 bits. Descriptive only: one fold, no interval, scales chosen without the offset, and a training
+row's content log-probability came from a model that saw fold 0.
+
+**Correction 2 (replaces section 8's sentence "The main-effect subsets (det, org + det) hit the cap in every fold; not
+yet checked (section 9).").** The subsets det and org + det hit the 500-iteration cap in every fold; refitted on fold 0
+with 1,000 iterations they converge (740 and 616 iterations) and their fold-0 bits change by 8.8e-6 and 9.3e-6 (rule
+9.4: the cap does not matter on fold 0). Also at the cap and not refitted: organization alone (folds 1-4; converged at
+487 iterations on fold 0), which enters the hierarchical shares, and org + pair and det + pair (every fold), which
+enter only the three-block split.
+
+**Correction 3 (added to section 8's Comparator paragraph).** Where the +0.0033 over the smoothed (organization,
+detector set) chain sits (rule 9.3 met; each part computed with the other parts' predictions set to the chain's, so
+the parts need not add up; here they sum to the total): pairs with no reference in the fitting folds +0.0022 (29,101
+incidents), 1-4 references +0.0012 (36,220), 5-49 references -0.0001 (117,915), 50+ references 0.0000 (453,161). The
+gain is at unseen and thin pairs. For unseen pairs (two thirds of it) the two models differ in the back-off: fitted
+organization and detector-set effects against the chain's product of separately smoothed organization and
+detector-set rates. For 1-4 references they differ in how far the pair is shrunk. Which difference produces the gain
+is unread, and the parts have no interval (the total's is [0.0015, 0.0056]).
+
+**Correction 4 (replaces "(cause unread)" at the end of section 8's straw-man paragraph).** In draw 0 (-0.0177) the
+deficit sits on detector sets seen in two or more fitting organizations (-0.0167; 463,676 incidents). Sets seen in
+exactly one fitting organization, which get no column under the restriction convention, contribute -0.0009 (1,408
+incidents). Unseen sets contribute 0.0000 (171,313 incidents; the lookup predicts the majority grade for all of them).
+The parts sum to -0.0176 because macro-F1 is not additive. So the restriction convention is not the cause (rule 9.2
+not met). Why the model loses to the per-set majority on multi-organization sets is unread (one draw, the draw whose
+fold 0 chose the scales).
