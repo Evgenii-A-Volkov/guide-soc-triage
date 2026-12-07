@@ -1,0 +1,508 @@
+{
+ "note": "docs/stage5_attribution_design.md; organization protocol, 3 fold draws, train-proper; no test; intervals re-sample organizations (spread over tenants, not fold-model variance)",
+ "n_orgs_auc": 676,
+ "draws": {
+  "0": {
+   "tp_auc_within_org": {
+    "lgbm base+memory": 0.691,
+    "lgbm base": 0.6717,
+    "lgbm memory": 0.6671,
+    "LR chain": 0.634,
+    "LR chain (alpha by log-loss)": 0.6378
+   },
+   "ties": {
+    "lgbm base+memory": {
+     "tied_pair_share": 0.0264,
+     "auc_strict": 0.6778,
+     "auc_ties_half": 0.691,
+     "auc_optimistic": 0.7042
+    },
+    "lgbm base": {
+     "tied_pair_share": 0.0447,
+     "auc_strict": 0.6494,
+     "auc_ties_half": 0.6717,
+     "auc_optimistic": 0.6941
+    },
+    "lgbm memory": {
+     "tied_pair_share": 0.0717,
+     "auc_strict": 0.6313,
+     "auc_ties_half": 0.6671,
+     "auc_optimistic": 0.7029
+    },
+    "LR chain": {
+     "tied_pair_share": 0.0718,
+     "auc_strict": 0.5981,
+     "auc_ties_half": 0.634,
+     "auc_optimistic": 0.6699
+    },
+    "LR chain (alpha by log-loss)": {
+     "tied_pair_share": 0.0718,
+     "auc_strict": 0.6019,
+     "auc_ties_half": 0.6378,
+     "auc_optimistic": 0.6737
+    }
+   },
+   "shares_of_edge_ties_half": {
+    "content_alone": 0.662,
+    "memory_alone": 0.58,
+    "shapley_content": 0.541,
+    "shapley_memory": 0.459
+   },
+   "paired": {
+    "(a) content + memory minus content-only": {
+     "mean": 0.0193,
+     "ci": [
+      0.0091,
+      0.0301
+     ],
+     "n_orgs": 676,
+     "share_higher": 0.602,
+     "share_lower": 0.388,
+     "share_tied": 0.01
+    },
+    "(c) content + memory minus memory-only": {
+     "mean": 0.0239,
+     "ci": [
+      0.0138,
+      0.0338
+     ],
+     "n_orgs": 676,
+     "share_higher": 0.59,
+     "share_lower": 0.396,
+     "share_tied": 0.013
+    },
+    "(b) content-only minus LR chain": {
+     "mean": 0.0377,
+     "ci": [
+      0.0235,
+      0.0516
+     ],
+     "n_orgs": 676,
+     "share_higher": 0.611,
+     "share_lower": 0.389,
+     "share_tied": 0.0
+    },
+    "(b) content-only minus LR chain (log-loss alpha)": {
+     "mean": 0.0339,
+     "ci": [
+      0.0193,
+      0.0478
+     ],
+     "n_orgs": 676,
+     "share_higher": 0.587,
+     "share_lower": 0.408,
+     "share_tied": 0.004
+    },
+    "(d) memory-only minus LR chain": {
+     "mean": 0.0331,
+     "ci": [
+      0.0187,
+      0.0476
+     ],
+     "n_orgs": 676,
+     "share_higher": 0.596,
+     "share_lower": 0.399,
+     "share_tied": 0.004
+    },
+    "(d) memory-only minus LR chain (log-loss alpha)": {
+     "mean": 0.0293,
+     "ci": [
+      0.0142,
+      0.045
+     ],
+     "n_orgs": 676,
+     "share_higher": 0.568,
+     "share_lower": 0.423,
+     "share_tied": 0.009
+    },
+    "check: content + memory minus LR chain": {
+     "mean": 0.057,
+     "ci": [
+      0.0421,
+      0.0715
+     ],
+     "n_orgs": 676,
+     "share_higher": 0.654,
+     "share_lower": 0.345,
+     "share_tied": 0.001
+    }
+   }
+  },
+  "1": {
+   "tp_auc_within_org": {
+    "lgbm base+memory": 0.6939,
+    "lgbm base": 0.6675,
+    "lgbm memory": 0.6671,
+    "LR chain": 0.6403,
+    "LR chain (alpha by log-loss)": 0.6356
+   },
+   "ties": {
+    "lgbm base+memory": {
+     "tied_pair_share": 0.0263,
+     "auc_strict": 0.6807,
+     "auc_ties_half": 0.6939,
+     "auc_optimistic": 0.707
+    },
+    "lgbm base": {
+     "tied_pair_share": 0.0447,
+     "auc_strict": 0.6452,
+     "auc_ties_half": 0.6675,
+     "auc_optimistic": 0.6899
+    },
+    "lgbm memory": {
+     "tied_pair_share": 0.0723,
+     "auc_strict": 0.631,
+     "auc_ties_half": 0.6671,
+     "auc_optimistic": 0.7033
+    },
+    "LR chain": {
+     "tied_pair_share": 0.0724,
+     "auc_strict": 0.6041,
+     "auc_ties_half": 0.6403,
+     "auc_optimistic": 0.6765
+    },
+    "LR chain (alpha by log-loss)": {
+     "tied_pair_share": 0.0724,
+     "auc_strict": 0.5994,
+     "auc_ties_half": 0.6356,
+     "auc_optimistic": 0.6718
+    }
+   },
+   "shares_of_edge_ties_half": {
+    "content_alone": 0.509,
+    "memory_alone": 0.501,
+    "shapley_content": 0.504,
+    "shapley_memory": 0.496
+   },
+   "paired": {
+    "(a) content + memory minus content-only": {
+     "mean": 0.0263,
+     "ci": [
+      0.0163,
+      0.0361
+     ],
+     "n_orgs": 676,
+     "share_higher": 0.595,
+     "share_lower": 0.401,
+     "share_tied": 0.004
+    },
+    "(c) content + memory minus memory-only": {
+     "mean": 0.0268,
+     "ci": [
+      0.0171,
+      0.0365
+     ],
+     "n_orgs": 676,
+     "share_higher": 0.608,
+     "share_lower": 0.382,
+     "share_tied": 0.01
+    },
+    "(b) content-only minus LR chain": {
+     "mean": 0.0273,
+     "ci": [
+      0.0138,
+      0.041
+     ],
+     "n_orgs": 676,
+     "share_higher": 0.571,
+     "share_lower": 0.425,
+     "share_tied": 0.004
+    },
+    "(b) content-only minus LR chain (log-loss alpha)": {
+     "mean": 0.0319,
+     "ci": [
+      0.0173,
+      0.0464
+     ],
+     "n_orgs": 676,
+     "share_higher": 0.58,
+     "share_lower": 0.417,
+     "share_tied": 0.003
+    },
+    "(d) memory-only minus LR chain": {
+     "mean": 0.0269,
+     "ci": [
+      0.0148,
+      0.0392
+     ],
+     "n_orgs": 676,
+     "share_higher": 0.552,
+     "share_lower": 0.432,
+     "share_tied": 0.016
+    },
+    "(d) memory-only minus LR chain (log-loss alpha)": {
+     "mean": 0.0315,
+     "ci": [
+      0.0183,
+      0.0451
+     ],
+     "n_orgs": 676,
+     "share_higher": 0.57,
+     "share_lower": 0.419,
+     "share_tied": 0.012
+    },
+    "check: content + memory minus LR chain": {
+     "mean": 0.0536,
+     "ci": [
+      0.04,
+      0.0671
+     ],
+     "n_orgs": 676,
+     "share_higher": 0.635,
+     "share_lower": 0.361,
+     "share_tied": 0.004
+    }
+   }
+  },
+  "2": {
+   "tp_auc_within_org": {
+    "lgbm base+memory": 0.6991,
+    "lgbm base": 0.6743,
+    "lgbm memory": 0.6675,
+    "LR chain": 0.6433,
+    "LR chain (alpha by log-loss)": 0.6434
+   },
+   "ties": {
+    "lgbm base+memory": {
+     "tied_pair_share": 0.0261,
+     "auc_strict": 0.6861,
+     "auc_ties_half": 0.6991,
+     "auc_optimistic": 0.7122
+    },
+    "lgbm base": {
+     "tied_pair_share": 0.0447,
+     "auc_strict": 0.652,
+     "auc_ties_half": 0.6743,
+     "auc_optimistic": 0.6966
+    },
+    "lgbm memory": {
+     "tied_pair_share": 0.0716,
+     "auc_strict": 0.6317,
+     "auc_ties_half": 0.6675,
+     "auc_optimistic": 0.7033
+    },
+    "LR chain": {
+     "tied_pair_share": 0.0718,
+     "auc_strict": 0.6074,
+     "auc_ties_half": 0.6433,
+     "auc_optimistic": 0.6792
+    },
+    "LR chain (alpha by log-loss)": {
+     "tied_pair_share": 0.0718,
+     "auc_strict": 0.6075,
+     "auc_ties_half": 0.6434,
+     "auc_optimistic": 0.6793
+    }
+   },
+   "shares_of_edge_ties_half": {
+    "content_alone": 0.555,
+    "memory_alone": 0.434,
+    "shapley_content": 0.561,
+    "shapley_memory": 0.439
+   },
+   "paired": {
+    "(a) content + memory minus content-only": {
+     "mean": 0.0248,
+     "ci": [
+      0.015,
+      0.0357
+     ],
+     "n_orgs": 676,
+     "share_higher": 0.602,
+     "share_lower": 0.385,
+     "share_tied": 0.013
+    },
+    "(c) content + memory minus memory-only": {
+     "mean": 0.0316,
+     "ci": [
+      0.0208,
+      0.0424
+     ],
+     "n_orgs": 676,
+     "share_higher": 0.611,
+     "share_lower": 0.377,
+     "share_tied": 0.012
+    },
+    "(b) content-only minus LR chain": {
+     "mean": 0.031,
+     "ci": [
+      0.0178,
+      0.0452
+     ],
+     "n_orgs": 676,
+     "share_higher": 0.567,
+     "share_lower": 0.428,
+     "share_tied": 0.006
+    },
+    "(b) content-only minus LR chain (log-loss alpha)": {
+     "mean": 0.0309,
+     "ci": [
+      0.0172,
+      0.0449
+     ],
+     "n_orgs": 676,
+     "share_higher": 0.58,
+     "share_lower": 0.417,
+     "share_tied": 0.003
+    },
+    "(d) memory-only minus LR chain": {
+     "mean": 0.0242,
+     "ci": [
+      0.0117,
+      0.0389
+     ],
+     "n_orgs": 676,
+     "share_higher": 0.565,
+     "share_lower": 0.426,
+     "share_tied": 0.009
+    },
+    "(d) memory-only minus LR chain (log-loss alpha)": {
+     "mean": 0.0241,
+     "ci": [
+      0.0104,
+      0.0398
+     ],
+     "n_orgs": 676,
+     "share_higher": 0.561,
+     "share_lower": 0.428,
+     "share_tied": 0.012
+    },
+    "check: content + memory minus LR chain": {
+     "mean": 0.0559,
+     "ci": [
+      0.0421,
+      0.0707
+     ],
+     "n_orgs": 676,
+     "share_higher": 0.629,
+     "share_lower": 0.362,
+     "share_tied": 0.009
+    }
+   }
+  }
+ },
+ "primary_three_draw_per_org": {
+  "(a) content + memory minus content-only": {
+   "mean": 0.0235,
+   "ci": [
+    0.0154,
+    0.0318
+   ],
+   "n_orgs": 676,
+   "share_higher": 0.623,
+   "share_lower": 0.376,
+   "share_tied": 0.001
+  },
+  "(c) content + memory minus memory-only": {
+   "mean": 0.0274,
+   "ci": [
+    0.0195,
+    0.0353
+   ],
+   "n_orgs": 676,
+   "share_higher": 0.639,
+   "share_lower": 0.358,
+   "share_tied": 0.003
+  },
+  "(b) content-only minus LR chain": {
+   "mean": 0.032,
+   "ci": [
+    0.0191,
+    0.0451
+   ],
+   "n_orgs": 676,
+   "share_higher": 0.593,
+   "share_lower": 0.407,
+   "share_tied": 0.0
+  },
+  "(b) content-only minus LR chain (log-loss alpha)": {
+   "mean": 0.0323,
+   "ci": [
+    0.019,
+    0.0455
+   ],
+   "n_orgs": 676,
+   "share_higher": 0.601,
+   "share_lower": 0.399,
+   "share_tied": 0.0
+  },
+  "(d) memory-only minus LR chain": {
+   "mean": 0.028,
+   "ci": [
+    0.0174,
+    0.039
+   ],
+   "n_orgs": 676,
+   "share_higher": 0.586,
+   "share_lower": 0.414,
+   "share_tied": 0.0
+  },
+  "(d) memory-only minus LR chain (log-loss alpha)": {
+   "mean": 0.0283,
+   "ci": [
+    0.0168,
+    0.0408
+   ],
+   "n_orgs": 676,
+   "share_higher": 0.574,
+   "share_lower": 0.425,
+   "share_tied": 0.001
+  },
+  "check: content + memory minus LR chain": {
+   "mean": 0.0555,
+   "ci": [
+    0.0433,
+    0.0676
+   ],
+   "n_orgs": 676,
+   "share_higher": 0.663,
+   "share_lower": 0.337,
+   "share_tied": 0.0
+  }
+ },
+ "pooled_a_stored": [
+  {
+   "a": "lgbm base+memory",
+   "b": "lgbm base",
+   "tp_auc_diff": 0.0193,
+   "ci_org": [
+    -0.0181,
+    0.0544
+   ]
+  },
+  {
+   "a": "lgbm base+memory",
+   "b": "lgbm base",
+   "tp_auc_diff": 0.0109,
+   "ci_org": [
+    -0.0235,
+    0.0421
+   ]
+  },
+  {
+   "a": "lgbm base+memory",
+   "b": "lgbm base",
+   "tp_auc_diff": 0.0077,
+   "ci_org": [
+    -0.0204,
+    0.0357
+   ]
+  }
+ ],
+ "wording_rule": {
+  "a_separated": true,
+  "c_separated": true,
+  "content_share_range": [
+   0.509,
+   0.662
+  ],
+  "memory_share_range": [
+   0.434,
+   0.58
+  ],
+  "pooled_a_separated_in_any_draw": false,
+  "tie_clause_content": true,
+  "tie_clause_memory": true,
+  "lr_chain_optimistic_three_draw": 0.6752
+ }
+}
