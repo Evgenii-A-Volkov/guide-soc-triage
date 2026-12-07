@@ -231,6 +231,6 @@ seen / 70711 / `among_closing`: `violation_share_mean`, `noise_floor_mean`).
 - Tenant certificate, replacing "so at alpha 0.5% the violations are what binomial discreteness alone produces and at
   1% tenant heterogeneity adds about 2 points": "so at alpha 0.5% the share is at that floor and at 1% it is about 2
   points above it (5.7% vs 3.3%)."
-- The in-sample boundary threshold (lambda*, a reference, not a policy): "9.8% / 9.9% of eligible evaluation tenants
+- Added (section 8 gives no reading of it), the in-sample boundary threshold (lambda*, a reference, not a policy): "9.8% / 9.9% of eligible evaluation tenants
   are above alpha against an equal-risk floor of 9.1% / 6.5%: about at the floor at 0.5% (0.6 points, within binomial
   noise), 3.4 points above it at 1%."

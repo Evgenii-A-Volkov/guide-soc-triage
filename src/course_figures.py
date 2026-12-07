@@ -260,8 +260,9 @@ def draw_protocols(rows):
     ax.grid(axis="y", color=GRID, linewidth=0.6)
     ax.set_ylabel("macro-F1", fontsize=8, color=INK2)
     ax.legend(fontsize=7, frameon=False, loc="lower left")
-    ax.set_title("Lookup, best counting rule and LightGBM (content + memory) by protocol\n"
-                 "(best rule: content + entity chain; for new organizations the likelihood-ratio chain)",
+    ax.set_title("Lookup, best counting rule and untuned LightGBM (content + memory) by protocol, development data\n"
+                 "(official CV; temporal: train after the cut; new organizations: organization-fold CV;\n"
+                 "best rule: content + entity chain, for new organizations the likelihood-ratio chain)",
                  fontsize=9, color=INK)
     fig.tight_layout()
     fig.savefig(FIG / "course_protocols.png", dpi=150)
@@ -345,13 +346,14 @@ def write_tables():
              for k, n in enumerate(sp["fold_official"]["sizes"])]
     rows += [{"split": f"organization fold {k} (draw 0)", "incidents": n, "organizations": o}
              for k, (n, o) in enumerate(zip(sp["fold_org"]["sizes"], sp["fold_org"]["orgs"]))]
-    pd.DataFrame(rows).to_csv(TABLES / "table_7_1_splits.csv", index=False)
+    pd.DataFrame(rows).astype({"organizations": "Int64"}).to_csv(TABLES / "table_7_1_splits.csv", index=False)
 
     tune = json.loads((RESULTS_DIR / "tune_lgbm.json").read_text(encoding="utf-8"))
     space = {"n_estimators": "200-1200, step 100", "learning_rate": "0.02-0.15, log", "num_leaves": "31-511, log",
              "min_child_samples": "10-400, log", "subsample": "0.5-1.0", "colsample_bytree": "0.2-0.9",
              "reg_lambda": "0.001-30, log"}
-    pd.DataFrame([{"parameter": k, "search range": v, "chosen": tune["best_params"][k]} for k, v in space.items()]) \
+    chosen = {k: (int(v) if float(v).is_integer() else round(float(v), 4)) for k, v in tune["best_params"].items()}
+    pd.DataFrame([{"parameter": k, "search range": v, "chosen": str(chosen[k])} for k, v in space.items()]) \
         .to_csv(TABLES / "table_7_2_optuna.csv", index=False)
 
     ms = pd.read_csv(RESULTS_DIR / "models_summary.csv")
