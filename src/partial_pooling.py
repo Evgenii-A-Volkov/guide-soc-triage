@@ -3,6 +3,9 @@
 Usage (from the repository root, after src.baselines, src.entity_lookup, src.models, src.org_protocol, src.combiner):
     python -m src.partial_pooling official   # decomposition, recovery test, official comparator rows
     python -m src.partial_pooling org        # organization-protocol comparator rows (3 draws), after official
+    python -m src.partial_pooling cause      # post hoc cause readouts (design section 9)
+    python -m src.partial_pooling cause2 <part>   # follow-up readouts (design section 11): unseen | org0 | org1 |
+                                                  # org2 | summary -> results/partial_pooling_cause2.json
     -> results/partial_pooling.json
 
 Model: multinomial logit eta_k = mu_k + a_{org,k} + b_{detset,k} + c_{(org,detset),k}; a penalized multinomial
@@ -106,7 +109,8 @@ class Fit:
         self.iterations = int(np.max(self.model.n_iter_))
         self.converged = not any("converge" in str(x.message).lower() for x in w)
 
-    def proba(self, rows, seed=SEED):
+    def proba(self, rows, seed=SEED, average=None):
+        """average: blocks whose unseen keys are averaged over their prior (default: every missing block)."""
         if self.model is None:
             return np.tile(self.prior, (len(rows), 1))
         X = design(self.keys, self.cols, rows, self.blocks, self.scales, self.offset)
@@ -115,7 +119,7 @@ class Fit:
         sd = np.zeros((len(rows), 0))
         missing_blocks = []
         for b in ("org", "pair", "pair_single", "pair_multi"):
-            if b in self.blocks:
+            if b in self.blocks and (average is None or b in average):
                 unseen = ~np.isin(self.keys[b][rows], self.cols[b])
                 if b.startswith("pair_"):
                     unseen &= self.keys[b][rows] != self.keys.NONE
@@ -629,6 +633,303 @@ def cause():
     print("done", round(time.time() - t0), "s")
 
 
+# ---------------------------------------------------------------- follow-up readouts (design section 11)
+
+
+CAUSE2 = RESULTS_DIR / "partial_pooling_cause2.json"
+PART_DIR = PROCESSED_DIR / "partial_pooling"
+MAX_ITER_CONVERGED = 5000
+CHECK_REPRODUCTION = True
+
+
+def product_backoff(p_org, p_det, prior):
+    """The smoothed chain's back-off formula p_org * p_det / prior, renormalized (src.baselines.hierarchy)."""
+    p = p_org * p_det / prior
+    return p / p.sum(1, keepdims=True)
+
+
+def reading_unseen(g_full, g_product, g_additive):
+    """Section 11 item 1 on the primary stratum (gate applied by the caller)."""
+    if g_full <= 0:
+        return "unread"
+    if g_additive / g_full >= 0.7 and g_product / g_full <= 0.3:
+        return "the jointly fitted additive back-off produces the gain"
+    if g_product / g_full >= 0.7:
+        return "the per-block shrinkage of the separate rates produces the gain"
+    return "unread"
+
+
+def removed(d_x, d_y):
+    """Share of Y's deficit (d_y < 0) that X removes."""
+    return None if d_y is None or d_x is None or d_y >= 0 else round((d_x - d_y) / -d_y, 3)
+
+
+def reading_cap_and_shrinkage(draws):
+    """draws: per draw {'removed_B_A', 'removed_C_B', 'converged_B', 'converged_C'}."""
+    cap = sum(d["removed_B_A"] is not None and d["removed_B_A"] >= 0.8 for d in draws) >= 2
+    per = [("unread (not converged)" if not (d["converged_B"] and d["converged_C"]) else
+            "no deficit left" if d["removed_C_B"] is None else d["removed_C_B"]) for d in draws]
+    num = [x for x in per if not isinstance(x, str)]
+    if sum(x >= 0.8 for x in num) >= 2:
+        shr = "the detector-set shrinkage causes the deficit"
+    elif sum(x < 0.3 for x in num) >= 2:
+        shr = "not the shrinkage"
+    elif len(num) < 2:
+        shr = "unread"
+    else:
+        shr = "partly, the rest unread"
+    return {"cap": "the iteration cap, not the shrinkage" if cap else "not the cap", "shrinkage": shr,
+            "removed_C_B_per_draw": per}
+
+
+def set_counts(keys, y, fold, rows):
+    """Per scored incident (out of fold): its detector set's fitting organizations, fitting incidents and
+    majority margin (top-1 minus top-2 class share in the fitting rows; 0 = tied)."""
+    n_orgs, n_inc, margin = np.zeros(len(rows), int), np.zeros(len(rows), int), np.zeros(len(rows))
+    nd = keys.det.max() + 1
+    for k in range(5):
+        tr, te = rows[fold[rows] != k], fold[rows] == k
+        pairs = np.unique(np.stack([keys.det[tr], keys.org[tr]], 1), axis=0)
+        no = np.bincount(pairs[:, 0], minlength=nd)
+        cnt = np.bincount(keys.det[tr] * K + y[tr], minlength=nd * K).reshape(nd, K).astype(float)
+        srt = np.sort(cnt, 1)
+        tot = cnt.sum(1)
+        mg = np.where(tot > 0, (srt[:, -1] - srt[:, -2]) / np.maximum(tot, 1), 0)
+        d = keys.det[rows[te]]
+        n_orgs[te], n_inc[te], margin[te] = no[d], tot[d], mg[d]
+    return n_orgs, n_inc, margin
+
+
+def ci3(d):
+    return [round(d["estimate"], 5), round(d["ci_low"], 5), round(d["ci_high"], 5)]
+
+
+def part_write(part, out):
+    PART_DIR.mkdir(exist_ok=True)
+    (PART_DIR / f"cause2_{part}.json").write_text(to_json(out, indent=1, default=float), encoding="utf-8")
+
+
+def setup():
+    res = json.loads(OUT.read_text(encoding="utf-8"))
+    sp, y, sig = load()
+    keys = Keys(sp["OrgId"].to_numpy(), sig)
+    fold = sp["fold_official"].to_numpy()
+    rows = np.flatnonzero(fold >= 0)
+    return res, sp, y, keys, fold, rows, codes(sp["OrgId"].to_numpy()[rows])
+
+
+def cause2_unseen():
+    res, sp, y, keys, fold, rows, oc = setup()
+    A = res["official"]["A_decomposition"]
+    sc_sub = {tuple(k.split("+")) if k != "intercept" else (): v for k, v in A["scales_per_subset"].items()}
+    yr = y[rows]
+    chain_prior = np.bincount(yr, minlength=K) / len(yr)            # the chain's divisor (src.baselines)
+    H = {h: np.zeros((len(rows), K)) for h in ["(i) full", "(ii) full, no pair averaging", "(iii) product", "(iv) additive"]}
+    org_seen = np.zeros(len(rows), bool)
+    fits = []
+    for k in range(5):
+        tr, te = rows[fold[rows] != k], rows[fold[rows] == k]
+        m = fold[rows] == k
+        f = Fit(keys, y, tr, BLOCKS, sc_sub[BLOCKS])
+        H["(i) full"][m] = f.proba(te)
+        H["(ii) full, no pair averaging"][m] = f.proba(te, average=("org",))
+        fo = Fit(keys, y, tr, ("org",), sc_sub[("org",)])
+        fd = Fit(keys, y, tr, ("det",), sc_sub[("det",)])
+        fod = Fit(keys, y, tr, ("org", "det"), sc_sub[("org", "det")])
+        H["(iii) product"][m] = product_backoff(fo.proba(te), fd.proba(te), chain_prior)
+        H["(iv) additive"][m] = fod.proba(te)
+        org_seen[m] = np.isin(keys.org[te], keys.org[tr])
+        fits.append({"fold": k, **{nm: [x.iterations, x.converged] for nm, x in
+                                   [("full", f), ("org", fo), ("det", fd), ("org+det", fod)]}})
+        print("unseen fold", k, flush=True)
+    full_bits = float(bits(yr, H["(i) full"]).mean())
+    assert not CHECK_REPRODUCTION or abs(full_bits - A["full_model_bits"]) < 1e-4, (full_bits, A["full_model_bits"])
+    z = np.load(PROCESSED_DIR / "lookups" / "train_OOF.npz")
+    assert (z["rows"] == rows).all()
+    chain_p = z["proba__smoothed"].astype(float)
+    chain = chain_p.argmax(1)
+    pr = keys.pair[rows]
+    refs = np.zeros(len(rows), int)
+    for k in range(5):
+        tr = fold[rows] != k
+        refs[fold[rows] == k] = np.bincount(pr[tr], minlength=keys.pair.max() + 1)[pr[fold[rows] == k]]
+    n_orgs, _, _ = set_counts(keys, y, fold, rows)
+    unseen = refs == 0
+    PRIMARY = "primary: organization seen, set in 2+ organizations"
+    cell = np.select([~unseen, ~org_seen, n_orgs >= 2, n_orgs == 1],
+                     ["seen pair", "organization unseen (marginal over the organization prior)", PRIMARY,
+                      "organization seen, set in 1 other organization (restriction)"],
+                     "organization seen, set unseen (chain = p_org)")
+    cells = [PRIMARY, "organization seen, set in 1 other organization (restriction)",
+             "organization seen, set unseen (chain = p_org)", "organization unseen (marginal over the organization prior)"]
+    ll_chain = log_losses(yr, chain_p)
+    out = {"incidents": {c: int((cell == c).sum()) for c in cells + ["seen pair"]}, "fits": fits, "hybrids": {}}
+    mixed = {}
+    for h, q in H.items():
+        qa = q.argmax(1)
+        ll_h = log_losses(yr, q)
+        r = {}
+        for c in cells + ["all unseen pairs"]:
+            sel = unseen if c == "all unseen pairs" else cell == c
+            mix = np.where(sel, qa, chain)
+            mixed[(h, c)] = mix
+            ch = sel & (mix != chain)
+            r[c] = {"macro_f1_gain": ci3(paired_bootstrap(yr, mix, chain, clusters=oc, n_boot=N_BOOT)),
+                    "net_flips_right": int((mix[ch] == yr[ch]).sum() - (chain[ch] == yr[ch]).sum()),
+                    "changed": int(ch.sum()),
+                    "log_loss_contribution_nats": round(float((ll_h[sel] - ll_chain[sel]).sum() / len(yr)), 6)}
+        out["hybrids"][h] = r
+        print(h, {c: v["macro_f1_gain"] for c, v in r.items()}, flush=True)
+    vs = {}
+    for h in ["(ii) full, no pair averaging", "(iii) product", "(iv) additive"]:
+        vs[f"{h} - (i) full"] = ci3(paired_bootstrap(yr, mixed[(h, PRIMARY)], mixed[("(i) full", PRIMARY)],
+                                                     clusters=oc, n_boot=N_BOOT))
+    vs["(ii) - (iv)"] = ci3(paired_bootstrap(yr, mixed[("(ii) full, no pair averaging", PRIMARY)],
+                                             mixed[("(iv) additive", PRIMARY)], clusters=oc, n_boot=N_BOOT))
+    out["primary_differences"] = vs
+    g = {h: out["hybrids"][h][PRIMARY]["macro_f1_gain"][0] for h in H}
+    gate = out["hybrids"]["(i) full"][PRIMARY]["macro_f1_gain"][1] > 0
+    out["gate_i_interval_excludes_0"] = bool(gate)
+    out["share_of_i_on_primary"] = {h: round(v / g["(i) full"], 3) if g["(i) full"] else None for h, v in g.items()}
+    out["reading"] = (reading_unseen(g["(i) full"], g["(iii) product"], g["(iv) additive"]) if gate
+                      else "unread (gate: (i)'s interval includes 0)")
+    d_ii = abs(out["hybrids"]["(ii) full, no pair averaging"][PRIMARY]["macro_f1_gain"][0] - g["(i) full"])
+    out["pair_prior_averaging_contributes"] = bool(d_ii > 0.0005)
+    prev = json.loads((RESULTS_DIR / "partial_pooling_cause.json").read_text(encoding="utf-8"))
+    band0 = prev["3 official gain over the smoothed chain"]["contribution_by_pair_refs"]["0"]
+    out["reproduction_band0"] = {"section10": band0, "now": out["hybrids"]["(i) full"]["all unseen pairs"]["macro_f1_gain"][0],
+                                 "within_1e-5": bool(abs(out["hybrids"]["(i) full"]["all unseen pairs"]["macro_f1_gain"][0] - band0) <= 1e-5)}
+    part_write("unseen", out)
+    print({k: out[k] for k in ["gate_i_interval_excludes_0", "share_of_i_on_primary", "reading", "reproduction_band0"]}, flush=True)
+
+
+def oof_fits(keys, y, fold, rows, scales, max_iter):
+    p = np.zeros((len(rows), K))
+    meta, mus = [], []
+    for k in range(5):
+        tr, te = rows[fold[rows] != k], rows[fold[rows] == k]
+        f = Fit(keys, y, tr, BLOCKS, scales, max_iter=max_iter)
+        p[fold[rows] == k] = f.proba(te)
+        meta.append({"fold": k, "iterations": f.iterations, "converged": f.converged})
+        mus.append(softmax(f.model.intercept_[None, :])[0])
+        print("  fold", k, meta[-1], flush=True)
+    return p, meta, np.mean(mus, 0)
+
+
+def cause2_org(seed):
+    from sklearn.metrics import f1_score
+    from src.memory_sets import org_fold_column
+    from src.tenant_readouts import eligible, load_rows, org_groups, paired_orgs, per_org_f1
+    t0 = time.time()
+    res, sp, y, keys, fold_off, rows, oc = setup()
+    yr = y[rows]
+    fo = sp[org_fold_column(seed)].to_numpy()
+    s_org = res["org"]["scales_draw0_inner"]
+    arms = {"A (stored, 500 iterations)": (s_org, MAX_ITER), "B (stored, converged)": (s_org, MAX_ITER_CONVERGED),
+            "C (detector set 30, converged)": ({**s_org, "det": 30.0}, MAX_ITER_CONVERGED)}
+    P, meta, mu = {}, {}, {}
+    for a, (sc, it) in arms.items():
+        print(seed, a, flush=True)
+        P[a], meta[a], mu[a] = oof_fits(keys, y, fo, rows, sc, it)
+    suffix = "" if seed == 0 else f"_s{seed}"
+    PART_DIR.mkdir(exist_ok=True)
+    for a, p in P.items():
+        np.save(PART_DIR / f"org{suffix}__{a.split()[0]}.npy", p.astype(np.float32))
+    look = load_rows(seed, fold_off >= 0)["detset lookup"][0]
+    groups = org_groups(oc)
+    f1_set, _ = eligible(yr, groups)
+    D = {"fits": meta, "arms": {}}
+    delta = {}
+    for a, p in P.items():
+        q = p.argmax(1)
+        d = ci3(paired_bootstrap(yr, q, look, clusters=oc, n_boot=N_BOOT))
+        delta[a] = d[0]
+        D["arms"][a] = {"delta_macro_f1_vs_lookup": d, "log_loss_nats": round(float(log_losses(yr, p).mean()), 5),
+                        "per_class_f1_BP_FP_TP": [round(float(v), 4) for v in f1_score(yr, q, labels=range(K), average=None)],
+                        "per_org_macro_f1_vs_lookup": paired_orgs(per_org_f1(yr, q, groups, f1_set) - per_org_f1(yr, look, groups, f1_set)),
+                        "converged_all_folds": bool(all(m["converged"] for m in meta[a])),
+                        "max_iterations": int(max(m["iterations"] for m in meta[a]))}
+    D["lookup_per_class_f1_BP_FP_TP"] = [round(float(v), 4) for v in f1_score(yr, look, labels=range(K), average=None)]
+    kA, kB, kC = list(arms)
+    D["removed_B_A"] = removed(delta[kB], delta[kA])
+    D["removed_C_B"] = removed(delta[kC], delta[kB])
+    D["converged_B"], D["converged_C"] = D["arms"][kB]["converged_all_folds"], D["arms"][kC]["converged_all_folds"]
+    n_orgs, n_inc, margin = set_counts(keys, y, fo, rows)
+    col_less = np.zeros(len(rows), bool)
+    mix_fit = []
+    for k in range(5):
+        tr = fo[rows] != k
+        mix_fit.append(np.bincount(yr[tr], minlength=K) / tr.sum())
+    # column-less fitting rows (set in < 2 fitting organizations), pooled over folds
+    cl = []
+    for k in range(5):
+        tr = rows[fo[rows] != k]
+        pairs = np.unique(np.stack([keys.det[tr], keys.org[tr]], 1), axis=0)
+        no = np.bincount(pairs[:, 0], minlength=keys.det.max() + 1)
+        cl.append(np.bincount(y[tr][no[keys.det[tr]] < 2], minlength=K))
+    cl = np.sum(cl, 0)
+    qB = P[kB].argmax(1)
+    D["mechanism"] = {"softmax_intercept_B": [round(float(v), 4) for v in mu[kB]],
+                      "fitting_rows_global_mix": [round(float(v), 4) for v in np.mean(mix_fit, 0)],
+                      "column_less_rows_mix": [round(float(v), 4) for v in cl / cl.sum()]}
+    dis = qB != look
+    D["disagreement_rate_B"] = round(float(dis.mean()), 4)
+    D["disagreements_B_equal_intercept_argmax"] = round(float((qB[dis] == int(np.argmax(mu[kB]))).mean()), 4)
+    D["disagreements_B_class_x_lookup_class"] = pd.crosstab(qB[dis], look[dis]).reindex(
+        index=range(K), columns=range(K), fill_value=0).to_numpy().tolist()
+    D["disagreements_right"] = {"model": int((qB[dis] == yr[dis]).sum()), "lookup": int((look[dis] == yr[dis]).sum()),
+                                "neither": int(((qB[dis] != yr[dis]) & (look[dis] != yr[dis])).sum())}
+    size = np.select([n_inc < 50, n_inc < 500], ["< 50", "50-499"], "500+")
+    mg = np.where(margin < 0.05, "margin < 0.05", "margin >= 0.05")
+    band = np.where(n_orgs >= 2, "2+, " + size + ", " + mg, "not 2+ organizations")
+    names = [f"2+, {a}, {b}" for a in ["< 50", "50-499", "500+"] for b in ["margin < 0.05", "margin >= 0.05"]] + ["not 2+ organizations"]
+    D["B_contribution_by_band"] = contribution(yr, qB, look, band, names)
+    D["incidents_by_band"] = {b: int((band == b).sum()) for b in names}
+    D["shrinkage_ruled_out_for_500plus_margin_ge_0.05"] = bool(D["B_contribution_by_band"]["2+, 500+, margin >= 0.05"] < 0)
+    qC = P[kC].argmax(1)
+    two = n_orgs >= 2
+    tied = margin == 0
+    D["C_equivalence"] = {"agreement_2plus_untied": round(float((qC == look)[two & ~tied].mean()), 5),
+                          "met_ge_0.995": bool((qC == look)[two & ~tied].mean() >= 0.995)}
+    disC = qC != look
+    notconv = np.zeros(len(rows), bool)
+    for m_ in meta[kC]:
+        if not m_["converged"]:
+            notconv |= fo[rows] == m_["fold"]
+    src = np.select([tied & (n_orgs >= 1), n_orgs == 1, n_orgs == 0, notconv],
+                    ["tied majority", "single-organization set", "unseen set", "fold not converged"], "other")
+    D["C_disagreements_by_source"] = {s_: int((disC & (src == s_)).sum()) for s_ in
+                                      ["tied majority", "single-organization set", "unseen set", "fold not converged", "other"]}
+    if seed == 0:
+        D["reproduces_correction4_-0.0177"] = bool(abs(macro_f1(yr, P[kA].argmax(1)) - macro_f1(yr, look) + 0.0177) <= 0.0005)
+    part_write(f"org{seed}", D)
+    print(seed, {k: v for k, v in D.items() if k != "fits"}, round(time.time() - t0), "s", flush=True)
+
+
+def cause2_summary():
+    out = {"note": "docs/stage5_partial_pooling_design.md section 11; post hoc; train-proper only"}
+    f = PART_DIR / "cause2_unseen.json"
+    out["1 official gain at unseen pairs"] = json.loads(f.read_text(encoding="utf-8")) if f.exists() else None
+    draws = {}
+    for s_ in (0, 1, 2):
+        f = PART_DIR / f"cause2_org{s_}.json"
+        if f.exists():
+            draws[str(s_)] = json.loads(f.read_text(encoding="utf-8"))
+    r2 = {"draws": draws, "classes": ["BenignPositive", "FalsePositive", "TruePositive"]}
+    if len(draws) == 3:
+        r2["readings"] = reading_cap_and_shrinkage([draws[s_] for s_ in ("0", "1", "2")])
+    out["2 organization protocol deficit vs detector-set lookup"] = r2
+    CAUSE2.write_text(to_json(out, indent=1, default=float), encoding="utf-8")
+    print(json.dumps(r2.get("readings"), indent=1))
+
+
+def cause2():
+    part = sys.argv[2]
+    if part.startswith("org"):
+        cause2_org(int(part[3:]))
+    else:
+        {"unseen": cause2_unseen, "summary": cause2_summary}[part]()
+
 if __name__ == "__main__":
     {"official": official, "org": org_protocol, "official_comparators": official_comparators_only,
-     "cause": cause}[sys.argv[1]]()
+     "cause": cause, "cause2": cause2}[sys.argv[1]]()

@@ -100,3 +100,41 @@ def test_marginal_prediction_for_unseen_pair():
     p = f.proba(new)
     eta0 = f.model.decision_function(design(keys, f.cols, new, f.blocks, f.scales))
     assert np.abs(p - softmax(eta0)).max() > 1e-4 and np.allclose(p.sum(1), 1)
+
+
+def test_product_backoff_is_the_chain_backoff_and_readings():
+    from src.baselines import hierarchy
+    from src.partial_pooling import product_backoff, reading_cap_and_shrinkage, reading_unseen, removed
+    rng = np.random.default_rng(1)
+    prior = np.array([0.5, 0.3, 0.2])
+    lv = {"org": rng.integers(0, 20, (6, 3)).astype(float), "sig": rng.integers(0, 20, (6, 3)).astype(float),
+          "org_sig": np.zeros((6, 3))}                     # unseen pairs: the chain is its back-off
+    h = hierarchy(lv, prior, 5.0)
+    assert np.allclose(product_backoff(h["org"], h["sig"], prior), h["org_sig"])
+    assert reading_unseen(0.002, 0.0002, 0.0018) == "the jointly fitted additive back-off produces the gain"
+    assert reading_unseen(0.002, 0.0016, 0.001) == "the per-block shrinkage of the separate rates produces the gain"
+    assert reading_unseen(0.002, 0.001, 0.001) == "unread" and reading_unseen(-0.001, 0, 0) == "unread"
+    assert removed(-0.002, -0.02) == 0.9 and removed(-0.01, 0.001) is None
+    d = lambda ba, cb, conv=True: {"removed_B_A": ba, "removed_C_B": cb, "converged_B": conv, "converged_C": conv}
+    r = reading_cap_and_shrinkage([d(0.1, 0.9), d(0.05, 0.85), d(0.2, 0.1)])
+    assert r["cap"] == "not the cap" and r["shrinkage"] == "the detector-set shrinkage causes the deficit"
+    r = reading_cap_and_shrinkage([d(0.9, None), d(0.85, 0.1), d(0.2, 0.2, False)])
+    assert r["cap"] == "the iteration cap, not the shrinkage" and r["shrinkage"] == "unread"
+    assert reading_cap_and_shrinkage([d(0, 0.1), d(0, 0.2), d(0, 0.9)])["shrinkage"] == "not the shrinkage"
+    assert reading_cap_and_shrinkage([d(0, 0.5), d(0, 0.9), d(0, 0.1)])["shrinkage"].startswith("partly")
+
+
+def test_proba_without_pair_averaging_keeps_org_averaging():
+    from src.partial_pooling import design
+    org, det, y = synthetic(n=6000, n_org=30, n_det=20)
+    keys = Keys(org, det)
+    rows = np.arange(len(y))
+    held_pair = (org == 0) & (det == 0)                     # organization 0 and set 0 seen, their pair not
+    fit_rows = rows[(org < 25) & ~held_pair]
+    f = Fit(keys, y, fit_rows, BLOCKS, {"org": 1.0, "det": 1.0, "pair": 1.0})
+    new_pair, new_org = rows[held_pair], rows[org >= 25][:50]
+    eta = f.model.decision_function(design(keys, f.cols, new_pair, f.blocks, f.scales))
+    assert np.allclose(f.proba(new_pair, average=("org",)), softmax(eta))         # pair averaging dropped
+    assert not np.allclose(f.proba(new_pair), softmax(eta))                       # the default averages it
+    eta_o = f.model.decision_function(design(keys, f.cols, new_org, f.blocks, f.scales))
+    assert not np.allclose(f.proba(new_org, average=("org",)), softmax(eta_o))    # organization averaging kept

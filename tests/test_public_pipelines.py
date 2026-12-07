@@ -59,3 +59,48 @@ def test_shrey_matrix_has_no_identifiers():
     n_feat = inc.shape[1] - 5                    # minus inc, start_time, two dominant codes, OrgId
     assert X.shape[1] == n_feat
     assert not np.any(np.all(X == np.array([[7], [9]]), axis=0))
+
+
+
+def test_followup_weights_and_readings():
+    from src.public_pipelines import reading_b0w, reading_b4, reading_draw, row_weights
+    assert np.allclose(row_weights(np.array([0, 0, 1, 2, 2, 2])), [0.5, 0.5, 1, 1 / 3, 1 / 3, 1 / 3])
+    up, tie, wide, down = [0.02, 0.01, 0.03], [0.005, -0.01, 0.015], [0.02, -0.05, 0.08], [-0.02, -0.03, -0.01]
+    e = lambda ci: {"pooled": ci}
+    p = {"B0w - our base, TP-AUC": e(wide), "B0w - B0mw-max, TP-AUC": e(tie), "B0mw-max - our base, TP-AUC": e(up),
+         "B0mw - our base, TP-AUC": e(tie), "B0mw - our base, macro-F1": down, "B0m - our base, macro-F1": tie,
+         "S1 - our base, macro-F1": down, "B0w - B0, TP-AUC": e(up), "B0w share of B0 deficit closed per fold": [1, 1, 1, 0.6, 0.2]}
+    r = reading_b0w(p)
+    assert r["a"].startswith("not distinguishable") and r["b"] == ["the advantage does not depend on the binary objective"]
+    assert r["c"] == "kept: no weaker in macro-F1" and r["e"].startswith("kept")
+    p.update({"B0w - our base, TP-AUC": e(tie), "B0w - B0mw-max, TP-AUC": e(up), "B0mw-max - our base, TP-AUC": e(tie),
+              "B0mw - our base, macro-F1": up, "B0w share of B0 deficit closed per fold": [1, 1, 0.4, 0.6, 0.2]})
+    r = reading_b0w(p)
+    assert r["a"].startswith("ties") and r["b"] == ["needs the binary objective"]
+    assert r["c"].startswith("restated: B0mw") and r["e"] == "restated"
+    t = {"B0": 0.62, "B2": 0.72, "B1": 0.62, "B2-ids": 0.71, "B0w": 0.715}
+    P = {"B2w - B0w": e([-0.005, -0.03, 0.02]), "B0w - B2": e([-0.005, -0.03, 0.02])}
+    r = reading_draw(t, P)
+    assert r["a"] == "add nothing beyond row weighting" and r["b"] == "OrgId carries the gain"
+    assert r["d"] == "weighted content reaches the identifier level"
+    P["B2w - B0w"] = e([0.01, -0.03, 0.06])                      # upper end 0.06 >= 0.5 G = 0.05
+    assert reading_draw(t, P)["a"] == "not separable"
+    base = {"seed1_orgid41_tp_median": 0.0, "seed1_tp_auc": 0.95, "B4m 400": 0.99, "B4 1200": 0.95,
+            "orgid41_tp_median": {"B4 1200": 0.0}, "contrib_min_over_gap": -0.2}
+    assert reading_b4(base) == ["unread"]
+    assert reading_b4({**base, "seed1_orgid41_tp_median": 0.9, "seed1_tp_auc": 0.988}) == ["the sample"]
+    assert reading_b4({**base, "contrib_min_over_gap": -0.7}) == ["a single feature drives OrgId 41's scores"]
+
+
+def test_weights_reach_the_multiclass_fit():
+    from src.public_pipelines import B_SETS, baklizi_fit_predict
+    rng = np.random.default_rng(0)
+    n = 3000
+    R = pd.DataFrame({c: rng.integers(0, 5, n) for c in B_SETS["content"]})
+    R["hour"], R["n_rows_alert"] = rng.integers(0, 24, n).astype(float), rng.integers(1, 9, n).astype(float)
+    y = np.where(R["DetectorId"].to_numpy() < 2, 2, rng.integers(0, 2, n))
+    w = np.where(y == 2, 5.0, 1.0)
+    tr = np.arange(n) < 2000
+    a = baklizi_fit_predict(R, y, tr, ~tr, B_SETS["content"], "multiclass", None, n_estimators=20)
+    b = baklizi_fit_predict(R, y, tr, ~tr, B_SETS["content"], "multiclass", w, n_estimators=20)
+    assert a.shape == (1000, 3) and not np.allclose(a, b)

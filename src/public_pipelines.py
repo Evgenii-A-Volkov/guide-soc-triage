@@ -8,6 +8,8 @@ Usage (from the repository root, after src.memory_sets and src.models):
     python -m src.public_pipelines org        # organization protocol, draws 0-2, key arms
     python -m src.public_pipelines cause      # organization draw 0: B2 without each identifier, B0 row-weighted
     python -m src.public_pipelines cause2     # post hoc (design section 9): four cause readouts
+    python -m src.public_pipelines followup <part>   # design section 11: b4 | official | draw0 | draw1 | draw2 |
+                                                     # summary -> results/public_pipelines_followup.json
     -> results/public_pipelines.json, data/processed/public/
 
 Shrey1418/soc-alert-triage (commit 1b924c2): incident aggregates + out-of-fold target encodings of the dominant
@@ -225,7 +227,7 @@ def encode_rows(sample, apply_frames, cols):
 
 
 def baklizi_fit_predict(R, y_row, train_mask, score_mask, cols, objective="binary", weights=None, mem_rows=None,
-                        seed=B_SEED):
+                        seed=B_SEED, n_estimators=None, return_model=False):
     rng = np.random.default_rng(seed)
     tr = np.flatnonzero(train_mask)
     samp = np.sort(rng.choice(tr, size=min(B_SAMPLE, len(tr)), replace=False))
@@ -238,13 +240,19 @@ def baklizi_fit_predict(R, y_row, train_mask, score_mask, cols, objective="binar
         Xs = pd.concat([Xs, pd.DataFrame(ms, index=Xs.index, columns=[f"m{j}" for j in range(ms.shape[1])])], axis=1)
         Xp = pd.concat([Xp, pd.DataFrame(mp, index=Xp.index, columns=[f"m{j}" for j in range(mp.shape[1])])], axis=1)
     params = dict(B_PARAMS, random_state=seed)
+    if n_estimators is not None:
+        params["n_estimators"] = n_estimators
     if objective == "binary":
         model = lgb.LGBMClassifier(objective="binary", **params)
         model.fit(Xs, (y_row[samp] == TP).astype(int), categorical_feature=cat,
                   sample_weight=None if weights is None else weights[samp])
+        if return_model:
+            return model, Xs, Xp, samp
         return model.predict_proba(Xp)[:, 1]
     model = lgb.LGBMClassifier(objective="multiclass", **params)
-    model.fit(Xs, y_row[samp], categorical_feature=cat)
+    model.fit(Xs, y_row[samp], categorical_feature=cat, sample_weight=None if weights is None else weights[samp])
+    if return_model:
+        return model, Xs, Xp, samp
     return model.predict_proba(Xp)
 
 
@@ -612,6 +620,345 @@ def cause2():
     save("cause2", out)
 
 
+# ---------------------------------------------------------------- follow-up runs (design section 11)
+
+
+FOLLOW = RESULTS_DIR / "public_pipelines_followup.json"
+DRAWS = [(0, "org", "fold_org"), (1, "org_s1", "fold_org_s1"), (2, "org_s2", "fold_org_s2")]
+
+
+def row_weights(R_inc):
+    """1 / rows-per-incident for every evidence row."""
+    return 1.0 / pd.Series(R_inc).map(pd.Series(R_inc).value_counts()).to_numpy()
+
+
+def interval_side(ci):
+    """[point, low, high] -> 'above' / 'below' / 'includes 0'."""
+    return "above" if ci[1] > 0 else "below" if ci[2] < 0 else "includes 0"
+
+
+def auc(y, s):
+    m = ~np.isnan(s)
+    return round(float(roc_auc_score(y[m] == TP, s[m])), 4)
+
+
+def within_fold(y, a, b, fold):
+    """Per-fold TP-AUC differences a - b: values, mean, and folds with the sign of the pooled difference."""
+    d = [roc_auc_score(y[fold == k] == TP, a[fold == k]) - roc_auc_score(y[fold == k] == TP, b[fold == k])
+         for k in range(5)]
+    return [round(float(x), 4) for x in d]
+
+
+def pair_entry(y, a, b, org, fold):
+    ci = auc_pair(y, a, b, org)
+    d = within_fold(y, a, b, fold)
+    same = int(sum(np.sign(x) == np.sign(ci[0]) for x in d))
+    return {"pooled": ci, "per_fold": d, "per_fold_mean": round(float(np.mean(d)), 4),
+            "folds_with_pooled_sign": same, "pooled_and_within_fold_agree": bool(same >= 4)}
+
+
+def reading_b0w(p):
+    """Section 11 item 1 readings from the pair entries."""
+    ci = p["B0w - our base, TP-AUC"]["pooled"]
+    side = interval_side(ci)
+    a = ("kept: not the best content-only TP ranking" if side == "above" else
+         "ranks TP below our content-only base" if side == "below" else
+         "ties our content-only base in TP ranking" if ci[1] >= -0.02 and ci[2] <= 0.02 else
+         f"not distinguishable from our base ({ci[0]:+.3f} [{ci[1]:.3f}, {ci[2]:.3f}])")
+    b = []
+    if interval_side(p["B0w - B0mw-max, TP-AUC"]["pooled"]) == "above":
+        b.append("needs the binary objective")
+    if "above" in (interval_side(p["B0mw-max - our base, TP-AUC"]["pooled"]),
+                   interval_side(p["B0mw - our base, TP-AUC"]["pooled"])):
+        b.append("the advantage does not depend on the binary objective")
+    beat = [k.split(" - ")[0] for k in ["B0mw - our base, macro-F1", "B0m - our base, macro-F1", "S1 - our base, macro-F1"]
+            if interval_side(p[k]) == "above"]
+    c = "kept: no weaker in macro-F1" if not beat else "restated: " + ", ".join(beat) + " above our base in macro-F1"
+    e_ok = interval_side(p["B0w - B0, TP-AUC"]["pooled"]) == "above" and sum(x >= 0.5 for x in p["B0w share of B0 deficit closed per fold"]) >= 4
+    return {"a": a, "b": b or ["the role of the objective is not separated (five folds)"], "c": c,
+            "e": "kept: its deficit is a training choice" if e_ok else "restated"}
+
+
+def reading_draw(t, p):
+    """Section 11 item 2 readings for one draw; t = pooled TP-AUC per arm, p = pair entries."""
+    G = t["B2"] - t["B0"]
+    lo, hi = p["B2w - B0w"]["pooled"][1:]
+    a = "add nothing beyond row weighting" if hi < 0.5 * G else "carry more" if lo > 0 else "not separable"
+    sb = (t["B2-ids"] - t["B1"]) / G
+    b = "OrgId carries the gain" if sb >= 0.8 else "carries at least half" if sb >= 0.5 else "does not carry most of it"
+    sd = (t["B0w"] - t["B0"]) / G
+    d = ("weighted content reaches the identifier level" if sd >= 0.8 and interval_side(p["B0w - B2"]["pooled"]) != "below"
+         else "falls short")
+    return {"G": round(G, 4), "a": a, "b": b, "b_share": round(sb, 3), "d": d, "d_share": round(sd, 3)}
+
+
+def reading_b4(r):
+    out = []
+    if r["seed1_orgid41_tp_median"] > 0.5 and abs(r["seed1_tp_auc"] - r["B4m 400"]) <= 0.005:
+        out.append("the sample")
+    if abs(r["B4 1200"] - r["B4m 400"]) <= 0.005 and r["orgid41_tp_median"]["B4 1200"] > 0.5:
+        out.append("the tree count")
+    if r["contrib_min_over_gap"] is not None and r["contrib_min_over_gap"] <= -0.5:
+        out.append("a single feature drives OrgId 41's scores")
+    return out or ["unread"]
+
+
+def part_file(part):
+    return PUB / f"followup_{part}.json"
+
+
+def write_part(part, out):
+    part_file(part).write_text(to_json(out, indent=1, default=float), encoding="utf-8")
+    print(json.dumps(out, indent=1, default=float), flush=True)
+
+
+def full(n, proper, arr):
+    out = np.full((n,) + arr.shape[1:], np.nan)
+    out[proper] = arr
+    return out
+
+
+def fu_official():
+    sp, y, R, y_row = load_baklizi()
+    R_inc = R["inc"].to_numpy()
+    w = row_weights(R_inc)
+    n = len(sp)
+    fo = sp["fold_official"].to_numpy()
+    rf = fo[R_inc]
+    proper = fo >= 0
+    preds = {"B0w": np.full(n, np.nan), "B0mw": np.full((n, K), np.nan), "B0mw-max": np.full(n, np.nan)}
+    seeds = {}
+    for k in range(5):
+        trm, tem = (rf >= 0) & (rf != k), rf == k
+        te_inc = np.flatnonzero(fo == k)
+        yt = y[te_inc] == TP
+        for seed in ([0, 1, 2] if k == 0 else [0]):
+            sc = baklizi_fit_predict(R, y_row, trm, tem, B_SETS["content"], "binary", w, seed=seed)
+            b0w = incident_max(R_inc[tem], sc, n)[te_inc]
+            sm = baklizi_fit_predict(R, y_row, trm, tem, B_SETS["content"], "multiclass", w, seed=seed)
+            b0mw = incident_mean(R_inc[tem], sm, n)[te_inc]
+            b0mwx = incident_max(R_inc[tem], sm[:, TP], n)[te_inc]
+            if seed == 0:
+                preds["B0w"][te_inc], preds["B0mw"][te_inc], preds["B0mw-max"][te_inc] = b0w, b0mw, b0mwx
+            if k == 0:
+                seeds[str(seed)] = {"B0w": round(float(roc_auc_score(yt, b0w)), 4),
+                                    "B0mw": round(float(roc_auc_score(yt, b0mw[:, TP])), 4)}
+        print("followup official fold", k, flush=True)
+    for a, p in preds.items():
+        np.save(PUB / f"official__{a}.npy", p[proper].astype(np.float32))
+    org = sp["OrgId"].to_numpy()
+    base = ours(sp, PROCESSED_DIR / "oof", "fold_official")["our base"]
+    B0 = full(n, proper, np.load(PUB / "official__B0.npy"))
+    B0m = full(n, proper, np.load(PUB / "official__B0m.npy"))
+    S1 = full(n, proper, np.load(PUB / "official__S1.npy"))
+    m = proper
+    ym, om, fm = y[m], org[m], fo[m]
+    arms = {"B0w": preds["B0w"], "B0mw": preds["B0mw"], "B0mw-max": preds["B0mw-max"], "B0": B0, "B0m": B0m,
+            "S1": S1, "our base": base}
+    out = {"arms": {}, "pairs": {}, "seed_spread_fold0": seeds}
+    for a, p in arms.items():
+        s = tp_score(p)[m]
+        r = {"tp_auc": auc(ym, s), "tp_auc_per_fold": [auc(ym[fm == k], s[fm == k]) for k in range(5)]}
+        if p.ndim == 2:
+            r["macro_f1"] = round(macro_f1(ym, p[m].argmax(1)), 4)
+        out["arms"][a] = r
+    sb = base[m, TP]
+    for a, b, sa, sbb in [("B0w", "our base", preds["B0w"][m], sb), ("B0mw", "our base", preds["B0mw"][m, TP], sb),
+                          ("B0mw-max", "our base", preds["B0mw-max"][m], sb),
+                          ("B0w", "B0mw-max", preds["B0w"][m], preds["B0mw-max"][m]),
+                          ("B0w", "B0", preds["B0w"][m], B0[m])]:
+        out["pairs"][f"{a} - {b}, TP-AUC"] = pair_entry(ym, sa, sbb, om, fm)
+    pf = out["arms"]
+    out["pairs"]["B0w share of B0 deficit closed per fold"] = [
+        round((pf["B0w"]["tp_auc_per_fold"][k] - pf["B0"]["tp_auc_per_fold"][k]) /
+              (pf["our base"]["tp_auc_per_fold"][k] - pf["B0"]["tp_auc_per_fold"][k]), 3) for k in range(5)]
+    for a, p in [("B0mw", preds["B0mw"]), ("B0m", B0m), ("S1", S1)]:
+        d = paired_bootstrap(ym, p[m].argmax(1), base[m].argmax(1), clusters=om, n_boot=N_BOOT)
+        out["pairs"][f"{a} - our base, macro-F1"] = [round(d["estimate"], 4), round(d["ci_low"], 4), round(d["ci_high"], 4)]
+    out["reproduction_fold0_B0w_within_0.002_of_0.8726"] = bool(abs(pf["B0w"]["tp_auc_per_fold"][0] - 0.8726) <= 0.002)
+    out["readings"] = reading_b0w(out["pairs"])
+    out["stated"] = "B0mw fits 3 x 400 trees vs B0w's 400; our base is untuned, B0w uses the published parameters"
+    write_part("official", out)
+
+
+def id_code_shares(R, train_mask, score_mask, seed=B_SEED):
+    """Label-free: share of scored rows whose identifier value is in the top-255 vocabulary of the training sample."""
+    rng = np.random.default_rng(seed)
+    tr = np.flatnonzero(train_mask)
+    samp = np.sort(rng.choice(tr, size=min(B_SAMPLE, len(tr)), replace=False))
+    sc = np.flatnonzero(score_mask)
+    out = {}
+    for c in B_IDS:
+        s = R[c].iloc[samp]
+        vocab = s.astype(object).where(s.notna(), "NA").value_counts().index[:B_VOCAB]
+        v = R[c].iloc[sc]
+        out[c] = round(float(v.astype(object).where(v.notna(), "NA").isin(vocab).mean()), 5)
+    return out
+
+
+def fu_draw(seed):
+    seed, proto, col = DRAWS[seed]
+    sp, y, R, y_row = load_baklizi()
+    R_inc = R["inc"].to_numpy()
+    w = row_weights(R_inc)
+    n = len(sp)
+    fold = sp[col].to_numpy()
+    rf = fold[R_inc]
+    proper = fold >= 0
+    arms = {"B0w": (B_SETS["content"], w, 0), "B2w": (B_SETS["all"], w, 0), "B1": (B_SETS["clean"], None, 0),
+            "B2-ids": ([c for c in B_SETS["all"] if c not in ("Id", "IncidentId", "AlertId")], None, 0)}
+    if seed == 1:
+        arms["B0w seed 1"] = (B_SETS["content"], w, 1)
+        arms["B2w seed 1"] = (B_SETS["all"], w, 1)
+    preds = {a: np.full(n, np.nan) for a in arms}
+    codes_share = []
+    for k in range(5):
+        trm, tem = (rf >= 0) & (rf != k), rf == k
+        te_inc = np.flatnonzero(fold == k)
+        codes_share.append(id_code_shares(R, trm, tem))
+        for a, (cols, wt, sd) in arms.items():
+            sc = baklizi_fit_predict(R, y_row, trm, tem, cols, "binary", wt, seed=sd)
+            preds[a][te_inc] = incident_max(R_inc[tem], sc, n)[te_inc]
+        print("followup", proto, "fold", k, codes_share[-1], flush=True)
+    for a, p in preds.items():
+        np.save(PUB / f"{proto}__{a.replace(' ', '_')}.npy", p[proper].astype(np.float32))
+    for a in ["B0", "B2"]:
+        preds[a] = full(n, proper, np.load(PUB / f"{proto}__{a}.npy"))
+    base = ours(sp, PROCESSED_DIR / f"oof_{proto}", col)["our base"][:, TP]
+    org = sp["OrgId"].to_numpy()
+    m = proper
+    ym, om, fm = y[m], org[m], fold[m]
+    t = {a: auc(ym, p[m]) for a, p in preds.items()}
+    t["our base"] = auc(ym, base[m])
+    P = {f"{a} - {b}": pair_entry(ym, preds[a][m], preds[b][m] if b in preds else base[m], om, fm)
+         for a, b in [("B2w", "B0w"), ("B0w", "B2"), ("B1", "B0"), ("B2-ids", "B1"), ("B0w", "our base")]}
+    if seed == 1:
+        P["B2w seed 1 - B0w seed 1"] = pair_entry(ym, preds["B2w seed 1"][m], preds["B0w seed 1"][m], om, fm)
+    out = {"tp_auc": t, "tp_auc_per_fold": {a: [auc(ym[fm == k], (p[m] if a != "our base" else base[m])[fm == k])
+                                                  for k in range(5)] for a, p in {**preds, "our base": base}.items()},
+           "pairs": P, "identifier_code_share_per_fold": codes_share,
+           "identifiers_reach_scored_rows_at_most_0.001": bool(max(v for d in codes_share for v in d.values()) <= 0.001),
+           "readings": reading_draw(t, P),
+           "within_fold_agreement": {k: v["pooled_and_within_fold_agree"] for k, v in P.items()}}
+    if seed == 0:
+        out["reproduction_within_0.002"] = {a: bool(abs(t[a] - v) <= 0.002) for a, v in
+                                            [("B0w", 0.717), ("B2w", 0.7117), ("B1", 0.618), ("B2-ids", 0.7097)]}
+    write_part(f"draw{seed}", out)
+
+
+def org_tp_median(y, inc_org, score, org_value):
+    m = (inc_org == org_value) & (y == TP)
+    return round(float(np.median(score[m])), 4)
+
+
+def auc_loss_by_org(y, a, b, org):
+    """Per organization of the positive incident: (pairs b ranks right minus pairs a ranks right) / (nP nN)."""
+    pos, neg = y == TP, y != TP
+    na, nb = np.sort(a[neg]), np.sort(b[neg])
+    above_a = len(na) - np.searchsorted(na, a[pos], side="right")
+    above_b = len(nb) - np.searchsorted(nb, b[pos], side="right")
+    loss = pd.Series((above_a - above_b) / (pos.sum() * neg.sum())).groupby(org[pos]).sum().sort_values(ascending=False)
+    return {"total": round(float(loss.sum()), 4), "top5_share": round(float(loss.iloc[:5].sum() / loss.sum()), 3),
+            "top5": {str(k): round(float(v), 4) for k, v in loss.iloc[:5].items()}}
+
+
+def fu_b4():
+    sp, y, R, y_row = load_baklizi()
+    base_cols = load_common()[2]
+    R_inc = R["inc"].to_numpy()
+    n = len(sp)
+    fo = sp["fold_official"].to_numpy()
+    rfo = fo[R_inc]
+    org = sp["OrgId"].to_numpy()
+    proper = fo >= 0
+    B4, B4m = full(n, proper, np.load(PUB / "official__B4.npy")), full(n, proper, np.load(PUB / "official__B4m.npy"))
+    out = {"saved_loss_by_org_vs_B4m": {str(k): auc_loss_by_org(y[fo == k], B4[fo == k], B4m[fo == k, TP], org[fo == k])
+                                        for k in [0, 1, 4]}}
+    O = 41
+    for k in [0, 2]:
+        trm, tem = (rfo >= 0) & (rfo != k), rfo == k
+        te_inc = np.flatnonzero(fo == k)
+        yt, ot = y[te_inc], org[te_inc]
+        mem = mem_cols(memory_table("official", k), base_cols, proper)
+        mrows = (mem.to_numpy(np.float32), R_inc)
+        model, Xs, Xp, samp = baklizi_fit_predict(R, y_row, trm, tem, B_SETS["content"], "binary", None, mrows,
+                                                  n_estimators=1200, return_model=True)
+        r = {"orgid41_tp_median": {}}
+        for trees in [400, 800, 1200]:
+            s = incident_max(R_inc[tem], model.predict_proba(Xp, num_iteration=trees)[:, 1], n)[te_inc]
+            r[f"B4 {trees}"] = round(float(roc_auc_score(yt == TP, s)), 4)
+            if k == 0:
+                r["orgid41_tp_median"][f"B4 {trees}"] = org_tp_median(yt, ot, s, O)
+        if k == 0:
+            mm, _, Xpm, _ = baklizi_fit_predict(R, y_row, trm, tem, B_SETS["content"], "multiclass", None, mrows,
+                                                return_model=True)
+            for it in [134, 400]:
+                pm = mm.predict_proba(Xpm, num_iteration=it)
+                s = incident_mean(R_inc[tem], pm, n)[te_inc, TP]
+                r[f"B4m {it}"] = round(float(roc_auc_score(yt == TP, s)), 4)
+                r["orgid41_tp_median"][f"B4m {it}"] = org_tp_median(yt, ot, s, O)
+            row_org = org[R_inc[tem]]
+            rows41 = np.flatnonzero(row_org == O)
+            contrib = model.predict(Xp.iloc[rows41], num_iteration=400, pred_contrib=True)
+            raw = contrib.sum(1)
+            pm400 = np.clip(mm.predict_proba(Xpm.iloc[rows41], num_iteration=400)[:, TP], 1e-9, 1 - 1e-9)
+            gap = float(np.mean(np.log(pm400 / (1 - pm400)) - raw))
+            mc = pd.Series(contrib[:, :-1].mean(0), index=list(Xp.columns)).sort_values()
+            r["orgid41_rows_scored"] = int(len(rows41))
+            r["log_odds_gap_B4m_minus_B4"] = round(gap, 3)
+            r["mean_contribution_lowest5"] = {c: round(float(v), 3) for c, v in mc.iloc[:5].items()}
+            r["contrib_min_over_gap"] = round(float(mc.iloc[0] / gap), 3) if gap > 0 else None
+            so = org[R_inc[samp]]
+            det = R["DetectorId"].to_numpy()
+            s41, s32 = so == O, det[samp] == 32
+            r["sample"] = {"orgid41_rows": int(s41.sum()), "orgid41_tp_share": round(float((y_row[samp][s41] == TP).mean()), 4),
+                           "detector32_rows": int(s32.sum()), "detector32_tp_share": round(float((y_row[samp][s32] == TP).mean()), 4),
+                           "detector32_code_in_sample": int(Xs["DetectorId"][s32].mode().iloc[0]) if s32.any() else None,
+                           "detector32_code_scored_orgid41": int(Xp["DetectorId"].iloc[rows41].mode().iloc[0])}
+            mcols = [c for c in Xp.columns if c.startswith("m")]
+            r["memory_means_orgid41"] = {"scored": [round(float(v), 4) for v in Xp[mcols].iloc[rows41].mean()],
+                                         "sample": [round(float(v), 4) for v in Xs[mcols][s41].mean()] if s41.any() else None}
+            s1 = baklizi_fit_predict(R, y_row, trm, tem, B_SETS["content"], "binary", None, mrows, seed=1)
+            s1i = incident_max(R_inc[tem], s1, n)[te_inc]
+            r["seed1_tp_auc"] = round(float(roc_auc_score(yt == TP, s1i)), 4)
+            r["seed1_orgid41_tp_median"] = org_tp_median(yt, ot, s1i, O)
+            r["reproduction"] = {"B4 400 within 0.002 of 0.9537": bool(abs(r["B4 400"] - 0.9537) <= 0.002),
+                                 "B4m 400 within 0.002 of 0.9899": bool(abs(r["B4m 400"] - 0.9899) <= 0.002)}
+            r["readings"] = reading_b4(r)
+            r["wording"] = "on fold 0 (folds 0, 1, 4 lose; 95-97% of the loss in 5 organizations)"
+        else:
+            r["reproduction"] = {"B4 400 within 0.002 of 0.9904": bool(abs(r["B4 400"] - 0.9904) <= 0.002)}
+        out[f"fold{k}"] = r
+        print(k, r, flush=True)
+    write_part("b4", out)
+
+
+def fu_summary():
+    res = {"design": "docs/stage5_public_pipelines_design.md section 11", "note": "train-file labels only"}
+    for part in ["official", "draw0", "draw1", "draw2", "b4"]:
+        f = part_file(part)
+        res[part] = json.loads(f.read_text(encoding="utf-8")) if f.exists() else None
+    if all(res[f"draw{s}"] for s in (1, 2)):
+        rep = {}
+        for key, ok in [("d (first sentence)", "weighted content reaches the identifier level"),
+                        ("a (second sentence)", "add nothing beyond row weighting"), ("b (third sentence)", "OrgId carries the gain")]:
+            hits = [s for s in (1, 2) if res[f"draw{s}"]["readings"][key[0]] == ok]
+            rep[key] = {"new_draws_holding": hits, "wording": ("in three organization draws" if len(hits) == 2 else
+                                                               f"on draws 0 and {hits[0]}; not on draw {3 - hits[0]}"
+                                                               if len(hits) == 1 else
+                                                               "on draw 0 only; not replicated on draws 1-2")}
+        res["replication_on_new_draws"] = rep
+    FOLLOW.write_text(to_json(res, indent=1, default=float), encoding="utf-8")
+    print(json.dumps(res.get("replication_on_new_draws"), indent=1))
+
+
+def followup():
+    part = sys.argv[2]
+    if part.startswith("draw"):
+        fu_draw(int(part[4:]))
+    else:
+        {"b4": fu_b4, "official": fu_official, "summary": fu_summary}[part]()
+
 if __name__ == "__main__":
     {"features": build_features, "fidelity": fidelity, "official": official, "calib": calib, "org": org,
-     "cause": cause, "cause2": cause2}[sys.argv[1]]()
+     "cause": cause, "cause2": cause2, "followup": followup}[sys.argv[1]]()
