@@ -411,3 +411,119 @@ Common rules:
    - otherwise unread.
 
    Any cause wording says "on fold 0 (folds 0, 1, 4 lose; 95-97% of the loss in 5 organizations)".
+
+## 12. Follow-up results and adopted wording (after the claim checks)
+
+Results: `results/public_pipelines_followup.json` (rules of section 11, committed before computing; train-file labels
+only; no test label is read).
+
+3. **B4's deficit (localized readout, official folds 0 and 2; post hoc, one model seed per fit).**
+
+   Where B4 loses to B4m (per-fold TP-AUC, from saved predictions):
+
+   | Fold | B4 | B4m |
+   |---|---|---|
+   | 0 | 0.953 | 0.990 |
+   | 1 | 0.956 | 0.988 |
+   | 2 | 0.990 | 0.987 |
+   | 3 | 0.989 | 0.990 |
+   | 4 | 0.963 | 0.986 |
+
+   B4 loses on folds 0, 1 and 4, not on folds 2 and 3. The loss is decomposed by pair counts, attributed to the TP
+   incident's organization:
+   - in each losing fold, 95-97% of the loss sits in 5 organizations, and 94-96% in two: OrgId 41 and 49 on fold 0,
+     OrgId 8 and 49 on folds 1 and 4;
+   - these three organizations are 96.5-98.6% TP;
+   - in each losing fold, B4 scores hundreds of their TP incidents below 0.01. On fold 0 that is 477 of OrgId 41's and
+     461 of OrgId 49's; B4m scores 210 TP incidents below 0.01, across all organizations.
+
+   OrgId 41 on fold 0:
+   - B4 gives its TP incidents a median score of 0.000; B4m gives 1.000.
+   - On its 9,414 scored rows, B4's mean raw log-odds are at most -128. That is 149 below B4m's log-odds, which are
+     clipped at 1 - 1e-9.
+   - Three memory features push the log-odds down most: mean contributions -54, -52 and -39. No single feature reaches
+     half of the gap.
+   - The inputs are not shifted. The memory-feature means of these rows match those of OrgId 41's 5,736
+     training-sample rows (99.8% TP), and DetectorId 32 carries the same code in both.
+
+   Tree count, which does not matter:
+
+   | Fit | 400 trees | 800 trees | 1,200 trees |
+   |---|---|---|---|
+   | B4, fold 0 | 0.9537 | 0.9537 | 0.9536 |
+   | B4, fold 2 | 0.9904 | 0.9905 | 0.9904 |
+
+   On fold 0, OrgId 41's median stays 0.000 at every tree count. B4m at an equal total tree count (134 iterations)
+   reaches 0.9901.
+
+   A refit with seed 1, changing the sample and the model seed together, scores 0.9872 on fold 0 against B4m's 0.9899.
+   OrgId 41's median there is 0.9999. The pre-written reading "the sample" is met.
+
+   Read with this one replicate: on fold 0 (folds 0, 1, 4 lose; 95-97% of the loss in 5 organizations), B4's deficit
+   is an unstable binary fit. With seed 0 it collapses on one or two near-pure-TP organizations in 3 of 5 folds. The
+   3-class fit on the same samples does not collapse, and neither does a seed-1 refit on fold 0. Unread:
+   - whether the sample or the model seed matters;
+   - whether the objective's role is to make such collapses possible;
+   - why the fit produces such extreme scores on rows like its own training rows.
+
+   Folds 1 and 4 were not refitted.
+
+   **Correction to section 10 item 2.** In place of its last clause, "the cause is unread"; the section-8 scorecard
+   line stays: "...the cause is localized (section 12 item 3). B4's official deficit (-0.019 [-0.038, -0.001]) sits in
+   one or two near-pure-TP organizations in each losing fold (folds 0, 1, 4), whose TP incidents the binary fit scores
+   near 0; folds 2 and 3 do not lose. On fold 0 a seed-1 refit (sample and model seed changed together) does not
+   collapse (0.987 vs B4m 0.990). One replicate; the mechanism is unread." Not to be written: "seed-specific", "not
+   the objective", "one organization" for fold 0, "near -150".
+
+## 13. Post hoc: why the binary B4 fit collapses (rules written before computing; `python -m src.public_pipelines followup b4why`)
+
+Section 12 item 3 leaves the mechanism unread.
+
+The collapse is specific to B4. An independent plan review counted, from the saved official predictions, TP incidents
+scored below 0.01 in near-pure-TP organizations (>= 95% TP, >= 100 incidents). Baklizi's own feature sets (B0-B3) use
+the same binary objective, no leaf regularization and seed 0, and they have 0-16 such incidents per fold. B4 has
+618-938 on folds 0, 1 and 4. So Baklizi et al.'s published numbers are not in question here.
+
+The regime studied is a binary LightGBM with default leaf regularization (`lambda_l2 = 0`, `min_sum_hessian_in_leaf =
+1e-3`), combined with near-separating organization-memory features. The candidate mechanism: on a near-pure leaf the
+hessian p(1-p) is close to 0, so the leaf value -G / H can become extreme. Our own LightGBM models use `reg_lambda = 1`.
+Train-file labels only. An independent plan review asked for a leaf-level readout, a seed control, a one-sided rule and
+narrower wording; they are included.
+
+Fits (B4 features, binary, 400 trees, Baklizi's parameters unless stated):
+- F0: fold 0, seed 0, sample and model (a refit, which must reproduce 0.9537 within 0.002);
+- R0, R1, R4: folds 0, 1 and 4, seed 0, with `reg_lambda = 1` (our models' setting);
+- M1-M4: fold 0, sample seed 0, model seeds 1-4, unregularized. This is the collapse rate under a re-rolled fit path.
+
+Collapse count: TP incidents of OrgIds 8, 41 and 49 scored below 0.01, summed. It is reported for every fit, and next
+to B4's and B4m's saved predictions.
+
+Readouts and readings:
+- (a) F0's median score on OrgId 41's training-sample rows (in-sample) and on its scored rows:
+  - "a fit failure, not a generalization failure" if the in-sample median is below 0.5;
+  - otherwise "a generalization failure".
+- (b) Leaf level, F0. Take the tree whose leaf contributions lower OrgId 41's scored rows' mean raw score the most. In
+  it, take the leaf holding most of those rows, and report:
+  - its value (stored after the 0.05 learning rate);
+  - its weight (the sum of hessians) and its count;
+  - the number of non-TP training-sample rows in it.
+
+  Also reported: the minimum and maximum leaf value over all trees, and the mean raw score of OrgId 41's scored rows
+  at iterations 1, 10, 50, 100, 200 and 400. Reading: "a near-zero-hessian leaf" if that leaf's weight is below 1 and
+  its stored value is at most -1 (about -20 before the learning rate).
+- (c) "reg_lambda = 1 removes the collapse on folds 0, 1, 4 (one seed each)" if, in 3 of 3 folds, R is not below
+  B4m by more than 0.005 (one-sided) and R's collapse count is at most B4m's.
+- (d) M1-M4:
+  - the number of model seeds whose fit collapses (OrgId 41's TP median below 0.5);
+  - "changing the model seed alone (sample fixed) does / does not remove the collapse on fold 0", from M1. M1 and the
+    seed-1 refit of section 12 share model seed 1.
+- Cause wording. "Unregularized near-zero-hessian leaves cause the collapse" is written only if all three hold:
+  - (c) is met;
+  - (b) reads "a near-zero-hessian leaf";
+  - at least 2 of M1-M4 collapse, so that a recovery is not explained by re-rolling the fit path.
+
+  Otherwise only the descriptive (c) sentence is written.
+- Objective clause. If (c) is met, section 12's "whether the objective's role is to make such collapses possible" is
+  restated: "with reg_lambda = 1 the binary fit matches the 3-class fit on folds 0, 1, 4 (one seed each). The binary
+  objective alone does not produce the collapse (B0-B3, same setup, do not collapse). Why the unregularized 3-class
+  fit stays milder is unread (B4m is not immune: 76 and 56 such incidents on folds 2 and 4)."

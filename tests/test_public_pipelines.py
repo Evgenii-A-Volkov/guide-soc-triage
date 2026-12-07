@@ -104,3 +104,18 @@ def test_weights_reach_the_multiclass_fit():
     a = baklizi_fit_predict(R, y, tr, ~tr, B_SETS["content"], "multiclass", None, n_estimators=20)
     b = baklizi_fit_predict(R, y, tr, ~tr, B_SETS["content"], "multiclass", w, n_estimators=20)
     assert a.shape == (1000, 3) and not np.allclose(a, b)
+
+
+def test_b4why_readings():
+    from src.public_pipelines import reading_b4why
+    good = [(0.990, 0.991, 0, 10), (0.988, 0.986, 5, 15), (0.986, 0.995, 0, 50)]       # R above B4m is fine
+    r = reading_b4why(0.01, good, (0.2, -3.0), [False, True, True, False])
+    assert r["a"] == "a fit failure, not a generalization failure" and r["b"] == "a near-zero-hessian leaf"
+    assert r["c"].startswith("reg_lambda = 1 removes") and r["d"].endswith("removes the collapse on fold 0")
+    assert r["cause"] == "unregularized near-zero-hessian leaves cause the collapse" and r["model_seeds_collapsing_of_4"] == 2
+    assert reading_b4why(0.01, good, (0.2, -3.0), [True, False, False, False])["cause"] == "descriptive (c) only"
+    assert reading_b4why(0.01, good, (5.0, -3.0), [True, True, True, True])["cause"] == "descriptive (c) only"
+    bad = [(0.990, 0.991, 30, 10)] + good[1:]                                         # residual collapse
+    r = reading_b4why(0.9, bad, (0.2, -3.0), [True] * 4)
+    assert r["a"] == "a generalization failure" and r["c"].startswith("reg_lambda = 1 does not")
+    assert reading_b4why(0.1, [(0.99, 0.98, 0, 0)] + good[1:], (0.2, -3), [True] * 4)["c"].startswith("reg_lambda = 1 does not")

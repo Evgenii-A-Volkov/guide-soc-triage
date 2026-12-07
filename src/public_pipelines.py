@@ -227,7 +227,7 @@ def encode_rows(sample, apply_frames, cols):
 
 
 def baklizi_fit_predict(R, y_row, train_mask, score_mask, cols, objective="binary", weights=None, mem_rows=None,
-                        seed=B_SEED, n_estimators=None, return_model=False):
+                        seed=B_SEED, n_estimators=None, return_model=False, model_seed=None, extra_params=None):
     rng = np.random.default_rng(seed)
     tr = np.flatnonzero(train_mask)
     samp = np.sort(rng.choice(tr, size=min(B_SAMPLE, len(tr)), replace=False))
@@ -239,7 +239,7 @@ def baklizi_fit_predict(R, y_row, train_mask, score_mask, cols, objective="binar
         ms, mp = mem_inc[r_inc[samp]], mem_inc[r_inc[sc]]
         Xs = pd.concat([Xs, pd.DataFrame(ms, index=Xs.index, columns=[f"m{j}" for j in range(ms.shape[1])])], axis=1)
         Xp = pd.concat([Xp, pd.DataFrame(mp, index=Xp.index, columns=[f"m{j}" for j in range(mp.shape[1])])], axis=1)
-    params = dict(B_PARAMS, random_state=seed)
+    params = dict(B_PARAMS, random_state=seed if model_seed is None else model_seed, **(extra_params or {}))
     if n_estimators is not None:
         params["n_estimators"] = n_estimators
     if objective == "binary":
@@ -933,9 +933,114 @@ def fu_b4():
     write_part("b4", out)
 
 
+
+def reading_b4why(in_sample_median, r_rows, leaf, seed_collapses):
+    """Section 13 readings. r_rows: per losing fold (B4m TP-AUC, R TP-AUC, R collapse count, B4m collapse count);
+    leaf: (weight, stored value); seed_collapses: per model seed 1-4, True if OrgId 41's TP median < 0.5."""
+    a = "a fit failure, not a generalization failure" if in_sample_median < 0.5 else "a generalization failure"
+    b = "a near-zero-hessian leaf" if leaf[0] < 1 and leaf[1] <= -1 else "not a near-zero-hessian leaf"
+    c_met = all(bm - r <= 0.005 and rc <= bc for bm, r, rc, bc in r_rows)
+    c = ("reg_lambda = 1 removes the collapse on folds 0, 1, 4 (one seed each)" if c_met
+         else "reg_lambda = 1 does not remove the collapse on all of folds 0, 1, 4")
+    d = ("changing the model seed alone (sample fixed) does not remove the collapse on fold 0" if seed_collapses[0]
+         else "changing the model seed alone (sample fixed) removes the collapse on fold 0")
+    k = int(sum(seed_collapses))
+    cause = c_met and b == "a near-zero-hessian leaf" and k >= 2
+    return {"a": a, "b": b, "c": c, "d": d, "model_seeds_collapsing_of_4": k,
+            "cause": "unregularized near-zero-hessian leaves cause the collapse" if cause else "descriptive (c) only"}
+
+
+def fu_b4why():
+    sp, y, R, y_row = load_baklizi()
+    base_cols = load_common()[2]
+    R_inc = R["inc"].to_numpy()
+    n = len(sp)
+    fo = sp["fold_official"].to_numpy()
+    rfo = fo[R_inc]
+    org = sp["OrgId"].to_numpy()
+    proper = fo >= 0
+    B4, B4m = full(n, proper, np.load(PUB / "official__B4.npy")), full(n, proper, np.load(PUB / "official__B4m.npy"))
+    O, ORGS = 41, [8, 41, 49]
+    out = {"note": "docs/stage5_public_pipelines_design.md section 13; post hoc; train-file labels only"}
+
+    def collapsed(yt, ot, s):
+        return int(sum(((ot == o) & (yt == TP) & (s < 0.01)).sum() for o in ORGS))
+
+    def fit(k, **kw):
+        trm, tem = (rfo >= 0) & (rfo != k), rfo == k
+        te_inc = np.flatnonzero(fo == k)
+        mem = mem_cols(memory_table("official", k), base_cols, proper)
+        model, Xs, Xp, samp = baklizi_fit_predict(R, y_row, trm, tem, B_SETS["content"], "binary", None,
+                                                  (mem.to_numpy(np.float32), R_inc), return_model=True, **kw)
+        s = incident_max(R_inc[tem], model.predict_proba(Xp)[:, 1], n)[te_inc]
+        return model, Xs, Xp, samp, tem, te_inc, s
+
+    # F0: (a), (b)
+    model, Xs, Xp, samp, tem, te_inc, s = fit(0)
+    yt, ot = y[te_inc], org[te_inc]
+    F0 = {"tp_auc": round(float(roc_auc_score(yt == TP, s)), 4), "collapse_count": collapsed(yt, ot, s),
+          "collapse_count_B4_saved": collapsed(yt, ot, B4[te_inc]),
+          "collapse_count_B4m_saved": collapsed(yt, ot, B4m[te_inc, TP])}
+    F0["reproduction_within_0.002_of_0.9537"] = bool(abs(F0["tp_auc"] - 0.9537) <= 0.002)
+    in41 = org[R_inc[samp]] == O
+    F0["orgid41_in_sample_row_median"] = round(float(np.median(model.predict_proba(Xs[in41])[:, 1])), 4)
+    rows41 = np.flatnonzero(org[R_inc[tem]] == O)
+    F0["orgid41_scored_row_median"] = round(float(np.median(model.predict_proba(Xp.iloc[rows41])[:, 1])), 4)
+    F0["orgid41_tp_incident_median"] = org_tp_median(yt, ot, s, O)
+    td = model.booster_.trees_to_dataframe()
+    leaves = td[td["left_child"].isna()].set_index("node_index")
+    F0["leaf_values"] = {"min": round(float(leaves["value"].min()), 4), "max": round(float(leaves["value"].max()), 4)}
+    F0["orgid41_mean_raw_score_by_iteration"] = {
+        str(it): round(float(model.predict(Xp.iloc[rows41], raw_score=True, num_iteration=it).mean()), 3)
+        for it in (1, 10, 50, 100, 200, 400)}
+    lp = model.predict(Xp.iloc[rows41], pred_leaf=True)                  # (rows, trees) leaf indices
+    n_trees = lp.shape[1]
+    contrib = np.array([leaves.loc[[f"{t}-L{j}" for j in lp[:, t]], "value"].to_numpy().mean() for t in range(n_trees)])
+    t_star = int(np.argmin(contrib))
+    j_star = int(np.bincount(lp[:, t_star]).argmax())
+    leaf = leaves.loc[f"{t_star}-L{j_star}"]
+    ls = model.predict(Xs, pred_leaf=True, start_iteration=t_star, num_iteration=1).reshape(-1)
+    in_leaf = ls == j_star
+    F0["leaf_readout"] = {"tree": t_star, "tree_mean_contribution_orgid41": round(float(contrib[t_star]), 4),
+                          "leaf": j_star, "value_stored": round(float(leaf["value"]), 4),
+                          "weight_sum_hessian": round(float(leaf["weight"]), 6), "count": int(leaf["count"]),
+                          "orgid41_scored_rows_in_leaf": int((lp[:, t_star] == j_star).sum()),
+                          "sample_rows_in_leaf": int(in_leaf.sum()),
+                          "non_tp_sample_rows_in_leaf": int((y_row[samp][in_leaf] != TP).sum())}
+    out["F0"] = F0
+    print("F0", F0, flush=True)
+    # R0, R1, R4: reg_lambda = 1
+    Rr, r_rows = {}, []
+    for k in [0, 1, 4]:
+        _, _, _, _, _, te_k, sk = fit(k, extra_params={"reg_lambda": 1.0})
+        yk, ok = y[te_k], org[te_k]
+        r = {"tp_auc": round(float(roc_auc_score(yk == TP, sk)), 4),
+             "B4_saved": round(float(roc_auc_score(yk == TP, B4[te_k])), 4),
+             "B4m_saved": round(float(roc_auc_score(yk == TP, B4m[te_k, TP])), 4),
+             "collapse_count": collapsed(yk, ok, sk), "collapse_count_B4_saved": collapsed(yk, ok, B4[te_k]),
+             "collapse_count_B4m_saved": collapsed(yk, ok, B4m[te_k, TP])}
+        r_rows.append((r["B4m_saved"], r["tp_auc"], r["collapse_count"], r["collapse_count_B4m_saved"]))
+        Rr[f"fold{k}"] = r
+        print("R", k, r, flush=True)
+    out["R reg_lambda 1"] = Rr
+    # M1-M4: sample seed 0, model seeds 1-4, unregularized
+    M, coll = {}, []
+    for ms in [1, 2, 3, 4]:
+        _, _, _, _, _, _, sm = fit(0, model_seed=ms)
+        med = org_tp_median(yt, ot, sm, O)
+        M[str(ms)] = {"tp_auc": round(float(roc_auc_score(yt == TP, sm)), 4), "orgid41_tp_incident_median": med,
+                      "collapse_count": collapsed(yt, ot, sm)}
+        coll.append(med < 0.5)
+        print("M", ms, M[str(ms)], flush=True)
+    out["M model seeds"] = M
+    lr = F0["leaf_readout"]
+    out["readings"] = reading_b4why(F0["orgid41_in_sample_row_median"], r_rows,
+                                    (lr["weight_sum_hessian"], lr["value_stored"]), coll)
+    write_part("b4why", out)
+
 def fu_summary():
     res = {"design": "docs/stage5_public_pipelines_design.md section 11", "note": "train-file labels only"}
-    for part in ["official", "draw0", "draw1", "draw2", "b4"]:
+    for part in ["official", "draw0", "draw1", "draw2", "b4", "b4why"]:
         f = part_file(part)
         res[part] = json.loads(f.read_text(encoding="utf-8")) if f.exists() else None
     if all(res[f"draw{s}"] for s in (1, 2)):
@@ -957,7 +1062,7 @@ def followup():
     if part.startswith("draw"):
         fu_draw(int(part[4:]))
     else:
-        {"b4": fu_b4, "official": fu_official, "summary": fu_summary}[part]()
+        {"b4": fu_b4, "b4why": fu_b4why, "official": fu_official, "summary": fu_summary}[part]()
 
 if __name__ == "__main__":
     {"features": build_features, "fidelity": fidelity, "official": official, "calib": calib, "org": org,
