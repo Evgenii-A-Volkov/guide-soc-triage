@@ -774,3 +774,80 @@ organization and detector-set rates and fitting the two effects jointly do not d
 nats [-0.0003, +0.0027]). In macro-F1 the product is lower by 0.0013 [0.0005, 0.0027], inside the +-0.005 tie margin.
 Why the two differ was not identified." Not to be written: "the joint fit beats the product", or any mechanism. Double
 counting, level / divisor, shrinkage target and amplitude were all tested, and none was read.
+
+## 18. Results of section 11 item 2 and section 16 (after the claim check)
+
+**Correction 8 (results of section 11 item 2 and section 16; post hoc).** Results:
+- `results/partial_pooling_cause2.json`, part 2 (rules of section 11 item 2, committed in b23209b before the runs);
+- `results/partial_pooling_cause5.json` (section 16; the rule was written after a scratch look at saved predictions and
+  committed in 9b9ca61 before the run; descriptive).
+
+Train-proper only; no test label is read.
+
+*Not the iteration cap.* Refitting the stored scales to convergence (fit B: 914-1,034 iterations, 15 of 15 folds
+converged) leaves the pooled macro-F1 deficit against the detector-set lookup on new organizations in place:
+-0.0177 [-0.0323, -0.0049] / -0.0129 [-0.0265, -0.0015] / -0.0272 [-0.0520, -0.0056] in draws 0 / 1 / 2
+(organization-cluster intervals). Convergence removes 0.1% / 1.9% / 0% of the 500-iteration deficit.
+
+*Detector-set shrinkage: ruled out for one part, otherwise unread.* The practically unpooled arm C (detector-set scale
+30) did not converge in any of its 15 folds at 5,000 iterations, so the planned reading is unread. The bands are by
+fitting incidents of the set and the lookup's majority margin; contributions follow rule 9.2, without intervals:
+
+| Band | Draw 0 | Draw 1 | Draw 2 | Shrinkage |
+|---|---|---|---|---|
+| 500+ incidents, margin >= 0.05 | -0.0053 (30%) | -0.0041 (32%) | -0.0163 (60%) | ruled out by the statement written before the run |
+| 500+ incidents, margin < 0.05 | -0.0093 | -0.0064 | -0.0072 | neither tested nor ruled out |
+| All other bands together | at most -0.0011 | at most -0.0011 | at most -0.0011 | - |
+
+The 500+, margin < 0.05 band covers 16,456 / 41,079 / 34,037 incidents.
+
+*Where the model and the lookup disagree (descriptive).* They disagree on 6.4% / 5.0% / 6.8% of incidents. In 99% /
+96% / 99% of these the model predicts BP, the argmax of its fitted intercept. Who is right on the disagreements:
+
+| Right on the disagreements | Draw 0 | Draw 1 | Draw 2 |
+|---|---|---|---|
+| The model | 18,735 | 14,428 | 19,779 |
+| The lookup | 10,861 | 8,389 | 13,315 |
+| Neither | 10,808 | 8,750 | 10,218 |
+
+The model's TP F1 is 0.12 in each draw against the lookup's 0.18 / 0.16 / 0.21, while its BP F1 is higher by
+0.008-0.012. Macro-F1 weights the classes equally, so the TP F1 lost outweighs the extra correct incidents.
+
+*One detector set (descriptive; selected after a look at the predictions).*
+- 97% / 97% / 94% of the disagreements where the model says BP and the lookup says TP (30,351 / 22,509 / 36,014) fall
+  on one detector set. It has 52,615-63,803 fitting incidents in the folds where these disagreements occur.
+- Its true-TP incidents among them (6,890 / 4,653 / 9,540) are 63% / 55% / 72% of all disagreements the lookup gets
+  right. Its share of the macro-F1 deficit was not computed.
+- Its fitting majority is TP in each of those folds, by 2.5-15.9 points of share (for example 27,571 TP vs 22,225 BP).
+- On its disagreement incidents the model's mean probabilities are BP 0.42, FP 0.21, TP 0.36. The true grades there
+  are BP 14,675 / 10,529 / 16,812, FP 7,985 / 6,683 / 7,474, TP 6,890 / 4,653 / 9,540.
+- The set's grade differs sharply by organization. Among its five largest fitting organizations, some are 97-100% TP,
+  some 0-1% TP, and the largest (11,492 incidents) is 43% TP. Without those five, BP leads TP by 6-12 points in 8 of 10
+  folds; TP leads by 0.5 and 2.2 points in two draw-0 folds.
+- Section 16's reading "giant organizations set the pooled majority" needs all four conditions in 3 of 3 draws. Draw 0
+  fails the condition on the fitting majority without the five largest, so the reading is unread. Two of the four
+  conditions were computed on the disagreement incidents rather than on all of the set's scored incidents, and the
+  model-argmax condition holds by construction.
+
+*Per organization.* The per-organization macro-F1 difference against the lookup has an interval containing 0 in all
+three draws for A, B and C (means -0.0012 to +0.0058, upper bounds up to +0.012). No per-organization difference is
+shown.
+
+*Correction 4's "Why the model loses to the per-set majority on multi-organization sets is unread" becomes:*
+- The deficit is not the iteration cap.
+- For the part at sets with 500+ fitting incidents and a majority margin of at least 0.05 (30-60% of it), it is not
+  the detector-set shrinkage. For the rest, the cause is unread.
+- Most of the disagreements the lookup wins are TP incidents of one large detector set whose grade differs sharply
+  between organizations. On that set's disagreements the model predicts BP where the pooled fitting majority is TP,
+  and BP is the true grade more often than TP. The TP F1 this costs outweighs the gain under macro-F1.
+- Why the fitted model ranks BP above TP for this set, for example because organization effects absorb its TP-heavy
+  tenants, is not tested.
+
+**What the report may say in the H4 straw-man paragraph** (replacing "(cause unread)" after "lower pooled by
+0.013-0.027"): "(intervals exclude 0; the per-organization difference is not shown to differ from 0). Fitting to
+convergence leaves the deficit unchanged. The two disagree on 5-7% of new-organization incidents, almost always with the
+model predicting BP. There the model is right more often than the lookup (for example 18,735 vs 10,861 incidents in
+draw 0), but it loses TP F1 (0.12 vs 0.16-0.21), which macro-F1 weights equally. Most of the TP incidents it misses come
+from one large detector set whose TP share ranges from 0% to 100% across organizations. Why the model favours BP there
+has not been tested." Not to be written: "organization-adjusted", "not shrinkage" without the band restriction,
+"mostly one set" as a share of the deficit, "tie".

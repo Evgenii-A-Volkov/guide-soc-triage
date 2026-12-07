@@ -1,0 +1,410 @@
+{
+ "note": "docs/stage5_partial_pooling_design.md section 16; descriptive; rule written after a look at saved predictions; train-proper only",
+ "draws": {
+  "0": {
+   "bp_vs_tp_disagreements": 30351,
+   "top_set_share": 0.9736,
+   "model_mean_P": [
+    0.4219,
+    0.2138,
+    0.3643
+   ],
+   "scored_true_mix": [
+    14675,
+    7985,
+    6890
+   ],
+   "per_scored_fold": [
+    {
+     "fold": 1,
+     "fitting_counts": [
+      24751,
+      9185,
+      27660
+     ],
+     "top5_orgs": {
+      "24": {
+       "incidents": 11492,
+       "tp_share": 0.4344
+      },
+      "62": {
+       "incidents": 8039,
+       "tp_share": 0.9741
+      },
+      "61": {
+       "incidents": 3934,
+       "tp_share": 0.0005
+      },
+      "66": {
+       "incidents": 3912,
+       "tp_share": 1.0
+      },
+      "48": {
+       "incidents": 3332,
+       "tp_share": 0.0099
+      }
+     },
+     "fitting_counts_without_top5": [
+      12982,
+      7015,
+      10890
+     ]
+    },
+    {
+     "fold": 2,
+     "fitting_counts": [
+      22495,
+      9806,
+      27651
+     ],
+     "top5_orgs": {
+      "24": {
+       "incidents": 11492,
+       "tp_share": 0.4344
+      },
+      "62": {
+       "incidents": 8039,
+       "tp_share": 0.9741
+      },
+      "61": {
+       "incidents": 3934,
+       "tp_share": 0.0005
+      },
+      "66": {
+       "incidents": 3912,
+       "tp_share": 1.0
+      },
+      "48": {
+       "incidents": 3332,
+       "tp_share": 0.0099
+      }
+     },
+     "fitting_counts_without_top5": [
+      10726,
+      7636,
+      10881
+     ]
+    },
+    {
+     "fold": 3,
+     "fitting_counts": [
+      22225,
+      7298,
+      27571
+     ],
+     "top5_orgs": {
+      "24": {
+       "incidents": 11492,
+       "tp_share": 0.4344
+      },
+      "62": {
+       "incidents": 8039,
+       "tp_share": 0.9741
+      },
+      "66": {
+       "incidents": 3912,
+       "tp_share": 1.0
+      },
+      "48": {
+       "incidents": 3332,
+       "tp_share": 0.0099
+      },
+      "246": {
+       "incidents": 2514,
+       "tp_share": 0.0
+      }
+     },
+     "fitting_counts_without_top5": [
+      10193,
+      6809,
+      10803
+     ]
+    },
+    {
+     "fold": 4,
+     "fitting_counts": [
+      26050,
+      8954,
+      27584
+     ],
+     "top5_orgs": {
+      "24": {
+       "incidents": 11492,
+       "tp_share": 0.4344
+      },
+      "62": {
+       "incidents": 8039,
+       "tp_share": 0.9741
+      },
+      "61": {
+       "incidents": 3934,
+       "tp_share": 0.0005
+      },
+      "66": {
+       "incidents": 3912,
+       "tp_share": 1.0
+      },
+      "48": {
+       "incidents": 3332,
+       "tp_share": 0.0099
+      }
+     },
+     "fitting_counts_without_top5": [
+      14281,
+      6784,
+      10814
+     ]
+    }
+   ],
+   "model_argmax_on_top_set": 0,
+   "conditions_met": false
+  },
+  "1": {
+   "bp_vs_tp_disagreements": 22509,
+   "top_set_share": 0.9714,
+   "model_mean_P": [
+    0.424,
+    0.21,
+    0.366
+   ],
+   "scored_true_mix": [
+    10529,
+    6683,
+    4653
+   ],
+   "per_scored_fold": [
+    {
+     "fold": 1,
+     "fitting_counts": [
+      20688,
+      7784,
+      27098
+     ],
+     "top5_orgs": {
+      "24": {
+       "incidents": 11492,
+       "tp_share": 0.4344
+      },
+      "62": {
+       "incidents": 8039,
+       "tp_share": 0.9741
+      },
+      "66": {
+       "incidents": 3912,
+       "tp_share": 1.0
+      },
+      "48": {
+       "incidents": 3332,
+       "tp_share": 0.0099
+      },
+      "121": {
+       "incidents": 2033,
+       "tp_share": 1.0
+      }
+     },
+     "fitting_counts_without_top5": [
+      11170,
+      7295,
+      8297
+     ]
+    },
+    {
+     "fold": 3,
+     "fitting_counts": [
+      25734,
+      8035,
+      28078
+     ],
+     "top5_orgs": {
+      "24": {
+       "incidents": 11492,
+       "tp_share": 0.4344
+      },
+      "62": {
+       "incidents": 8039,
+       "tp_share": 0.9741
+      },
+      "61": {
+       "incidents": 3934,
+       "tp_share": 0.0005
+      },
+      "66": {
+       "incidents": 3912,
+       "tp_share": 1.0
+      },
+      "48": {
+       "incidents": 3332,
+       "tp_share": 0.0099
+      }
+     },
+     "fitting_counts_without_top5": [
+      13965,
+      5865,
+      11308
+     ]
+    },
+    {
+     "fold": 4,
+     "fitting_counts": [
+      25696,
+      9919,
+      28188
+     ],
+     "top5_orgs": {
+      "24": {
+       "incidents": 11492,
+       "tp_share": 0.4344
+      },
+      "62": {
+       "incidents": 8039,
+       "tp_share": 0.9741
+      },
+      "61": {
+       "incidents": 3934,
+       "tp_share": 0.0005
+      },
+      "66": {
+       "incidents": 3912,
+       "tp_share": 1.0
+      },
+      "48": {
+       "incidents": 3332,
+       "tp_share": 0.0099
+      }
+     },
+     "fitting_counts_without_top5": [
+      13927,
+      7749,
+      11418
+     ]
+    }
+   ],
+   "model_argmax_on_top_set": 0,
+   "conditions_met": true
+  },
+  "2": {
+   "bp_vs_tp_disagreements": 36014,
+   "top_set_share": 0.9392,
+   "model_mean_P": [
+    0.4192,
+    0.2162,
+    0.3646
+   ],
+   "scored_true_mix": [
+    16812,
+    7474,
+    9540
+   ],
+   "per_scored_fold": [
+    {
+     "fold": 1,
+     "fitting_counts": [
+      18215,
+      9929,
+      26984
+     ],
+     "top5_orgs": {
+      "24": {
+       "incidents": 11492,
+       "tp_share": 0.4344
+      },
+      "62": {
+       "incidents": 8039,
+       "tp_share": 0.9741
+      },
+      "61": {
+       "incidents": 3934,
+       "tp_share": 0.0005
+      },
+      "66": {
+       "incidents": 3912,
+       "tp_share": 1.0
+      },
+      "121": {
+       "incidents": 2033,
+       "tp_share": 1.0
+      }
+     },
+     "fitting_counts_without_top5": [
+      9745,
+      7759,
+      8214
+     ]
+    },
+    {
+     "fold": 2,
+     "fitting_counts": [
+      25130,
+      9081,
+      26669
+     ],
+     "top5_orgs": {
+      "24": {
+       "incidents": 11492,
+       "tp_share": 0.4344
+      },
+      "62": {
+       "incidents": 8039,
+       "tp_share": 0.9741
+      },
+      "61": {
+       "incidents": 3934,
+       "tp_share": 0.0005
+      },
+      "66": {
+       "incidents": 3912,
+       "tp_share": 1.0
+      },
+      "48": {
+       "incidents": 3332,
+       "tp_share": 0.0099
+      }
+     },
+     "fitting_counts_without_top5": [
+      13361,
+      6911,
+      9899
+     ]
+    },
+    {
+     "fold": 4,
+     "fitting_counts": [
+      22013,
+      5891,
+      24711
+     ],
+     "top5_orgs": {
+      "24": {
+       "incidents": 11492,
+       "tp_share": 0.4344
+      },
+      "62": {
+       "incidents": 8039,
+       "tp_share": 0.9741
+      },
+      "66": {
+       "incidents": 3912,
+       "tp_share": 1.0
+      },
+      "48": {
+       "incidents": 3332,
+       "tp_share": 0.0099
+      },
+      "246": {
+       "incidents": 2514,
+       "tp_share": 0.0
+      }
+     },
+     "fitting_counts_without_top5": [
+      9981,
+      5402,
+      7943
+     ]
+    }
+   ],
+   "model_argmax_on_top_set": 0,
+   "conditions_met": true
+  }
+ },
+ "reading": "unread"
+}
