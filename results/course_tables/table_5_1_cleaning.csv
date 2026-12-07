@@ -1,0 +1,6 @@
+step,rows,incidents
+raw train,9516837,730778
+1. drop unlabeled train incidents,9465497,707108
+2. drop duplicate rows inside incidents (train),9442956,707108
+raw test,4147992,303220
+2. drop duplicate rows inside incidents (test),4147888,303220

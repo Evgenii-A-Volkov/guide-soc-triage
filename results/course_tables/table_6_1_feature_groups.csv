@@ -1,0 +1,12 @@
+group,n_model_features,examples
+size,10,n_evidence; n_alerts; n_detectors; n_titles
+verdict,12,n_threat_family; nuniq_threat_family; n_roles; n_resource_type
+time,2,is_weekend; span_days
+size_24h,4,n_evidence_24h; n_alerts_24h; n_detectors_24h; n_entity_types_24h
+category,20,cat_InitialAccess; cat_SuspiciousActivity; cat_Exfiltration; cat_CommandAndControl
+technique,41,tech_T1078; tech_T1566; tech_T1110; tech_T1059
+detector,50,det_0; det_5; det_2; det_3
+entity,18,ent_User; ent_Ip; ent_MailMessage; ent_Machine
+distinct,24,nuniq_DeviceId; nuniq_Sha256; nuniq_IpAddress; nuniq_Url
+unresolved_share,19,unres_share_CloudApplication_ApplicationId; unres_share_File_Sha256; unres_share_File_FolderPath; unres_share_Ip_CountryCode
+unresolved,20,unres_CloudApplication_ApplicationId; unres_File_Sha256; unres_File_FolderPath; unres_Ip_CountryCode

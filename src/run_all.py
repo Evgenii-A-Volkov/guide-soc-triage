@@ -201,6 +201,7 @@ STEPS = [
     ("influence_dev", [sys.executable, "-m", "src.influence", "dev"]),
     ("influence_test", [sys.executable, "-m", "src.influence", "test"]),
     ("influence_cause", [sys.executable, "-m", "src.influence", "cause"]),   # post hoc, design section 9
+    ("course_figures", [sys.executable, "-m", "src.course_figures"]),   # descriptive; test panels = ledger row 24
     ("tests", [sys.executable, "-m", "pytest", "-q"]),
     ("eda_notebook", [sys.executable, "-m", "jupyter", "nbconvert", "--to", "notebook", "--execute", "--inplace",
                       "--ExecutePreprocessor.timeout=3600", "notebooks/01_eda.ipynb"]),

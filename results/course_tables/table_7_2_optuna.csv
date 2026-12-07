@@ -1,0 +1,8 @@
+parameter,search range,chosen
+n_estimators,"200-1200, step 100",1000.0
+learning_rate,"0.02-0.15, log",0.03237251731533292
+num_leaves,"31-511, log",37.0
+min_child_samples,"10-400, log",118.0
+subsample,0.5-1.0,0.5524729242315065
+colsample_bytree,0.2-0.9,0.41111412160699046
+reg_lambda,"0.001-30, log",0.04645226158928696

@@ -1,0 +1,9 @@
+model,cv_macro_f1,cv_fold_std,calib_blind,test_blind,test_plain,test_column
+lr,0.9202,0.0055,0.928,0.9284,0.9491,post hoc (ledger row 23)
+lr_l1,0.9186,0.0061,0.9271,0.9266,0.9482,post hoc (ledger row 23)
+dt,0.9168,0.0036,0.9313,0.9316,0.9446,post hoc (ledger row 23)
+et,0.9259,0.0056,0.9411,0.9408,0.9528,post hoc (ledger row 23)
+rf,0.9276,0.0044,0.9439,0.943,0.9543,"stage 2, pre-specified (ledger row 3)"
+xgb,0.9278,0.0043,0.9435,0.9429,0.9563,post hoc (ledger row 23)
+lgbm,0.9275,0.0041,0.9468,0.9454,0.9574,"stage 2, pre-specified (ledger row 3)"
+lgbm_tuned,0.9281,0.004,0.9441,0.9434,0.9567,"stage 2, pre-specified (ledger row 3)"
