@@ -162,3 +162,10 @@ def test_params_reading():
     assert reading_geo(0.1, [0.025, 0.01, 0.04]) == "the lift rests on the geography codes"
     assert reading_geo(0.8, [0.005, -0.01, 0.02]) == "not the geography codes"
     assert reading_geo(0.5, [0.01, 0.001, 0.02]) == "partly"
+
+
+def test_column_reading():
+    from src.public_pipelines import reading_column
+    assert reading_column(0.1, [0.025, 0.01, 0.04]) == "the column carries the lift"
+    assert reading_column(0.1, [0.025, -0.001, 0.04]) == "partly"
+    assert reading_column(0.9, [0.0, -0.01, 0.01]) == "not the column"

@@ -544,6 +544,31 @@
   ]
  },
  {
+  "model":"lgbm_bparams",
+  "features":"base",
+  "oof_macro_f1":0.6798,
+  "fold0":0.6928,
+  "fold1":0.6735,
+  "fold2":0.681,
+  "fold3":0.682,
+  "fold4":0.6696,
+  "sample":"",
+  "ci_low":0.6729,
+  "ci_high":0.6873,
+  "oof_log_loss":0.6425,
+  "fold_mean":0.6797,
+  "fold_std":0.0089,
+  "minus_lookup":-0.2276,
+  "minus_lookup_ci_comp":[
+   -0.2342,
+   -0.2212
+  ],
+  "minus_lookup_ci_org":[
+   -0.2675,
+   -0.1941
+  ]
+ },
+ {
   "model":"lgbm_tuned",
   "features":"base+memory",
   "oof_macro_f1":0.9281,
@@ -566,6 +591,31 @@
   "minus_lookup_ci_org":[
    0.0111,
    0.0351
+  ]
+ },
+ {
+  "model":"lgbm_tuned",
+  "features":"base",
+  "oof_macro_f1":0.6774,
+  "fold0":0.6904,
+  "fold1":0.6708,
+  "fold2":0.6785,
+  "fold3":0.6793,
+  "fold4":0.668,
+  "sample":"",
+  "ci_low":0.6706,
+  "ci_high":0.6848,
+  "oof_log_loss":0.6484,
+  "fold_mean":0.6774,
+  "fold_std":0.0087,
+  "minus_lookup":-0.23,
+  "minus_lookup_ci_comp":[
+   -0.2363,
+   -0.2236
+  ],
+  "minus_lookup_ci_org":[
+   -0.2704,
+   -0.1965
   ]
  },
  {

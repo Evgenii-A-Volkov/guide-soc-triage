@@ -179,6 +179,7 @@ STEPS = [
     ("public_followup_b4path", [sys.executable, "-m", "src.public_pipelines", "followup", "b4path"]),
     ("public_followup_b4extra", [sys.executable, "-m", "src.public_pipelines", "followup", "b4extra"]),
     ("public_followup_baseparams", [sys.executable, "-m", "src.public_pipelines", "followup", "baseparams"]),
+    ("public_followup_alertcount", [sys.executable, "-m", "src.public_pipelines", "followup", "alertcount"]),
     ("public_followup_summary", [sys.executable, "-m", "src.public_pipelines", "followup", "summary"]),
     # partial pooling of organization / detector-set conventions (docs/stage5_partial_pooling_design.md)
     ("partial_pooling_official", [sys.executable, "-m", "src.partial_pooling", "official"]),

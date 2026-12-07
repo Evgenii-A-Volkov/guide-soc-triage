@@ -1356,9 +1356,66 @@ def fu_baseparams():
                        "geography": reading_geo(retained, ci_geo)}
     write_part("baseparams", out)
 
+
+def reading_column(retained, g_minus_x_ci):
+    if retained <= 0.3 and g_minus_x_ci[1] > 0:
+        return "the column carries the lift"
+    if retained >= 0.7:
+        return "not the column"
+    return "partly"
+
+
+def fu_alertcount():
+    sp, y, R, y_row = load_baklizi()
+    R_inc = R["inc"].to_numpy()
+    n = len(sp)
+    fo = sp["fold_official"].to_numpy()
+    rf = fo[R_inc]
+    proper = fo >= 0
+    w = row_weights(R_inc)
+    base_cols = [c for c in B_SETS["content"] if c not in GEO]
+    arms = {"G-a (without n_rows_alert)": [c for c in base_cols if c != "n_rows_alert"],
+            "G-h (without hour)": [c for c in base_cols if c != "hour"]}
+    P = {}
+    for a, cols in arms.items():
+        path = PUB / f"official__{'B0mw-geo-alert' if 'alert' in a else 'B0mw-geo-hour'}.npy"
+        if not path.exists():
+            g = np.full((n, K), np.nan)
+            for k in range(5):
+                trm, tem = (rf >= 0) & (rf != k), rf == k
+                te_inc = np.flatnonzero(fo == k)
+                g[te_inc] = incident_mean(R_inc[tem], baklizi_fit_predict(R, y_row, trm, tem, cols, "multiclass", w), n)[te_inc]
+                print(a, "fold", k, flush=True)
+            np.save(path, g[proper].astype(np.float32))
+        P[a] = np.load(path).astype(float)
+    P["G (B0mw without geography)"] = np.load(PUB / "official__B0mw-geo.npy").astype(float)
+    P["our base"] = np.load(PROCESSED_DIR / "oof" / "lgbm__base.npy")
+    yp, fp, op = y[proper], fo[proper], sp["OrgId"].to_numpy()[proper]
+    out = {"note": "docs/stage5_public_pipelines_design.md section 21; post hoc; train-file labels only", "arms": {}, "pairs": {}}
+    for a, p in P.items():
+        out["arms"][a] = {"macro_f1": round(macro_f1(yp, p.argmax(1)), 4),
+                          "macro_f1_per_fold": [round(macro_f1(yp[fp == k], p[fp == k].argmax(1)), 4) for k in range(5)],
+                          "tp_auc": round(float(roc_auc_score(yp == TP, p[:, TP])), 4)}
+
+    def pair(a, b):
+        d = paired_bootstrap(yp, P[a].argmax(1), P[b].argmax(1), clusters=op, n_boot=N_BOOT)
+        out["pairs"][f"{a} - {b}, macro-F1"] = [round(d["estimate"], 4), round(d["ci_low"], 4), round(d["ci_high"], 4)]
+        out["pairs"][f"{a} - {b}, TP-AUC"] = auc_pair(yp, P[a][:, TP], P[b][:, TP], op)
+        return out["pairs"][f"{a} - {b}, macro-F1"]
+    gname = "G (B0mw without geography)"
+    base_f1, g_f1 = out["arms"]["our base"]["macro_f1"], out["arms"][gname]["macro_f1"]
+    out["readings"] = {}
+    for a in arms:
+        pair(a, "our base")
+        ci = pair(gname, a)
+        retained = (out["arms"][a]["macro_f1"] - base_f1) / (g_f1 - base_f1)
+        out["arms"][a]["retained_share"] = round(retained, 3)
+        out["readings"][a] = reading_column(retained, ci)
+    write_part("alertcount", out)
+
 def fu_summary():
     res = {"design": "docs/stage5_public_pipelines_design.md section 11", "note": "train-file labels only"}
-    for part in ["official", "draw0", "draw1", "draw2", "b4", "b4why", "b4path", "b4extra", "baseparams"]:
+    for part in ["official", "draw0", "draw1", "draw2", "b4", "b4why", "b4path", "b4extra", "baseparams", "alertcount"]:
         f = part_file(part)
         res[part] = json.loads(f.read_text(encoding="utf-8")) if f.exists() else None
     if all(res[f"draw{s}"] for s in (1, 2)):
@@ -1396,7 +1453,7 @@ def followup():
     if part.startswith("draw"):
         fu_draw(int(part[4:]))
     else:
-        {"b4": fu_b4, "b4why": fu_b4why, "b4path": fu_b4path, "b4extra": fu_b4extra, "baseparams": fu_baseparams, "official": fu_official, "summary": fu_summary}[part]()
+        {"b4": fu_b4, "b4why": fu_b4why, "b4path": fu_b4path, "b4extra": fu_b4extra, "baseparams": fu_baseparams, "alertcount": fu_alertcount, "official": fu_official, "summary": fu_summary}[part]()
 
 if __name__ == "__main__":
     {"features": build_features, "fidelity": fidelity, "official": official, "calib": calib, "org": org,

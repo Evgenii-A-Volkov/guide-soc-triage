@@ -134,3 +134,13 @@ lr_l1,base+memory,1,150000,412,0.9247,0.2007,150000.0,official,0.0
 lr_l1,base+memory,2,150000,412,0.914,0.2173,150000.0,official,0.0
 lr_l1,base+memory,3,150000,412,0.9235,0.2033,150000.0,official,0.0
 lr_l1,base+memory,4,150000,412,0.9105,0.2184,150000.0,official,0.0
+lgbm_tuned,base,0,509116,220,0.6904,0.6349,,official,12.2
+lgbm_tuned,base,1,509119,220,0.6708,0.6524,,official,12.1
+lgbm_tuned,base,2,509119,220,0.6785,0.6434,,official,12.2
+lgbm_tuned,base,3,509118,220,0.6793,0.6444,,official,12.2
+lgbm_tuned,base,4,509116,220,0.668,0.6668,,official,12.1
+lgbm_bparams,base,0,509116,220,0.6928,0.6301,,official,8.1
+lgbm_bparams,base,1,509119,220,0.6735,0.6465,,official,8.1
+lgbm_bparams,base,2,509119,220,0.681,0.6372,,official,8.1
+lgbm_bparams,base,3,509118,220,0.682,0.6396,,official,8.1
+lgbm_bparams,base,4,509116,220,0.6696,0.6593,,official,8.1

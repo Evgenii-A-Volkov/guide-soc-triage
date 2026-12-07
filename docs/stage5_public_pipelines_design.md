@@ -829,3 +829,128 @@ Readings:
   B0mw is restated as "content plus geography codes".
 
 TP-AUC differences are reported next to each macro-F1 reading.
+
+## 19. Follow-up results: item 2 (after the claim check)
+
+2. **Identifier gain on unseen organizations, three draws** (post hoc pairs; one model seed per fit).
+
+   **Label-free check.** No scored row carries a non-rare OrgId code: the folds are organization-disjoint, so this
+   holds by construction. No scored row carries a non-rare Id or AlertId code either (measured). At most 0.08% carry a
+   non-rare IncidentId code (0.01-0.08% per fold); these are incident numbers that also occur in training
+   organizations. So no information about a scored organization reaches the model through identifier codes. This was
+   checked for the seed-0 training samples; the seed-1 refits on draw 1 were not checked.
+
+   Draw 0 reproduces section 10: B0w 0.717, B2w 0.712, B1 0.618, B2-ids 0.710. G = B2 - B0 is 0.091 / 0.100 / 0.085
+   (draws 0 / 1 / 2). It is positive in 14 of 15 folds: +0.001 on draw 0 fold 4, -0.007 on draw 2 fold 3.
+
+   (a) **Weighting B2.**
+
+   | Draw | B2w - B0w | Upper end as a share of G | Folds with the pooled sign |
+   |---|---|---|---|
+   | 0 | -0.005 [-0.037, 0.026] | 0.29 | 3 of 5 |
+   | 1 | +0.004 [-0.033, 0.034] | 0.34 | 1 of 5 |
+   | 2 | -0.002 [-0.037, 0.032] | 0.38 | 3 of 5 |
+
+   The upper end lies below 0.5 G in every draw. Weighting B2 by 1 / rows-per-incident adds no detectable gain over
+   B0w, and a gain of half the identifier gain or more is excluded. Pooled only: the per-fold differences range from
+   -0.053 to +0.057, and on draw 2 fold 1 (+0.057) the difference exceeds half that fold's gain (0.054).
+
+   (b) **OrgId.** (B2-ids - B1) / G = 1.01 / 0.97 / 0.92. B2-ids - B1 is +0.092 [0.031, 0.165] / +0.097 [0.034,
+   0.172] / +0.078 [0.032, 0.137], positive in 5 of 5 folds in every draw. Per fold it ranges from +0.001 to +0.205;
+   the +0.001 is draw 1 fold 0, whose gain is 0.029. OrgId carries the gain. B1 - B0 is +0.001 / +0.006 / +0.007, with
+   intervals including 0 (upper ends at most 0.32 G): the entity-ID columns do not carry it.
+
+   (d) **Weighted content.** (B0w - B0) / G = 1.10 / 1.01 / 1.09. B0w - B2 is +0.009 [-0.020, 0.038] / +0.002 [-0.027,
+   0.031] / +0.008 [-0.022, 0.036]. Weighted content reaches the identifier level. This is met on draw 0 (B0w - B2
+   positive in 4 of 5 folds) and pooled only on draws 1 and 2 (3 and 2 of 5). B0w is below B2 in 6 of 15 folds (down to
+   -0.042), and B0w - B0 is positive in 15 of 15 folds.
+
+   Each reading holds on both new draws. (a) holds on the pooled intervals only in every draw, and so does (d) on draws
+   1 and 2. The within-fold sign rule cannot confirm a no-difference reading.
+
+   Seed noise on draw 1 (sample and model seed 1): B2w moves from 0.716 to 0.710 and B0w stays at 0.712; B2w - B0w is
+   -0.002 [-0.042, 0.032].
+
+   The training mechanism is unread. It is either the down-weighting of giant incidents, or the rare-organization code
+   under which every new organization is scored.
+
+   Descriptive: B0w - our base is +0.016 / +0.001 / +0.011, with intervals including 0 (a binary TP objective against
+   our 3-class model).
+
+**Replacement for section 10's organization-protocol wording:**
+
+"In three organization draws, the identifier gain on unseen organizations comes from how the identifiers shape
+training, not from information about the scored organization (one model seed per fit). No scored row carries a
+non-rare OrgId code (the folds are organization-disjoint), and at most 0.08% carry a non-rare code of any identifier.
+Yet OrgId by itself carries the gain: content + entity IDs + OrgId over content + entity IDs is +0.078 to +0.097 TP-AUC,
+with intervals above 0 and positive in 15 of 15 folds. The content arm with rows weighted by 1 / rows-per-incident
+reaches the same level without any identifier (TP-AUC 0.717 / 0.712 / 0.721 vs B2 0.708 / 0.711 / 0.714; pooled only on
+draws 1-2, below B2 in 6 of 15 folds). Weighting B2 the same way adds no detectable gain (B2w - B0w intervals include 0
+and exclude half the identifier gain; pooled only). Whether the gain works through down-weighting giant incidents or
+through the rare-organization code under which every new organization is scored is unread."
+
+**Correction (c) of section 10, scorecard clause:** "the entity-ID columns do not carry the gain (B1 - B0 +0.001 /
++0.006 / +0.007, intervals include 0; three draws); the identifiers are redundant (OrgId alone, or the incident
+identifiers without OrgId, each carry the gain; the latter on draw 0 only); B2w ~ B0w (three draws, pooled only)."
+
+**Section 10 "Not to be written", first entry replaced by:**
+- "identifiers add nothing"; write "no detectable gain; half the gain excluded";
+- "the identifiers act as row weighting" or "the gain is giant-incident absorption"; the mechanism is unread;
+- "OrgId adds +0.08 to +0.10 in every fold".
+
+## 20. Results of section 18 (after the claim check)
+
+Post hoc; one model seed per fit; five official folds.
+
+**Parameters.** Neither parameter arm moves our content-only model toward B0mw:
+
+| Arm on our content-only features | Macro-F1 | vs our base, macro-F1 | vs our base, TP-AUC | Folds lower |
+|---|---|---|---|---|
+| T: settings tuned for base+memory (`lgbm_tuned`: 3 x 1000 trees, learning rate 0.032, 37 leaves) | 0.677 | -0.005 [-0.008, -0.003] | -0.004 [-0.006, -0.002] | 5 of 5 |
+| P: Baklizi et al.'s parameters (3 x 400 trees, as our base) | 0.680 | -0.003 [-0.005, -0.001] | -0.001 [-0.002, 0.000] | 5 of 5 |
+
+The better of the two is P, chosen on the same CV (a mild selection effect). It is 0.031 below B0mw: P - B0mw
+-0.031 [-0.052, -0.011], TP-AUC -0.031 [-0.047, -0.014], 5 of 5 folds. It closes -10% of the gap. Reading: "neither of
+two fixed settings closes 30% of the gap; parameters not excluded".
+
+**Geography.** Removing the geography codes (CountryCode, State, City) from B0mw leaves its macro-F1 unchanged: 0.7107
+vs 0.7106, B0mw - G -0.0001 [-0.0017, 0.0016], with mixed signs across folds. It lowers TP-AUC by 0.0035 [0.0018,
+0.0064], about one eighth of the TP-AUC gap. Without them the arm stays above our base by +0.028 [0.009, 0.048]
+macro-F1 and +0.027 [0.008, 0.044] TP-AUC, in 5 of 5 folds. Reading: "not the geography codes".
+
+**Section 17's cause becomes:** the advantage of the row-weighted 3-class arm over our content-only model is not its
+geography codes, and neither of two parameter settings closes it; parameters are not excluded. What remains is unread.
+The arm differs from our model in several untested ways:
+- row-level training with 1 / rows-per-incident weights (unweighted, the arm ties our base);
+- top-255 categorical codes of detector, alert title, technique string, OS version and threat family, against our
+  incident-level counts and indicators;
+- hour of day;
+- a rows-per-alert count taken across incidents and folds (in 40% of rows it includes other incidents' rows);
+- averaging row predictions per incident instead of aggregating features first.
+
+**For H1:** "Our content-only model scores 0.683. A row-level, row-weighted 3-class model of Baklizi et al.'s content
+columns without geography codes reaches 0.711 (post hoc, one seed; its rows-per-alert input counts rows across
+incidents)."
+
+## 21. Post hoc: the rows-per-alert count and the hour (rules written before computing; `python -m src.public_pipelines followup alertcount`)
+
+Section 20 names `n_rows_alert` as a candidate the earlier rules missed. It counts the rows of the same (OrgId,
+AlertId) pair on all labeled train-file rows, so in 40% of rows it includes rows of other incidents, across folds. It
+uses no label, but it is alert recurrence across incidents, close to what our project calls memory; our content-only
+base has nothing like it. The hour of day is the second column our base lacks by design.
+
+Arms, five official folds, one model seed each, the G code path (3-class, rows weighted 1 / rows-per-incident, mean
+aggregation, no geography codes):
+- G-a: G without `n_rows_alert`;
+- G-h: G without `hour`.
+
+Readouts: macro-F1 and TP-AUC, pooled and per fold, paired organization intervals against G and against our base.
+Let gap = G - our base (+0.028 macro-F1). For X in {G-a, G-h}, retained(X) = (X - our base) / gap.
+
+Readings, per arm:
+- "the column carries the lift" if retained <= 0.3 and the interval of G - X lies above 0;
+- "not the column" if retained >= 0.7;
+- otherwise "partly".
+
+If `n_rows_alert` carries the lift, section 17's and section 20's "content-only" label for the arm is restated as
+"content plus cross-incident alert recurrence", and the H1 sentence of section 20 is restated.
