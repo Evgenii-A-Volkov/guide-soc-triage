@@ -787,3 +787,45 @@ our own models (reg_lambda = 1)".
    - In item 3, "the comparison favours B0w's objective" is superseded by reading (b).
    - In the not-to-be-written list, '..."one fold, post hoc"' becomes '..."post hoc, one model seed per fit, against
      our untuned base"'.
+
+## 18. Post hoc: why B0mw scores above our content-only model - parameters or geography codes? (rules written before computing; `python -m src.public_pipelines followup baseparams`)
+
+Section 17 leaves unread why B0mw (macro-F1 0.711) scores above our untuned content-only model (0.683). An independent
+plan review of the first draft asked for the changes included here. It dropped the tree count as a candidate, since
+both fit 3 x 400 trees. It also named a candidate the draft missed: B0mw's content columns include top-255 codes of
+CountryCode, State and City. Under official CV an organization's incidents fall in several folds, so these codes can
+act as organization proxies, which in our taxonomy is memory, not content.
+
+The candidates:
+- the LightGBM parameters. Ours: 127 leaves, colsample 0.5, L2 1, min_child_samples 50. Baklizi's: 63, 0.8, 0, 20.
+- the representation: row-level training with 1 / rows-per-incident weights and categorical codes;
+- the geography codes as organization proxies.
+
+Arms, five official folds; one model seed each:
+- **T:** our tuned LightGBM settings on our content-only features (`lgbm_tuned`, tuned for base+memory on a flat
+  surface; it also changes the iteration count);
+- **P:** Baklizi's parameters, multiclass, on our content-only features;
+- **G:** B0mw without CountryCode, State and City.
+
+T and P are refitted by `src.models.run_cv`; their rows in `results/models_cv.csv` are post hoc, and they are added
+as `run_all` steps before `models summary`.
+
+Readouts: macro-F1 per fold and pooled; TP-AUC; paired organization intervals against our base and against B0mw. Let
+gap = B0mw - our base (0.028 macro-F1).
+
+Readings:
+- **Parameters.** Let best be the better of T and P, chosen on the same CV, a mild selection effect stated with it.
+  - "our content-only model was held back by its parameters" if best closes >= 70% of the gap and the interval of
+    best - B0mw includes 0;
+  - "neither of two fixed settings closes 30% of the gap; parameters not excluded" if best closes < 30% and the
+    interval of best - B0mw lies below 0;
+  - otherwise "partly, the rest unread".
+- **Geography.** Let retained = (G - our base) / gap.
+  - "the lift rests on the geography codes" if retained <= 0.3 and the interval of B0mw - G lies above 0;
+  - "not the geography codes" if retained >= 0.7;
+  - otherwise "partly".
+- **Ladder.** If the parameter reading is the first one, the H1 ladder is shown twice, with our settings and with the
+  better ones; one rung is never swapped alone. Under the geography reading, section 17's "content-only" label for
+  B0mw is restated as "content plus geography codes".
+
+TP-AUC differences are reported next to each macro-F1 reading.

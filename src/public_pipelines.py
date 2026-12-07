@@ -1280,9 +1280,85 @@ def fu_b4extra():
     out["our_oof"] = ours_out
     write_part("b4extra", out)
 
+
+def reading_params(f1_best, base, target, best_vs_target_ci):
+    gap = target - base
+    closed = (f1_best - base) / gap
+    if closed >= 0.7 and best_vs_target_ci[1] <= 0 <= best_vs_target_ci[2]:
+        return "our content-only model was held back by its parameters"
+    if closed < 0.3 and best_vs_target_ci[2] < 0:
+        return "neither of two fixed settings closes 30% of the gap; parameters not excluded"
+    return "partly, the rest unread"
+
+
+def reading_geo(retained, target_minus_g_ci):
+    if retained <= 0.3 and target_minus_g_ci[1] > 0:
+        return "the lift rests on the geography codes"
+    if retained >= 0.7:
+        return "not the geography codes"
+    return "partly"
+
+
+GEO = ["CountryCode", "State", "City"]
+
+
+def fu_baseparams():
+    from src.models import run_cv
+    for m in ["lgbm_tuned", "lgbm_bparams"]:
+        if not (PROCESSED_DIR / "oof" / f"{m}__base.npy").exists():
+            run_cv(m, "base")
+    sp, y, R, y_row = load_baklizi()
+    R_inc = R["inc"].to_numpy()
+    n = len(sp)
+    fo = sp["fold_official"].to_numpy()
+    rf = fo[R_inc]
+    proper = fo >= 0
+    gpath = PUB / "official__B0mw-geo.npy"
+    if not gpath.exists():
+        w = row_weights(R_inc)
+        cols = [c for c in B_SETS["content"] if c not in GEO]
+        g = np.full((n, K), np.nan)
+        for k in range(5):
+            trm, tem = (rf >= 0) & (rf != k), rf == k
+            te_inc = np.flatnonzero(fo == k)
+            g[te_inc] = incident_mean(R_inc[tem], baklizi_fit_predict(R, y_row, trm, tem, cols, "multiclass", w), n)[te_inc]
+            print("geo fold", k, flush=True)
+        np.save(gpath, g[proper].astype(np.float32))
+    yp, fp, op = y[proper], fo[proper], sp["OrgId"].to_numpy()[proper]
+    P = {"our base": np.load(PROCESSED_DIR / "oof" / "lgbm__base.npy"),
+         "T (lgbm_tuned)": np.load(PROCESSED_DIR / "oof" / "lgbm_tuned__base.npy"),
+         "P (Baklizi parameters)": np.load(PROCESSED_DIR / "oof" / "lgbm_bparams__base.npy"),
+         "B0mw": np.load(PUB / "official__B0mw.npy").astype(float),
+         "G (B0mw without geography)": np.load(gpath).astype(float)}
+    out = {"note": "docs/stage5_public_pipelines_design.md section 18; post hoc; train-file labels only", "arms": {}, "pairs": {}}
+    for a, p in P.items():
+        out["arms"][a] = {"macro_f1": round(macro_f1(yp, p.argmax(1)), 4),
+                          "macro_f1_per_fold": [round(macro_f1(yp[fp == k], p[fp == k].argmax(1)), 4) for k in range(5)],
+                          "tp_auc": round(float(roc_auc_score(yp == TP, p[:, TP])), 4)}
+
+    def pair(a, b):
+        d = paired_bootstrap(yp, P[a].argmax(1), P[b].argmax(1), clusters=op, n_boot=N_BOOT)
+        out["pairs"][f"{a} - {b}, macro-F1"] = [round(d["estimate"], 4), round(d["ci_low"], 4), round(d["ci_high"], 4)]
+        out["pairs"][f"{a} - {b}, TP-AUC"] = auc_pair(yp, P[a][:, TP], P[b][:, TP], op)
+        return out["pairs"][f"{a} - {b}, macro-F1"]
+    for a in ["T (lgbm_tuned)", "P (Baklizi parameters)", "G (B0mw without geography)"]:
+        pair(a, "our base")
+    A_ = out["arms"]
+    best = max(["T (lgbm_tuned)", "P (Baklizi parameters)"], key=lambda a: A_[a]["macro_f1"])
+    ci_best = pair(best, "B0mw")
+    ci_geo = pair("B0mw", "G (B0mw without geography)")
+    base_f1, target = A_["our base"]["macro_f1"], A_["B0mw"]["macro_f1"]
+    retained = (A_["G (B0mw without geography)"]["macro_f1"] - base_f1) / (target - base_f1)
+    out["best_parameter_arm"] = best
+    out["closed_share_best"] = round((A_[best]["macro_f1"] - base_f1) / (target - base_f1), 3)
+    out["geography_retained_share"] = round(retained, 3)
+    out["readings"] = {"parameters": reading_params(A_[best]["macro_f1"], base_f1, target, ci_best),
+                       "geography": reading_geo(retained, ci_geo)}
+    write_part("baseparams", out)
+
 def fu_summary():
     res = {"design": "docs/stage5_public_pipelines_design.md section 11", "note": "train-file labels only"}
-    for part in ["official", "draw0", "draw1", "draw2", "b4", "b4why", "b4path", "b4extra"]:
+    for part in ["official", "draw0", "draw1", "draw2", "b4", "b4why", "b4path", "b4extra", "baseparams"]:
         f = part_file(part)
         res[part] = json.loads(f.read_text(encoding="utf-8")) if f.exists() else None
     if all(res[f"draw{s}"] for s in (1, 2)):
@@ -1320,7 +1396,7 @@ def followup():
     if part.startswith("draw"):
         fu_draw(int(part[4:]))
     else:
-        {"b4": fu_b4, "b4why": fu_b4why, "b4path": fu_b4path, "b4extra": fu_b4extra, "official": fu_official, "summary": fu_summary}[part]()
+        {"b4": fu_b4, "b4why": fu_b4why, "b4path": fu_b4path, "b4extra": fu_b4extra, "baseparams": fu_baseparams, "official": fu_official, "summary": fu_summary}[part]()
 
 if __name__ == "__main__":
     {"features": build_features, "fidelity": fidelity, "official": official, "calib": calib, "org": org,

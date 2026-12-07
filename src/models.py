@@ -75,6 +75,10 @@ def make_model(name):
         return lgb.LGBMClassifier(objective="multiclass", n_estimators=400, learning_rate=0.05, num_leaves=127,
                                   min_child_samples=50, subsample=0.8, subsample_freq=1, colsample_bytree=0.5,
                                   reg_lambda=1.0, random_state=SEED, n_jobs=16, verbose=-1)
+    if name == "lgbm_bparams":               # Baklizi et al.'s LightGBM parameters, multiclass (public pipelines s18)
+        return lgb.LGBMClassifier(objective="multiclass", n_estimators=400, learning_rate=0.05, num_leaves=63,
+                                  subsample=0.8, subsample_freq=1, colsample_bytree=0.8, random_state=SEED, n_jobs=16,
+                                  verbose=-1)
     if name == "lgbm_tuned":                 # settings chosen by src.tune (results/tune_lgbm.json)
         tuned = json.loads((RESULTS_DIR / "tune_lgbm.json").read_text(encoding="utf-8"))
         return lgb.LGBMClassifier(**tuned["fixed"], **tuned["best_params"])

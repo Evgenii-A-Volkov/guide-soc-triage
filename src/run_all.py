@@ -47,6 +47,9 @@ STEPS = [
     ("cv_dt", [sys.executable, "-m", "src.models", "cv", "dt", "base+memory"]),
     ("cv_lr_l1_sample", [sys.executable, "-m", "src.models", "cv", "lr_l1", "base+memory", "--sample", "150000"]),
     ("iforest", [sys.executable, "-m", "src.models", "iforest", "base+memory"]),
+    # post hoc arms of docs/stage5_public_pipelines_design.md section 18 (content-only features, other settings)
+    ("cv_lgbm_tuned_base", [sys.executable, "-m", "src.models", "cv", "lgbm_tuned", "base"]),
+    ("cv_lgbm_bparams_base", [sys.executable, "-m", "src.models", "cv", "lgbm_bparams", "base"]),
     ("models_summary", [sys.executable, "-m", "src.models", "summary"]),
     ("final_calib", [sys.executable, "-m", "src.final", "calib"]),
     ("final_test", [sys.executable, "-m", "src.final", "test"]),

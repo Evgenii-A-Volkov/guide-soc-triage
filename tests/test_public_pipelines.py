@@ -152,3 +152,13 @@ def test_b4path_readings():
     assert reading_counterfactual(0.05, 0.9, 0.02, 0.95) == "the nested count offset routes OrgId 41 into the leaf"
     assert reading_counterfactual(0.6, 0.1, 0.02, 0.95) == "3-fold memory as a whole"
     assert reading_counterfactual(0.6, 0.1, 0.5, 0.2) == "unread"
+
+
+def test_params_reading():
+    from src.public_pipelines import reading_geo, reading_params
+    assert reading_params(0.705, 0.683, 0.711, [-0.006, -0.02, 0.01]).startswith("our content-only model was held back")
+    assert reading_params(0.705, 0.683, 0.711, [-0.006, -0.02, -0.001]).startswith("partly")
+    assert reading_params(0.686, 0.683, 0.711, [-0.025, -0.04, -0.01]).startswith("neither of two fixed settings")
+    assert reading_geo(0.1, [0.025, 0.01, 0.04]) == "the lift rests on the geography codes"
+    assert reading_geo(0.8, [0.005, -0.01, 0.02]) == "not the geography codes"
+    assert reading_geo(0.5, [0.01, 0.001, 0.02]) == "partly"
