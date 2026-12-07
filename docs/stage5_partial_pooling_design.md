@@ -395,3 +395,126 @@ draft asked for strata, intervals and a convergence arm; they are included below
    Draw-0 reproduction check: A's total within 0.0005 of correction 4's -0.0177. That checks determinism, not
    convergence. Draws 1 and 2 are the cleaner evidence, as in section 3 C. Any wording keeps that the deficit is pooled
    only.
+
+## 12. Follow-up readouts: results and corrections to section 10 (after the claim check)
+
+Results: `results/partial_pooling_cause2.json` (rules of section 11, committed before computing; train-proper only;
+no test label is read).
+
+**Correction 5 (added to correction 3).** Part 1 of the results file.
+
+Gain over the smoothed chain on the primary stratum: unseen-pair incidents whose organization is seen and whose
+detector set is seen in two or more fitting organizations (16,585 of 636,898 incidents).
+
+| Prediction at these incidents | Macro-F1 gain over the chain | Share of the full model's gain |
+|---|---|---|
+| Full model | +0.0016 [0.0003, 0.0031] | 100% |
+| Additive organization + detector-set sub-model | +0.0014 [0.0005, 0.0027] | 87% |
+| Chain's product formula on the partial-pooling rates | +0.00001 [-0.0002, 0.0002] | 0.6% |
+
+- The full model's gain comes from 1,014 net correct argmax changes among 3,417 changed predictions.
+- The additive sub-model differs from the full model by -0.0002 [-0.0008, 0.0008], so its 87% share is not pinned
+  down.
+- The product formula uses the partial-pooling organization-only and detector-set-only rates. It differs from the full
+  model by -0.0015 [-0.0031, -0.0003].
+- The three sub-models use the same scales (organization 3, detector set 1). They differ only in whether the two
+  effects are fitted jointly or separately.
+
+The rule's reading is met on its point-share terms. In macro-F1, the gain at these pairs comes from the jointly fitted
+organization and detector-set effects, not from shrinking the two rates separately. Why joint fitting beats the
+product of separately fitted rates is unread.
+
+Removing the averaging over the pair prior changes macro-F1 by -0.00007 [-0.00017, -0.00000]. This is below the rule's
+0.0005 bar, so the averaging is not reported as contributing.
+
+Log-loss (descriptive, no interval). The figures are contributions to the mean over all incidents, so they add up to
+the comparator's 0.014 nats. Over all unseen pairs:
+- the full model contributes -0.0064 nats against the chain;
+- without the averaging, it contributes -0.0038;
+- the additive sub-model contributes +0.0008, worse than the chain (+0.0005 on the primary stratum).
+
+So the log-loss gain at unseen pairs does not come from the additive back-off. It comes from main effects fitted
+alongside the pair block, plus the averaging.
+
+The other strata: the full model's gains there have intervals that include 0.
+
+| Stratum | Gain over the chain |
+|---|---|
+| Detector set unseen (the chain is p_org there) | +0.0006 [-0.0005, 0.0019] |
+| Organization unseen | +0.00005 [-0.0001, 0.0002] |
+| Set seen in one other organization | 0.0000 [-0.00005, 0.00003] |
+
+Limits:
+- This splits a gain that is itself within the tie margin (section 8).
+- 19 of 20 fits stopped at the 500-iteration cap; the organization-only fit converged on fold 0. Correction 2 found
+  the cap immaterial for the fold-0 cross-entropy of the det and org + det fits. Its effect on these incidents' argmax
+  was not measured.
+- One data split. The intervals are organization-cluster bootstraps of scoring noise, not refit variance.
+
+## 13. Post hoc: where the log-loss gain sits, and why the joint fit beats the product (rules written before computing; `python -m src.partial_pooling cause3`)
+
+Correction 5 leaves the log-loss split without intervals and the mechanism unread. Log-loss is where the model beats
+the chain beyond noise: section 8, -0.014 nats [-0.020, -0.009]. Unseen pairs hold about 46% of that gain, so the
+section also covers the seen pairs.
+
+Data: train-proper only, stored scales. The hybrids (i)-(iv) of section 11 item 1 are refitted. An independent plan
+review asked for the reference-band split, a sign-aware mechanism test and an exact decomposition; they are included.
+19 of 20 fits stop at the 500-iteration cap. Correction 2 covers cross-entropy, not coefficients, so coefficient-based
+readouts carry that caveat.
+
+Reproduction check: (i)'s log-loss contribution over all unseen pairs equals correction 5's -0.006398 within 1e-6.
+
+1. **Log-loss split with intervals.** Mixed probability predictions: the given prediction at the incidents of a set,
+   the chain elsewhere. Log-loss differences use organization-cluster intervals (`paired_bootstrap`, metric log-loss,
+   1,000 re-samples). They are means over all incidents, so the parts add up to the comparator's total.
+
+   Readouts:
+   - (a) The full model against the chain, split by the pair's references in the fitting folds (0 / 1-4 / 5-49 / 50+;
+     the bands of rule 9.3). Reading: the band holding at least half of the total gain is named; if none does, the
+     split is reported without a reading.
+   - (b) Unseen pairs (all, and the primary stratum), telescoped:
+     (i) - chain = [(i) - (ii)] + [(ii) - (iv)] + [(iv) - chain]. Each term gets its interval. Only this order can be
+     built, because the additive model has no pair prior to average over.
+
+   Readings for (b), on all unseen pairs (both can hold):
+   - "the main effects fitted alongside the pair block carry the log-loss gain at unseen pairs" if the (ii) - (iv)
+     interval lies below 0;
+   - "the pair-prior averaging contributes" if the (i) - (ii) interval lies below 0;
+   - otherwise, for either, "not separable".
+
+   Descriptive:
+   - concentration: the share of the full model's gain over the chain that comes from the top 1% of incidents (by
+     per-incident gain) and from the top 5 organizations;
+   - why (ii) beats (iv): the incident-weighted slopes, through the origin, of the full model's organization and
+     detector-set effects on the additive model's, and the mean predicted entropy of (ii) and (iv) at unseen pairs.
+2. **Why the joint fit beats the product (primary stratum).** On the primary stratum the organization is seen and the
+   detector set has a column, so no averaging enters. For each contrast c (TP vs BP, FP vs BP), the product's log-odds
+   minus the joint (additive) fit's log-odds is exactly the sum of three terms; renormalization cancels in log-ratios:
+
+       T1 = a_org-only - a_joint
+       T2 = b_det-only - b_joint
+       T3 = mu_org-only + mu_det-only - log(prior ratio) - mu_joint
+
+   The two candidates:
+   - **Double counting.** The organization predicts which sets fire, so the separately fitted effects overlap and the
+     product amplifies them. Then T1 + T2 dominates and points the same way as the joint log-odds.
+   - **Divisor / shrinkage-target artefact.** The detector-set-only fit's unpenalized intercept is set largely by the
+     column-less rows. So its rates are shrunk toward a mix other than the global prior that the product divides by.
+     Then T3 dominates.
+
+   With s = the sign of the joint log-odds per incident, let A_c = mean(s (T1 + T2)) and B_c = mean(s T3).
+
+   Readings:
+   - "the product double-counts (amplifies) what the organization and the detector set share" if, in both contrasts,
+     A_c > 0 and A_c > |B_c|;
+   - "the product's divisor / shrinkage target produces the gap" if |B_c| > |A_c| in both contrasts;
+   - otherwise unread.
+
+   Descriptive:
+   - the incident means of T1, T2 and T3;
+   - the share of (iii)'s extra log-loss over (iv) that comes from incidents where (iii) gives the true class less than
+     0.05;
+   - the sign-aware correlation between the organization-only and the detector-set-only effects;
+   - both joint-on-separate slopes (organization side and detector-set side; a positive correlation and slopes below 1
+     are the double-counting pattern);
+   - where (iii) and (iv) predict different classes, the share where each is right.

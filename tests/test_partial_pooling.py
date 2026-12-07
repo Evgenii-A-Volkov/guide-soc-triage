@@ -138,3 +138,39 @@ def test_proba_without_pair_averaging_keeps_org_averaging():
     assert not np.allclose(f.proba(new_pair), softmax(eta))                       # the default averages it
     eta_o = f.model.decision_function(design(keys, f.cols, new_org, f.blocks, f.scales))
     assert not np.allclose(f.proba(new_org, average=("org",)), softmax(eta_o))    # organization averaging kept
+
+
+def test_block_effects_at_and_double_count_reading():
+    from src.partial_pooling import block_effects_at, reading_mechanism
+    org, det, y = synthetic(n=6000, n_org=30, n_det=20)
+    keys = Keys(org, det)
+    rows = np.arange(len(y))
+    f = Fit(keys, y, rows[org < 25], ("org",), {"org": 1.0})
+    e = block_effects_at(f, "org", keys.org)
+    i = int(np.flatnonzero(org < 25)[0])
+    col = np.searchsorted(f.cols["org"], keys.org[i])
+    assert np.allclose(e[i], f.effects("org")[col])
+    assert np.isnan(e[org >= 25]).all() and not np.isnan(e[org < 25]).any()
+    assert reading_mechanism({"TP vs BP": 0.5, "FP vs BP": 0.3}, {"TP vs BP": -0.1, "FP vs BP": 0.2}).startswith("the product double")
+    assert reading_mechanism({"TP vs BP": -0.5, "FP vs BP": 0.3}, {"TP vs BP": 0.1, "FP vs BP": 0.2}) == "unread"
+    assert reading_mechanism({"TP vs BP": 0.1, "FP vs BP": -0.1}, {"TP vs BP": 0.4, "FP vs BP": -0.3}).startswith("the product's divisor")
+
+
+def test_logodds_decomposition_is_exact():
+    from src.partial_pooling import block_effects_at, contrast, product_backoff
+    org, det, y = synthetic(n=6000, n_org=20, n_det=10)
+    keys = Keys(org, det)
+    rows = np.arange(len(y))
+    fo, fd = Fit(keys, y, rows, ("org",), {"org": 3.0}), Fit(keys, y, rows, ("det",), {"det": 1.0})
+    fj = Fit(keys, y, rows, ("org", "det"), {"org": 3.0, "det": 1.0})
+    prior = np.bincount(y, minlength=3) / len(y)
+    r = rows[~np.isnan(block_effects_at(fd, "det", keys.det)[:, 0])][:200]
+    p3, p4 = product_backoff(fo.proba(r), fd.proba(r), prior), fj.proba(r)
+    ao, bd = block_effects_at(fo, "org", keys.org[r]), block_effects_at(fd, "det", keys.det[r])
+    aj, bj = block_effects_at(fj, "org", keys.org[r]), block_effects_at(fj, "det", keys.det[r])
+    mo, md, mj = fo.model.intercept_, fd.model.intercept_, fj.model.intercept_
+    a, b = 2, 0
+    t = (contrast(ao, a, b) - contrast(aj, a, b) + contrast(bd, a, b) - contrast(bj, a, b)
+         + (mo[a] - mo[b]) + (md[a] - md[b]) - np.log(prior[a] / prior[b]) - (mj[a] - mj[b]))
+    lhs = np.log(p3[:, a] / p3[:, b]) - np.log(p4[:, a] / p4[:, b])
+    assert np.allclose(lhs, t, atol=1e-8)

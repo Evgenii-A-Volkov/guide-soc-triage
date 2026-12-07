@@ -6,6 +6,7 @@ Usage (from the repository root, after src.baselines, src.entity_lookup, src.mod
     python -m src.partial_pooling cause      # post hoc cause readouts (design section 9)
     python -m src.partial_pooling cause2 <part>   # follow-up readouts (design section 11): unseen | org0 | org1 |
                                                   # org2 | summary -> results/partial_pooling_cause2.json
+    python -m src.partial_pooling cause3     # post hoc (design section 13) -> results/partial_pooling_cause3.json
     -> results/partial_pooling.json
 
 Model: multinomial logit eta_k = mu_k + a_{org,k} + b_{detset,k} + c_{(org,detset),k}; a penalized multinomial
@@ -930,6 +931,161 @@ def cause2():
     else:
         {"unseen": cause2_unseen, "summary": cause2_summary}[part]()
 
+
+# ---------------------------------------------------------------- post hoc (design section 13)
+
+
+def block_effects_at(fit, b, keys_rows):
+    """Fitted effects (coefficient x scale) of block b for the given key codes; NaN where the key has no column."""
+    eff = fit.effects(b)
+    cols = fit.cols[b]
+    pos = np.searchsorted(cols, keys_rows)
+    ok = (pos < len(cols)) & (cols[np.minimum(pos, len(cols) - 1)] == keys_rows)
+    out = np.full((len(keys_rows), K), np.nan)
+    out[ok] = eff[pos[ok]]
+    return out
+
+
+def reading_mechanism(A, B):
+    """Section 13 item 2: A[c] = mean(s (T1 + T2)), B[c] = mean(s T3) per contrast."""
+    if all(A[c] > 0 and A[c] > abs(B[c]) for c in A):
+        return "the product double-counts (amplifies) what the organization and the detector set share"
+    if all(abs(B[c]) > abs(A[c]) for c in A):
+        return "the product's divisor / shrinkage target produces the gap"
+    return "unread"
+
+
+def contrast(e, a, b):
+    return e[..., a] - e[..., b]
+
+
+def slope0(x, y):
+    return float((x * y).sum() / (x * x).sum())
+
+
+def entropy(p):
+    return float(-(p * np.log(np.clip(p, 1e-15, 1))).sum(1).mean())
+
+
+def cause3():
+    t0 = time.time()
+    res, sp, y, keys, fold, rows, oc = setup()
+    A = res["official"]["A_decomposition"]
+    sc_sub = {tuple(k.split("+")) if k != "intercept" else (): v for k, v in A["scales_per_subset"].items()}
+    yr = y[rows]
+    chain_prior = np.bincount(yr, minlength=K) / len(yr)
+    H = {h: np.zeros((len(rows), K)) for h in ["(i)", "(ii)", "(iii)", "(iv)"]}
+    org_seen = np.zeros(len(rows), bool)
+    C = {"TP vs BP": (2, 0), "FP vs BP": (1, 0)}
+    T = {c: np.full((len(rows), 4), np.nan) for c in C}           # T1, T2, T3, joint log-odds per scored incident
+    desc = {c: {k_: [] for k_ in ["corr_org_only_det_only", "slope_org_joint_on_org_only", "slope_det_joint_on_det_only",
+                                  "slope_org_full_on_additive", "slope_det_full_on_additive"]} for c in C}
+    for k in range(5):
+        tr, te = rows[fold[rows] != k], rows[fold[rows] == k]
+        m = fold[rows] == k
+        f = Fit(keys, y, tr, BLOCKS, sc_sub[BLOCKS])
+        H["(i)"][m] = f.proba(te)
+        H["(ii)"][m] = f.proba(te, average=("org",))
+        fo = Fit(keys, y, tr, ("org",), sc_sub[("org",)])
+        fd = Fit(keys, y, tr, ("det",), sc_sub[("det",)])
+        fod = Fit(keys, y, tr, ("org", "det"), sc_sub[("org", "det")])
+        H["(iii)"][m] = product_backoff(fo.proba(te), fd.proba(te), chain_prior)
+        H["(iv)"][m] = fod.proba(te)
+        org_seen[m] = np.isin(keys.org[te], keys.org[tr])
+        # exact log-odds decomposition on the scored incidents
+        ao, bd = block_effects_at(fo, "org", keys.org[te]), block_effects_at(fd, "det", keys.det[te])
+        aj, bj = block_effects_at(fod, "org", keys.org[te]), block_effects_at(fod, "det", keys.det[te])
+        mo, md, mj = fo.model.intercept_, fd.model.intercept_, fod.model.intercept_
+        for c, (a, b) in C.items():
+            t3 = (mo[a] - mo[b]) + (md[a] - md[b]) - np.log(chain_prior[a] / chain_prior[b]) - (mj[a] - mj[b])
+            T[c][m] = np.stack([contrast(ao, a, b) - contrast(aj, a, b), contrast(bd, a, b) - contrast(bj, a, b),
+                                np.full(m.sum(), t3), (mj[a] - mj[b]) + contrast(aj, a, b) + contrast(bj, a, b)], 1)
+        # descriptive effect geometry on the fitting rows of sets with a column
+        e = {n: block_effects_at(fit_, blk, keys[blk][tr]) for n, fit_, blk in
+             [("o", fo, "org"), ("d", fd, "det"), ("oj", fod, "org"), ("dj", fod, "det"), ("of", f, "org"), ("df", f, "det")]}
+        has = ~np.isnan(e["d"][:, 0]) & ~np.isnan(e["df"][:, 0])
+        for c, (a, b) in C.items():
+            x = {n: contrast(v[has], a, b) for n, v in e.items()}
+            desc[c]["corr_org_only_det_only"].append(float(np.corrcoef(x["o"], x["d"])[0, 1]))
+            desc[c]["slope_org_joint_on_org_only"].append(slope0(x["o"], x["oj"]))
+            desc[c]["slope_det_joint_on_det_only"].append(slope0(x["d"], x["dj"]))
+            desc[c]["slope_org_full_on_additive"].append(slope0(x["oj"], x["of"]))
+            desc[c]["slope_det_full_on_additive"].append(slope0(x["dj"], x["df"]))
+        print("cause3 fold", k, flush=True)
+    z = np.load(PROCESSED_DIR / "lookups" / "train_OOF.npz")
+    assert (z["rows"] == rows).all()
+    chain_p = z["proba__smoothed"].astype(float)
+    pr = keys.pair[rows]
+    refs = np.zeros(len(rows), int)
+    for k in range(5):
+        tr = fold[rows] != k
+        refs[fold[rows] == k] = np.bincount(pr[tr], minlength=keys.pair.max() + 1)[pr[fold[rows] == k]]
+    n_orgs, _, _ = set_counts(keys, y, fold, rows)
+    unseen = refs == 0
+    primary = unseen & org_seen & (n_orgs >= 2)
+    bb = lambda a, b: ci3(paired_bootstrap(yr, a, b, metric="log_loss", clusters=oc, n_boot=N_BOOT))
+    out = {"note": "docs/stage5_partial_pooling_design.md section 13; post hoc; train-proper only"}
+    total = bb(H["(i)"], chain_p)
+    band = np.select([refs == 0, refs < 5, refs < 50], ["0", "1-4", "5-49"], "50+")
+    r1 = {"total full - chain": total, "by_pair_refs": {}}
+    for bnd in ["0", "1-4", "5-49", "50+"]:
+        sel = band == bnd
+        r1["by_pair_refs"][bnd] = {"full - chain": bb(np.where(sel[:, None], H["(i)"], chain_p), chain_p),
+                                   "incidents": int(sel.sum())}
+    shares = {bnd: v["full - chain"][0] / total[0] for bnd, v in r1["by_pair_refs"].items()}
+    r1["band_shares"] = {k_: round(v, 3) for k_, v in shares.items()}
+    big = [bnd for bnd, v in shares.items() if v >= 0.5]
+    r1["reading_a"] = f"band {big[0]} holds at least half of the gain" if big else "no band holds half; reported without a reading"
+    for name, sel in [("all unseen pairs", unseen), ("primary stratum", primary)]:
+        mix = {h: np.where(sel[:, None], q, chain_p) for h, q in H.items()}
+        r1[name] = {"(i) - chain": bb(mix["(i)"], chain_p), "(i) - (ii)": bb(mix["(i)"], mix["(ii)"]),
+                    "(ii) - (iv)": bb(mix["(ii)"], mix["(iv)"]), "(iv) - chain": bb(mix["(iv)"], chain_p),
+                    "(iii) - chain": bb(mix["(iii)"], chain_p), "incidents": int(sel.sum())}
+        print(name, r1[name], flush=True)
+    au = r1["all unseen pairs"]
+    r1["reproduction_-0.006398"] = bool(abs(au["(i) - chain"][0] + 0.006398) <= 1e-6)
+    r1["readings_b"] = {
+        "main effects with the pair block": ("the main effects fitted alongside the pair block carry the log-loss gain "
+                                             "at unseen pairs" if au["(ii) - (iv)"][2] < 0 else "not separable"),
+        "pair-prior averaging": "the pair-prior averaging contributes" if au["(i) - (ii)"][2] < 0 else "not separable"}
+    g = log_losses(yr, chain_p) - log_losses(yr, H["(i)"])           # per-incident gain of the full model
+    top = np.sort(g)[::-1][:max(1, len(g) // 100)]
+    by_org = pd.Series(g).groupby(oc).sum().sort_values(ascending=False)
+    r1["concentration"] = {"top_1pct_incidents_share": round(float(top.sum() / g.sum()), 3),
+                           "top_5_organizations_share": round(float(by_org.iloc[:5].sum() / g.sum()), 3)}
+    r1["entropy_at_unseen_pairs"] = {"(ii)": round(entropy(H["(ii)"][unseen]), 4), "(iv)": round(entropy(H["(iv)"][unseen]), 4),
+                                     "chain": round(entropy(chain_p[unseen]), 4)}
+    r1["effect_slopes_full_on_additive"] = {c: {k_: round(float(np.mean(desc[c][k_])), 3) for k_ in
+                                                ["slope_org_full_on_additive", "slope_det_full_on_additive"]} for c in C}
+    out["1 log-loss split"] = r1
+    # (2) exact log-odds decomposition on the primary stratum
+    r2 = {"means": {}, "A": {}, "B": {}}
+    for c in C:
+        t = T[c][primary]
+        ok = ~np.isnan(t).any(1)
+        t = t[ok]
+        sgn = np.sign(t[:, 3])
+        r2["means"][c] = {"T1": round(float(t[:, 0].mean()), 4), "T2": round(float(t[:, 1].mean()), 4),
+                          "T3": round(float(t[:, 2].mean()), 4), "joint log-odds": round(float(t[:, 3].mean()), 4),
+                          "incidents": int(ok.sum())}
+        r2["A"][c] = round(float((sgn * (t[:, 0] + t[:, 1])).mean()), 4)
+        r2["B"][c] = round(float((sgn * t[:, 2]).mean()), 4)
+    r2["reading"] = reading_mechanism(r2["A"], r2["B"])
+    l3, l4 = log_losses(yr[primary], H["(iii)"][primary]), log_losses(yr[primary], H["(iv)"][primary])
+    conf_wrong = H["(iii)"][primary][np.arange(primary.sum()), yr[primary]] < 0.05
+    r2["iii_extra_log_loss_share_from_true_class_below_0.05"] = round(float((l3 - l4)[conf_wrong].sum() / (l3 - l4).sum()), 3)
+    r2["effect_geometry_fitting_rows"] = {c: {k_: round(float(np.mean(v)), 3) for k_, v in desc[c].items()
+                                              if not k_.endswith("on_additive")} for c in C}
+    a3, a4 = H["(iii)"][primary].argmax(1), H["(iv)"][primary].argmax(1)
+    d = a3 != a4
+    yp = yr[primary]
+    r2["primary_iii_iv_disagree"] = int(d.sum())
+    r2["right_when_disagree"] = {"(iii) product": round(float((a3[d] == yp[d]).mean()), 4),
+                                 "(iv) additive": round(float((a4[d] == yp[d]).mean()), 4)}
+    out["2 joint fit vs product"] = r2
+    (RESULTS_DIR / "partial_pooling_cause3.json").write_text(to_json(out, indent=1, default=float), encoding="utf-8")
+    print(r1["reading_a"], r1["readings_b"], r2["reading"], r2["A"], r2["B"], "done", round(time.time() - t0), "s", flush=True)
+
 if __name__ == "__main__":
     {"official": official, "org": org_protocol, "official_comparators": official_comparators_only,
-     "cause": cause, "cause2": cause2}[sys.argv[1]]()
+     "cause": cause, "cause2": cause2, "cause3": cause3}[sys.argv[1]]()
