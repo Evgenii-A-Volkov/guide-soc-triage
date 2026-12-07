@@ -241,7 +241,7 @@ scorecard as listed at the end.
    the draw-0 organization interval of B2 - B0, [0.031, 0.156], is wider than the rule band.
 2. **B4 below our base+memory (official fold 0).** Max 0.954, mean 0.954, ours 0.990. The reading is not met, and max
    aggregation is ruled out: mean aggregation changes the score by +0.0003. Descriptively, B4m reaches 0.990 on fold 0
-   (saved predictions). B4m uses the same rows, features, sample and seed with mean aggregation and a 3-class
+   (computed from saved predictions, not in the results file). B4m uses the same rows, features, sample and seed with mean aggregation and a 3-class
    objective. The deficit therefore sits in the binary TP-vs-rest fit (the objective, or 400 trees vs 3 x 400); the
    cause is unread.
 3. **B0's official deficit (official fold 0).** B0 0.782, B0w 0.873, our base 0.853. The reading "row weighting" is
@@ -255,8 +255,8 @@ scorecard as listed at the end.
    changes the argmax and macro-F1 but not the ranking by P(TP), which is consistent with the unchanged TP-AUC. The
    cause is unread. Descriptive, not pre-listed: an unseen organization receives exactly the prior encoding, which in
    training (shrinkage m = 20) marks organizations with few incidents. Train-proper incidents of organizations with
-   fewer than 20 incidents are BP / FP / TP 0.20 / 0.59 / 0.21 (15,825 incidents), against 0.54 / 0.27 / 0.20 in
-   organizations with 1,000 or more.
+   fewer than 20 incidents are BP / FP / TP 0.20 / 0.59 / 0.21 (15,825 incidents), against 0.54 / 0.27 / 0.19 in
+   organizations with 1,000 or more (computed from the train-proper table, not in the results file).
 
 **Adopted wording.**
 - Organization protocol, replacing "This is consistent with identifiers absorbing giant incidents in row-level training

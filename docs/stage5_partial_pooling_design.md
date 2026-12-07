@@ -269,11 +269,11 @@ cross-entropy (0.266 bits): the section-8 failure (offset scale 30, 500-iteratio
 The section-8 reason "which a converged fit cannot be" is withdrawn (a converged penalized fit can score worse held out
 than its sub-model; the detector-set block on top of content does here), and the section-8 bits of the failed arm
 (0.925, 0.475, 0.926, 0.463) are superseded. The content model's out-of-fold log-probabilities alone give 0.906 bits on
-fold 0 (the raw content model 0.905; pooled over the five folds 0.924, so fold 0 is an easier fold, as for the keys:
+fold 0 (the raw content model 0.905, computed from saved predictions and not in the results file; pooled over the five folds 0.924, so fold 0 is an easier fold, as for the keys:
 0.268 vs 0.283). On top of them the three keys lower fold-0 cross-entropy to 0.266 bits; of that 0.640-bit reduction
 the organization carries 0.78, the (organization, detector set) pair 0.21 and the detector set across organizations
 0.01 (hierarchical; the detector-set block alone raises the cross-entropy by 0.002 bits, after the organization lowers
-it by 0.013). On the same fold without content the split is 0.70 / 0.16 / 0.14 (organization / detector set / pair;
+it by 0.013). On the same fold without content the split is 0.70 / 0.16 / 0.14 (`shares_per_fold_hierarchical`) (organization / detector set / pair;
 tenant 0.84), and the keys alone reach 0.268 bits: beyond the three keys, the content log-probabilities lower fold-0
 cross-entropy by 0.002 bits. Descriptive only: one fold, no interval, scales chosen without the offset, and a training
 row's content log-probability came from a model that saw fold 0.
