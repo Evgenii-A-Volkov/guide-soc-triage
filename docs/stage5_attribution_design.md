@@ -84,3 +84,24 @@ None. The organization protocol uses train-proper incidents only.
 ## 6. Run record
 
 README row 22 (tenant readouts) lists the step; `src.run_all` step `tenant_attribution`.
+
+## 7. Results and adopted wording
+
+Results: `results/tenant_attribution.json` (every assert passed: 676 organizations in every row and draw, stored
+within-organization AUCs reproduced, content + memory minus LR chain 0.0555 as stored). Expectations of section 4:
+(a), (b), (c), (d) right; "content and memory shares summing above 100%" right in draw 0 only (124% / 101% / 99%).
+
+> "Within organizations, content alone reaches 51-66% of the model's edge over the likelihood-ratio chain and
+> cross-organization memory alone a similar 43-58% (per draw, ties counted as half; memory's share is the lower one in
+> each draw, the difference not tested); together they add a separated +0.024 [0.015, 0.032] over content alone
+> (+0.027 [0.020, 0.035] over cross-organization memory alone); the two intervals overlap (per-organization intervals
+> over tenants; per draw +0.019 / +0.026 / +0.025). Pooled over incidents the increment over content alone is not
+> separated in any draw (+0.008 to +0.019). Part or all of content's and of memory's lead over the chain may be score
+> resolution, i.e. may lie in incident pairs the chain scores as equal: with every tied pair counted as a win the chain
+> reaches 0.675, above content-only's 0.671 and memory-only's 0.667 (ties counted as half; three-draw means). The same
+> bound covers the increment over memory alone: memory-only ties 7.2% of pairs and reaches 0.703 with those counted as
+> wins, above the joint model's 0.695."
+
+Not read: why the per-organization increment is separated while the pooled one is not (organizations weighted
+equally vs pooled incidents dominated by large organizations: different estimands). In draw 0 content-only (0.672) is
+above the chain's tie-optimistic bound (0.670); the content tie clause holds in the three-draw mean and in draws 1-2.
