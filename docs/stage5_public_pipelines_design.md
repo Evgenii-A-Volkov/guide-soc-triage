@@ -206,3 +206,19 @@ than 5 rows; max aggregation suspected, B4m with the same features reaches 0.988
 uniform across folds); S2's macro-F1 collapse on unseen organizations without a TP-AUC change; B2's gain mechanism.
 Descriptive, not pre-listed: S0 - S1 is +0.100 on official CV but +0.015 / -0.056 / -0.043 on the organization
 protocol (intervals include 0 in 2/3), cause unread.
+
+## 9. Post hoc cause readouts (rules written before computing; `python -m src.public_pipelines cause2`)
+
+Train-file labels only; results added to `results/public_pipelines.json` under `cause2`.
+1. **B2's gain on unseen organizations (draw 0, all five folds).** B2w (B2 with rows weighted 1 / rows-per-incident),
+   B2 without {Id, IncidentId, AlertId} jointly, and B1 (clean). Reading: "the identifiers add nothing beyond
+   giant-incident absorption" if |B2w - B0w| <= 0.01 TP-AUC; "they carry more" if B2w - B0w > 0.01; otherwise (B2w
+   below B0w by more than 0.01) unread.
+2. **B4 below our base+memory (official fold 0).** B4 refitted on fold 0 with its row scores kept; incident scores by
+   max (as B4) and by mean. Reading: "max aggregation" if the mean-aggregated TP-AUC is within 0.005 of our
+   base+memory on fold 0 while the max-aggregated one is at least 0.02 below; otherwise unread.
+3. **B0's official deficit (official fold 0).** B0w (1 / rows-per-incident weights) on fold 0. Reading: "row weighting"
+   if B0w closes at least half of B0's fold-0 TP-AUC deficit to our base; otherwise unread.
+4. **S2's macro-F1 collapse on unseen organizations (saved predictions, 3 draws).** Predicted-class shares of S2 and
+   S0 against the true shares. Reading: "S2 predicts one grade for new organizations" if S2's most-predicted class share
+   exceeds S0's by at least 0.15 in 3 of 3 draws; otherwise unread.

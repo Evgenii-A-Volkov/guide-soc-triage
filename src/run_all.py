@@ -165,6 +165,7 @@ STEPS = [
     ("public_calib", [sys.executable, "-m", "src.public_pipelines", "calib"]),
     ("public_org", [sys.executable, "-m", "src.public_pipelines", "org"]),
     ("public_cause", [sys.executable, "-m", "src.public_pipelines", "cause"]),
+    ("public_cause2", [sys.executable, "-m", "src.public_pipelines", "cause2"]),   # post hoc, design section 9
     # partial pooling of organization / detector-set conventions (docs/stage5_partial_pooling_design.md)
     ("partial_pooling_official", [sys.executable, "-m", "src.partial_pooling", "official"]),
     ("partial_pooling_org", [sys.executable, "-m", "src.partial_pooling", "org"]),

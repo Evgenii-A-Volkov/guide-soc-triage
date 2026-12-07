@@ -526,6 +526,91 @@ def cause():
     print(json.dumps(out, indent=1))
 
 
+# ---------------------------------------------------------------- post hoc cause readouts (design section 9)
+
+
+def cause2():
+    out = {"note": "docs/stage5_public_pipelines_design.md section 9; post hoc; train-file labels only"}
+    sp, y, R, y_row = load_baklizi()
+    R_inc = R["inc"].to_numpy()
+    w = 1.0 / pd.Series(R_inc).map(pd.Series(R_inc).value_counts()).to_numpy()
+    n = len(sp)
+    # (1) organization draw 0, all folds: B2w, B2 without the three incident / alert identifiers jointly, B1
+    fold = sp["fold_org"].to_numpy()
+    rf = fold[R_inc]
+    arms = {"B2w": (B_SETS["all"], w), "B2 without Id, IncidentId, AlertId": (
+        [c for c in B_SETS["all"] if c not in ("Id", "IncidentId", "AlertId")], None), "B1": (B_SETS["clean"], None)}
+    preds = {a: np.full(n, np.nan) for a in arms}
+    for k in range(5):
+        trm, tem = (rf >= 0) & (rf != k), rf == k
+        te_inc = np.flatnonzero(fold == k)
+        for a, (cols, wt) in arms.items():
+            sc = baklizi_fit_predict(R, y_row, trm, tem, cols, "binary", wt)
+            preds[a][te_inc] = incident_max(R_inc[tem], sc, n)[te_inc]
+        print("cause2 org fold", k, flush=True)
+    prev = json.loads(OUT.read_text(encoding="utf-8"))["cause_org_draw0"]["arms"]
+    r1 = {a: round(float(roc_auc_score(y[~np.isnan(p)] == TP, p[~np.isnan(p)])), 4) for a, p in preds.items()}
+    r1.update({"B0w (cause step)": prev["B0w"]["tp_auc"], "B2 (cause step)": prev["B2"]["tp_auc"],
+               "B0 (cause step)": prev["B0"]["tp_auc"]})
+    d = r1["B2w"] - r1["B0w (cause step)"]
+    r1["B2w_minus_B0w"] = round(d, 4)
+    r1["reading"] = ("the identifiers add nothing beyond giant-incident absorption" if abs(d) <= 0.01 else
+                     "they carry more" if d > 0.01 else "unread")
+    out["1 B2 gain on unseen organizations (draw 0)"] = r1
+    print(r1, flush=True)
+    # (2) + (3) official fold 0: B4 by max vs mean; B0w
+    from src.models import load_common
+    base_cols = load_common()[2]
+    fo = sp["fold_official"].to_numpy()
+    rfo = fo[R_inc]
+    trm, tem = (rfo >= 0) & (rfo != 0), rfo == 0
+    te_inc = np.flatnonzero(fo == 0)
+    yt = y[te_inc] == TP
+    mem = mem_cols(memory_table("official", 0), base_cols, fo >= 0)
+    sc4 = baklizi_fit_predict(R, y_row, trm, tem, B_SETS["content"], "binary", None, (mem.to_numpy(np.float32), R_inc))
+    b4max = incident_max(R_inc[tem], sc4, n)[te_inc]
+    b4mean = pd.Series(sc4).groupby(R_inc[tem]).mean().reindex(te_inc).to_numpy()
+    ours_p = ours(sp, PROCESSED_DIR / "oof", "fold_official")
+    bm = ours_p["our base+memory"][te_inc, TP]
+    bb = ours_p["our base"][te_inc, TP]
+    r2 = {"B4 max": round(float(roc_auc_score(yt, b4max)), 4), "B4 mean": round(float(roc_auc_score(yt, b4mean)), 4),
+          "our base+memory": round(float(roc_auc_score(yt, bm)), 4)}
+    r2["reading"] = ("max aggregation" if abs(r2["B4 mean"] - r2["our base+memory"]) <= 0.005
+                     and r2["our base+memory"] - r2["B4 max"] >= 0.02 else "unread")
+    out["2 B4 below our base+memory (official fold 0)"] = r2
+    print(r2, flush=True)
+    sc0 = baklizi_fit_predict(R, y_row, trm, tem, B_SETS["content"], "binary", None)
+    sc0w = baklizi_fit_predict(R, y_row, trm, tem, B_SETS["content"], "binary", w)
+    r3 = {"B0": round(float(roc_auc_score(yt, incident_max(R_inc[tem], sc0, n)[te_inc])), 4),
+          "B0w": round(float(roc_auc_score(yt, incident_max(R_inc[tem], sc0w, n)[te_inc])), 4),
+          "our base": round(float(roc_auc_score(yt, bb)), 4)}
+    deficit = r3["our base"] - r3["B0"]
+    r3["share_of_deficit_closed"] = round((r3["B0w"] - r3["B0"]) / deficit, 3) if deficit > 0 else None
+    r3["reading"] = "row weighting" if deficit > 0 and (r3["B0w"] - r3["B0"]) / deficit >= 0.5 else "unread"
+    out["3 B0 official deficit (fold 0)"] = r3
+    print(r3, flush=True)
+    # (4) S2 vs S0 predicted-class shares on the organization protocol (saved predictions)
+    r4, hits = {}, 0
+    for seed, proto, col in [(0, "org", "fold_org"), (1, "org_s1", "fold_org_s1"), (2, "org_s2", "fold_org_s2")]:
+        proper = sp[col].to_numpy() >= 0
+        yy = y[proper]
+        sh = {}
+        for a in ["S2", "S0"]:
+            p = np.load(PUB / f"{proto}__{a}.npy")
+            ok = ~np.isnan(p[:, 0])
+            sh[a] = np.bincount(p[ok].argmax(1), minlength=K) / ok.sum()
+        true = np.bincount(yy, minlength=K) / len(yy)
+        hit = bool(sh["S2"].max() - sh["S0"].max() >= 0.15)
+        hits += hit
+        r4[str(seed)] = {"S2_shares": [round(float(v), 4) for v in sh["S2"]], "S0_shares": [round(float(v), 4) for v in sh["S0"]],
+                         "true_shares": [round(float(v), 4) for v in true], "S2_max_minus_S0_max_ge_0.15": hit}
+    r4["classes"] = CLASSES
+    r4["reading"] = "S2 predicts one grade for new organizations" if hits == 3 else "unread"
+    out["4 S2 collapse on unseen organizations"] = r4
+    print(r4, flush=True)
+    save("cause2", out)
+
+
 if __name__ == "__main__":
     {"features": build_features, "fidelity": fidelity, "official": official, "calib": calib, "org": org,
-     "cause": cause}[sys.argv[1]]()
+     "cause": cause, "cause2": cause2}[sys.argv[1]]()
