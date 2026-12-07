@@ -301,3 +301,97 @@ incidents). Unseen sets contribute 0.0000 (171,313 incidents; the lookup predict
 The parts sum to -0.0176 because macro-F1 is not additive. So the restriction convention is not the cause (rule 9.2
 not met). Why the model loses to the per-set majority on multi-organization sets is unread (one draw, the draw whose
 fold 0 chose the scales).
+
+## 11. Follow-up readouts (rules written before computing; `python -m src.partial_pooling cause2 <part>`)
+
+Results go to `results/partial_pooling_cause2.json`. Data: train-proper only. Scales: the stored ones, none
+re-selected. Section 10 leaves two causes unread; these two readouts test them. An independent plan review of the first
+draft asked for strata, intervals and a convergence arm; they are included below.
+
+1. **Where the gain at unseen pairs comes from (official; part `unseen`).** Correction 3 found two thirds of the
+   +0.0033 over the smoothed chain at incidents whose (organization, detector set) pair has no reference in the fitting
+   folds (29,101). There the chain backs off to p_org x p_sig / prior, renormalized: a product of separately smoothed
+   rates. Each hybrid below takes one prediction at the unseen-pair incidents of a stratum and keeps the chain's
+   prediction everywhere else. Its gain over the chain is the macro-F1 difference, as in rule 9.3.
+
+   Hybrids:
+   (i) the full model's marginal prediction (section 10: +0.0022);
+   (ii) the full model without the pair-prior averaging; for unseen organizations the averaging over the organization
+        prior is kept;
+   (iii) the chain's product formula applied to the partial-pooling rates: p(organization-only sub-model) x
+         p(detector-set-only sub-model) / prior, renormalized. The divisor is the chain's own (train-proper class
+         shares, `src.baselines`);
+   (iv) the additive organization + detector-set sub-model.
+
+   The sub-models are fitted out of fold with their stored subset scales; iteration counts are recorded.
+
+   Strata, by status in the fitting folds:
+   - **primary**: organization seen, detector set seen in 2+ organizations. Only here do the hybrids separate the two
+     mechanisms;
+   - organization seen, set seen in exactly one other organization. The partial-pooling set block has no column here
+     ("restriction"), while the chain's p_sig uses the other tenant's counts;
+   - organization seen, set unseen. The chain is p_org here; there is no product;
+   - organization unseen. The partial-pooling fits average over the organization prior ("marginal over the
+     organization prior"); the chain uses the prior.
+
+   Per hybrid and stratum the run reports:
+   - the gain over the chain;
+   - an organization-cluster interval (`paired_bootstrap`, 1,000 re-samples), for the mixed prediction against the
+     chain and for (ii), (iii) and (iv) each against (i);
+   - net argmax flips against the chain (correct minus wrong);
+   - the log-loss contribution (additive per incident; it bears on the comparator's significant log-loss gain).
+   Also reported: (ii) - (iv), the main effects fitted with the pair block against without it. Reproduction check: (i)
+   over all unseen pairs equals `partial_pooling_cause.json`'s band-0 value within 1e-5.
+
+   Readings, on the primary stratum. Gate: no reading unless (i)'s interval against the chain excludes 0.
+   - "the jointly fitted additive back-off produces the gain": (iv) reaches at least 70% of (i)'s gain and (iii) at
+     most 30%;
+   - "the per-block shrinkage of the separate rates produces the gain": (iii) reaches at least 70% of (i)'s gain;
+   - otherwise unread.
+   If (ii) differs from (i) by more than 0.0005, the pair-prior averaging is reported as contributing, with its
+   interval and flip count. The other strata are reported under their own names, not as "the product back-off". The
+   1-4-reference part (+0.0012) is not covered.
+2. **Organization protocol: the deficit against the detector-set lookup (draws 0-2; parts `org0`, `org1`, `org2`).**
+   Every stored-scale organization-protocol fit stopped at the 500-iteration cap (15 of 15, `partial_pooling.json`).
+   The readout therefore separates the cap from the shrinkage. Per draw, three out-of-fold fits:
+   - A: the stored scales (organization 0.03, detector set 1, pair 0.03) at the 500-iteration cap; this reproduces
+     section 8;
+   - B: the same scales with up to 5,000 iterations;
+   - C: the detector-set scale at 30 (practically unpooled), with up to 5,000 iterations.
+   Iteration counts and the converged flag are recorded per fold.
+
+   Definitions per draw:
+   - Delta_X = macro-F1(X) - macro-F1(lookup), pooled, with an organization interval (1,000 re-samples);
+   - removed(X | Y) = (Delta_X - Delta_Y) / (-Delta_Y), for Delta_Y < 0.
+
+   Readings, each per draw first, then by the 2-of-3 rule:
+   - Cap: "the iteration cap, not the shrinkage" if removed(B | A) >= 0.8 in 2 of 3 draws.
+   - Shrinkage, read on converged fits only (B and C converged in every fold of the draw; otherwise that draw reads
+     "unread (not converged)"):
+     - "the detector-set shrinkage causes the deficit" if removed(C | B) >= 0.8 in 2 of 3 draws;
+     - "not the shrinkage" if removed(C | B) < 0.3 in 2 of 3 draws;
+     - otherwise "partly", the rest unread.
+     A deficit of B in the 500+ band at sets whose lookup majority margin is >= 0.05 rules shrinkage out for that
+     part, whatever C shows. With s = 1, a N(0, 1) prior barely moves the log-odds of a set with 500+ incidents.
+   - C as an equivalence check: with s = 30 and the organization and pair blocks near 0, the fit approaches per-set
+     frequencies. Its argmax is expected to agree with the lookup on >= 99.5% of incidents of 2+-organization sets,
+     not counting those whose fitting majority is tied. Residual disagreements are listed by source: tied majority,
+     single-organization set, unseen set, fold not converged, other.
+   - Trade-off: the out-of-fold log-loss of B and C are reported, so the sentence reads "the log-loss-selected
+     shrinkage costs x macro-F1 under argmax and saves y nats" (or its reverse).
+
+   Mechanism readouts (fit B, descriptive):
+   - softmax of the fitted intercept, averaged over folds, next to the fitting rows' global class mix and the mix of
+     the rows without a detector-set column. The intercept is unpenalized and, with the organization and pair blocks
+     near 0, is set mostly by the column-less rows;
+   - the share of disagreements with the lookup where the model's class equals the intercept's argmax;
+   - per-class F1 (BP, FP, TP) of A, B, C and the lookup, and the argmax disagreement rate;
+   - a table of the model's and the lookup's classes on disagreements, with which one is right;
+   - B's deficit on 2+-organization sets split by the set's fitting incidents (< 50, 50-499, 500+) crossed with the
+     lookup's majority margin (< 0.05, >= 0.05), with the contribution rule of 9.2;
+   - the per-organization macro-F1 difference against the lookup for A, B and C (organizations with >= 50 incidents,
+     `src.tenant_readouts`). The deficit is a pooled one; per organization the model tied in all three draws.
+
+   Draw-0 reproduction check: A's total within 0.0005 of correction 4's -0.0177. That checks determinism, not
+   convergence. Draws 1 and 2 are the cleaner evidence, as in section 3 C. Any wording keeps that the deficit is pooled
+   only.

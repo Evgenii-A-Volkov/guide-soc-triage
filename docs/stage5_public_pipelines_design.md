@@ -282,3 +282,132 @@ identifiers, the 20 entity-ID columns and a coincidence of level are not exclude
 excluded (B1 0.618 vs B0 0.617); the identifiers are redundant (OrgId alone, or the incident identifiers without OrgId,
 each carry the gain); B2w ~ B0w shows the two effects do not add (draw 0)". (d) The related-work sentence stays, with
 the clause above appended.
+
+## 11. Follow-up runs (rules written before computing; `python -m src.public_pipelines followup <part>`)
+
+Three runs that test, on more folds and draws, readings that sections 8 and 10 rest on one fold or one draw. An
+independent plan review of the first draft asked for interval-based readings, direct paired tests, more arms and a
+localized B4 readout; they are included below.
+
+Common rules:
+- Train-file labels only. Results go to `results/public_pipelines_followup.json`; predictions go under
+  `data/processed/public/`.
+- Intervals are organization-cluster bootstraps with 1,000 re-samples: `auc_pair` for TP-AUC, `paired_bootstrap` for
+  macro-F1, as in section 3.
+- Every pair below is added post hoc; none is in section 3's pre-listed set.
+- Pooled out-of-fold AUC mixes five models' score scales. So every pair also reports its within-fold paired
+  differences: the mean and the number of folds out of 5 with the pooled sign. A reading counts as "met" only if
+  pooled and within-fold agree, i.e. the same sign in at least 4 of 5 folds; otherwise it is marked "pooled only".
+- One model seed (0) unless stated, and the wording says so.
+
+1. **Row-weighted content arms on all five official folds (part `official`).**
+
+   Arms (weights 1 / rows-per-incident, as in section 9 item 3):
+   - B0w: binary, scored by the maximum over the incident's rows;
+   - B0mw: 3-class, scored by the mean;
+   - B0mw-max: the same B0mw fit, scored by the maximum of its row P(TP). This is the same-aggregation partner of B0w.
+
+   Seed spread: B0w and B0mw on fold 0 with seeds 1 and 2. The seed draws both the 1M-row sample and the model.
+   Saved and reused: B0, B0m, S1, our base (the untuned content-only LightGBM).
+
+   Pairs:
+   - TP-AUC: B0w - our base, B0mw - our base, B0mw-max - our base, B0w - B0mw-max (the direct objective test), and
+     B0w - B0 with the per-fold share of B0's deficit to our base that B0w closes;
+   - macro-F1: B0mw - our base, B0m - our base, S1 - our base.
+
+   Readings:
+   (a) Section 10's clause "it is not the best content-only TP ranking", from B0w - our base:
+       - kept with the five-fold numbers if the interval lies above 0;
+       - "ties our content-only base in TP ranking" if the interval lies within +-0.02;
+       - "not distinguishable from our base (point, interval)" if it otherwise includes 0;
+       - "ranks TP below our content-only base" if it lies below 0.
+   (b) Objective. These two readings are not exclusive; both are reported:
+       - "needs the binary objective" if the B0w - B0mw-max interval lies above 0;
+       - "the advantage does not depend on the binary objective" if the B0mw-max - our base interval or the
+         B0mw - our base interval lies above 0.
+       If neither holds, the objective caveat reads "the role of the objective is not separated (five folds)".
+   (c) Section 10's sentence "Our content-only model is thus no weaker than these re-implementations" becomes "no
+       weaker in macro-F1". It is kept if no 3-class content-only arm (S1, B0m, B0mw) exceeds our base in macro-F1
+       with an interval above 0; otherwise it is restated with that arm and its difference.
+   (e) Section 10's "Its deficit is a training choice" stays if the B0w - B0 interval lies above 0 and B0w closes at
+       least half of B0's deficit in at least 4 of 5 folds; otherwise it is restated.
+
+   Whatever the readings, section 10's fold-0 numbers ("0.873 vs our 0.853 on official fold 0") are replaced by the
+   pooled five-fold numbers with intervals.
+
+   Expectation, written now: the B0 - our base interval is about 0.1 wide, so (a) will most likely read "not
+   distinguishable" and (b) will separate nothing.
+
+   Stated with the readings:
+   - B0mw fits 3 x 400 trees against B0w's 400;
+   - our base is untuned, while B0w uses Baklizi's published parameters.
+
+   Reproduction check: B0w on fold 0 within 0.002 of 0.8726.
+2. **Identifier gain on unseen organizations (parts `draw0`, `draw1`, `draw2`).**
+
+   Arms, every fold of each organization draw: B0w, B2w, B1, and B2-ids (B2 without Id, IncidentId and AlertId:
+   content + entity IDs + OrgId). B0 and B2 come from the saved section-8 predictions. Draw 0 is refitted too, with a
+   reproduction check: within 0.002 of 0.717 / 0.7117 / 0.618 / 0.7097. Seed noise: B0w and B2w on draw 1 with seed 1
+   (sample and model).
+
+   Label-free check, per draw and fold: the share of scored rows whose code is not the rare-value code 255, for OrgId,
+   Id, IncidentId and AlertId. The plan review found it to be about 0 for all four on two draws. If it is at most 0.001
+   everywhere, "no information about the scored organization reaches the model through identifiers" is stated as a
+   fact by construction. The model readings then test only the mechanism.
+
+   Readings per draw. G = B2 - B0, the identifier gain of section 8.
+   (a) Weighted identifiers, from the B2w - B0w interval:
+       - "add nothing beyond row weighting" if its upper end is below 0.5 G;
+       - "carry more" if its lower end is above 0;
+       - otherwise "not separable".
+   (b) OrgId, from the share (B2-ids - B1) / G:
+       - "OrgId carries the gain" if it is >= 0.8;
+       - "carries at least half" if it is between 0.5 and 0.8;
+       - "does not carry most of it" below 0.5.
+       Also reported: B1 - B0 with its interval. Correction (c) of section 10 rests on B1 ~ B0.
+   (d) Weighted content, from the share (B0w - B0) / G and the B0w - B2 interval:
+       - "weighted content reaches the identifier level" if the share is >= 0.8 and the B0w - B2 interval includes 0
+         or lies above it;
+       - otherwise "falls short", with the share.
+   (c) Descriptive: B0w - our base, with its interval. This compares a binary TP objective with our 3-class model.
+
+   Across draws: draw 0 generated the hypothesis, so replication is counted on draws 1 and 2. Each sentence of
+   section 10's adopted wording gets its own count: (d) for the first sentence, (a) for the second, (b) for the third.
+   - 2 of 2: the sentence says "in three organization draws".
+   - 1 of 2: it names the draws where it holds and the one where it fails.
+   - 0 of 2: it says "on draw 0 only; not replicated on draws 1-2".
+   "One model seed" stays in the wording. Correction (c)'s redundancy clause (the incident identifiers without OrgId,
+   0.702) stays labelled draw 0.
+3. **Localized readout of B4's deficit (official folds 0 and 2; part `b4`).**
+
+   Facts from the saved predictions (plan review):
+   - B4 matches B4m on folds 2 and 3, and loses on folds 0, 1 and 4;
+   - 95-97% of each losing fold's AUC loss against B4m sits in 5 organizations;
+   - on fold 0, OrgId 41 (519 incidents, 514 TP; 98.5% TP in training) gets a median TP-incident score of 0.000 from
+     B4 and 1.000 from B4m.
+   "The binary objective" is therefore not a candidate general cause, and that reading is dropped. The reference is
+   B4m on the same fold (same sample, rows and seed; fold 0 0.9899).
+
+   Fits, all on fold 0 unless stated:
+   - B4 binary, seed 0, to 1,200 trees; predictions are read at 400 (the reproduction, within 0.002 of 0.9537), 800
+     and 1,200 trees;
+   - B4m, seed 0, read at 134 iterations (402 trees, equal total tree count) and at 400 (reproduction of 0.9899);
+   - B4 binary at 400 trees with seed 1 (sample and model);
+   - the same staged B4 fit on fold 2 (400 reproduces 0.9904). This shows whether more trees hurt where binary
+     already matches.
+
+   Readouts:
+   - per-organization AUC loss against B4m on folds 0, 1 and 4 (saved predictions);
+   - OrgId 41's median TP-incident score for every fit and read;
+   - per-feature contributions (LightGBM `pred_contrib`) of the 400-tree seed-0 B4 on OrgId 41's scored rows;
+   - the log-odds gap = mean over those rows of logit(B4m row P(TP)) - B4's raw score;
+   - the number of OrgId 41 and DetectorId 32 rows in the 1M sample, with their TP share, and DetectorId 32's code;
+   - memory-feature means of OrgId 41's scored rows against its sample rows.
+
+   Readings:
+   - "the sample": the seed-1 fit gives OrgId 41 a TP median above 0.5 and fold-0 TP-AUC within 0.005 of B4m;
+   - "the tree count": the 1,200-tree read is within 0.005 of B4m and gives OrgId 41 a TP median above 0.5;
+   - "a single feature drives OrgId 41's scores": one feature's mean contribution is at most -0.5 x the log-odds gap;
+   - otherwise unread.
+
+   Any cause wording says "on fold 0 (folds 0, 1, 4 lose; 95-97% of the loss in 5 organizations)".
