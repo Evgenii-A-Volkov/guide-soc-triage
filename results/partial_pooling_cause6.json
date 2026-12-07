@@ -1,0 +1,390 @@
+{
+ "note": "docs/stage5_partial_pooling_design.md section 19; post hoc; train-proper only",
+ "draws": {
+  "0": {
+   "top_set_code": 114,
+   "top_set_incidents": 67695,
+   "deficit": -0.01773,
+   "deficit_removed_by_lookup_on_top_set": 0.01544,
+   "deficit_created_by_B_on_top_set": -0.01512,
+   "top_set_true_mix": [
+    27549,
+    10807,
+    29339
+   ],
+   "top_set_B_predicted_mix": [
+    67695,
+    0,
+    0
+   ],
+   "top_set_lookup_predicted_mix": [
+    38145,
+    0,
+    29550
+   ],
+   "band_500plus_margin_lt_0.05_split": {
+    "top set": -0.00925,
+    "rest of the band": 0.0
+   },
+   "B class-weighted - lookup, macro-F1": [
+    0.0445,
+    0.0001,
+    0.0847
+   ],
+   "B class-weighted weights per fold": [
+    [
+     1.0,
+     2.0
+    ],
+    [
+     1.0,
+     2.0
+    ],
+    [
+     1.4,
+     2.0
+    ],
+    [
+     1.4,
+     2.0
+    ],
+    [
+     1.4,
+     2.0
+    ]
+   ],
+   "smoothed detset class-weighted - lookup, macro-F1": [
+    -0.0027,
+    -0.0139,
+    0.0053
+   ],
+   "smoothed detset class-weighted weights per fold": [
+    [
+     1.4,
+     2.0
+    ],
+    [
+     1.4,
+     1.0
+    ],
+    [
+     1.4,
+     1.0
+    ],
+    [
+     1.4,
+     1.0
+    ],
+    [
+     1.4,
+     1.0
+    ]
+   ],
+   "coefficients": {
+    "fold": 0,
+    "iterations": 928,
+    "converged": true,
+    "new_org_prediction": [
+     0.457,
+     0.2829,
+     0.2601
+    ],
+    "incident_weighted_fitted_mean": [
+     0.4966,
+     0.2702,
+     0.2331
+    ],
+    "pooled_fitting_rates": [
+     0.4966,
+     0.2702,
+     0.2332
+    ],
+    "organization_weighted_tenant_rates": [
+     0.3975,
+     0.3295,
+     0.273
+    ],
+    "top5_tenants_incidents": [
+     3934,
+     2514,
+     973,
+     672,
+     650
+    ],
+    "top5_tenants_tp_share": [
+     0.0005,
+     0.0,
+     1.0,
+     0.0134,
+     0.0
+    ],
+    "top5_a_plus_c_tp_vs_bp": [
+     -1.052,
+     -1.497,
+     1.328,
+     -0.571,
+     -0.664
+    ]
+   },
+   "typical_tenant_conditions_met": false
+  },
+  "1": {
+   "top_set_code": 114,
+   "top_set_incidents": 67695,
+   "deficit": -0.01286,
+   "deficit_removed_by_lookup_on_top_set": 0.01087,
+   "deficit_created_by_B_on_top_set": -0.01065,
+   "top_set_true_mix": [
+    27549,
+    10807,
+    29339
+   ],
+   "top_set_B_predicted_mix": [
+    67695,
+    0,
+    0
+   ],
+   "top_set_lookup_predicted_mix": [
+    45830,
+    0,
+    21865
+   ],
+   "band_500plus_margin_lt_0.05_split": {
+    "top set": -0.00656,
+    "rest of the band": 0.0002
+   },
+   "B class-weighted - lookup, macro-F1": [
+    0.0279,
+    -0.0258,
+    0.0945
+   ],
+   "B class-weighted weights per fold": [
+    [
+     2.0,
+     2.8
+    ],
+    [
+     2.0,
+     2.0
+    ],
+    [
+     2.0,
+     1.4
+    ],
+    [
+     2.0,
+     2.8
+    ],
+    [
+     2.0,
+     2.8
+    ]
+   ],
+   "smoothed detset class-weighted - lookup, macro-F1": [
+    0.0518,
+    0.0075,
+    0.0954
+   ],
+   "smoothed detset class-weighted weights per fold": [
+    [
+     1.4,
+     1.4
+    ],
+    [
+     1.4,
+     1.4
+    ],
+    [
+     0.7,
+     1.4
+    ],
+    [
+     1.4,
+     1.4
+    ],
+    [
+     1.4,
+     1.4
+    ]
+   ],
+   "coefficients": {
+    "fold": 2,
+    "iterations": 914,
+    "converged": true,
+    "new_org_prediction": [
+     0.4321,
+     0.2753,
+     0.2926
+    ],
+    "incident_weighted_fitted_mean": [
+     0.3889,
+     0.2268,
+     0.3842
+    ],
+    "pooled_fitting_rates": [
+     0.3889,
+     0.2268,
+     0.3843
+    ],
+    "organization_weighted_tenant_rates": [
+     0.3997,
+     0.33,
+     0.2702
+    ],
+    "top5_tenants_incidents": [
+     8039,
+     3934,
+     2514,
+     1179,
+     979
+    ],
+    "top5_tenants_tp_share": [
+     0.9741,
+     0.0005,
+     0.0,
+     0.0144,
+     1.0
+    ],
+    "top5_a_plus_c_tp_vs_bp": [
+     2.744,
+     -1.145,
+     -1.572,
+     0.162,
+     1.225
+    ]
+   },
+   "typical_tenant_conditions_met": false
+  },
+  "2": {
+   "top_set_code": 114,
+   "top_set_incidents": 67695,
+   "deficit": -0.02723,
+   "deficit_removed_by_lookup_on_top_set": 0.0233,
+   "deficit_created_by_B_on_top_set": -0.02263,
+   "top_set_true_mix": [
+    27549,
+    10807,
+    29339
+   ],
+   "top_set_B_predicted_mix": [
+    67059,
+    0,
+    636
+   ],
+   "top_set_lookup_predicted_mix": [
+    33233,
+    0,
+    34462
+   ],
+   "band_500plus_margin_lt_0.05_split": {
+    "top set": -0.00735,
+    "rest of the band": 0.00027
+   },
+   "B class-weighted - lookup, macro-F1": [
+    -0.0511,
+    -0.0916,
+    -0.0136
+   ],
+   "B class-weighted weights per fold": [
+    [
+     1.0,
+     1.4
+    ],
+    [
+     1.4,
+     2.0
+    ],
+    [
+     1.4,
+     2.0
+    ],
+    [
+     2.8,
+     2.0
+    ],
+    [
+     1.0,
+     2.0
+    ]
+   ],
+   "smoothed detset class-weighted - lookup, macro-F1": [
+    0.0418,
+    -0.0001,
+    0.0856
+   ],
+   "smoothed detset class-weighted weights per fold": [
+    [
+     1.0,
+     1.4
+    ],
+    [
+     1.0,
+     1.4
+    ],
+    [
+     1.0,
+     1.4
+    ],
+    [
+     1.0,
+     1.4
+    ],
+    [
+     0.7,
+     1.4
+    ]
+   ],
+   "coefficients": {
+    "fold": 3,
+    "iterations": 994,
+    "converged": true,
+    "new_org_prediction": [
+     0.4405,
+     0.2419,
+     0.3176
+    ],
+    "incident_weighted_fitted_mean": [
+     0.4112,
+     0.1889,
+     0.3999
+    ],
+    "pooled_fitting_rates": [
+     0.4112,
+     0.1889,
+     0.3999
+    ],
+    "organization_weighted_tenant_rates": [
+     0.4073,
+     0.3297,
+     0.263
+    ],
+    "top5_tenants_incidents": [
+     8039,
+     3934,
+     3332,
+     2514,
+     2033
+    ],
+    "top5_tenants_tp_share": [
+     0.9741,
+     0.0005,
+     0.0099,
+     0.0,
+     1.0
+    ],
+    "top5_a_plus_c_tp_vs_bp": [
+     2.69,
+     -1.16,
+     -2.089,
+     -1.588,
+     1.8
+    ]
+   },
+   "typical_tenant_conditions_met": false
+  }
+ },
+ "readings": {
+  "decision rule": "the deficit is the argmax decision rule under macro-F1, not the probability model",
+  "typical tenant": "unread"
+ }
+}

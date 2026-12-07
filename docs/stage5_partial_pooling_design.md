@@ -913,3 +913,65 @@ Readings:
   - the 5 largest tenants' |a_o + c_od| exceed 0.03 by a factor of 10 or more.
 
   Otherwise unread.
+
+## 20. Results of section 19 (after the claim check)
+
+**Correction 9 (results of section 19; post hoc).** The values of (a) and (b) were computed by a dry run and seen before
+the rules were committed, and the rules were not changed; (c) was not seen. Results: `results/partial_pooling_cause6.json`.
+
+**(a) The top set.** The same detector set is the top set in all three draws: 67,695 scored incidents, true mix BP
+27,549 / FP 10,807 / TP 29,339. Its share of fit B's pooled deficit, computed both ways (no intervals):
+
+| | Draw 0 | Draw 1 | Draw 2 |
+|---|---|---|---|
+| Pooled deficit | -0.0177 | -0.0129 | -0.0272 |
+| Removed by putting the lookup in place of B on the set | 0.0154 (87%) | 0.0109 (85%) | 0.0233 (86%) |
+| Created by B alone on the set, the lookup elsewhere | -0.0151 (85%) | -0.0107 (83%) | -0.0226 (83%) |
+
+- B predicts BP for all of the set's incidents in draws 0-1 and for 99% in draw 2.
+- The lookup follows each fold's fitting majority. It predicts TP for 29,550 / 21,865 / 34,462 of them (44% / 32% /
+  51%) and BP for the rest.
+- In the 500+, margin < 0.05 band, the set contributes -0.0093 / -0.0066 / -0.0074 and the rest of the band +0.0000 /
+  +0.0002 / +0.0003. The remainder of the set's contribution lies in folds where its margin is 0.05 or more.
+
+**(b) The decision rule.** With leave-one-fold-out class weights, B minus the unweighted lookup is +0.045 [0.000, 0.085]
+/ +0.028 [-0.026, 0.095] / -0.051 [-0.092, -0.014]. The pre-written reading "the deficit is the argmax decision rule
+under macro-F1, not the probability model" is met (2 of 3 draws). But the control does not support its second half:
+- the same weighting applied to the smoothed detector-set rates gives -0.003 [-0.014, 0.005] / +0.052 [0.008, 0.095]
+  / +0.042 [-0.000, 0.086] against the lookup;
+- weighted B minus the weighted smoothed rates is +0.047 / -0.024 / -0.093 (point estimates).
+
+So class weighting lifts a plain detector-set rate as much as B, and with the same decision rule B does not beat the
+plain rate in 2 of 3 draws. The "not the probability model" half of the reading is not supported by its own control.
+
+**(c) The coefficients.** The refits converged (914-994 iterations) on the fold where the set has most scored
+incidents.
+- In that fold the set's pooled fitting majority is BP in all three draws (BP 0.497 / 0.389 / 0.411 vs TP 0.233 /
+  0.384 / 0.400). The lookup therefore also predicts BP there, and (c) does not describe the folds where B and the
+  lookup disagree.
+- B's new-organization prediction for the set is BP 0.43-0.46, TP 0.26-0.32. On the TP-vs-BP contrast it lies between
+  the pooled rates and the organization-weighted mean of tenant rates (BP 0.40-0.41, TP 0.26-0.27): halfway in draw 0,
+  at the organization-weighted value in draw 1, closer to it in draw 2.
+- The incident-weighted fitted mean equals the pooled rates, as the set effect's score equation implies.
+- The five largest tenants' TP shares range from 0% to 100%. Their organization + pair effects (TP vs BP) range from
+  -2.1 to +2.7, against the stored scale 0.03.
+- The "typical tenant" reading is unread: condition 1 fails in 3 of 3 draws, and condition 2 fails in draw 1 (effect
+  0.16).
+- The fitted tenant effects lie far outside the stored scale. With that scale, the model's population-averaged and
+  subject-specific predictions for a new organization coincide (section 8). So the gap to the pooled rate is not the
+  Zeger-Liang-Albert averaging gap.
+- Not tested (stop rule): whether the narrow shared scale, or the fold assignment of a few 0%- or 100%-TP tenants,
+  produces B's BP prediction in folds whose majority is TP.
+
+**H4 paragraph** (replacing section 18's sentence after "lower pooled by 0.013-0.027"): "Post hoc, with the readout
+rules committed after two of their values were seen: 83-87% of the deficit sits in one large detector set whose TP
+share ranges from 0% to 100% across its largest tenants. On it the model predicts BP for (almost) all new-organization
+incidents in every fold, while the lookup follows each fold's fitting majority and predicts TP for 32-51% of them.
+Under macro-F1 the comparison depends on the decision rule. With class weights chosen on other folds, the model reaches
+or exceeds the lookup in two of three draws. But the same weighting lifts the plain smoothed detector-set rate as much
+or more, and the weighted model is below the weighted plain rate in two of three draws. Why the model keeps BP for this
+set where the fold majority is TP has not been tested."
+
+Not to be written: "largely the argmax decision", "not the probability model" without its control, "typical tenant",
+"behaves like a subject-specific prediction", "ties", or "the lookup predicts the incident-weighted majority". The chain
+of cause readouts on the new-organization deficit ends here (stop rule).
