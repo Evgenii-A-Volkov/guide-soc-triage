@@ -7,6 +7,7 @@ Usage (from the repository root, after src.memory_sets and src.models):
     python -m src.public_pipelines calib      # fit on train-proper, score the calibration slice (Baklizi reproduction)
     python -m src.public_pipelines org        # organization protocol, draws 0-2, key arms
     python -m src.public_pipelines cause      # organization draw 0: B2 without each identifier, B0 row-weighted
+    python -m src.public_pipelines cause2     # post hoc (design section 9): four cause readouts
     -> results/public_pipelines.json, data/processed/public/
 
 Shrey1418/soc-alert-triage (commit 1b924c2): incident aggregates + out-of-fold target encodings of the dominant

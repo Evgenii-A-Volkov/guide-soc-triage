@@ -1332,5 +1332,93 @@
   },
   "gap_B2_minus_B0": 0.0909,
   "note": "organization draw 0; reading rule (design section 4): an identifier whose removal halves the gap carries it; B0w (rows weighted 1 / rows per incident) tests giant-incident absorption"
+ },
+ "cause2": {
+  "note": "docs/stage5_public_pipelines_design.md section 9; post hoc; train-file labels only",
+  "1 B2 gain on unseen organizations (draw 0)": {
+   "B2w": 0.7117,
+   "B2 without Id, IncidentId, AlertId": 0.7097,
+   "B1": 0.618,
+   "B0w (cause step)": 0.717,
+   "B2 (cause step)": 0.7083,
+   "B0 (cause step)": 0.6174,
+   "B2w_minus_B0w": -0.0053,
+   "reading": "the identifiers add nothing beyond giant-incident absorption"
+  },
+  "2 B4 below our base+memory (official fold 0)": {
+   "B4 max": 0.9537,
+   "B4 mean": 0.954,
+   "our base+memory": 0.9902,
+   "reading": "unread"
+  },
+  "3 B0 official deficit (fold 0)": {
+   "B0": 0.7824,
+   "B0w": 0.8726,
+   "our base": 0.8533,
+   "share_of_deficit_closed": 1.272,
+   "reading": "row weighting"
+  },
+  "4 S2 collapse on unseen organizations": {
+   "0": {
+    "S2_shares": [
+     0.2498,
+     0.6104,
+     0.1399
+    ],
+    "S0_shares": [
+     0.6759,
+     0.2362,
+     0.0879
+    ],
+    "true_shares": [
+     0.4901,
+     0.304,
+     0.2059
+    ],
+    "S2_max_minus_S0_max_ge_0.15": false
+   },
+   "1": {
+    "S2_shares": [
+     0.2085,
+     0.639,
+     0.1525
+    ],
+    "S0_shares": [
+     0.7059,
+     0.2119,
+     0.0822
+    ],
+    "true_shares": [
+     0.4901,
+     0.304,
+     0.2059
+    ],
+    "S2_max_minus_S0_max_ge_0.15": false
+   },
+   "2": {
+    "S2_shares": [
+     0.2741,
+     0.5931,
+     0.1327
+    ],
+    "S0_shares": [
+     0.6882,
+     0.2214,
+     0.0905
+    ],
+    "true_shares": [
+     0.4901,
+     0.304,
+     0.2059
+    ],
+    "S2_max_minus_S0_max_ge_0.15": false
+   },
+   "classes": [
+    "BenignPositive",
+    "FalsePositive",
+    "TruePositive"
+   ],
+   "reading": "unread"
+  }
  }
 }

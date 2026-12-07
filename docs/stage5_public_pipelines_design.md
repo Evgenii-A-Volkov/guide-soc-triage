@@ -222,3 +222,63 @@ Train-file labels only; results added to `results/public_pipelines.json` under `
 4. **S2's macro-F1 collapse on unseen organizations (saved predictions, 3 draws).** Predicted-class shares of S2 and
    S0 against the true shares. Reading: "S2 predicts one grade for new organizations" if S2's most-predicted class share
    exceeds S0's by at least 0.15 in 3 of 3 draws; otherwise unread.
+
+## 10. Cause readouts: results and adopted wording (after the claim check)
+
+`results/public_pipelines.json`, key `cause2`. These readouts are post hoc (rules in section 9, committed before
+computing) and use train-file labels only; they are point estimates from one model seed, without intervals. This
+section replaces the "Unread causes" paragraph of section 8 and corrects its organization-protocol paragraph and
+scorecard as listed at the end.
+
+1. **B2's gain on unseen organizations (draw 0).** B2w 0.712 vs B0w 0.717 (-0.005; rule band +-0.01): the reading is
+   met. On draw 0, the identifiers add nothing beyond what 1 / rows-per-incident weighting gives. B2 without Id,
+   IncidentId and AlertId jointly (content + 20 entity IDs + OrgId) reaches 0.710 vs B2 0.708, while B1 (content +
+   entity IDs) reaches 0.618 vs B0 0.617. Under this protocol no scored organization occurs in training, so every
+   scored row carries the same OrgId code (the rare-value code 255). Yet OrgId alone carries the whole gain, as do the
+   incident identifiers without OrgId (section 8: 0.702). The gain therefore comes from how identifiers reshape
+   training: high-volume organizations and incidents get codes of their own, and new organizations fall into the bucket
+   learned from rare ones. It does not come from information about the scored organization. This holds for one draw;
+   the draw-0 organization interval of B2 - B0, [0.031, 0.156], is wider than the rule band.
+2. **B4 below our base+memory (official fold 0).** Max 0.954, mean 0.954, ours 0.990. The reading is not met, and max
+   aggregation is ruled out: mean aggregation changes the score by +0.0003. Descriptively, B4m reaches 0.990 on fold 0
+   (saved predictions). B4m uses the same rows, features, sample and seed with mean aggregation and a 3-class
+   objective. The deficit therefore sits in the binary TP-vs-rest fit (the objective, or 400 trees vs 3 x 400); the
+   cause is unread.
+3. **B0's official deficit (official fold 0).** B0 0.782, B0w 0.873, our base 0.853. The reading "row weighting" is
+   met: B0w closes 127% of the deficit. B0w is above our content-only base on fold 0 (+0.019) and on organization draw
+   0 (0.717 vs 0.701). This rests on one fold and one draw, without an interval. B0w is trained for TP vs rest and
+   scored by TP-AUC, while our base is a 3-class model, so the comparison favours B0w's objective.
+4. **S2 on unseen organizations (three draws).** The reading "S2 predicts one grade" is not met: S2's most-predicted
+   share (FalsePositive 0.59-0.64) is below S0's (BenignPositive 0.68-0.71) in 3 of 3 draws. Measured: S2 moves the
+   majority prediction from BenignPositive to FalsePositive. Its BP / FP / TP shares are 0.21-0.27 / 0.59-0.64 /
+   0.13-0.15, against true 0.49 / 0.30 / 0.21 and S0's 0.68-0.71 / 0.21-0.24 / 0.08-0.09. A shift between BP and FP
+   changes the argmax and macro-F1 but not the ranking by P(TP), which is consistent with the unchanged TP-AUC. The
+   cause is unread. Descriptive, not pre-listed: an unseen organization receives exactly the prior encoding, which in
+   training (shrinkage m = 20) marks organizations with few incidents. Train-proper incidents of organizations with
+   fewer than 20 incidents are BP / FP / TP 0.20 / 0.59 / 0.21 (15,825 incidents), against 0.54 / 0.27 / 0.20 in
+   organizations with 1,000 or more.
+
+**Adopted wording.**
+- Organization protocol, replacing "This is consistent with identifiers absorbing giant incidents in row-level training
+  rather than carrying organization signal (one draw; B2 itself not reweighted; identifiers removed one at a time).":
+  "On draw 0 the identifier gain is a training effect, not organization signal. The content arm with rows weighted by
+  1 / rows-per-incident reaches 0.717 without any identifier, and weighting B2 the same way adds nothing (0.712). OrgId
+  alone carries the gain (content + entity IDs + OrgId 0.710 vs 0.618 without it), although every scored organization
+  is new and receives the same OrgId code (one draw, point estimates)."
+- Shrey's organization target encoding, appended: "...where it is a constant: it moves the majority prediction from
+  BenignPositive to FalsePositive (FalsePositive share 0.59-0.64 vs a true 0.30), while its TP ranking does not change
+  significantly."
+- Related work, appended after the Baklizi sentence: "Its deficit is a training choice. With rows weighted by 1 /
+  rows-per-incident, the same features reach TP-AUC 0.873 vs our 0.853 on official fold 0 (post hoc, one fold), and a
+  3-class row-level adaptation reaches macro-F1 0.691 vs 0.683. Our content-only model is thus no weaker than these
+  re-implementations, but it is not the best content-only TP ranking."
+- Not to be written: "identifiers add nothing" without "on draw 0"; "B4 is lower because of max aggregation";
+  "row-weighted Baklizi beats our model" without "one fold, post hoc"; "S2 predicts one class".
+
+**Corrections to section 8.** (a) The "Unread causes" paragraph is superseded by items 1-4. The descriptive S0 - S1
+sentence stays, still unread. (b) In the organization-protocol paragraph, the caveat "(one draw; B2 itself not
+reweighted; identifiers removed one at a time)" becomes "(one draw)". (c) In the scorecard, the clause "redundant
+identifiers, the 20 entity-ID columns and a coincidence of level are not excluded" becomes "the entity-ID columns are
+excluded (B1 0.618 vs B0 0.617); the identifiers are redundant (OrgId alone, or the incident identifiers without OrgId,
+each carry the gain); B2w ~ B0w shows the two effects do not add (draw 0)". (d) The related-work sentence stays, with
+the clause above appended.
