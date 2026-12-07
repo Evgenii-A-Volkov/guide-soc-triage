@@ -1295,6 +1295,22 @@ def fu_summary():
                                                                if len(hits) == 1 else
                                                                "on draw 0 only; not replicated on draws 1-2")}
         res["replication_on_new_draws"] = rep
+    # per-fold macro-F1 of the official 3-class content arms against our base (claim check of section 12 item 1)
+    sp, y, _ = load_common()
+    fo = sp["fold_official"].to_numpy()
+    proper = fo >= 0
+    yp, fp = y[proper], fo[proper]
+    base = np.load(PROCESSED_DIR / "oof" / "lgbm__base.npy")
+    f1 = lambda p, k: macro_f1(yp[fp == k], p[fp == k].argmax(1))
+    per = {"our base": [round(f1(base, k), 4) for k in range(5)]}
+    diffs = {}
+    for a in ["B0mw", "B0m", "S1"]:
+        f = PUB / f"official__{a}.npy"
+        if f.exists():
+            p = np.load(f)
+            per[a] = [round(f1(p, k), 4) for k in range(5)]
+            diffs[f"{a} - our base"] = [round(per[a][k] - per["our base"][k], 4) for k in range(5)]
+    res["official_macro_f1_per_fold"] = {"arms": per, "differences": diffs}
     FOLLOW.write_text(to_json(res, indent=1, default=float), encoding="utf-8")
     print(json.dumps(res.get("replication_on_new_draws"), indent=1))
 

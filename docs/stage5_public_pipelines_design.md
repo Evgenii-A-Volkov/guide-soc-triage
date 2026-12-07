@@ -744,3 +744,46 @@ So the same shift applies (ratio about 4/5), to these rates as well as to the co
 
 Not to be written: "needs", "the cause", "restores", "a smoothed rate near 0" without the zero-count condition, "for
 our own models (reg_lambda = 1)".
+
+## 17. Follow-up results: item 1 (after the claim check)
+
+1. **Row-weighted content arms on all five official folds.** These are post hoc pairs, one model seed per fit. On fold
+   0 the spread over three seeds, with sample and model changed together, is B0w 0.873-0.875 and B0mw 0.878-0.879.
+
+   Weighting rows by 1 / rows-per-incident lifts Baklizi et al.'s content features in every fold. B0w reaches TP-AUC
+   0.868 against B0's 0.790 (+0.078 [0.043, 0.136]) and closes 127-167% of B0's per-fold deficit to our base. Section
+   10's "Its deficit is a training choice" is kept on five folds.
+
+   Against our untuned content-only LightGBM (TP-AUC 0.841, macro-F1 0.683):
+   - B0w: +0.027 [0.008, 0.044] TP-AUC;
+   - the 3-class weighted arm B0mw: +0.030 [0.012, 0.047] TP-AUC and +0.028 [0.008, 0.048] macro-F1 (0.711);
+   - each difference has the same sign in all five folds; the per-fold macro-F1 differences are +0.009 to +0.037
+     (`official_macro_f1_per_fold`).
+
+   The advantage does not depend on the binary objective. B0mw scored by the maximum is also above our base (+0.027
+   [0.009, 0.045], all five folds), and B0w and B0mw-max differ by -0.0004 [-0.0010, 0.0001].
+
+   The expectation written before the run, that the comparison would not separate, was wrong.
+
+   Why B0mw scores above our base is unread: row-level training, Baklizi's published parameters against our untuned
+   defaults, and 3 x 400 trees are not separated. Unweighted, the same 3-class arm B0m does not differ from our base in
+   macro-F1 (+0.008 [-0.013, 0.031]).
+
+   **Replacement for section 10's sentence** "Our content-only model is thus no weaker than these re-implementations,
+   but it is not the best content-only TP ranking":
+   "Re-implemented as published, both pipelines' content-only arms score at or below our content-only model. Our
+   3-class adaptation of Baklizi et al.'s row-level LightGBM, with rows weighted by 1 / rows-per-incident, scores above
+   it on official CV (post hoc, one model seed per fit): macro-F1 0.711 vs 0.683 (+0.028 [0.008, 0.048]) and TP-AUC
+   0.871 vs 0.841 (+0.030 [0.012, 0.047]), in all five folds. Unweighted, the binary arm ranks TP below our model
+   (0.790) and the 3-class arm ties it in macro-F1. Our content-only model is therefore not the strongest content-only
+   baseline we ran. The memory results do not change: base+memory scores 0.928, and the memory gain over the keys does
+   not use the content-only model. Against the stronger content-only arm, the content-to-memory gap is 0.217 instead of
+   0.245 macro-F1. Whether row weighting also lifts a memory model is not tested."
+
+   Stated with it: B0mw fits 3 x 400 trees against B0w's 400. Our base is untuned, while B0w and B0mw use the published
+   parameters.
+
+   **Corrections to section 10.**
+   - In item 3, "the comparison favours B0w's objective" is superseded by reading (b).
+   - In the not-to-be-written list, '..."one fold, post hoc"' becomes '..."post hoc, one model seed per fit, against
+     our untuned base"'.
