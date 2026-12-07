@@ -810,7 +810,7 @@ def f4b_reproduction(og, ev):
 
 def f4b_readout():
     """results/novelty_f4b.json from the saved F4b runs (design note sections 7 and 9). The block "posthoc" was added
-    after the claim check (selection-score bootstrap, per-fold and per-repetition ranking, injected misses by scope)."""
+    after review (selection-score bootstrap, per-fold and per-repetition ranking, injected misses by scope)."""
     import ast
     from src.lifecycle import B_REPS, holm_over
     og = pd.read_parquet(OUT_DIR / "f4b_orgs.parquet")
@@ -911,7 +911,7 @@ def f4b_readout():
         A["r0"] = round(float(r0_obs), 5)
         A["r0_ci"] = [round(float(v), 5) for v in np.percentile(r0_b, [2.5, 97.5])]
         A["main_test"] = tests
-        # POST HOC (claim check): iteration 2's selection score, paired org bootstrap (injection repetitions fixed),
+        # POST HOC (review): iteration 2's selection score, paired org bootstrap (injection repetitions fixed),
         # per fold, per repetition, and old-plan injected misses by scope
         old = ev[(ev["alpha"] == a) & (ev["plan"] == "old")]
         sel = {}

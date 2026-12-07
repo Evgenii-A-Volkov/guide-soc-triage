@@ -1245,7 +1245,7 @@ def fu_b4path():
 
 
 def fu_b4extra():
-    """Section 16 (descriptive, no fits): the two checks the claim check of section 15 ran in scratch."""
+    """Section 16 (descriptive, no fits): the two checks the review of section 15 ran in scratch."""
     sp, y, _ = load_common()
     fo = sp["fold_official"].to_numpy()
     proper = fo >= 0
@@ -1616,7 +1616,7 @@ def fu_summary():
                                                                if len(hits) == 1 else
                                                                "on draw 0 only; not replicated on draws 1-2")}
         res["replication_on_new_draws"] = rep
-    # per-fold macro-F1 of the official 3-class content arms against our base (claim check of section 12 item 1)
+    # per-fold macro-F1 of the official 3-class content arms against our base (review of section 12 item 1)
     sp, y, _ = load_common()
     fo = sp["fold_official"].to_numpy()
     proper = fo >= 0

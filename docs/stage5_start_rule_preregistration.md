@@ -101,7 +101,7 @@ The adopted rule (or R0) is the start rule for any later per-group certificate; 
 new calibration-slice certificate would need its own note. The report states the comparison, the adoption by this
 rule and its confirmation on fresh draws.
 
-## 7. Results and adopted wording (after the claim check)
+## 7. Results and adopted wording (after review)
 
 Results: `results/start_rule.json` (reproduction checks against the stage-4 re-draws and the partition-robustness
 cross partition passed; R0's start power reproduces the partition note's L2). The adoption followed section 4; R4 was

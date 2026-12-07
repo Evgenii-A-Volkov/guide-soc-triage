@@ -510,7 +510,7 @@ def fnr_sim(seed, b=0.0025, n_cal=14559, n_ev=85590, draws=2000, step=0.0001):
 
 
 def cause_fnr_exact():
-    """Added after readout (3)'s rule was not met (claim check): exact expectations and further seeds."""
+    """Added after readout (3)'s rule was not met (review): exact expectations and further seeds."""
     res = json.loads((RESULTS_DIR / "frontier_cause.json").read_text(encoding="utf-8"))
     res["3 FNR incident violation"]["added_after_rule_not_met"] = {
         "note": "exact expectations of the simulation's own design (grid 0.0001 with a point at beta) and of a continuous "

@@ -294,7 +294,7 @@ At 5% that organization accounts for 38-43% of the flagged TPs.
 ## 9. F4b result (appended after the run; sections 1-8 above are unchanged except wording-only edits on 2026-12-05: internal journal pointers and reviewer references made neutral, effort / run-time estimates removed; commits 9264068, 8ea21b6; no design content changed)
 
 Run once at section 7 (`python -m src.novelty f4b`, results/novelty_f4b.json; the block "posthoc" in that file was
-added after the claim check). Setting: development lifecycle streams, closed loop, eps 5%, law bet grid. The result is
+added after review). Setting: development lifecycle streams, closed loop, eps 5%, law bet grid. The result is
 in-sample, because the test streams were spent by the registered run. The status the design calls "admitted before
 onset" is reported as "graded before onset": it is a property of the stream, and for m = 3 / 5 it includes sets that
 are not yet closable.

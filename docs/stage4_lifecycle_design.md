@@ -169,7 +169,7 @@ the grade is the analyst's, not ground truth; the realized readout is an oracle 
 
 ## 9. Iteration 2 (specified on development data after iteration 1 and its failure analysis, before any v2 run)
 
-Provenance. Iteration 1 = sections 1-8 (pre-specified, run, claim-checked). Failure analysis = the post-hoc readouts
+Provenance. Iteration 1 = sections 1-8 (pre-specified, run, reviewed). Failure analysis = the post-hoc readouts
 (a)-(e) of `python -m src.lifecycle posthoc` (results/lifecycle_posthoc.json), run after iteration 1 and labelled so.
 Iteration 2 = this section, fixed before any of its runs and reviewed independently. A registered run on the official
 test streams follows (C); it supersedes the sentence "no test column is planned" of the header (decision of
@@ -267,7 +267,7 @@ registered test run stays (i) unless another variant switches on at least 1.5 ti
 Forecast note (A): the projection uses r drawn from its posterior and the whole-window rate, not r's upper 95% bound
 (with no TP that bound exceeds 1% below 299 labels and labels every thin stream unreachable).
 
-Corrections and post-hoc analyses after the iteration-2 claim check (recorded before the registered test run):
+Corrections and post-hoc analyses after the iteration-2 review (recorded before the registered test run):
 the label-free detector of iteration 2 had a flawed baseline (unweighted per-day means over all pre-switch days,
 one-incident days included) and its negative reading is retracted; version 2 (pre-switch days with >= 20 incidents,
 median / MAD, one-sided z; specified after organization 85's precursor was known, so its z of 21.9 there is not an
@@ -345,7 +345,7 @@ Result wording C3:
 Corrected wordings C1 and C3. The iteration-2 plan review (before any iteration-2 run) required fixes to C1 and C3.
 The two quotations above are kept as written after iteration 1; the wordings below replace them wherever results are
 used. The facts added come from section 9 ("What iteration 1 left open", items 2-3) and results/lifecycle_posthoc.json
-(post hoc, after the claim check). The iteration-1 C3 uses "safe" / "unsafe" for "TP share among closed below /
+(post hoc, after review). The iteration-1 C3 uses "safe" / "unsafe" for "TP share among closed below /
 above alpha in the window"; the corrected wording does not use the words.
 
 C1 (corrected):
@@ -438,7 +438,7 @@ Result wording D4:
 Workload +3.7% / +12%; fold rotation trivially zero (the rule has no cost term: the choice follows from the budget).
 
 D5 (the version-1 label-free detector reading) was not supported and is retracted; see "Corrections and post-hoc
-analyses after the iteration-2 claim check" in section 9.
+analyses after the iteration-2 review" in section 9.
 
 ### Registered test run
 

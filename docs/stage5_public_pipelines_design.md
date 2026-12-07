@@ -152,7 +152,7 @@ entered every Shrey arm as a raw numeric feature (Shrey drops OrgId). Fixed (`sh
 that no identifier column remains), the queue stopped, every Shrey number of that run discarded, and the steps rerun
 from `fidelity`. The label-free tables of `features` are unaffected.
 
-## 8. Results and adopted wording (after the claim check)
+## 8. Results and adopted wording (after review)
 
 `results/public_pipelines.json`; every number pooled out of fold (official CV, organization draws) or on the
 calibration slice; every arm is "our re-implementation of". No test label is read.
@@ -223,7 +223,7 @@ Train-file labels only; results added to `results/public_pipelines.json` under `
    S0 against the true shares. Reading: "S2 predicts one grade for new organizations" if S2's most-predicted class share
    exceeds S0's by at least 0.15 in 3 of 3 draws; otherwise unread.
 
-## 10. Cause readouts: results and adopted wording (after the claim check)
+## 10. Cause readouts: results and adopted wording (after review)
 
 `results/public_pipelines.json`, key `cause2`. These readouts are post hoc (rules in section 9, committed before
 computing) and use train-file labels only; they are point estimates from one model seed, without intervals. This
@@ -412,7 +412,7 @@ Common rules:
 
    Any cause wording says "on fold 0 (folds 0, 1, 4 lose; 95-97% of the loss in 5 organizations)".
 
-## 12. Follow-up results and adopted wording (after the claim checks)
+## 12. Follow-up results and adopted wording (after review)
 
 Results: `results/public_pipelines_followup.json` (rules of section 11, committed before computing; train-file labels
 only; no test label is read).
@@ -528,7 +528,7 @@ Readouts and readings:
   objective alone does not produce the collapse (B0-B3, same setup, do not collapse). Why the unregularized 3-class
   fit stays milder is unread (B4m is not immune: 76 and 56 such incidents on folds 2 and 4)."
 
-## 14. Results of section 13 (post hoc; after the claim check)
+## 14. Results of section 13 (post hoc; after review)
 
 Results: `results/public_pipelines_followup.json`, part `b4why` (rules of section 13, committed before computing;
 train-file labels only).
@@ -680,14 +680,14 @@ Optional descriptive: for content columns on the path, the share of vocabulary c
 
 ## 16. Results of section 15, and two descriptive checks (`python -m src.public_pipelines followup b4extra`)
 
-The claim check of section 15 ran two read-only checks in scratch. Before the report quotes them, they are recorded by
+The review of section 15 ran two read-only checks in scratch. Before the report quotes them, they are recorded by
 a descriptive readout with no fits and train-file labels only:
 - OrgId 41's fold-0 values of m_ent_file_fp_min under nested and under 3-fold matched memory, and the nested / matched
   ratio over fold-0 incidents whose matched value is below 0.01;
 - our own out-of-fold predictions (base+memory, untuned and tuned): per fold, the TP incidents scored below 0.01 in
   organizations that are at least 95% TP and have at least 100 incidents, and OrgId 41's fold-0 TP median.
 
-**Results of section 15 (post hoc; after the claim check).** Results: `results/public_pipelines_followup.json`, parts
+**Results of section 15 (post hoc; after review).** Results: `results/public_pipelines_followup.json`, parts
 `b4path` and `b4extra`.
 
 The refit reproduces leaf 207-L9 exactly: value -150, count 38, weight 0.001, 9,212 OrgId 41 scored rows, 938
@@ -745,7 +745,7 @@ So the same shift applies (ratio about 4/5), to these rates as well as to the co
 Not to be written: "needs", "the cause", "restores", "a smoothed rate near 0" without the zero-count condition, "for
 our own models (reg_lambda = 1)".
 
-## 17. Follow-up results: item 1 (after the claim check)
+## 17. Follow-up results: item 1 (after review)
 
 1. **Row-weighted content arms on all five official folds.** These are post hoc pairs, one model seed per fit. On fold
    0 the spread over three seeds, with sample and model changed together, is B0w 0.873-0.875 and B0mw 0.878-0.879.
@@ -830,7 +830,7 @@ Readings:
 
 TP-AUC differences are reported next to each macro-F1 reading.
 
-## 19. Follow-up results: item 2 (after the claim check)
+## 19. Follow-up results: item 2 (after review)
 
 2. **Identifier gain on unseen organizations, three draws** (post hoc pairs; one model seed per fit).
 
@@ -898,7 +898,7 @@ identifiers without OrgId, each carry the gain; the latter on draw 0 only); B2w 
 - "the identifiers act as row weighting" or "the gain is giant-incident absorption"; the mechanism is unread;
 - "OrgId adds +0.08 to +0.10 in every fold".
 
-## 20. Results of section 18 (after the claim check)
+## 20. Results of section 18 (after review)
 
 Post hoc; one model seed per fit; five official folds.
 
@@ -1019,7 +1019,7 @@ Descriptive, no new fits: B0r - B0 and G'' broken down by the scored organizatio
 median), from the saved predictions. R predicts a gain concentrated in small scored organizations; W predicts it
 spread across sizes. Any link to section 10 item 4 (new organizations look like small ones) waits for this breakdown.
 
-## 23. Results of section 21 (post hoc; one model seed per fit; five official folds; after the claim check)
+## 23. Results of section 21 (post hoc; one model seed per fit; five official folds; after review)
 
 Results: `results/public_pipelines_followup.json`, part `alertcount`. Seed check: G-w was refitted with model seed 1;
 the other arms lay outside the window (G-h by 0.007), so they were not refitted.
@@ -1075,7 +1075,7 @@ row-level arm's lift that is separated from noise (+0.012 [0.005, 0.022]) needs 
   incidents; its role there is not tested)". Section 22's arms carry the same input. This is disclosed when section
   22's results are read; its rule is not changed.
 
-## 24. Results of section 22 (post hoc; one model seed per fit; three organization draws; after the claim check)
+## 24. Results of section 22 (post hoc; one model seed per fit; three organization draws; after review)
 
 Results: `results/public_pipelines_followup.json`, part `rareorg`. "Rare" means an OrgId code outside the 255 most frequent
 organizations of the training sample (13-16% of training rows per fold); every scored row carries it. G'' = B0o - B0 =

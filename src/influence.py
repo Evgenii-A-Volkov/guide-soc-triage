@@ -808,7 +808,7 @@ def cause_b1(res, alpha=0.005, k=5):
            "to_violation_with_removed_in_calibration": sum(base[i]["rem_in_cal"] for i in flips)}
     out["reading_met"] = bool(flips and len(looser) / len(flips) >= 0.7)
     out["reading"] = ("removing them from calibration certifies looser thresholds" if out["reading_met"] else "unread")
-    # descriptive counts beyond the rule (added after the claim check, before citing them)
+    # descriptive counts beyond the rule (added after review, before citing them)
     from scipy.stats import binomtest
     incal = [i for i in range(len(base)) if base[i]["rem_in_cal"]]
     notcal = [i for i in range(len(base)) if not base[i]["rem_in_cal"]]

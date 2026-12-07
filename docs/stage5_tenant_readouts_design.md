@@ -100,9 +100,9 @@ shares higher / lower.
   comparator design triggered. If both X qualify, the higher-mean variant is quoted, with the note that it is the best
   of 2 X values x 5 alphas chosen on the same rows (this favours the comparator). The flag is computed in code.
 
-## 5. Post hoc cause readouts (added after the run and its claim check, before they were computed)
+## 5. Post hoc cause readouts (added after the run and its review, before they were computed)
 
-The claim check of the results left two causes unread. Both readouts use the saved predictions only and are labelled
+The review of the results left two causes unread. Both readouts use the saved predictions only and are labelled
 post hoc; `python -m src.tenant_readouts cause` -> `results/tenant_readouts_cause.json`.
 
 - (a) Organizations grading at least 90% of incidents one way (533 of the 1,162 eligible): per method (model,
@@ -134,7 +134,7 @@ post hoc; `python -m src.tenant_readouts cause` -> `results/tenant_readouts_caus
   grades and the true-grades-only difference has an interval including 0, the size-band loss has the same cause;
   otherwise it stays unread. Written to `results/tenant_readouts_cause.json` under "size >= 1000".
 
-## 6. Results and adopted wording (after two claim checks)
+## 6. Results and adopted wording (after two reviews)
 
 Results: `results/tenant_readouts.json` (sections 2-4) and `results/tenant_readouts_cause.json` (section 5, post hoc).
 Every expectation of section 3 came out as stated; the per-organization macro-F1 lead over the likelihood-ratio chain

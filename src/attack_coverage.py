@@ -384,7 +384,7 @@ def main():
 
 
 def posthoc():
-    """POST HOC (after the claim check of (g), not in the design note): (a) R0 ratio with the non-TP sample reweighted to
+    """POST HOC (after review of (g), not in the design note): (a) R0 ratio with the non-TP sample reweighted to
     the TP sample's organization mix; (b) the ceiling (any non-sibling TP neighbor) for TPs the stage-3 policy did NOT
     close vs the TPs it closed, same official-test E (is isolation a property of what the policy closes?); (c) org 85's
     alert chains and links on the development streams; (d) X1 without the entity / window condition: missed TPs of R1
@@ -397,7 +397,7 @@ def posthoc():
     y = inc["y"].to_numpy()
     E0 = (sp["split"] == "train").to_numpy() & ~sp["calib"].to_numpy() & (y >= 0)
     assert int(E0.sum()) == 636397                                   # = the development streams of R0 / R2
-    out = {"note": "post hoc, after the (g) claim check; descriptive", "git_head": head}
+    out = {"note": "post hoc, after the (g) review; descriptive", "git_head": head}
     # (a) organization-reweighted R0
     sub = inc[E0].assign(tp=lambda d: d["y"] == TP, handled=True)
     e0 = ents[ents["iid"].isin(sub["iid"]) & ents["rare"]]
@@ -462,7 +462,7 @@ def posthoc():
 
 
 def cause():
-    """POST HOC (user request after the (g) claim checks): closed vs not-closed TPs of the stage-3 policy (alpha 1%) and
+    """POST HOC (user request after the (g) reviews): closed vs not-closed TPs of the stage-3 policy (alpha 1%) and
     their cross-alert TP neighbors on the official test (descriptive; not a cause). All labeled test TPs, handled = True (ceiling = a non-sibling TP
     neighbor in test E sharing a rare value within w). (A) organization mix: closed vs not-closed inside the same
     organizations (not-closed reweighted to the closed TPs' organization counts), and by the organization's number of
@@ -508,7 +508,7 @@ def cause():
                 "closed_share": round(float((cs * cw).sum() / cw.sum()), 4),
                 "not_closed_share_reweighted": round(float((ns.loc[cw.index] * cw).sum() / cw.sum()), 4)}
 
-    out = {"note": "post hoc, user request after the (g) claim checks; descriptive", "git_head": head,
+    out = {"note": "post hoc, user request after the (g) reviews; descriptive", "git_head": head,
            "tps": int(len(df)), "closed_tps": int(df["closed"].sum()),
            "raw": {str(w): {"closed": round(float(df.loc[df["closed"], f"c{w}"].mean()), 4),
                             "not_closed": round(float(df.loc[~df["closed"], f"c{w}"].mean()), 4)} for w in WINDOWS},

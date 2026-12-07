@@ -149,7 +149,7 @@ STEPS = [
     # the registered test run (once): python -m src.lifecycle test_run
     # stage 4, (g): attack-level coverage of missed TPs (design in docs/stage4_attack_coverage_design.md)
     ("attack_coverage", [sys.executable, "-m", "src.attack_coverage"]),
-    ("attack_coverage_posthoc", [sys.executable, "-m", "src.attack_coverage", "posthoc"]),   # after the claim check
+    ("attack_coverage_posthoc", [sys.executable, "-m", "src.attack_coverage", "posthoc"]),   # after review
     ("attack_coverage_cause", [sys.executable, "-m", "src.attack_coverage", "cause"]),   # post hoc, user request
     # stage 4, F4: novelty gate (design in docs/stage4_f4_design.md); development data only
     ("novelty_bar", [sys.executable, "-m", "src.novelty", "bar"]),

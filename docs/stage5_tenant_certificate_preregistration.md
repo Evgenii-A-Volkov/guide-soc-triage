@@ -144,7 +144,7 @@ Never "safe", "guaranteed for every customer". A tolerance certificate is "with 
 calibration draw, at most 10% of new tenants that close at least 50 incidents see a TP share above alpha among their
 closed incidents, for tenants exchangeable with the calibration tenants, over the data window".
 
-## 8. Results and adopted wording (after the claim check)
+## 8. Results and adopted wording (after review)
 
 Results: `results/tenant_certificate.json` (the reproduction check against the stage-4 organization re-draws passed).
 Expectations: E1 holds in the seen scope at both calibration sizes and alphas (102 / 118 / 210 / 230 closing draws);

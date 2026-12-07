@@ -145,7 +145,7 @@ report adds one sentence placing them next to the FNR baseline and AACT's level,
 None. The registered stage-3 points are read from `results/auto_close.json` (ledger row 9); item 6 is added to the
 ledger's "Not test uses" paragraph.
 
-## 7. Results (development only; `results/frontier.json`; no test read; adopted after the claim check)
+## 7. Results (development only; `results/frontier.json`; no test read; adopted after review)
 
 Checks. `results/group_close_redraws.json` is reproduced at alpha 0.1 / 0.5 / 1% (assert). Global s3 and global dev
 have curve excess 0 in every closing draw, as constructed. Under incident draws the FNR baseline violates beta in 0.12
@@ -256,7 +256,7 @@ with their values); its data are unchanged.
    Reported: median, share of draws with the FNR slack smaller, sign-test p. Reading: "smaller beyond draw noise" at a
    pair if that share is >= 0.6 and p < 0.05; otherwise "not distinguishable" at that pair.
 
-## 9. Cause readouts (post hoc; rules in section 8, committed before computing; `results/frontier_cause.json`; adopted after the claim check)
+## 9. Cause readouts (post hoc; rules in section 8, committed before computing; `results/frontier_cause.json`; adopted after review)
 
 These answer the "cause unread" (E1), "not measured" (E4), "Reading, not checked by a run" (FNR violation) and "within
 the pairing tolerance" (E3) clauses of section 7; the corrections to section 7 are listed at the end (section 7 itself

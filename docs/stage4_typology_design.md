@@ -128,7 +128,7 @@ read in stage 2).
 ## 6. Result (appended after the run; sections 1-5 above are unchanged except wording-only edits on 2026-12-05: internal journal pointers and reviewer references made neutral, effort / run-time estimates removed; commits 9264068, 8ea21b6; no design content changed)
 
 Run once at this design (`python -m src.typology`, results/typology.json). The block "posthoc" in that file and the
-fields marked posthoc_ were added after the claim check.
+fields marked posthoc_ were added after review.
 
 Deviations from the note:
 - Stability subsamples use 10 k-means restarts (the full fits use 20).

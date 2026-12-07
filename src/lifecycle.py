@@ -11,7 +11,7 @@ Usage (from the repository root, after python -m src.org_protocol):
     python -m src.lifecycle semisynthetic  # real per-organization look schedules, simulated grades
     python -m src.lifecycle simulate       # every policy run (data/processed/lifecycle/runs/)
     python -m src.lifecycle readout        # results/lifecycle.json from the saved runs
-    python -m src.lifecycle posthoc        # post-hoc readouts after the claim check (results/lifecycle_posthoc.json)
+    python -m src.lifecycle posthoc        # post-hoc readouts after review (results/lifecycle_posthoc.json)
     python -m src.lifecycle law            # iteration 2: switch-on and monitoring laws, data-free (results/lifecycle_law.json)
     python -m src.lifecycle forecast       # iteration 2: switch-on forecast from 3 days, projections (results/lifecycle_forecast.json)
     python -m src.lifecycle a2             # iteration 2: switch-on variants (results/lifecycle_a2.json)
@@ -72,7 +72,7 @@ F_GRID = [0.1, 0.25, 0.5]
 C_BET = {0.01: 0.9, 0.05: 0.5}           # chosen on data-free streams (design note section 3)
 C_SENS = {0.01: 0.5, 0.05: 0.9}
 OFF_BETS = [0.5, 1.0, 2.0, 5.0]
-OFF_BETS_SMALL = [0.02, 0.05, 0.1]    # post-hoc arm: the designed bets cannot fire at 14-29% TP (claim check)
+OFF_BETS_SMALL = [0.02, 0.05, 0.1]    # post-hoc arm: the designed bets cannot fire at 14-29% TP (review)
 EPS = [0.0, 0.01, 0.05]
 FIRST_DAY = -1
 LAST_DAY = 16
@@ -857,11 +857,11 @@ def semisynthetic_main(seed=0):
     (RESULTS_DIR / "lifecycle_semisynthetic.json").write_text(to_json(out, indent=1), encoding="utf-8")
 
 
-# ---------------------------------------------------------------- post hoc (after the claim check; not in the design)
+# ---------------------------------------------------------------- post hoc (after review; not in the design)
 
 
 def posthoc_main():
-    """Post-hoc readouts asked for by the claim check (results/lifecycle_posthoc.json; they do not change
+    """Post-hoc readouts asked for by the review (results/lifecycle_posthoc.json; they do not change
     results/lifecycle.json): (a) who switches on, (b) the profile of the organization carrying most closed TPs,
     (c) TP loss after switch-on, (d) a switch-off arm with small constant bets, (e) the closed-loop mechanism."""
     t0 = time.time()
@@ -869,7 +869,7 @@ def posthoc_main():
     R = Rows(folds)
     df = R.df
     opn = {F.f: np.load(OUT_DIR / f"open_fold{F.f}.npz") for F in folds}
-    out = {"note": "post hoc, after an independent claim check of the lifecycle results; not part of the design note"}
+    out = {"note": "post hoc, after an independent review of the lifecycle results; not part of the design note"}
     tp_org = df.groupby("org")["tp"].mean()
     for a in ALPHAS:
         c = C_BET[a]
@@ -1201,14 +1201,14 @@ def forecast_main(seed=0):
 
 
 def forecast_split_main(seed=1):
-    """POST HOC (claim check of iteration 2): separates the two causes of the pessimistic forecast on the organizations
+    """POST HOC (review of iteration 2): separates the two causes of the pessimistic forecast on the organizations
     scored by forecast_main: (i) rate effect alone = r fixed at 0, early-day rate; (ii) prior effect alone = r from the
     early Jeffreys posterior, the realized whole-window rate. Plus the law-conditional projection (no prior): days =
     N(r) / rate with N = 255 (1%) or 89 (5%) at r = 0, for the volume-limited organizations."""
     from scipy.stats import beta as B
     rng = np.random.default_rng(seed)
     law = json.loads((RESULTS_DIR / "lifecycle_law.json").read_text(encoding="utf-8"))["switch_on"]
-    out = {"note": "post hoc, after the claim check", "alpha": {}}
+    out = {"note": "post hoc, after review", "alpha": {}}
     for a in ALPHAS:
         c = C_BET[a]
         t = pd.read_parquet(OUT_DIR / f"forecast_a{a}.parquet")
@@ -1550,7 +1550,7 @@ DET_MIN_BASE_DAYS = 3
 
 
 def detector2_main():
-    """Label-free change detector, version 2 (after the claim check found the version-1 baseline flawed: unweighted
+    """Label-free change detector, version 2 (after review found the version-1 baseline flawed: unweighted
     per-day means over all pre-switch days, one-incident days included, zero SD filled with 1e-9). Baseline = the
     organization's pre-switch days with >= DET_MIN_DAY incidents (>= DET_MIN_BASE_DAYS such days), per feature the median
     and MAD (x 1.4826, floored at 5% of the median and 0.05) of the daily means; scored days = post-switch days with

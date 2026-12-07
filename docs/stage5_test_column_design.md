@@ -36,7 +36,7 @@ outside that band is flagged and its gap reported.
 
 Ledger row 23 (post hoc).
 
-## 5. Results (post hoc, ledger row 23; not used for any selection; adopted after the claim check)
+## 5. Results (post hoc, ledger row 23; not used for any selection; adopted after review)
 
 Refitted on all of train-proper by the stage-2 recipe and scored with blind memory, the five learners that had CV
 numbers only reach official-test macro-F1 0.943 (XGBoost), 0.941 (extra trees), 0.932 (decision tree), 0.928

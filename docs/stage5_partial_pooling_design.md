@@ -184,7 +184,7 @@ comparator row: the hard lookup's predictions are stored full-length, not in tra
 official_comparators`, which refits the full model's out-of-fold predictions with the stored scales and asserts they
 reproduce the stored out-of-fold bits. Sections A and B are not rerun.
 
-## 8. Results and adopted wording (after the claim check)
+## 8. Results and adopted wording (after review)
 
 Results: `results/partial_pooling.json` (official A, B, C; organization protocol). No test label is read.
 
@@ -257,7 +257,7 @@ here.
    vs 500. Reading: "the cap does not matter" if fold-0 bits change by <= 1e-4 for both; otherwise the decomposition is
    flagged and the shares are recomputed with those subsets refitted at 1,000 (fold 0, descriptive).
 
-## 10. Post hoc cause readouts: results and corrections to section 8 (after the claim check)
+## 10. Post hoc cause readouts: results and corrections to section 8 (after review)
 
 Results: `results/partial_pooling_cause.json` (rules of section 9, committed before computing; train-proper only; no
 test label is read). Section 8 stays as written; the corrections below replace the passages named.
@@ -396,7 +396,7 @@ draft asked for strata, intervals and a convergence arm; they are included below
    convergence. Draws 1 and 2 are the cleaner evidence, as in section 3 C. Any wording keeps that the deficit is pooled
    only.
 
-## 12. Follow-up readouts: results and corrections to section 10 (after the claim check)
+## 12. Follow-up readouts: results and corrections to section 10 (after review)
 
 Results: `results/partial_pooling_cause2.json` (rules of section 11, committed before computing; train-proper only;
 no test label is read).
@@ -519,7 +519,7 @@ Reproduction check: (i)'s log-loss contribution over all unseen pairs equals cor
      are the double-counting pattern);
    - where (iii) and (iv) predict different classes, the share where each is right.
 
-## 14. Results of section 13 and corrections (after the claim check)
+## 14. Results of section 13 and corrections (after review)
 
 **Correction 6 (results of section 13; post hoc).** Results: `results/partial_pooling_cause3.json` (rules of section
 13, committed before computing; train-proper only; no test label is read).
@@ -706,7 +706,7 @@ Reading, "giant organizations set the pooled majority", if in 3 of 3 draws all f
 
 Otherwise unread. What the model does for this set (an organization-adjusted set effect) is described, not tested.
 
-## 17. Results of section 15 and corrections (after the claim check)
+## 17. Results of section 15 and corrections (after review)
 
 **Correction 7 (results of section 15; post hoc).** Results: `results/partial_pooling_cause4.json` (rules of section
 15, committed before computing in f60291a; train-proper only; no test label is read). Primary stratum: 16,585 of
@@ -775,7 +775,7 @@ nats [-0.0003, +0.0027]). In macro-F1 the product is lower by 0.0013 [0.0005, 0.
 Why the two differ was not identified." Not to be written: "the joint fit beats the product", or any mechanism. Double
 counting, level / divisor, shrinkage target and amplitude were all tested, and none was read.
 
-## 18. Results of section 11 item 2 and section 16 (after the claim check)
+## 18. Results of section 11 item 2 and section 16 (after review)
 
 **Correction 8 (results of section 11 item 2 and section 16; post hoc).** Results:
 - `results/partial_pooling_cause2.json`, part 2 (rules of section 11 item 2, committed in b23209b before the runs);
@@ -914,7 +914,7 @@ Readings:
 
   Otherwise unread.
 
-## 20. Results of section 19 (after the claim check)
+## 20. Results of section 19 (after review)
 
 **Correction 9 (results of section 19; post hoc).** The values of (a) and (b) were computed by a dry run and seen before
 the rules were committed, and the rules were not changed; (c) was not seen. Results: `results/partial_pooling_cause6.json`.

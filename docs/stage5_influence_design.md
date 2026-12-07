@@ -192,7 +192,7 @@ results are written.
 `paired_bootstrap`; the greedy path breaks at a known k; Dinkelbach finds the exact set on a small brute-force
 example; paired draws keep the remaining organizations' order).
 
-## 8. Results and adopted wording (after the claim check; sections above unchanged)
+## 8. Results and adopted wording (after review; sections above unchanged)
 
 Results: `results/influence.json` (development part: A, B1, C1, C2; post hoc test part: B2, C3, C4, ledger rows
 20-22). Step 0 reproduces the source number in every statistic (asserted in code where the source value is stored).
@@ -281,7 +281,7 @@ never tightened and violations rose from 14 to 45. All 16 reverse flips are draw
 calibration (14 with one in the development part, which sets the threshold grid; 2 with one only in the evaluation
 part), and across those 164 draws violations fell from 70 to 54. The net rise is the balance of the two routes and is
 marginal against paired-draw noise (31 vs 16, exact McNemar p = 0.04, read post hoc from one of 75 configurations).
-The descriptive counts of (3) beyond the rule were added to the readout after the claim check, before being cited.
+The descriptive counts of (3) beyond the rule were added to the readout after review, before being cited.
 
 ## 9. Post hoc cause readouts (rules written before computing; `python -m src.influence cause`)
 

@@ -529,7 +529,7 @@ def main():
     # R5
     res["R5"] = r5(train, unit_labels["full"]["LABEL-FREE"])
 
-    # POST HOC (claim check): R5 for the BP / FP rates; R3 official plain / plain LABEL-FREE without the type holding
+    # POST HOC (review): R5 for the BP / FP rates; R3 official plain / plain LABEL-FREE without the type holding
     # OrgId 18 / 24 / 61 / 62 and without organizations with >= 50% of their test incidents on set "5"; the
     # pre-registered criterion at every k
     ph = {"R5_by_grade": {CLASSES[gr]: r5(train, unit_labels["full"]["LABEL-FREE"], gr) for gr in [0, 1]}}

@@ -110,7 +110,7 @@ are not part of the criterion (they test calibration-customer shift, which no pa
   would need its own note.
 - Reported for every partition; none is selected.
 
-## 6. Results and adopted wording (after the claim check)
+## 6. Results and adopted wording (after review)
 
 Results: `results/partition_robustness.json` (the reproduction check of the stage-4 re-draws passed for incident and
 organization draws; S4 holds for every partition and alpha). Expectations of section 4: right for the log family,

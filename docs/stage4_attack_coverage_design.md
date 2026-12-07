@@ -104,7 +104,7 @@ a concrete policy, so the covering set is the incidents actually handled under i
 
 "Linked to a handled TP (rare entity, +-w h)"; never "detected", "caught", "covered" in a number, "the attack was
 handled", "the real risk is lower", "safe". Oracle readout. Entity sharing is a proxy for the same attack
-(pseudonymised ids, noised timestamps: obfuscation, not differential privacy). An independent claim check comes
+(pseudonymised ids, noised timestamps: obfuscation, not differential privacy). An independent review comes
 before any number goes into the report or the progress page.
 
 ## 6. Output and effort
