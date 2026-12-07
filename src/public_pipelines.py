@@ -439,7 +439,7 @@ def org():
             np.save(PUB / f"{proto}__{a}.npy", p[sp[col].to_numpy() >= 0].astype(np.float32))
         out[str(seed)] = evaluate(sp, y, preds, col, ours(sp, PROCESSED_DIR / f"oof_{proto}", col))
         save("org", out)
-    # three-draw summary of the pairs and the "holds in >= 2 of 3 draws" flags (CI excluding 0 in the stated direction)
+    # three-draw summary: per-draw TP-AUC differences of the pairs (flags are scored in the design note, section 8)
     summ = {}
     for pair in out["0"]["pairs"]:
         d = [out[s]["pairs"].get(pair, {}).get("tp_auc_diff") for s in ["0", "1", "2"]]

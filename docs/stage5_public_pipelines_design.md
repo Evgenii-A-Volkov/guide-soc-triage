@@ -151,3 +151,58 @@ code before any other step ran: the organization identifier, added to the incide
 entered every Shrey arm as a raw numeric feature (Shrey drops OrgId). Fixed (`shrey_matrix` drops it; a test checks
 that no identifier column remains), the queue stopped, every Shrey number of that run discarded, and the steps rerun
 from `fidelity`. The label-free tables of `features` are unaffected.
+
+## 8. Results and adopted wording (after the claim check)
+
+`results/public_pipelines.json`; every number pooled out of fold (official CV, organization draws) or on the
+calibration slice; every arm is "our re-implementation of". No test label is read.
+
+**Fidelity (met).** Shrey: split sizes exact, train shares 0.5068 / 0.2763 / 0.2169 vs 0.507 / 0.276 / 0.217, S0
+0.7876 vs 0.788 and S1 0.7005 vs 0.700. Baklizi on the calibration slice: B0 / B1 / B2 / B3 TP-AUC 0.812 / 0.839 /
+0.969 / 0.952 vs the published official-split 0.820 / 0.846 / 0.9695 / 0.951 (all within 0.008). Descriptive, not
+pre-registered: on the organization protocol B0 scores 0.61-0.63 vs the published content 0.603, B2 0.708-0.714 vs
+"all" 0.719.
+
+**Related-work sentence (adopted).** Re-implemented on our folds (official CV, pooled out-of-fold), the published
+pipelines' content-only arms score at or below our content-only LightGBM. Shrey's incident aggregates without target
+encodings reach macro-F1 0.667 vs 0.683 (-0.015 [-0.032, -0.002]). Baklizi et al.'s evidence-row model reaches incident
+TP-AUC 0.790 vs 0.841 (-0.051 [-0.114, -0.013]). With our memory features they reach our base+memory model: macro-F1
+0.928 (S1m) and 0.931 (S3, with global label memory) vs 0.928. Both re-implementations reproduce their published
+numbers: Shrey's 0.788 / 0.700 on its own temporal split, and Baklizi's four official-split AUCs within 0.008 on our
+calibration slice.
+
+**Organization protocol (adopted).** On unseen organizations (three draws), Baklizi's identifier gain reappears (B2 -
+B0 TP-AUC +0.085 to +0.100, intervals above 0 in 3 of 3). However, B2 (0.708-0.714) only reaches the level of
+incident-level content models (our base 0.701-0.711, Shrey's S1 0.692-0.695). On draw 0, the content arm with rows
+weighted by 1 / rows-per-incident reaches 0.717 without any identifier, and removing any single identifier keeps 93-99%
+of the gap. This is consistent with identifiers absorbing giant incidents in row-level training rather than carrying
+organization signal (one draw; B2 itself not reweighted; identifiers removed one at a time). Our memory features add no
+detectable TP ranking on unseen organizations (S3 - S0 intervals include 0 in 3/3; B4 vs our base+memory -0.004 to
+-0.009, intervals include 0). Shrey's organization target encoding adds +0.143 macro-F1 on official CV but costs
+0.11-0.15 macro-F1 on unseen organizations, where it is a constant; its TP-AUC change is not significant. Not to be
+written: "identifiers help on new organizations" without the "only reaches the content-model level" clause; "memory
+helps on new organizations" from B4 - B0.
+
+**Scorecard (section 4).** Met: S1 within 0.02 of our base (point; S1 is lower, interval excludes 0); S0 - S1 > 0.05
+(+0.100 [0.081, 0.124]); S2 - S0 > 0 (+0.143 [0.118, 0.175]); B2 - B0 >= 0.05 (+0.170 [0.126, 0.240]; published
++0.150); B4 - B0 and S3 - S0 above 0 (official); consistency S3 / S1m within 0.01 of base+memory (+0.003 [0.0006,
+0.0061] / +0.0001); organization B2 - B0 > 0 (3/3). Failed: B0 within 0.02 of our base (-0.051, lower in every fold);
+consistency B4 within 0.01 TP-AUC (-0.019 [-0.038, -0.001]); organization "memory helps the TP ranking" (S3 - S0
+includes 0 in 3/3); organization S2 - S0 within +-0.02 macro-F1 (-0.153 / -0.114 / -0.132). Cause rule: clause 1
+(single identifier removal halves the gap) not met; clause 2 (1 / rows weighting removes most of the gap) met - a fair
+test that B0's row-weighted training holds it down, not that B2's gain comes through the same mechanism (redundant
+identifiers, the 20 entity-ID columns and a coincidence of level are not excluded).
+
+**Report table.** Rows: our base, our base+memory, S1, S0, S2, S3, S1m, B0, B1, B2, B3, B4, B0m, B4m. Columns: official
+CV TP-AUC pooled (fold std), macro-F1 (fold std) for the 3-class arms; calibration slice TP-AUC (published value in
+parentheses for B0-B3), macro-F1 for S0 / S1; organization protocol TP-AUC per draw or three-draw mean (range),
+macro-F1 for the 3-class arms. A second table: the pre-listed paired differences with organization intervals.
+Footnotes: every arm is "our re-implementation of"; Baklizi arms are binary (TP-AUC only) and use one model seed;
+label-free counts are computed on all labeled rows; B4m vs our base+memory (0.988 vs 0.989) is descriptive (not
+pre-listed, no interval); organization-protocol fold std is 0.03-0.12.
+
+Unread causes: B4 below our base+memory on official CV (the loss sits in folds 0 / 1 / 4 and in incidents with more
+than 5 rows; max aggregation suspected, B4m with the same features reaches 0.988); B0's official deficit (-0.051,
+uniform across folds); S2's macro-F1 collapse on unseen organizations without a TP-AUC change; B2's gain mechanism.
+Descriptive, not pre-listed: S0 - S1 is +0.100 on official CV but +0.015 / -0.056 / -0.043 on the organization
+protocol (intervals include 0 in 2/3), cause unread.
