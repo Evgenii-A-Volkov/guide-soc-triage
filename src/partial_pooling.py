@@ -1043,7 +1043,9 @@ def cause3():
                     "(iii) - chain": bb(mix["(iii)"], chain_p), "incidents": int(sel.sum())}
         print(name, r1[name], flush=True)
     au = r1["all unseen pairs"]
-    r1["reproduction_-0.006398"] = bool(abs(au["(i) - chain"][0] + 0.006398) <= 1e-6)
+    raw_i = float(paired_bootstrap(yr, np.where(unseen[:, None], H["(i)"], chain_p), chain_p, metric="log_loss",
+                                   clusters=oc, n_boot=2)["estimate"])             # unrounded point estimate
+    r1["reproduction_-0.006398"] = bool(abs(raw_i + 0.006398) <= 1e-6)
     r1["readings_b"] = {
         "main effects with the pair block": ("the main effects fitted alongside the pair block carry the log-loss gain "
                                              "at unseen pairs" if au["(ii) - (iv)"][2] < 0 else "not separable"),

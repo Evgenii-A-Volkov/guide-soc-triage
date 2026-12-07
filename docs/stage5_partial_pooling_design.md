@@ -404,7 +404,7 @@ no test label is read).
 **Correction 5 (added to correction 3).** Part 1 of the results file.
 
 Gain over the smoothed chain on the primary stratum: unseen-pair incidents whose organization is seen and whose
-detector set is seen in two or more fitting organizations (16,585 of 636,898 incidents).
+detector set is seen in two or more fitting organizations (16,585 of 636,397 incidents).
 
 | Prediction at these incidents | Macro-F1 gain over the chain | Share of the full model's gain |
 |---|---|---|
@@ -518,3 +518,90 @@ Reproduction check: (i)'s log-loss contribution over all unseen pairs equals cor
    - both joint-on-separate slopes (organization side and detector-set side; a positive correlation and slopes below 1
      are the double-counting pattern);
    - where (iii) and (iv) predict different classes, the share where each is right.
+
+## 14. Results of section 13 and corrections (after the claim check)
+
+**Correction 6 (results of section 13; post hoc).** Results: `results/partial_pooling_cause3.json` (rules of section
+13, committed before computing; train-proper only; no test label is read).
+
+Reproduction. The stored values match correction 5 to their 5-decimal rounding:
+
+| Prediction | All unseen pairs, now vs correction 5 | Primary stratum (same in both) |
+|---|---|---|
+| Full model | -0.0064 vs -0.006398 | -0.0042 |
+| Without the averaging | -0.0038 vs -0.0038 | not stored here |
+| Additive | +0.0008 vs +0.0008 | +0.0005 |
+| Product | +0.0028 vs +0.0028 | +0.0015 |
+
+The file's flag `reproduction_-0.006398` is false only because the check compared the rounded value with a 1e-6
+tolerance, so the pre-written 1e-6 check was not evaluated. The code now compares the unrounded estimate.
+
+**Log-loss.** The full model's log-loss gain over the smoothed chain is -0.0139 nats [-0.0199, -0.0088]. It is spread
+over all four pair-reference bands; each 95% interval excludes 0, two of them barely:
+
+| Pair references | Gain (nats) | Share of the gain | Share of incidents |
+|---|---|---|---|
+| 0 (unseen) | -0.0064 [-0.0087, -0.0044] | 46% | 4.6% |
+| 1-4 | -0.0016 [-0.0026, -0.0002] | 12% | 5.7% |
+| 5-49 | -0.0043 [-0.0088, -0.0009] | 31% | 18.5% |
+| 50+ | -0.0016 [-0.0034, -0.0001] | 11% | 71% |
+
+No band holds half, so none is named. Per incident, the gain is largest where the pair has few or no references.
+
+Across incidents the gain is concentrated:
+- the 1% of incidents with the largest gains carry 130% of the net gain;
+- the other 99% are together net worse, by 30% of it;
+- which incidents these are is unread;
+- the 5 organizations with the largest gains carry 35% of it; their share of incidents is not recorded.
+
+At unseen pairs, both pre-written readings are met. The decomposition has one order, the only one that can be built.
+- The main effects fitted alongside the pair block carry -0.0046 [-0.0064, -0.0031].
+- The averaging over the pair prior carries -0.0026 [-0.0038, -0.0017].
+- The additive sub-model does not differ from the chain: +0.0008 [-0.0014, 0.0029].
+
+Correction 5's sentence "it comes from main effects fitted alongside the pair block, plus the averaging" now holds
+with intervals.
+
+Descriptive, from fits stopped at the 500-iteration cap:
+- On the fitting rows, the full model's organization and detector-set effects are smaller than the additive model's
+  (incident-weighted slopes through the origin 0.76-0.90).
+- At unseen pairs its predictions are less confident: mean entropy 0.538 nats vs 0.500 (chain 0.589).
+
+One possible reading: the pair block absorbs tenant-specific deviations that the additive model loads onto its main
+effects, which makes the additive model overconfident where the pair is new. Another is not excluded: the iteration
+cap acting as uneven shrinkage on the larger model. Neither is tested.
+
+**Why the product of separately fitted rates does worse than the joint additive fit** (primary stratum). Its gain over
+the chain:
+- macro-F1: +0.00001 vs +0.0014 (section 12);
+- log-loss: +0.0015 [0.0011, 0.0020] vs +0.0005 [-0.0011, 0.0019].
+
+There is no paired interval between the two. Neither pre-written reading is met, and the cause is unread.
+
+- **Double counting fails.** Sign-weighted by the joint fit's log-odds, the product's organization and detector-set
+  terms are less extreme than the joint fit's, not more: A = -0.15 (TP vs BP), -0.36 (FP vs BP).
+- **The B test could not detect a level shift.** The intercept / divisor term T3 is constant within each fold, so its
+  sign-weighted mean (B = -0.015, +0.011) is near 0 whenever the signs of the joint log-odds are balanced. T3's raw
+  mean (+0.23, +1.26) is largely offset by the effect terms: mean T1 + T2 = -0.13, -1.13. How the level splits between
+  intercepts and effects depends on each fit's parametrization and is not read.
+- **Including T3, the product is less extreme overall.** On average its log-odds are less extreme than the joint fit's
+  in the joint fit's direction: A + B = -0.16, -0.35.
+- **The double-counting pattern does not appear in the effects.** On the fitting rows, the organization-only and
+  detector-set-only effects are positively correlated (0.40, 0.64), but the joint-on-separate slopes are not both
+  below 1: organization 0.97 / 0.83, detector set 1.04 / 1.19. These are slopes through the origin on uncentred
+  effects, from fits at the cap.
+
+Descriptive:
+- 99.8% of the product's net extra log-loss over the additive model comes from incidents where it gives the true grade
+  less than 0.05. That is the usual shape of a log-loss gap; the number of such incidents is not recorded.
+- Where the two predict different grades (2,791 of 16,585 incidents), the additive model is right in 57%, the product
+  in 27%.
+
+The product thus also loses in argmax, not only in confidence; why is unread.
+
+Limits:
+- As in section 12: one data split; organization-cluster bootstrap of scoring noise, not refit variance.
+- 19 of 20 fits stopped at the 500-iteration cap. Correction 2 checked that for cross-entropy only, not for
+  coefficients.
+- The product's divisor is the train-proper grade prior, including the scored fold, as in section 12. Its effect is
+  far below these differences.
