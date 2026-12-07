@@ -1077,7 +1077,7 @@ row-level arm's lift that is separated from noise (+0.012 [0.005, 0.022]) needs 
 
 ## 24. Results of section 22 (post hoc; one model seed per fit; three organization draws; after the claim check)
 
-Results: `data/processed/public/followup_rareorg.json`. "Rare" means an OrgId code outside the 255 most frequent
+Results: `results/public_pipelines_followup.json`, part `rareorg`. "Rare" means an OrgId code outside the 255 most frequent
 organizations of the training sample (13-16% of training rows per fold); every scored row carries it. G'' = B0o - B0 =
 0.089 / 0.093 / 0.081 TP-AUC (draws 0 / 1 / 2).
 
