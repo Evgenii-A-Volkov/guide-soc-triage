@@ -8,6 +8,7 @@ Usage (from the repository root, after src.baselines, src.entity_lookup, src.mod
                                                   # org2 | summary -> results/partial_pooling_cause2.json
     python -m src.partial_pooling cause3     # post hoc (design section 13) -> results/partial_pooling_cause3.json
     python -m src.partial_pooling cause4     # post hoc (design section 15) -> results/partial_pooling_cause4.json
+    python -m src.partial_pooling cause5     # post hoc, descriptive (design section 16) -> results/partial_pooling_cause5.json
     -> results/partial_pooling.json
 
 Model: multinomial logit eta_k = mu_k + a_{org,k} + b_{detset,k} + c_{(org,detset),k}; a penalized multinomial
@@ -1320,6 +1321,60 @@ def cause4():
 def entropy_rows(p):
     return -(p * np.log(np.clip(p, 1e-15, 1))).sum(1)
 
+
+# ---------------------------------------------------------------- post hoc (design section 16)
+
+
+def cause5():
+    from src.memory_sets import org_fold_column
+    from src.tenant_readouts import load_rows
+    res, sp, y, keys, fold_off, rows, oc = setup()
+    yr = y[rows]
+    org_raw = sp["OrgId"].to_numpy()[rows]
+    nd = keys.det.max() + 1
+    out = {"note": "docs/stage5_partial_pooling_design.md section 16; descriptive; rule written after a look at saved "
+                   "predictions; train-proper only", "draws": {}}
+    hits = []
+    for seed in [0, 1, 2]:
+        suffix = "" if seed == 0 else f"_s{seed}"
+        fo = sp[org_fold_column(seed)].to_numpy()[rows]
+        B = np.load(PART_DIR / f"org{suffix}__B.npy").astype(float)
+        q = B.argmax(1)
+        look = load_rows(seed, fold_off >= 0)["detset lookup"][0]
+        d = (q == 0) & (look == 2)
+        det = keys.det[rows]
+        top_set, top_n = pd.Series(det[d]).value_counts().index[0], int(pd.Series(det[d]).value_counts().iloc[0])
+        m = d & (det == top_set)
+        r = {"bp_vs_tp_disagreements": int(d.sum()), "top_set_share": round(top_n / int(d.sum()), 4),
+             "model_mean_P": [round(float(v), 4) for v in B[m].mean(0)],
+             "scored_true_mix": np.bincount(yr[m], minlength=K).tolist()}
+        # fitting counts of the top set, for the fold of its scored incidents (folds pooled: report per fold)
+        per_fold = []
+        no_top5 = []
+        for k in np.unique(fo[m]):
+            tr = (fo != k) & (det == top_set)
+            cnt = np.bincount(yr[tr], minlength=K)
+            sizes = pd.Series(org_raw[tr]).value_counts()
+            top5 = sizes.index[:5]
+            t5 = {str(o): {"incidents": int(sizes[o]), "tp_share": round(float((yr[tr][org_raw[tr] == o] == TP).mean()), 4)}
+                  for o in top5}
+            rest = np.bincount(yr[tr & ~np.isin(org_raw, top5)], minlength=K)
+            per_fold.append({"fold": int(k), "fitting_counts": cnt.tolist(), "top5_orgs": t5,
+                             "fitting_counts_without_top5": rest.tolist()})
+            no_top5.append(int(np.argmax(rest)))
+        r["per_scored_fold"] = per_fold
+        r["model_argmax_on_top_set"] = int(np.bincount(q[m], minlength=K).argmax())
+        ok = (r["top_set_share"] >= 0.8 and int(np.argmax(r["scored_true_mix"])) == 0
+              and all(c != TP for c in no_top5) and r["model_argmax_on_top_set"] == 0)
+        hits.append(ok)
+        r["conditions_met"] = bool(ok)
+        out["draws"][str(seed)] = r
+        print(seed, {k_: v for k_, v in r.items() if k_ != "per_scored_fold"}, flush=True)
+    out["reading"] = "giant organizations set the pooled majority" if all(hits) else "unread"
+    (RESULTS_DIR / "partial_pooling_cause5.json").write_text(to_json(out, indent=1, default=float), encoding="utf-8")
+    print(out["reading"])
+
 if __name__ == "__main__":
     {"official": official, "org": org_protocol, "official_comparators": official_comparators_only,
-     "cause": cause, "cause2": cause2, "cause3": cause3, "cause4": cause4}[sys.argv[1]]()
+     "cause": cause, "cause2": cause2, "cause3": cause3, "cause4": cause4,
+     "cause5": cause5}[sys.argv[1]]()

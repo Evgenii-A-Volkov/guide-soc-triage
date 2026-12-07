@@ -1,0 +1,1109 @@
+{
+ "note": "docs/stage5_partial_pooling_design.md section 11; post hoc; train-proper only",
+ "1 official gain at unseen pairs": {
+  "incidents": {
+   "primary: organization seen, set in 2+ organizations": 16585,
+   "organization seen, set in 1 other organization (restriction)": 527,
+   "organization seen, set unseen (chain = p_org)": 9971,
+   "organization unseen (marginal over the organization prior)": 2018,
+   "seen pair": 607296
+  },
+  "fits": [
+   {
+    "fold": 0,
+    "full": [
+     500,
+     false
+    ],
+    "org": [
+     487,
+     true
+    ],
+    "det": [
+     500,
+     false
+    ],
+    "org+det": [
+     500,
+     false
+    ]
+   },
+   {
+    "fold": 1,
+    "full": [
+     500,
+     false
+    ],
+    "org": [
+     500,
+     false
+    ],
+    "det": [
+     500,
+     false
+    ],
+    "org+det": [
+     500,
+     false
+    ]
+   },
+   {
+    "fold": 2,
+    "full": [
+     500,
+     false
+    ],
+    "org": [
+     500,
+     false
+    ],
+    "det": [
+     500,
+     false
+    ],
+    "org+det": [
+     500,
+     false
+    ]
+   },
+   {
+    "fold": 3,
+    "full": [
+     500,
+     false
+    ],
+    "org": [
+     500,
+     false
+    ],
+    "det": [
+     500,
+     false
+    ],
+    "org+det": [
+     500,
+     false
+    ]
+   },
+   {
+    "fold": 4,
+    "full": [
+     500,
+     false
+    ],
+    "org": [
+     500,
+     false
+    ],
+    "det": [
+     500,
+     false
+    ],
+    "org+det": [
+     500,
+     false
+    ]
+   }
+  ],
+  "hybrids": {
+   "(i) full": {
+    "primary: organization seen, set in 2+ organizations": {
+     "macro_f1_gain": [
+      0.00155,
+      0.00027,
+      0.00308
+     ],
+     "net_flips_right": 1014,
+     "changed": 3417,
+     "log_loss_contribution_nats": -0.004183
+    },
+    "organization seen, set in 1 other organization (restriction)": {
+     "macro_f1_gain": [
+      -0.0,
+      -5e-05,
+      3e-05
+     ],
+     "net_flips_right": -3,
+     "changed": 95,
+     "log_loss_contribution_nats": -7.5e-05
+    },
+    "organization seen, set unseen (chain = p_org)": {
+     "macro_f1_gain": [
+      0.00055,
+      -0.00048,
+      0.00188
+     ],
+     "net_flips_right": 174,
+     "changed": 2311,
+     "log_loss_contribution_nats": -0.001972
+    },
+    "organization unseen (marginal over the organization prior)": {
+     "macro_f1_gain": [
+      5e-05,
+      -9e-05,
+      0.00024
+     ],
+     "net_flips_right": 68,
+     "changed": 497,
+     "log_loss_contribution_nats": -0.000168
+    },
+    "all unseen pairs": {
+     "macro_f1_gain": [
+      0.00215,
+      0.00042,
+      0.00432
+     ],
+     "net_flips_right": 1253,
+     "changed": 6320,
+     "log_loss_contribution_nats": -0.006398
+    }
+   },
+   "(ii) full, no pair averaging": {
+    "primary: organization seen, set in 2+ organizations": {
+     "macro_f1_gain": [
+      0.00147,
+      0.00019,
+      0.003
+     ],
+     "net_flips_right": 984,
+     "changed": 3407,
+     "log_loss_contribution_nats": -0.002505
+    },
+    "organization seen, set in 1 other organization (restriction)": {
+     "macro_f1_gain": [
+      -1e-05,
+      -6e-05,
+      3e-05
+     ],
+     "net_flips_right": -6,
+     "changed": 93,
+     "log_loss_contribution_nats": -1.1e-05
+    },
+    "organization seen, set unseen (chain = p_org)": {
+     "macro_f1_gain": [
+      0.00062,
+      -0.00041,
+      0.00192
+     ],
+     "net_flips_right": 183,
+     "changed": 2144,
+     "log_loss_contribution_nats": -0.001114
+    },
+    "organization unseen (marginal over the organization prior)": {
+     "macro_f1_gain": [
+      0.0001,
+      -5e-05,
+      0.0003
+     ],
+     "net_flips_right": 89,
+     "changed": 517,
+     "log_loss_contribution_nats": -0.000197
+    },
+    "all unseen pairs": {
+     "macro_f1_gain": [
+      0.00219,
+      0.00048,
+      0.00434
+     ],
+     "net_flips_right": 1250,
+     "changed": 6161,
+     "log_loss_contribution_nats": -0.003827
+    }
+   },
+   "(iii) product": {
+    "primary: organization seen, set in 2+ organizations": {
+     "macro_f1_gain": [
+      1e-05,
+      -0.00018,
+      0.00019
+     ],
+     "net_flips_right": 21,
+     "changed": 691,
+     "log_loss_contribution_nats": 0.0015
+    },
+    "organization seen, set in 1 other organization (restriction)": {
+     "macro_f1_gain": [
+      0.0,
+      -3e-05,
+      3e-05
+     ],
+     "net_flips_right": 2,
+     "changed": 63,
+     "log_loss_contribution_nats": 9.1e-05
+    },
+    "organization seen, set unseen (chain = p_org)": {
+     "macro_f1_gain": [
+      0.00047,
+      4e-05,
+      0.00138
+     ],
+     "net_flips_right": 143,
+     "changed": 1286,
+     "log_loss_contribution_nats": 0.001549
+    },
+    "organization unseen (marginal over the organization prior)": {
+     "macro_f1_gain": [
+      0.0001,
+      -4e-05,
+      0.00029
+     ],
+     "net_flips_right": 103,
+     "changed": 459,
+     "log_loss_contribution_nats": -0.0003
+    },
+    "all unseen pairs": {
+     "macro_f1_gain": [
+      0.00058,
+      6e-05,
+      0.00157
+     ],
+     "net_flips_right": 269,
+     "changed": 2499,
+     "log_loss_contribution_nats": 0.002839
+    }
+   },
+   "(iv) additive": {
+    "primary: organization seen, set in 2+ organizations": {
+     "macro_f1_gain": [
+      0.00135,
+      0.00048,
+      0.00271
+     ],
+     "net_flips_right": 860,
+     "changed": 2922,
+     "log_loss_contribution_nats": 0.000523
+    },
+    "organization seen, set in 1 other organization (restriction)": {
+     "macro_f1_gain": [
+      -1e-05,
+      -6e-05,
+      3e-05
+     ],
+     "net_flips_right": -6,
+     "changed": 90,
+     "log_loss_contribution_nats": 0.000107
+    },
+    "organization seen, set unseen (chain = p_org)": {
+     "macro_f1_gain": [
+      0.00088,
+      0.00015,
+      0.00211
+     ],
+     "net_flips_right": 321,
+     "changed": 1534,
+     "log_loss_contribution_nats": 0.000281
+    },
+    "organization unseen (marginal over the organization prior)": {
+     "macro_f1_gain": [
+      4e-05,
+      -0.00014,
+      0.00027
+     ],
+     "net_flips_right": 61,
+     "changed": 560,
+     "log_loss_contribution_nats": -0.000152
+    },
+    "all unseen pairs": {
+     "macro_f1_gain": [
+      0.00226,
+      0.00104,
+      0.00422
+     ],
+     "net_flips_right": 1236,
+     "changed": 5106,
+     "log_loss_contribution_nats": 0.000758
+    }
+   }
+  },
+  "primary_differences": {
+   "(ii) full, no pair averaging - (i) full": [
+    -7e-05,
+    -0.00017,
+    -0.0
+   ],
+   "(iii) product - (i) full": [
+    -0.00153,
+    -0.00305,
+    -0.00028
+   ],
+   "(iv) additive - (i) full": [
+    -0.0002,
+    -0.00083,
+    0.00077
+   ],
+   "(ii) - (iv)": [
+    0.00012,
+    -0.00081,
+    0.00077
+   ]
+  },
+  "gate_i_interval_excludes_0": true,
+  "share_of_i_on_primary": {
+   "(i) full": 1.0,
+   "(ii) full, no pair averaging": 0.948,
+   "(iii) product": 0.006,
+   "(iv) additive": 0.871
+  },
+  "reading": "the jointly fitted additive back-off produces the gain",
+  "pair_prior_averaging_contributes": false,
+  "reproduction_band0": {
+   "section10": 0.00215,
+   "now": 0.00215,
+   "within_1e-5": true
+  }
+ },
+ "2 organization protocol deficit vs detector-set lookup": {
+  "draws": {
+   "0": {
+    "fits": {
+     "A (stored, 500 iterations)": [
+      {
+       "fold": 0,
+       "iterations": 500,
+       "converged": false
+      },
+      {
+       "fold": 1,
+       "iterations": 500,
+       "converged": false
+      },
+      {
+       "fold": 2,
+       "iterations": 500,
+       "converged": false
+      },
+      {
+       "fold": 3,
+       "iterations": 500,
+       "converged": false
+      },
+      {
+       "fold": 4,
+       "iterations": 500,
+       "converged": false
+      }
+     ],
+     "B (stored, converged)": [
+      {
+       "fold": 0,
+       "iterations": 928,
+       "converged": true
+      },
+      {
+       "fold": 1,
+       "iterations": 975,
+       "converged": true
+      },
+      {
+       "fold": 2,
+       "iterations": 1014,
+       "converged": true
+      },
+      {
+       "fold": 3,
+       "iterations": 1008,
+       "converged": true
+      },
+      {
+       "fold": 4,
+       "iterations": 991,
+       "converged": true
+      }
+     ],
+     "C (detector set 30, converged)": [
+      {
+       "fold": 0,
+       "iterations": 5000,
+       "converged": false
+      },
+      {
+       "fold": 1,
+       "iterations": 5000,
+       "converged": false
+      },
+      {
+       "fold": 2,
+       "iterations": 5000,
+       "converged": false
+      },
+      {
+       "fold": 3,
+       "iterations": 5000,
+       "converged": false
+      },
+      {
+       "fold": 4,
+       "iterations": 5000,
+       "converged": false
+      }
+     ]
+    },
+    "arms": {
+     "A (stored, 500 iterations)": {
+      "delta_macro_f1_vs_lookup": [
+       -0.01774,
+       -0.03228,
+       -0.00483
+      ],
+      "log_loss_nats": 0.8917,
+      "per_class_f1_BP_FP_TP": [
+       0.7227,
+       0.5697,
+       0.122
+      ],
+      "per_org_macro_f1_vs_lookup": {
+       "mean": 0.0013,
+       "ci": [
+        -0.0062,
+        0.0088
+       ],
+       "n_orgs": 1162,
+       "share_higher": 0.287,
+       "share_lower": 0.274,
+       "share_tied": 0.439
+      },
+      "converged_all_folds": false,
+      "max_iterations": 500
+     },
+     "B (stored, converged)": {
+      "delta_macro_f1_vs_lookup": [
+       -0.01773,
+       -0.03225,
+       -0.00491
+      ],
+      "log_loss_nats": 0.89191,
+      "per_class_f1_BP_FP_TP": [
+       0.7226,
+       0.5694,
+       0.1224
+      ],
+      "per_org_macro_f1_vs_lookup": {
+       "mean": 0.0007,
+       "ci": [
+        -0.0068,
+        0.0082
+       ],
+       "n_orgs": 1162,
+       "share_higher": 0.286,
+       "share_lower": 0.273,
+       "share_tied": 0.441
+      },
+      "converged_all_folds": true,
+      "max_iterations": 1014
+     },
+     "C (detector set 30, converged)": {
+      "delta_macro_f1_vs_lookup": [
+       -0.01764,
+       -0.03214,
+       -0.00488
+      ],
+      "log_loss_nats": 0.92435,
+      "per_class_f1_BP_FP_TP": [
+       0.7223,
+       0.5688,
+       0.1235
+      ],
+      "per_org_macro_f1_vs_lookup": {
+       "mean": -0.0012,
+       "ci": [
+        -0.0085,
+        0.0059
+       ],
+       "n_orgs": 1162,
+       "share_higher": 0.266,
+       "share_lower": 0.281,
+       "share_tied": 0.453
+      },
+      "converged_all_folds": false,
+      "max_iterations": 5000
+     }
+    },
+    "lookup_per_class_f1_BP_FP_TP": [
+     0.7118,
+     0.5743,
+     0.1815
+    ],
+    "removed_B_A": 0.001,
+    "removed_C_B": 0.005,
+    "converged_B": true,
+    "converged_C": false,
+    "mechanism": {
+     "softmax_intercept_B": [
+      0.6493,
+      0.2238,
+      0.1269
+     ],
+     "fitting_rows_global_mix": [
+      0.4901,
+      0.3041,
+      0.2057
+     ],
+     "column_less_rows_mix": [
+      0.648,
+      0.2283,
+      0.1236
+     ]
+    },
+    "disagreement_rate_B": 0.0635,
+    "disagreements_B_equal_intercept_argmax": 0.9862,
+    "disagreements_B_class_x_lookup_class": [
+     [
+      0,
+      9497,
+      30351
+     ],
+     [
+      194,
+      0,
+      210
+     ],
+     [
+      152,
+      0,
+      0
+     ]
+    ],
+    "disagreements_right": {
+     "model": 18735,
+     "lookup": 10861,
+     "neither": 10808
+    },
+    "B_contribution_by_band": {
+     "2+, < 50, margin < 0.05": -5e-05,
+     "2+, < 50, margin >= 0.05": -0.00013,
+     "2+, 50-499, margin < 0.05": -2e-05,
+     "2+, 50-499, margin >= 0.05": -8e-05,
+     "2+, 500+, margin < 0.05": -0.00925,
+     "2+, 500+, margin >= 0.05": -0.0053,
+     "not 2+ organizations": -0.00085
+    },
+    "incidents_by_band": {
+     "2+, < 50, margin < 0.05": 898,
+     "2+, < 50, margin >= 0.05": 8001,
+     "2+, 50-499, margin < 0.05": 2437,
+     "2+, 50-499, margin >= 0.05": 15749,
+     "2+, 500+, margin < 0.05": 16456,
+     "2+, 500+, margin >= 0.05": 420135,
+     "not 2+ organizations": 172721
+    },
+    "shrinkage_ruled_out_for_500plus_margin_ge_0.05": true,
+    "C_equivalence": {
+     "agreement_2plus_untied": 0.91638,
+     "met_ge_0.995": false
+    },
+    "C_disagreements_by_source": {
+     "tied majority": 292,
+     "single-organization set": 854,
+     "unseen set": 0,
+     "fold not converged": 38720,
+     "other": 0
+    },
+    "reproduces_correction4_-0.0177": true
+   },
+   "1": {
+    "fits": {
+     "A (stored, 500 iterations)": [
+      {
+       "fold": 0,
+       "iterations": 500,
+       "converged": false
+      },
+      {
+       "fold": 1,
+       "iterations": 500,
+       "converged": false
+      },
+      {
+       "fold": 2,
+       "iterations": 500,
+       "converged": false
+      },
+      {
+       "fold": 3,
+       "iterations": 500,
+       "converged": false
+      },
+      {
+       "fold": 4,
+       "iterations": 500,
+       "converged": false
+      }
+     ],
+     "B (stored, converged)": [
+      {
+       "fold": 0,
+       "iterations": 1034,
+       "converged": true
+      },
+      {
+       "fold": 1,
+       "iterations": 983,
+       "converged": true
+      },
+      {
+       "fold": 2,
+       "iterations": 914,
+       "converged": true
+      },
+      {
+       "fold": 3,
+       "iterations": 1023,
+       "converged": true
+      },
+      {
+       "fold": 4,
+       "iterations": 991,
+       "converged": true
+      }
+     ],
+     "C (detector set 30, converged)": [
+      {
+       "fold": 0,
+       "iterations": 5000,
+       "converged": false
+      },
+      {
+       "fold": 1,
+       "iterations": 5000,
+       "converged": false
+      },
+      {
+       "fold": 2,
+       "iterations": 5000,
+       "converged": false
+      },
+      {
+       "fold": 3,
+       "iterations": 5000,
+       "converged": false
+      },
+      {
+       "fold": 4,
+       "iterations": 5000,
+       "converged": false
+      }
+     ]
+    },
+    "arms": {
+     "A (stored, 500 iterations)": {
+      "delta_macro_f1_vs_lookup": [
+       -0.01311,
+       -0.02684,
+       -0.00182
+      ],
+      "log_loss_nats": 0.89302,
+      "per_class_f1_BP_FP_TP": [
+       0.7184,
+       0.5654,
+       0.1196
+      ],
+      "per_org_macro_f1_vs_lookup": {
+       "mean": 0.0024,
+       "ci": [
+        -0.0041,
+        0.0091
+       ],
+       "n_orgs": 1162,
+       "share_higher": 0.273,
+       "share_lower": 0.239,
+       "share_tied": 0.488
+      },
+      "converged_all_folds": false,
+      "max_iterations": 500
+     },
+     "B (stored, converged)": {
+      "delta_macro_f1_vs_lookup": [
+       -0.01286,
+       -0.02651,
+       -0.00148
+      ],
+      "log_loss_nats": 0.89294,
+      "per_class_f1_BP_FP_TP": [
+       0.7185,
+       0.5655,
+       0.1202
+      ],
+      "per_org_macro_f1_vs_lookup": {
+       "mean": 0.0029,
+       "ci": [
+        -0.0037,
+        0.0097
+       ],
+       "n_orgs": 1162,
+       "share_higher": 0.275,
+       "share_lower": 0.244,
+       "share_tied": 0.482
+      },
+      "converged_all_folds": true,
+      "max_iterations": 1034
+     },
+     "C (detector set 30, converged)": {
+      "delta_macro_f1_vs_lookup": [
+       -0.00763,
+       -0.01819,
+       -0.00023
+      ],
+      "log_loss_nats": 0.92674,
+      "per_class_f1_BP_FP_TP": [
+       0.7119,
+       0.5654,
+       0.1425
+      ],
+      "per_org_macro_f1_vs_lookup": {
+       "mean": 0.0001,
+       "ci": [
+        -0.0057,
+        0.0058
+       ],
+       "n_orgs": 1162,
+       "share_higher": 0.274,
+       "share_lower": 0.247,
+       "share_tied": 0.479
+      },
+      "converged_all_folds": false,
+      "max_iterations": 5000
+     }
+    },
+    "lookup_per_class_f1_BP_FP_TP": [
+     0.7106,
+     0.5701,
+     0.1619
+    ],
+    "removed_B_A": 0.019,
+    "removed_C_B": 0.407,
+    "converged_B": true,
+    "converged_C": false,
+    "mechanism": {
+     "softmax_intercept_B": [
+      0.6486,
+      0.2247,
+      0.1267
+     ],
+     "fitting_rows_global_mix": [
+      0.4908,
+      0.3037,
+      0.2055
+     ],
+     "column_less_rows_mix": [
+      0.646,
+      0.2307,
+      0.1233
+     ]
+    },
+    "disagreement_rate_B": 0.0496,
+    "disagreements_B_equal_intercept_argmax": 0.959,
+    "disagreements_B_class_x_lookup_class": [
+     [
+      0,
+      7764,
+      22509
+     ],
+     [
+      929,
+      0,
+      248
+     ],
+     [
+      113,
+      4,
+      0
+     ]
+    ],
+    "disagreements_right": {
+     "model": 14428,
+     "lookup": 8389,
+     "neither": 8750
+    },
+    "B_contribution_by_band": {
+     "2+, < 50, margin < 0.05": 1e-05,
+     "2+, < 50, margin >= 0.05": -0.00012,
+     "2+, 50-499, margin < 0.05": -0.00039,
+     "2+, 50-499, margin >= 0.05": 2e-05,
+     "2+, 500+, margin < 0.05": -0.00635,
+     "2+, 500+, margin >= 0.05": -0.00407,
+     "not 2+ organizations": -0.0008
+    },
+    "incidents_by_band": {
+     "2+, < 50, margin < 0.05": 1050,
+     "2+, < 50, margin >= 0.05": 7661,
+     "2+, 50-499, margin < 0.05": 2009,
+     "2+, 50-499, margin >= 0.05": 15988,
+     "2+, 500+, margin < 0.05": 41079,
+     "2+, 500+, margin >= 0.05": 395893,
+     "not 2+ organizations": 172717
+    },
+    "shrinkage_ruled_out_for_500plus_margin_ge_0.05": true,
+    "C_equivalence": {
+     "agreement_2plus_untied": 0.95961,
+     "met_ge_0.995": false
+    },
+    "C_disagreements_by_source": {
+     "tied majority": 516,
+     "single-organization set": 753,
+     "unseen set": 0,
+     "fold not converged": 18688,
+     "other": 0
+    }
+   },
+   "2": {
+    "fits": {
+     "A (stored, 500 iterations)": [
+      {
+       "fold": 0,
+       "iterations": 500,
+       "converged": false
+      },
+      {
+       "fold": 1,
+       "iterations": 500,
+       "converged": false
+      },
+      {
+       "fold": 2,
+       "iterations": 500,
+       "converged": false
+      },
+      {
+       "fold": 3,
+       "iterations": 500,
+       "converged": false
+      },
+      {
+       "fold": 4,
+       "iterations": 500,
+       "converged": false
+      }
+     ],
+     "B (stored, converged)": [
+      {
+       "fold": 0,
+       "iterations": 992,
+       "converged": true
+      },
+      {
+       "fold": 1,
+       "iterations": 1000,
+       "converged": true
+      },
+      {
+       "fold": 2,
+       "iterations": 1020,
+       "converged": true
+      },
+      {
+       "fold": 3,
+       "iterations": 994,
+       "converged": true
+      },
+      {
+       "fold": 4,
+       "iterations": 971,
+       "converged": true
+      }
+     ],
+     "C (detector set 30, converged)": [
+      {
+       "fold": 0,
+       "iterations": 5000,
+       "converged": false
+      },
+      {
+       "fold": 1,
+       "iterations": 5000,
+       "converged": false
+      },
+      {
+       "fold": 2,
+       "iterations": 5000,
+       "converged": false
+      },
+      {
+       "fold": 3,
+       "iterations": 5000,
+       "converged": false
+      },
+      {
+       "fold": 4,
+       "iterations": 5000,
+       "converged": false
+      }
+     ]
+    },
+    "arms": {
+     "A (stored, 500 iterations)": {
+      "delta_macro_f1_vs_lookup": [
+       -0.02722,
+       -0.05215,
+       -0.00542
+      ],
+      "log_loss_nats": 0.89357,
+      "per_class_f1_BP_FP_TP": [
+       0.7179,
+       0.5587,
+       0.1212
+      ],
+      "per_org_macro_f1_vs_lookup": {
+       "mean": 0.0058,
+       "ci": [
+        -0.0006,
+        0.012
+       ],
+       "n_orgs": 1162,
+       "share_higher": 0.29,
+       "share_lower": 0.267,
+       "share_tied": 0.443
+      },
+      "converged_all_folds": false,
+      "max_iterations": 500
+     },
+     "B (stored, converged)": {
+      "delta_macro_f1_vs_lookup": [
+       -0.02723,
+       -0.05197,
+       -0.00563
+      ],
+      "log_loss_nats": 0.89356,
+      "per_class_f1_BP_FP_TP": [
+       0.7172,
+       0.5586,
+       0.1219
+      ],
+      "per_org_macro_f1_vs_lookup": {
+       "mean": 0.0041,
+       "ci": [
+        -0.0018,
+        0.01
+       ],
+       "n_orgs": 1162,
+       "share_higher": 0.256,
+       "share_lower": 0.254,
+       "share_tied": 0.49
+      },
+      "converged_all_folds": true,
+      "max_iterations": 1020
+     },
+     "C (detector set 30, converged)": {
+      "delta_macro_f1_vs_lookup": [
+       -0.02441,
+       -0.04855,
+       -0.00595
+      ],
+      "log_loss_nats": 0.93046,
+      "per_class_f1_BP_FP_TP": [
+       0.7054,
+       0.5587,
+       0.142
+      ],
+      "per_org_macro_f1_vs_lookup": {
+       "mean": 0.0039,
+       "ci": [
+        -0.0016,
+        0.0097
+       ],
+       "n_orgs": 1162,
+       "share_higher": 0.231,
+       "share_lower": 0.245,
+       "share_tied": 0.523
+      },
+      "converged_all_folds": false,
+      "max_iterations": 5000
+     }
+    },
+    "lookup_per_class_f1_BP_FP_TP": [
+     0.7057,
+     0.567,
+     0.2068
+    ],
+    "removed_B_A": -0.0,
+    "removed_C_B": 0.104,
+    "converged_B": true,
+    "converged_C": false,
+    "mechanism": {
+     "softmax_intercept_B": [
+      0.6482,
+      0.2249,
+      0.1268
+     ],
+     "fitting_rows_global_mix": [
+      0.4898,
+      0.3035,
+      0.2066
+     ],
+     "column_less_rows_mix": [
+      0.6461,
+      0.2307,
+      0.1232
+     ]
+    },
+    "disagreement_rate_B": 0.0681,
+    "disagreements_B_equal_intercept_argmax": 0.985,
+    "disagreements_B_class_x_lookup_class": [
+     [
+      0,
+      6649,
+      36014
+     ],
+     [
+      454,
+      0,
+      184
+     ],
+     [
+      11,
+      0,
+      0
+     ]
+    ],
+    "disagreements_right": {
+     "model": 19779,
+     "lookup": 13315,
+     "neither": 10218
+    },
+    "B_contribution_by_band": {
+     "2+, < 50, margin < 0.05": -5e-05,
+     "2+, < 50, margin >= 0.05": -0.00024,
+     "2+, 50-499, margin < 0.05": -1e-05,
+     "2+, 50-499, margin >= 0.05": -1e-05,
+     "2+, 500+, margin < 0.05": -0.00715,
+     "2+, 500+, margin >= 0.05": -0.0163,
+     "not 2+ organizations": -0.00073
+    },
+    "incidents_by_band": {
+     "2+, < 50, margin < 0.05": 1067,
+     "2+, < 50, margin >= 0.05": 7713,
+     "2+, 50-499, margin < 0.05": 2341,
+     "2+, 50-499, margin >= 0.05": 16659,
+     "2+, 500+, margin < 0.05": 34037,
+     "2+, 500+, margin >= 0.05": 401908,
+     "not 2+ organizations": 172672
+    },
+    "shrinkage_ruled_out_for_500plus_margin_ge_0.05": true,
+    "C_equivalence": {
+     "agreement_2plus_untied": 0.93415,
+     "met_ge_0.995": false
+    },
+    "C_disagreements_by_source": {
+     "tied majority": 365,
+     "single-organization set": 804,
+     "unseen set": 0,
+     "fold not converged": 30478,
+     "other": 0
+    }
+   }
+  },
+  "classes": [
+   "BenignPositive",
+   "FalsePositive",
+   "TruePositive"
+  ],
+  "readings": {
+   "cap": "not the cap",
+   "shrinkage": "unread",
+   "removed_C_B_per_draw": [
+    "unread (not converged)",
+    "unread (not converged)",
+    "unread (not converged)"
+   ]
+  }
+ }
+}

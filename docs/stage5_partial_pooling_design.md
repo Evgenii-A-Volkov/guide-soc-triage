@@ -678,3 +678,30 @@ Convergence check (fold 0): the three fits are refitted with up to 5,000 iterati
 primary stratum are recomputed. This separates the iteration cap from every candidate.
 
 Limits: one data split; 19 of 20 main fits at the 500-iteration cap, with the fold-0 check above.
+
+## 16. Post hoc: the large-set disagreement with the detector-set lookup (rule written after a look at saved predictions; `python -m src.partial_pooling cause5`)
+
+Section 11 item 2 left the shrinkage reading unread: the unpooled arm C did not converge in any fold. Its pre-written
+statement on the 500+ band applies, though. A deficit at sets with 500+ fitting incidents and a majority margin
+>= 0.05 rules shrinkage out for that part, and in every draw most of the deficit sits in the 500+ band.
+
+A scratch look at the saved draw-0-2 predictions found that almost all disagreements where the model says BP and the
+lookup says TP fall on one detector set with about 60,000 fitting incidents. This rule was written after that look, so
+the readout is descriptive and labelled as such. It uses no new fits: saved fit-B predictions
+(`data/processed/partial_pooling/org*__B.npy`), the lookup, train-proper labels.
+
+Per draw:
+- the disagreements (model BP, lookup TP) by detector set, and the top set's share of them;
+- for the top set:
+  - its fitting-fold class counts and the model's mean P;
+  - the true class mix of its scored incidents;
+  - its 5 largest fitting organizations, by incidents, with their TP shares;
+  - its fitting class shares without those 5 organizations.
+
+Reading, "giant organizations set the pooled majority", if in 3 of 3 draws all four hold:
+- the top set holds >= 80% of these disagreements;
+- its scored incidents' majority is BP;
+- its fitting majority without the 5 largest organizations is not TP;
+- the model's argmax there is BP.
+
+Otherwise unread. What the model does for this set (an organization-adjusted set effect) is described, not tested.
