@@ -55,8 +55,7 @@ def depth_panel(ax, title, series, alpha):
     ax.text(3.45, 0.075, "x = group not closed", color=INK2, fontsize=7, ha="right", va="bottom")
     ax.set_yscale("log")
     ax.set_ylim(0.04, 30)
-    ax.set_xticks(x, [f"{d}\nrefs" for d in DEPTH])
-    ax.set_xlabel("(org, detector set) graded references", color=INK2, fontsize=8)
+    ax.set_xticks(x, DEPTH)
     ax.set_title(title, fontsize=9, color=INK, loc="left")
     style(ax)
 
@@ -66,19 +65,26 @@ def fig_depth():
     c = load("cluster_close_redraws.json")
     ph = load("group_close_posthoc.json")
     a = "0.01"
+    # Plain labels for the course report: stage 3 = the registered run's single threshold, F1 = per-group
+    # thresholds, F2 = per-group thresholds with the organization design effect (src.cluster_close)
+    one, grp, adj = ("one threshold for all (as in the registered run)", "per-group thresholds",
+                     "per-group, adjusted for organization clustering")
     fig, axes = plt.subplots(1, 2, figsize=(10, 4), sharey=True)
-    dev = {"global threshold (stage 3)": [r["incident"]["global s3"][a]["depth"][g]["mean_realized"] for g in DEPTH],
-           "per-group thresholds (F1)": [r["incident"]["depth groups"][a]["depth"][g]["mean_realized"] for g in DEPTH],
-           "per-group, cluster-adjusted (F2)": [c["incident"]["depth groups deff"][a]["depth"][g]["mean_realized"] for g in DEPTH]}
-    depth_panel(axes[0], "Development: train OOF re-draws by incident (mean of 300)", dev, 0.01)
+    dev = {one: [r["incident"]["global s3"][a]["depth"][g]["mean_realized"] for g in DEPTH],
+           grp: [r["incident"]["depth groups"][a]["depth"][g]["mean_realized"] for g in DEPTH],
+           adj: [c["incident"]["depth groups deff"][a]["depth"][g]["mean_realized"] for g in DEPTH]}
+    depth_panel(axes[0], "Development data: 300 re-draws by incident (mean)", dev, 0.01)
     t = ph["alphas"][a]
-    test = {"global threshold (stage 3)": [t["global s3 (frozen)"]["groups"]["depth"][g].get("realized_risk") for g in DEPTH],
-            "per-group thresholds (F1)": [t["depth groups"]["groups"]["depth"][g].get("realized_risk") for g in DEPTH],
-            "per-group, cluster-adjusted (F2)": [t["depth groups deff"]["groups"]["depth"][g].get("realized_risk") for g in DEPTH]}
-    depth_panel(axes[1], "Official test, post hoc (thresholds from the calibration slice)", test, 0.01)
+    test = {one: [t["global s3 (frozen)"]["groups"]["depth"][g].get("realized_risk") for g in DEPTH],
+            grp: [t["depth groups"]["groups"]["depth"][g].get("realized_risk") for g in DEPTH],
+            adj: [t["depth groups deff"]["groups"]["depth"][g].get("realized_risk") for g in DEPTH]}
+    depth_panel(axes[1], "Official test, post hoc (thresholds from the calibration set)", test, 0.01)
     axes[0].set_ylabel("TP share among auto-closed incidents, % (log)", color=INK2, fontsize=8)
+    fig.supxlabel("memory depth: graded reference incidents of the (organization, detector set) pair",
+                  color=INK2, fontsize=8)
     axes[1].legend(frameon=False, fontsize=7, loc="upper right")
-    fig.suptitle("Auto-closing at alpha 1%: where the TPs among closed incidents come from", fontsize=10, color=INK, x=0.01, ha="left")
+    fig.suptitle("Auto-closing at alpha 1%: TP share among closed incidents by memory depth", fontsize=10, color=INK,
+                 x=0.01, ha="left")
     fig.tight_layout()
     fig.savefig(FIG / "stage4_group_depth.png", dpi=150)
     plt.close(fig)

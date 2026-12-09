@@ -3,6 +3,7 @@
 Usage (from the repository root, after python -m src.final calib, which saves the fitted models):
     python -m src.explain perm      # block permutation importance, both LightGBM models
     python -m src.explain shap      # SHAP values of the primary model on a calibration sample
+    python -m src.explain perm_figure   # redraw explain_perm.png from results/explain_perm.json (no recompute)
 
 Output: results/explain_perm.csv / .json, results/explain_shap.json, results/figures/explain_perm.png,
 explain_shap_blocks.png, explain_shap_tp.png.
@@ -38,6 +39,7 @@ score up" means relative to the other classes' scores; a block's |sum| hides can
 credit among correlated features (memory aggregates are themselves functions of org and detector set), so a small
 content share is the model's attribution, not a measure of the information content carries.
 """
+import json
 import sys
 import time
 
@@ -60,6 +62,10 @@ N_BOOT = 1000
 SHAP_ROWS = 20_000
 BLOCKS = ["content", "lookup_keys", "account", "ip", "other_entity"]
 VARIANTS = ["free", "within_presence"]
+# plain names for the figure (course report)
+BLOCK_LABELS = {"content": "content", "lookup_keys": "lookup keys", "account": "account", "ip": "IP",
+                "other_entity": "other entities"}
+VARIANT_LABELS = {"free": "shuffled over all incidents", "within_presence": "shuffled within the same memory pattern"}
 
 
 def block_of(col, base_cols):
@@ -178,23 +184,35 @@ def perm():
                          for m in MODELS},
            "block_sizes": sizes, "summary": summ, "seconds": round(time.time() - start, 1)}
     (RESULTS_DIR / "explain_perm.json").write_text(to_json(out, indent=1, default=float), encoding="utf-8")
-    s = pd.DataFrame(summ)
-    print(s.to_string())
+    print(pd.DataFrame(summ).to_string())
+    draw_perm(summ, sizes, len(y))
+
+
+def draw_perm(summary, sizes, n):
+    """Bar chart of the block drops of the primary model (also redrawn alone from results/explain_perm.json)."""
+    s = pd.DataFrame(summary)
     s = s[s["model"] == MODELS[0]]
     fig, axes = plt.subplots(1, 2, figsize=(10, 3.6), sharey=False)
     for ax, k, title in [(axes[0], "macro_f1", "macro-F1"), (axes[1], "f1_TP", "TP F1")]:
         for j, (variant, color) in enumerate([("free", "#888888"), ("within_presence", "#2b6cb0")]):
             v = s[s["variant"] == variant].set_index("block").reindex(BLOCKS)
             ax.bar(np.arange(len(BLOCKS)) + (j - 0.5) * 0.38, v[f"drop_{k}"], 0.38, yerr=v[f"drop_{k}_sd"],
-                   color=color, label=variant.replace("_", " "))
-        ax.set_xticks(np.arange(len(BLOCKS)), [f"{b}\n({sizes[b]})" for b in BLOCKS], fontsize=8)
+                   color=color, label=VARIANT_LABELS[variant])
+        ax.set_xticks(np.arange(len(BLOCKS)), [f"{BLOCK_LABELS[b]}\n({sizes[b]})" for b in BLOCKS], fontsize=8)
         ax.set_yscale("log")
         ax.set_title(f"{title} drop when the block is shuffled", fontsize=9)
         ax.grid(axis="y", alpha=0.3)
     axes[0].legend(fontsize=7)
-    fig.suptitle(f"Block permutation importance, {MODELS[0]}, calibration slice (n = {len(y):,})", fontsize=9)
+    fig.suptitle(f"Block permutation importance, tuned LightGBM, calibration set (n = {n:,})", fontsize=9)
     fig.tight_layout()
     fig.savefig(RESULTS_DIR / "figures" / "explain_perm.png", dpi=130)
+    plt.close(fig)
+
+
+def perm_figure():
+    """Redraw explain_perm.png from the saved summary, without recomputing anything."""
+    d = json.loads((RESULTS_DIR / "explain_perm.json").read_text(encoding="utf-8"))
+    draw_perm(d["summary"], d["block_sizes"], d["n"])
 
 
 def shap_values():
@@ -260,4 +278,4 @@ def shap_values():
 
 
 if __name__ == "__main__":
-    {"perm": perm, "shap": shap_values}[sys.argv[1]]()
+    {"perm": perm, "perm_figure": perm_figure, "shap": shap_values}[sys.argv[1]]()

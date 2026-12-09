@@ -2,6 +2,7 @@
 
 Usage (from the repository root, after python -m src.baselines):
     python -m src.label_delay
+    python -m src.label_delay figure    # redraw label_delay_curve.png from results/label_delay_days.csv
 
 Output: results/label_delay.json, results/label_delay.csv (one row per memory x delay x model x evaluation set),
 results/label_delay_days.csv (per-day curve) and results/figures/label_delay_curve.png.
@@ -35,6 +36,7 @@ by organization. Coverage: share of targets with a visible reference of the same
 Per-day curve: lookup macro-F1 of train-proper incidents by first day.
 """
 import json
+import sys
 import time
 
 import matplotlib
@@ -200,18 +202,7 @@ def main():
            "coverage": cov.to_dict(orient="records")}
     (RESULTS_DIR / "label_delay.json").write_text(to_json(out, indent=1, default=float), encoding="utf-8")
 
-    fig, ax = plt.subplots(figsize=(8, 4.2))
-    colors = ["#000000", "#0072B2", "#009E73", "#E69F00", "#D55E00"]
-    for (mem, g), c in zip(days.groupby("memory", sort=False), colors):
-        ax.plot(g["day"] + 1, g["macro_f1"], marker="o", ms=3, color=c, label=mem)
-    ax.axvline(CUT + 0.5, color="grey", ls=":", lw=1)
-    ax.set_xlabel("first day of the incident (June 2024)")
-    ax.set_ylabel("lookup macro-F1 (train-proper)")
-    ax.set_title("Lookup with labels only from the past, by label delay d")
-    ax.legend(frameon=False, fontsize=8)
-    fig.tight_layout()
-    (RESULTS_DIR / "figures").mkdir(exist_ok=True)
-    fig.savefig(RESULTS_DIR / "figures" / "label_delay_curve.png", dpi=150)
+    draw_curve(days)
 
     show = look[look["model"] == "lookup"].pivot_table(index=["memory", "delay"], columns="eval", values="macro_f1",
                                                        dropna=False).round(4)
@@ -221,5 +212,38 @@ def main():
     print(f"done in {time.time() - start:.0f} s")
 
 
+def curve_label(mem):
+    """Plain legend name for the course report: 'rolling d=3' -> 'past labels only, delay 3 days'."""
+    if mem == "official OOF":
+        return "official CV (out-of-fold, no time order)"
+    d = int(mem.split("=")[1])
+    return f"past labels only, delay {d} day" + ("" if d == 1 else "s")
+
+
+def draw_curve(days):
+    """Per-day lookup curve by label delay (also redrawn alone from results/label_delay_days.csv)."""
+    fig, ax = plt.subplots(figsize=(8, 4.2))
+    colors = ["#000000", "#0072B2", "#009E73", "#E69F00", "#D55E00"]
+    for (mem, g), c in zip(days.groupby("memory", sort=False), colors):
+        ax.plot(g["day"] + 1, g["macro_f1"], marker="o", ms=3, color=c, label=curve_label(mem))
+    ax.axvline(CUT + 0.5, color="grey", ls=":", lw=1)
+    ax.set_xlabel("first day of the incident (June 2024)")
+    ax.set_ylabel("lookup macro-F1 (training set)")
+    ax.set_title("Lookup using only labels from the past, by label delay")
+    ax.legend(frameon=False, fontsize=8)
+    fig.tight_layout()
+    (RESULTS_DIR / "figures").mkdir(exist_ok=True)
+    fig.savefig(RESULTS_DIR / "figures" / "label_delay_curve.png", dpi=150)
+    plt.close(fig)
+
+
+def curve_figure():
+    """Redraw label_delay_curve.png from the saved per-day table, without recomputing anything."""
+    draw_curve(pd.read_csv(RESULTS_DIR / "label_delay_days.csv"))
+
+
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] == ["figure"]:
+        curve_figure()
+    else:
+        main()

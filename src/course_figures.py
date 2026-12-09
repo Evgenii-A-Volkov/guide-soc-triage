@@ -37,7 +37,7 @@ TABLES = RESULTS_DIR / "course_tables"
 MODEL, ARM = "lgbm_tuned", "blind"
 DEPTH = ["0", "1-4", "5-49", "50+"]
 N_REL_BINS = 10                       # equal-count bins of P(TP) per depth group
-STAGES = {"calib": "calibration slice (development)", "test": "official test (descriptive, ledger row 24)"}
+STAGES = {"calib": "calibration set (no test labels)", "test": "official test (descriptive, post hoc)"}
 
 
 def style(ax):
@@ -159,7 +159,7 @@ def draw_reliability(summary):
         ax.grid(color=GRID, linewidth=0.6)
         ax.set_xlabel("mean predicted P(TP) in the bin", fontsize=8, color=INK2)
         ax.set_title(STAGES[stage], fontsize=9, color=INK)
-        ax.legend(fontsize=7, frameon=False, loc="upper left", title="(org, detector set) memory depth",
+        ax.legend(fontsize=7, frameon=False, loc="upper left", title="memory depth of the (organization, detector set) pair",
                   title_fontsize=7)
     axes[0].set_ylabel("observed TP share in the bin", fontsize=8, color=INK2)
     fig.suptitle(f"Reliability of P(TP) by memory depth ({N_REL_BINS} equal-count bins per depth; "
@@ -188,8 +188,8 @@ def ladder_rows():
         ("baselines", "majority class", *b("global")),
         ("baselines", "organization only", *b("org")),
         ("baselines", "detector set only", *b("signature")),
-        ("baselines", "(org, detector set) lookup", *b("lookup")),
-        ("baselines", "smoothed content + entity chain", float(chain["rule_f1"]), np.nan, np.nan),
+        ("baselines", "lookup (organization, detector set)", *b("lookup")),
+        ("baselines", "counting chain", float(chain["rule_f1"]), np.nan, np.nan),
         ("LightGBM feature sets", "content only", *m("lgbm", "base")),
         ("LightGBM feature sets", "keys only", *m("lgbm", "keys")),
         ("LightGBM feature sets", "content + keys", *m("lgbm", "base+keys")),
@@ -223,7 +223,7 @@ def draw_ladder(rows):
     ax.grid(axis="x", color=GRID, linewidth=0.6)
     ax.set_xlabel("macro-F1, out-of-fold over 5 alert-component folds (bars: organization-cluster 95% CI)",
                   fontsize=8, color=INK2)
-    ax.set_title("Official protocol, cross-validation on train-proper (636,397 incidents)", fontsize=10, color=INK)
+    ax.set_title("Official protocol, cross-validation on the training set (636,397 incidents)", fontsize=10, color=INK)
     fig.tight_layout()
     fig.savefig(FIG / "course_ladder.png", dpi=150)
     plt.close(fig)
@@ -260,9 +260,9 @@ def draw_protocols(rows):
     ax.grid(axis="y", color=GRID, linewidth=0.6)
     ax.set_ylabel("macro-F1", fontsize=8, color=INK2)
     ax.legend(fontsize=7, frameon=False, loc="lower left")
-    ax.set_title("Lookup, best counting rule and untuned LightGBM (content + memory) by protocol, development data\n"
-                 "(official CV; temporal: train after the cut; new organizations: organization-fold CV;\n"
-                 "best rule: content + entity chain, for new organizations the likelihood-ratio chain)",
+    ax.set_title("Lookup, best counting rule and untuned LightGBM (content + memory) by protocol, no test labels\n"
+                 "(official: CV; temporal: train incidents after the cut; new organizations: organization-fold CV;\n"
+                 "best rule: the counting chain, for new organizations the LR chain)",
                  fontsize=9, color=INK)
     fig.tight_layout()
     fig.savefig(FIG / "course_protocols.png", dpi=150)
@@ -307,7 +307,7 @@ def draw_pipeline():
                             arrowprops=dict(arrowstyle="->", color=INK2, linewidth=1))
     ax.set_xlim(-0.1, n_row * 2.0)
     ax.set_ylim(-0.1, 2.8)
-    ax.set_title("Pipeline (python -m src.run_all runs every step; robustness, tenant and certificate studies "
+    ax.set_title("Pipeline (python -m src.run_all runs every step; robustness, organization and certificate studies "
                  "follow the final models)", fontsize=9, color=INK)
     fig.tight_layout()
     fig.savefig(FIG / "course_pipeline.png", dpi=150)
