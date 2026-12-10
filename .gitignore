@@ -17,6 +17,10 @@ venv/
 ~$*
 Thumbs.db
 desktop.ini
+.DS_Store
+
+# course assignment instructions (instructor's file), kept local
+/Final_Project_Data_Science.pdf
 
 # trained models: small ones may be committed explicitly, large binaries stay local
 models/*
