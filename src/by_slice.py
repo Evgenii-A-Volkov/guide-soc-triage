@@ -124,12 +124,6 @@ class Slicer:
         """Slices against each scored row's rolling-memory references: ref incidents with last_day + delay < the row's
         first_day (the visibility rule of src.memory delay mode)."""
         big = np.iinfo(np.int64).max // 2
-
-        def min_day(keys, days):
-            m = np.full(keys.max() + 1, big)
-            np.minimum.at(m, keys, days)
-            return m
-
         a_ref = ref[self.a_iid]
         alert_day = np.full(self.a_alert.max() + 1, big)
         np.minimum.at(alert_day, self.a_alert[a_ref], last_day[self.a_iid[a_ref]])

@@ -23,7 +23,6 @@ own half dropped minus other half dropped = memorization of the row's own neighb
 the loss of shared-alert training examples in general. Memory features are the same in every arm (references
 unchanged), so (b) is held fixed.
 """
-import json
 import time
 
 import numpy as np

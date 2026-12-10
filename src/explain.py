@@ -52,7 +52,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 from src.config import MODELS_DIR, PROCESSED_DIR, RESULTS_DIR, SEED, to_json  # noqa: E402
-from src.metrics import CLASSES, SHORT, macro_f1, paired_bootstrap, per_class_cm, confusion  # noqa: E402
+from src.metrics import CLASSES, SHORT, paired_bootstrap, per_class_cm, confusion  # noqa: E402
 from src.models import feature_columns, load_common  # noqa: E402
 
 MODELS = ["lgbm_tuned", "lgbm"]

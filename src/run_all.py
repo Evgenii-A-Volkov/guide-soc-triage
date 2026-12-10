@@ -102,8 +102,6 @@ STEPS = [
     ("partition_robustness_cause4", [sys.executable, "-m", "src.partition_robustness", "cause4"]),   # post hoc, section 10
     ("partition_robustness_cause5", [sys.executable, "-m", "src.partition_robustness", "cause5"]),   # post hoc, section 11
     ("partition_robustness_cause6", [sys.executable, "-m", "src.partition_robustness", "cause6"]),   # post hoc, section 12
-    # start rule of the per-group certificates (docs/stage5_start_rule_preregistration.md)
-    ("start_rule", [sys.executable, "-m", "src.start_rule"]),
     # tenant-level tolerance certificate, organization re-draws (docs/stage5_tenant_certificate_preregistration.md)
     ("tenant_certificate", [sys.executable, "-m", "src.tenant_certificate"]),
     ("tenant_certificate_conformal_check", [sys.executable, "-m", "src.tenant_certificate", "conformal_check"]),   # post hoc, section 9
@@ -147,10 +145,6 @@ STEPS = [
     ("lifecycle_c_devcheck_lr", [sys.executable, "-m", "src.lifecycle", "c_devcheck_lr"]),
     ("lifecycle_figures", [sys.executable, "-m", "src.stage4_figures", "lifecycle"]),   # test panel reads the committed lifecycle_test.json
     # the registered test run (once): python -m src.lifecycle test_run
-    # stage 4, (g): attack-level coverage of missed TPs (design in docs/stage4_attack_coverage_design.md)
-    ("attack_coverage", [sys.executable, "-m", "src.attack_coverage"]),
-    ("attack_coverage_posthoc", [sys.executable, "-m", "src.attack_coverage", "posthoc"]),   # after review
-    ("attack_coverage_cause", [sys.executable, "-m", "src.attack_coverage", "cause"]),   # post hoc, user request
     # stage 4, F4: novelty gate (design in docs/stage4_f4_design.md); development data only
     ("novelty_bar", [sys.executable, "-m", "src.novelty", "bar"]),
     ("novelty_deciles", [sys.executable, "-m", "src.novelty", "deciles"]),
@@ -160,8 +154,6 @@ STEPS = [
     ("novelty_loto", [sys.executable, "-m", "src.novelty", "loto"]),   # 3 groups x 5 refits
     ("novelty_loto_cause", [sys.executable, "-m", "src.novelty", "loto_cause"]),   # post hoc, two fold-0 refits
     ("novelty_f4b", [sys.executable, "-m", "src.novelty", "f4b"]),   # needs the lifecycle steps (open-loop runs, b)
-    # stage 4, TYPOLOGY (design in docs/stage4_typology_design.md); saved predictions only
-    ("typology", [sys.executable, "-m", "src.typology"]),
     # two public pipelines re-implemented on our folds (docs/stage5_public_pipelines_design.md); train-file labels only
     ("public_features", [sys.executable, "-m", "src.public_pipelines", "features"]),
     ("public_fidelity", [sys.executable, "-m", "src.public_pipelines", "fidelity"]),
@@ -183,20 +175,6 @@ STEPS = [
     ("public_followup_alertcount", [sys.executable, "-m", "src.public_pipelines", "followup", "alertcount"]),
     ("public_followup_rareorg", [sys.executable, "-m", "src.public_pipelines", "followup", "rareorg"]),
     ("public_followup_summary", [sys.executable, "-m", "src.public_pipelines", "followup", "summary"]),
-    # partial pooling of organization / detector-set conventions (docs/stage5_partial_pooling_design.md)
-    ("partial_pooling_official", [sys.executable, "-m", "src.partial_pooling", "official"]),
-    ("partial_pooling_org", [sys.executable, "-m", "src.partial_pooling", "org"]),
-    ("partial_pooling_cause", [sys.executable, "-m", "src.partial_pooling", "cause"]),   # post hoc, section 9
-    # follow-ups, design sections 11-16
-    ("partial_pooling_cause2_unseen", [sys.executable, "-m", "src.partial_pooling", "cause2", "unseen"]),
-    ("partial_pooling_cause2_org0", [sys.executable, "-m", "src.partial_pooling", "cause2", "org0"]),
-    ("partial_pooling_cause2_org1", [sys.executable, "-m", "src.partial_pooling", "cause2", "org1"]),
-    ("partial_pooling_cause2_org2", [sys.executable, "-m", "src.partial_pooling", "cause2", "org2"]),
-    ("partial_pooling_cause2_summary", [sys.executable, "-m", "src.partial_pooling", "cause2", "summary"]),
-    ("partial_pooling_cause3", [sys.executable, "-m", "src.partial_pooling", "cause3"]),
-    ("partial_pooling_cause4", [sys.executable, "-m", "src.partial_pooling", "cause4"]),
-    ("partial_pooling_cause5", [sys.executable, "-m", "src.partial_pooling", "cause5"]),
-    ("partial_pooling_cause6", [sys.executable, "-m", "src.partial_pooling", "cause6"]),
     # leave-organizations-out robustness of the headlines (docs/stage5_influence_design.md); development first,
     # then the post hoc test recomputations (docs/test_set_use.md rows 20-22)
     ("influence_dev", [sys.executable, "-m", "src.influence", "dev"]),

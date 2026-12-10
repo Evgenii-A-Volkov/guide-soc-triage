@@ -1,4 +1,4 @@
-"""Check the data facts stated in the README against the processed DuckDB store.
+"""Check the data facts (docs/pipeline_steps.md, "Data facts") against the processed DuckDB store.
 
 Usage (from the repository root, after `python -m src.build_data`):
     python -m src.verify_data

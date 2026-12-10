@@ -7,7 +7,7 @@ Uncertainty:
 Decomposition:
     slice_table         - share x score per slice (macro-F1 is not additive, accuracy and log-loss are)
 Resources:
-    Timer, model_size_mb, log_run  - training / inference time and model size for the report
+    model_size_mb       - model size for the report
 
 All bootstrap code works on counts, not on rows. For hard predictions an incident contributes to one cell
 (true, predicted) or (true, pred_a, pred_b); a resample is a vector of cell counts. Without clusters the
@@ -16,14 +16,11 @@ bootstrap. With clusters, each cluster's cell counts are added with multinomial 
 fast for hundreds of thousands of incidents and thousands of organizations.
 """
 import pickle
-import subprocess
-import time
-from contextlib import contextmanager
 
 import numpy as np
 import pandas as pd
 
-from src.config import RESULTS_DIR, ROOT, SEED, to_json
+from src.config import SEED
 
 CLASSES = ("BenignPositive", "FalsePositive", "TruePositive")
 SHORT = {"BenignPositive": "BP", "FalsePositive": "FP", "TruePositive": "TP"}
@@ -128,14 +125,6 @@ def report(y_true, y_pred, proba=None):
         s = SHORT[name]
         out[f"P_{s}"], out[f"R_{s}"], out[f"F1_{s}"] = float(precision[k]), float(recall[k]), float(f1[k])
     return out
-
-
-def confusion_frame(y_true, y_pred, normalize=False):
-    cm = confusion(y_true, y_pred).astype(float)
-    if normalize:
-        cm = cm / cm.sum(axis=1, keepdims=True)
-    names = [SHORT[c] for c in CLASSES]
-    return pd.DataFrame(cm, index=[f"true {n}" for n in names], columns=[f"pred {n}" for n in names])
 
 
 # ---------------------------------------------------------------- bootstrap machinery
@@ -291,46 +280,8 @@ def slice_table(y_true, y_pred, slices, proba=None):
     return out
 
 
-# ---------------------------------------------------------------- time and size
-
-class Timer:
-    """with Timer() as t: ...; t.seconds"""
-
-    def __enter__(self):
-        self._start = time.perf_counter()
-        return self
-
-    def __exit__(self, *exc):
-        self.seconds = time.perf_counter() - self._start
-        return False
-
-
-@contextmanager
-def timed(log, key):
-    """Add the wall time of a block to dict log[key] (seconds)."""
-    start = time.perf_counter()
-    yield
-    log[key] = log.get(key, 0.0) + time.perf_counter() - start
-
+# ---------------------------------------------------------------- model size
 
 def model_size_mb(model):
     """Size of the pickled model in MB (a uniform measure across libraries)."""
     return len(pickle.dumps(model, protocol=pickle.HIGHEST_PROTOCOL)) / 2 ** 20
-
-
-def git_hash():
-    try:
-        return subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True,
-                              text=True, check=True).stdout.strip()
-    except (OSError, subprocess.CalledProcessError):
-        return None
-
-
-def log_run(record, path=RESULTS_DIR / "runs.jsonl", seed=SEED):
-    """Append one experiment record (name, protocol, metrics, seconds, size) to results/runs.jsonl,
-    stamped with the time, the seed and the git commit of the code."""
-    record = {"logged_at": time.strftime("%Y-%m-%d %H:%M:%S"), "seed": seed, "git": git_hash(), **record}
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "a", encoding="utf-8") as f:
-        f.write(to_json(record, default=float) + "\n")
-    return record

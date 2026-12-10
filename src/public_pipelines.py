@@ -305,7 +305,7 @@ def mem_cols(mem, base_cols, proper):
     return mem[cols]
 
 
-def run_folds(protocol, fold_col, shrey_arms, baklizi_arms, rows_filter=None):
+def run_folds(protocol, fold_col, shrey_arms, baklizi_arms):
     """Out-of-fold incident predictions per arm on train-proper (fold codes 0..4)."""
     sp, y, inc = load_shrey()
     _, _, R, y_row = load_baklizi()
@@ -521,7 +521,6 @@ def fidelity():
 def cause():
     arms = ["B2", "B0", "B2-Id", "B2-IncidentId", "B2-AlertId", "B2-OrgId", "B0w"]
     sp, y, preds, _ = run_folds("org", "fold_org", [], arms)
-    org = sp["OrgId"].to_numpy()
     out = {"arms": {}}
     for a, p in preds.items():
         m = ~np.isnan(p)

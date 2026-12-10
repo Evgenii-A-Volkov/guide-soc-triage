@@ -138,9 +138,7 @@ def fit_all():
                     if c in base_cols or (c in tmem.columns and tmem.loc[tr, c].notna().any())]
             X = pd.concat([base, mem], axis=1)[cols].to_numpy(dtype=np.float32)
             Xt = X if train_mem == "past" else pd.concat([base, tmem], axis=1)[cols].to_numpy(dtype=np.float32)
-            t = time.time()
             model = make_model("lgbm").fit(Xt[tr], y[tr])
-            fit_s = round(time.time() - t, 1)
             proba = model.predict_proba(X[targets]).astype(np.float32)
             np.save(PRED_DIR / f"d{d}__{train_mem}__{file_tag(fset)}.npy", proba)
             pred = np.full(len(sp), -1)
@@ -276,7 +274,6 @@ def fit_calibration():
     sp, y, base_cols, sig, sets, _ = setup()
     fd, ld = sp["first_day"].to_numpy(), sp["last_day"].to_numpy()
     proper = (sp["fold_official"] >= 0).to_numpy()
-    test = (sp["split"] == "test").to_numpy()
     cal_cut = CUT - CAL_DAYS
     cal = proper & (fd >= cal_cut) & (fd < CUT)
     targets = cal | sets["train post"] | sets["test post"]

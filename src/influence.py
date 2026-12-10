@@ -461,7 +461,7 @@ def size_matched(rank_of, by_rank, top, seed):
     return np.array(sorted(chosen))
 
 
-def removal_configs(e, closed_any, n_org_inc):
+def removal_configs(e, n_org_inc):
     """Top-k sets by excess (largest first, ties by code) and their size-matched random controls."""
     ranked = np.lexsort((np.arange(len(e)), -e))
     by_rank = np.lexsort((np.arange(len(n_org_inc)), -n_org_inc))
@@ -498,7 +498,7 @@ def b1():
         cal, dev, ev = split_draw(rng, len(P.s))                       # incident draw 0 of the stored run
         closed, th = policy_closed("global s3", alpha, P.s, P.tp, P.grp, P.counts, cal, dev, np.ones(len(P.s), bool))
         e = np.bincount(P.org, weights=closed.astype(float) * (P.tp - alpha), minlength=n_org)
-        ranked, cfg = removal_configs(e, None, n_org_inc)
+        ranked, cfg = removal_configs(e, n_org_inc)
         A = {"t_incident_draw0": th["all"], "ranking": [
             {"org": int(ids[o]), "excess": round(float(e[o]), 2), "incidents": int(n_org_inc[o]),
              "closed_at_t": int(closed[P.org == o].sum())} for o in ranked[:max(B_TOP)]], "configs": {}}
@@ -558,7 +558,7 @@ def b2():
         thr = th_reg[str(alpha)]["threshold"]
         closed = sc <= thr
         e = np.bincount(o, weights=closed.astype(float) * (t - alpha), minlength=n_org)
-        ranked, cfg = removal_configs(e, None, n_org_inc)
+        ranked, cfg = removal_configs(e, n_org_inc)
         A = {"registered_threshold": thr, "ranking": [
             {"org": int(ids[x]), "excess": round(float(e[x]), 2), "incidents": int(n_org_inc[x])}
             for x in ranked[:max(B_TOP)]], "configs": {}}

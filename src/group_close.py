@@ -70,7 +70,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import binom
 
-from src.auto_close import (ALPHAS, DELTA, PRIMARY_ALPHA, Q_MAX, Q_STEP, TP, certify, choose_k, closed_counts,
+from src.auto_close import (ALPHAS, DELTA, Q_MAX, Q_STEP, TP, certify, choose_k, closed_counts,
                             hard_rule_closed, orgsig_counts)
 from src.baselines import codes
 from src.config import PROCESSED_DIR, RESULTS_DIR, to_json
@@ -221,7 +221,6 @@ def depth_pruned(s, tp, g, cal, dev, alpha):
     development data gives a start (decided on development data alone, so the union bound still holds):
     {group code: threshold or None}."""
     b = len(DEPTH_LABELS)
-    grid_of = {}
     live = []
     for v in range(b):
         ds, dt = s[dev & (g == v)], tp[dev & (g == v)]

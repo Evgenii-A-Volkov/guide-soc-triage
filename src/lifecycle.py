@@ -1215,7 +1215,7 @@ def forecast_split_main(seed=1):
         sw = t[t["on_rel"].notna() & (t["on_rel"] > FORECAST_DAYS) & (t["rate_early"] > 0)]
         res = {}
         for name in ["rate effect (r = 0, early rate)", "prior effect (posterior r, window rate)"]:
-            below, inside = [], []
+            below = []
             for _, r_ in sw.iterrows():
                 if name.startswith("rate"):
                     d = sim_switch_on_days(r_["rate_early"], np.zeros(FORECAST_SIMS // 4), a, c, HORIZON, rng)
@@ -1369,7 +1369,6 @@ def b_main(only_alpha=None):
     D, folds = load_folds()
     R = Rows(folds)
     opn = {F.f: np.load(OUT_DIR / f"open_fold{F.f}.npz") for F in folds}
-    out = {"note": "iteration 2 B (design note section 9 B)", "alpha": {}}
     rows_ev, rows_org = [], []
     for a in ALPHAS:
         if only_alpha and str(a) != only_alpha:
@@ -1384,11 +1383,7 @@ def b_main(only_alpha=None):
             name = f"eps{e} m{m} {bets}"
             for rep in range(-1, B_REPS):             # -1 = the real streams (no injection)
                 rng = np.random.default_rng(1000 + rep)
-                start = 0
                 for F in folds:
-                    sl = slice(start, start + len(F.rows))
-                    start += len(F.rows)
-                    bt = base_t[base_t["fold"] == F.f] if "fold" in base_t else base_t
                     recs_f = base_recs[base_recs["fold"] == F.f]
                     y, events = (None, []) if rep < 0 else injection_plan(F, recs_f, base_t, a, rng)
                     res = simulate_scope(F, opn[F.f]["p"].astype(float), grids[F.f], a, e, 10 + max(rep, 0), c,
@@ -1438,7 +1433,6 @@ def b_readout():
         for name in og.loc[og["alpha"] == a, "config"].unique():
             e = ev[(ev["alpha"] == a) & (ev["config"] == name)]
             real = og[(og["alpha"] == a) & (og["config"] == name) & (og["rep"] == -1)]
-            inj = og[(og["alpha"] == a) & (og["config"] == name) & (og["rep"] >= 0)]
             nall = real["n"].sum()
             tab = real.assign(risk=real["tpc"] / real["closed"].clip(lower=1))
             # false switch-off on the real streams: switched off although the realized TP share among closed <= alpha

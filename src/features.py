@@ -37,7 +37,6 @@ import time
 import duckdb
 import numpy as np
 
-from src.build_data import sql_path
 from src.clean import ENTITY_ID_COLS
 from src.config import DB_PATH, PROCESSED_DIR, RESULTS_DIR, to_json
 

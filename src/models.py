@@ -254,7 +254,6 @@ def summary():
     comp = sp["component_all"].to_numpy()[proper]
     org = codes(sp["OrgId"].to_numpy())[proper]
     look = lookup_oof(sp, y)[proper]
-    cv = pd.read_csv(RESULTS_DIR / "models_cv.csv")
     rows = [{"model": "lookup", "features": "(org, signature) backoff", "oof_macro_f1": round(macro_f1(yp, look), 4),
              **{f"fold{k}": round(macro_f1(yp[fp == k], look[fp == k]), 4) for k in range(5)}}]
     for f in sorted(OOF_DIR.glob("*.npy")):
@@ -271,7 +270,7 @@ def summary():
         r["fold_mean"], r["fold_std"] = round(float(np.mean(per)), 4), round(float(np.std(per, ddof=1)), 4)
         for cl_name, cl in [("comp", comp), ("org", org)]:
             d = paired_bootstrap(yp, pred, look, clusters=cl, n_boot=N_BOOT)
-            r[f"minus_lookup"] = round(d["estimate"], 4)
+            r["minus_lookup"] = round(d["estimate"], 4)
             r[f"minus_lookup_ci_{cl_name}"] = [round(d["ci_low"], 4), round(d["ci_high"], 4)]
         rows.append(r)
         print(r, flush=True)

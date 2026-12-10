@@ -374,7 +374,7 @@ def frozen_thresholds():
     return json.loads((RESULTS_DIR / "auto_close_registered.json").read_text(encoding="utf-8"))["official"]["ltt model blind"]
 
 
-def run_setting(D, S, ks, lv, prior, within, extra_rows=None, lr=False):
+def run_setting(D, S, ks, lv, prior, within, lr=False):
     """Predictions of every method for every k on the setting's target rows (query and, for k-specific curves,
     extra rows). Returns {method: {k: proba or labels over S["targets"]}}. lr: also LR_METHOD (development only)."""
     rows = S["targets"]

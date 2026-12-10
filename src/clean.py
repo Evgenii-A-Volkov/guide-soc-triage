@@ -22,7 +22,6 @@ on a row of the entity's own type (a Machine row without DeviceId or OS, an Ip r
 
 Outputs: tables train_clean, test_clean in data/processed/guide.duckdb (+ parquet), results/cleaning.json.
 """
-import json
 import time
 
 import duckdb

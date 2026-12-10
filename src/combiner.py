@@ -36,7 +36,6 @@ import sys
 import time
 
 import numpy as np
-import pandas as pd
 
 from src.baselines import codes, level_counts
 from src.config import PROCESSED_DIR, RESULTS_DIR, to_json

@@ -66,7 +66,7 @@ import time
 import numpy as np
 import pandas as pd
 
-from src.baselines import ALPHAS, K, codes, hierarchy, level_counts, majority_backoff, smooth
+from src.baselines import ALPHAS, K, codes, hierarchy, level_counts, smooth
 from src.by_slice import SLICES, TP, Slicer, cell, load_anchors, threshold_at_precision, tp_precision
 from src.config import PROCESSED_DIR, RESULTS_DIR, to_json
 from src.label_delay import CUT, STORM_DAY, past_levels
@@ -79,7 +79,6 @@ from src.temporal import MAIN
 DELAYS = [0, 1, 3, 7]
 N_BOOT = 1000
 OUT_DIR = PROCESSED_DIR / "lookups"
-ENTITY_LEVELS = ["content", "orgsig_account", "orgsig_ip", "org_account", "org_ip"]
 RUNGS = {
     "lookup": ["org_sig", "sig", "org"],
     "content": ["content", "org_sig", "sig", "org"],

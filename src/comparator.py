@@ -119,7 +119,6 @@ def main():
         # sensitivity: current chain without keys carried by > X organizations of the reference folds
         sens = {}
         for x in X_SENS:
-            p_x = np.full((len(sp), K), np.nan)
             lv_k = {}
             for k in range(5):
                 ref_iid = proper & (fold != k)

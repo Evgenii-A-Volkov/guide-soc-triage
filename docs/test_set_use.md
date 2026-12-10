@@ -63,9 +63,15 @@ current `src.facts`, `src.drift`, `src.clean` and the EDA notebook read test str
 distributions), not grades. The lifecycle pre-registration (section 2) lists only the model, stage-3, F1 / F2 and F3
 uses of the official test; rows 0a-1 and 5-8 also read it before then.
 
-`run_all` reruns every test-reading step above except row 15 (run once by hand) and the scratch and review reads (rows
+`run_all` reruns every test-reading step above except row 15 (run once by hand), rows 16-18 (code removed,
+see the note below) and the scratch and review reads (rows
 0b, 5b, 7 in its scratch form, 14, 14b). These reruns recompute from the same code and inputs and are not new looks.
 Built-in checks: the stage-3 test step stops unless it recomputes the frozen thresholds; the post-hoc F3 step (row 19)
 asserts every registered number of row 12. The other steps, rows 3 and 12 included, have no assertion against the
 committed file; the clean-clone reruns reproduced their committed results (0 numeric differences; `final_test.json`
 differs only by a format key).
+
+Note on the final cleanup (2026-12-09): four side studies that the course report does not use were removed from the
+repository: attack coverage (rows 16-17), TYPOLOGY (row 18), and the start-rule and partial-pooling studies (development
+data only, no test use). Their code, tests, results and design notes are kept in the git history; commit c2ec712 is the
+last one that contains them. The rows above stay as the record of those test uses.
